@@ -17,6 +17,8 @@ NASA is treated the same but is noted as such.
 | FAM-PANEL | SEDR 300 Section on Displays and Controls, including panel drawings for spacecraft 3 through 12 (panels changed between missions) | Exact switch/gauge placement per spacecraft number |
 | GSFC-NEWS | NASA Gemini mission press kits (Gemini 3–12) | Mass, orbit parameters, mission timeline, crew |
 | MR | NASA Gemini Mission Reports (MSC-G-R-65-xx series) | Post-flight trajectory data, ΔV, re-entry timeline, anomalies |
+| GT4-FP | *Final GT-4 Flight Plan*, May 19, 1965 | Mission-specific crew procedures, normal power-down configuration, planned activities and consumables. Treat as planned procedure/configuration, not post-flight evidence. |
+| NESC-B | NASA/TM-20220013375 / NESC-IB-22-05 Appendix B, *Gemini Spacecraft Data* | Modern-frame Gemini thruster geometry, force vectors and command maps. RCS locations/directions trace to a Gemini propulsion specification and are described as accurate; OAMS location/vector tables are NESC engineering estimates rather than drawing-grade installation truth. |
 | TRANS | Gemini air-to-ground voice transcripts | CAPCOM scripting, event timing |
 | ORBIT-MECH | *Gemini Spacecraft Flight Dynamics* / Mission Planning documents, Gemini Program Mission Reports (trajectory sections) | Orbital elements, retrofire attitude, re-entry guidance |
 | SEDR-DWG | McDonnell inboard profile and structural drawings (as reproduced in SEDR 300, NASA technical reports, and the Smithsonian collection) | Master dimensions, station numbers |
@@ -76,7 +78,7 @@ Create `reference/datum_sheet.md` with, at minimum:
 - Panel angles (centre panel is angled toward each crew member; the
   overhead and pedestal panels are at documented tilt angles).
 - Adapter section: equipment and retrograde section lengths, retro rocket
-  locations, OAMS thruster locations and thrust directions.
+  locations and OAMS thruster locations and thrust directions.
 - Mass properties: launch mass, mass at retrofire, re-entry module mass at
   entry interface; CG offset used to generate re-entry lift (Gemini flew
   with a deliberate CG offset for L/D ≈ 0.2).
