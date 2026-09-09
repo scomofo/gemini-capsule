@@ -56,6 +56,7 @@ ace.active,bool,-,ace,ACE powered and enabled
 ace.mode_implemented,bool,-,ace,Selected ATT CONTROL detent has an implemented control law (HORIZ SCAN does not)
 ace.autonomous,bool,-,ace,ACE can fire without a new crew input (PLATFORM or RE-ENT while powered); blocks coarse coast steps
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
+prop.thruster.*.duty,float,fraction,ace,Valve-open fraction of the step commanded by the ACE (sub-step timing)
 prop.thruster.*.on,bool,-,dynamics,Thruster actually firing (propellant available)
 prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
 prop.oams.qty_pct,float,percent,dynamics,OAMS propellant remaining as a percentage of tank capacity (C_OAMS_QTY)

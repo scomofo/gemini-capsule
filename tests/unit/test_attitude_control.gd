@@ -213,3 +213,28 @@ func test_lvlh_alignment_puts_nose_along_track_and_feet_at_nadir() -> void:
 	assert_gt(b.x.dot(vhat), 0.99)
 	assert_gt(b.z.dot(nadir), 0.99)
 	assert_almost_eq(rad_to_deg(dyn.attitude_lvlh().get_angle()), 0.0, 0.01)
+
+
+func test_platform_hold_on_both_rcs_rings_does_not_chatter() -> void:
+	# The light re-entry module with both RCS rings: a whole-step pulse plus
+	# tail-off would exceed the 0.2 deg/s deadband and lock the rate loop into
+	# a chatter that empties the rings (THRUSTER_VALIDATION.md §8). With the
+	# sub-step switch-off the hold settles and uses almost nothing.
+	var v := _make_vehicle()
+	var dyn: Dynamics = v[0]
+	Bus.set_value("seq.config", "reentry")
+	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ace.mode", ACE.Mode.PLATFORM)
+	Bus.set_value("guid.platform.target", Quaternion.IDENTITY)
+	# Kick the loop the way a retrofire transient would.
+	dyn.attitude.omega = Vector3(0.0, deg_to_rad(0.6), deg_to_rad(-0.6))
+	SimClock.advance(20.0)
+	var a0: float = dyn.propellant["RCS_A"]
+	SimClock.advance(60.0)
+	var used: float = a0 - dyn.propellant["RCS_A"]
+	gut.p("platform hold on RCS_A used %.3f kg in 60 s" % used)
+	# A chattering hold burns about 4 kg per ring per minute; the quiet
+	# limit cycle a few tenths at most.
+	assert_lt(used, 0.5, "no pulse chatter")
+	assert_lt(absf(Bus.get_value("guid.rate.pitch")), 0.3)
+	assert_lt(absf(Bus.get_value("guid.rate.yaw")), 0.3)
