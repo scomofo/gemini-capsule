@@ -6,7 +6,7 @@
  "sources": [
   {
    "id": "MR",
-   "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3, §5.1.4 and §5.1.8: actual retrofire 97:40:00.7; full lift to 97:42:52.5 / ~400,000 ft; -6.5 deg/s roll established; rolling zero-lift to ~100,000 ft, then full lift until drogue"
+   "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a74.3, \u00a75.1.4 and \u00a75.1.8: actual retrofire 97:40:00.7; full lift to 97:42:52.5 / ~400,000 ft; -6.5 deg/s roll established; rolling zero-lift to ~100,000 ft, then full lift until drogue"
   },
   {
    "id": "FAM",
@@ -19,43 +19,216 @@
  ],
  "_note": "The Gemini IV FLOWN re-entry, distinct from the nominal lifting capability in entry_chutes.json. The computer could not be used for closed-loop re-entry. After retrofire the crew held full lift to about 400,000 ft, established a negative 6.5 deg/s roll, rolled for effective zero lift to about 100,000 ft, then returned to full lift until drogue deployment. The measured flight timing/rate is sourced. SEDR 300 also sources the linear Rate Command scaling, so -6.5/15 = -0.4333 is a reproducible normalized electronic command fraction; the exact physical handle angle/crew manipulation remains source-pending.",
  "start": "orbit_coast",
- "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
+ "preconditions": [
+  {
+   "expect": "phase",
+   "equals": "orbit_coast"
+  }
+ ],
  "steps": [
-  {"action": "set_control", "target": "MainBatt1", "value": "ON"},
-  {"action": "set_control", "target": "MainBatt2", "value": "ON"},
-  {"action": "set_control", "target": "MainBatt3", "value": "ON"},
-  {"action": "set_control", "target": "MainBatt4", "value": "ON"},
-  {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
-  {"action": "set_control", "target": "SquibBatt2", "value": "ON"},
-  {"action": "set_control", "target": "SquibBatt3", "value": "ON"},
-  {"action": "set_control", "target": "AcePower", "value": "ON"},
-  {"action": "set_control", "target": "UhfSel", "value": "T-R"},
-  {"action": "set_control", "target": "AceSource", "value": "RCS"},
-  {"action": "set_control", "target": "AttControl", "value": "PLATFORM"},
-  {"action": "set_control", "target": "RetroAttAlign", "value": "RETRO"},
-  {"action": "wait_until", "target": "guid.retro_att_ok", "is_true": true, "timeout_s": 150.0},
-  {"action": "set_control", "target": "RetroArm", "value": "ARM"},
-  {"expect": "phase", "equals": "retro_prep", "within_s": 0.1},
-  {"action": "press_control", "target": "SepOamsLine"},
-  {"action": "press_control", "target": "SepElec"},
-  {"action": "press_control", "target": "SepAdapt"},
-  {"expect": "channel", "target": "mission.event.sep_equip", "is_true": true, "within_s": 0.1},
-  {"expect": "channel", "target": "seq.config", "equals": "retro", "within_s": 0.1},
-  {"action": "press_control", "target": "RetroFire"},
-  {"action": "wait_until", "expect": "phase", "equals": "reentry", "timeout_s": 1500.0, "_note": "entry_interface phase begins at 400,000 ft; MR says Gemini IV held full lift until approximately this point before establishing the roll"},
-  {"action": "set_control", "target": "ChuteAuto", "value": "AUTO"},
-  {"action": "set_control", "target": "AttControl", "value": "RE-ENT RATE CMD"},
-  {"action": "set_hand_controller", "roll": -0.4333333333, "_note": "Derived from two sourced quantities under the documented linear Rate Command law: -6.5 deg/s measured SC-4 established roll / 15 deg/s full-scale roll command = -0.4333. Exact physical handle angle remains source-pending."},
-  {"action": "wait_until", "target": "guid.rate.roll", "between": [-7.5, -5.5], "timeout_s": 120.0},
-  {"action": "wait_until", "target": "dyn.alt_m", "lt": 30480.0, "timeout_s": 900.0, "_note": "100,000 ft: MR end of the rolling zero-lift segment"},
-  {"action": "set_hand_controller", "roll": 0.0},
-  {"action": "wait_until", "target": "guid.rate.roll", "between": [-1.0, 1.0], "timeout_s": 120.0},
-  {"action": "set_control", "target": "BankMode", "value": "LIFT UP", "_note": "development stand-in for the flight report's return to full lift below 100,000 ft"},
-  {"action": "set_control", "target": "AttControl", "value": "RE-ENT"},
-  {"action": "wait_until", "target": "mission.event.drogue", "is_true": true, "timeout_s": 900.0},
-  {"action": "wait_until", "expect": "phase", "equals": "splashdown", "timeout_s": 1200.0},
-  {"expect": "channel", "target": "dyn.landed", "is_true": true, "within_s": 2.0},
-  {"expect": "channel", "target": "recovery.splashdown_get_s", "gt": 0.0, "within_s": 2.0}
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt4",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AcePower",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "UhfSel",
+   "value": "T-R"
+  },
+  {
+   "action": "set_control",
+   "target": "AceSource",
+   "value": "RCS"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "PLATFORM"
+  },
+  {
+   "action": "set_control",
+   "target": "RetroAttAlign",
+   "value": "RETRO"
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.retro_att_ok",
+   "is_true": true,
+   "timeout_s": 150.0
+  },
+  {
+   "action": "set_control",
+   "target": "RetroArm",
+   "value": "ARM"
+  },
+  {
+   "expect": "phase",
+   "equals": "retro_prep",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "SepOamsLine"
+  },
+  {
+   "action": "press_control",
+   "target": "SepElec"
+  },
+  {
+   "action": "press_control",
+   "target": "SepAdapt"
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_equip",
+   "is_true": true,
+   "within_s": 0.1
+  },
+  {
+   "expect": "channel",
+   "target": "seq.config",
+   "equals": "retro",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "RetroFire"
+  },
+  {
+   "action": "wait_until",
+   "target": "mission.event.sep_retro",
+   "is_true": true,
+   "timeout_s": 90.0,
+   "_note": "retro-section jettison (MR Table 5.1-X about +46 s)"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT RATE CMD",
+   "_note": "coast to 400,000 ft in the re-entry rate-command mode with the hand controller centred (rate damping only). Holding PLATFORM on the RCS rings with the light re-entry module drives the ACE rate loop into a two-ring pulse chatter (each 20 ms pulse plus tail-off changes the rate by more than the 0.2 deg/s PLATFORM deadband) that can empty both rings before entry (THRUSTER_VALIDATION.md 8). The crew mode for this segment is not sourced; RE-ENT RATE CMD is the mode the Mission Report records for the entry itself."
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "reentry",
+   "timeout_s": 1500.0,
+   "_note": "entry_interface phase begins at 400,000 ft; MR says Gemini IV held full lift until approximately this point before establishing the roll"
+  },
+  {
+   "action": "set_control",
+   "target": "ChuteAuto",
+   "value": "AUTO"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT RATE CMD"
+  },
+  {
+   "action": "set_hand_controller",
+   "roll": -0.4333333333,
+   "_note": "Derived from two sourced quantities under the documented linear Rate Command law: -6.5 deg/s measured SC-4 established roll / 15 deg/s full-scale roll command = -0.4333. Exact physical handle angle remains source-pending."
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.rate.roll",
+   "between": [
+    -7.5,
+    -5.5
+   ],
+   "timeout_s": 120.0
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.alt_m",
+   "lt": 30480.0,
+   "timeout_s": 900.0,
+   "_note": "100,000 ft: MR end of the rolling zero-lift segment"
+  },
+  {
+   "action": "set_hand_controller",
+   "roll": 0.0
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.rate.roll",
+   "between": [
+    -1.0,
+    1.0
+   ],
+   "timeout_s": 120.0
+  },
+  {
+   "action": "set_control",
+   "target": "BankMode",
+   "value": "LIFT UP",
+   "_note": "development stand-in for the flight report's return to full lift below 100,000 ft"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT"
+  },
+  {
+   "action": "wait_until",
+   "target": "mission.event.drogue",
+   "is_true": true,
+   "timeout_s": 900.0
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "splashdown",
+   "timeout_s": 1200.0
+  },
+  {
+   "expect": "channel",
+   "target": "dyn.landed",
+   "is_true": true,
+   "within_s": 2.0
+  },
+  {
+   "expect": "channel",
+   "target": "recovery.splashdown_get_s",
+   "gt": 0.0,
+   "within_s": 2.0
+  }
  ],
  "_fidelity_note": "structural: measured SC-4 timing/rate and normalized Rate Command scaling are sourced/derived; exact physical handle travel, detailed crew sequence, RCS failure evolution and full aerodynamic coefficient tables remain below historical validation."
 }

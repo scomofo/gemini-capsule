@@ -201,7 +201,7 @@ The following assumptions should remain visibly provisional in current M4 work:
 1. **all OAMS manoeuvre jets = 100 lbf** — source-inconsistent for Gemini;
 2. ~~perfectly symmetric RCS moment arms~~ — resolved: the RCS rows carry the NESC App. B positions and canted force vectors, which reproduce the lone-jet roll and the yaw-to-roll coupling;
 3. **semantic jet names without TCA identity** — makes comparison with mission reports unnecessarily difficult;
-4. **duration-only minimum impulse** — should be checked against source impulse in lbf·s;
+4. **duration-only minimum impulse** — should be checked against source impulse in lbf·s; the delivered pulse is still a whole 20 ms step plus tail-off, and on the light re-entry module with both RCS rings selected that single-pulse quantum (about 0.3 deg/s in yaw and pitch) exceeds the 0.2 deg/s PLATFORM/RATE CMD deadband, so a platform hold on the RCS rings can fall into a bistable pulse chatter that empties both rings in about 250 s (found 2026-09-09 when the lateral-CG correction changed the retrofire transient; the flown zero-lift procedure now coasts in RE-ENT RATE CMD, and sub-step valve timing is the model fix);
 5. **thruster coordinates relative to a nominal CG** — installation geometry should be fixed in spacecraft structure coordinates; CG moves separately as mass changes.
 
 The fifth item matters architecturally: a thruster is bolted to the spacecraft. Its structural position should not move because the CG moves. Torque is always computed from `r_thruster_structural - r_cg_current`.
