@@ -61,6 +61,9 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M3B (data-driven panels): code complete. `assets/data/cockpit/controls.csv`
+  and `channels.csv` generate and validate every control; malformed rows
+  fail CI.
 - M3A (control prefab library): code complete. Guarded / lever-lock /
   momentary toggles, rotary selector, pushbutton, circuit breaker, gauge,
   numeric display, flag indicator, lamp test; one of each on the panels.

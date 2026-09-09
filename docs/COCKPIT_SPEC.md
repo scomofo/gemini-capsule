@@ -1,9 +1,12 @@
 # Cockpit Specification
 
-This is the human-readable master list of controls and displays. It is
-exported to `assets/data/cockpit/controls.csv` and `displays.csv` (by
-`tools/spec_to_csv.py`) which generate the panel scenes. **Edit here;
-regenerate; never hand-edit the CSVs.**
+This is the human-readable master list of controls and displays, cited by
+source. Placement lives in `assets/data/cockpit/controls.csv`, whose rows
+carry a `spec_id` pointing at an id in this document (or `-` for a row
+not yet specified here); CI fails if a `spec_id` is not found below. Bus
+channels used by either file must be registered in
+`assets/data/cockpit/channels.csv`. Panels are generated from the CSV by
+`CockpitLayout`; nothing is placed by hand.
 
 Configuration baseline: **Spacecraft 4 (Gemini IV)**. Differences for other
 spacecraft are recorded in a `variant` column. Gemini 3 (batteries, no

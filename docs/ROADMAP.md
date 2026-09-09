@@ -148,6 +148,8 @@ Implement and test the reusable families before populating panels:
 
 ### M3B — Data-driven panel generation
 
+**Status**: done in code. `assets/data/cockpit/controls.csv` is the only source of control placement (mm offsets in the panel plane, prefab type, params, bus channel, `spec_id` traced to COCKPIT_SPEC.md, source, confidence); `assets/data/cockpit/channels.csv` is the bus registry. `CockpitLayout` validates (duplicate ids, unknown panel/type, unregistered channel, off-panel coordinates, unknown params, bad confidence, spec id not in the spec) and generates nodes with `Label3D` lettering. Tests prove round-trip row → node → bus, that the fixture of malformed rows fails with one error each, and that every channel written at runtime is registered. All placements are still confidence D.
+
 - Introduce authoritative `controls.csv` generated from/traceable to `COCKPIT_SPEC.md`.
 - Generate control placement and lettering from data rather than hand placement.
 - Add schema validation for duplicate IDs, invalid bus channels, impossible coordinates, and unknown control types.

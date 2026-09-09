@@ -99,6 +99,15 @@ declare their display unit; conversion happens at the instrument.
 
 ## 4. Cockpit systems
 
+### 4.0 Layout data
+
+`assets/data/cockpit/controls.csv` places every control and display: panel
+name (from `CabinDatum`), prefab type, mm offset and rotation in the panel
+plane, bus channel, prefab parameters, `spec_id`, source and confidence.
+`assets/data/cockpit/channels.csv` registers every bus channel. `CockpitLayout`
+(`src/cabin/cockpit_layout.gd`) validates both and builds the nodes with
+lettering; `main.gd` calls it and pushes any validation error to the log.
+
 ### 4.1 Controls (`scenes/controls/`)
 
 | Prefab | Parameters | Publishes |

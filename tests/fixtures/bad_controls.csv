@@ -1,0 +1,10 @@
+id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence
+Dup,LeftSwitchPanel,toggle,A,0,0,0,ctl.elec.bus_tie,,-,x,D
+Dup,LeftSwitchPanel,toggle,B,0,10,0,ctl.elec.bus_tie,,-,x,D
+BadPanel,NoSuchPanel,toggle,C,0,0,0,ctl.elec.bus_tie,,-,x,D
+BadType,LeftSwitchPanel,lever,D,0,0,0,ctl.elec.bus_tie,,-,x,D
+BadChannel,LeftSwitchPanel,toggle,E,0,0,0,ctl.nope.missing,,-,x,D
+OffPanel,LeftSwitchPanel,toggle,F,500,0,0,ctl.elec.bus_tie,,-,x,D
+BadParam,LeftSwitchPanel,toggle,G,0,0,0,ctl.elec.bus_tie,no_such_prop=1,-,x,D
+BadConf,LeftSwitchPanel,toggle,H,0,0,0,ctl.elec.bus_tie,,-,x,Z
+BadSpec,LeftSwitchPanel,toggle,I,0,0,0,ctl.elec.bus_tie,,NOT_A_SPEC_ID,x,D

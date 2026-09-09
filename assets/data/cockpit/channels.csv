@@ -1,0 +1,37 @@
+# Bus channel registry (ARCHITECTURE.md §3). Every channel written or read by
+# a control, instrument or system must be listed; controls.csv rows are
+# validated against this file. Wildcards (*) match one path segment.
+channel,type,units,writer,description
+ctl.elec.main_batt_a,int,position,control,MAIN BATT A switch 0 OFF / 1 ON
+ctl.elec.main_batt_b,int,position,control,MAIN BATT B switch
+ctl.elec.bus_tie,int,position,control,BUS TIE switch
+ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS switch
+ctl.elec.cb.cabin_lights,bool,closed,control,CABIN LTS circuit breaker
+ctl.ace.power,int,position,control,ACE POWER switch
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD
+ctl.ace.system,string,-,control,Thruster system for ACE: OAMS / RCS_A / RCS_B
+ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection
+ctl.hand_controller.yaw,float,-1..1,input,Attitude hand controller yaw deflection
+ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflection
+sys.lamp_test,bool,-,control,Press-to-test lights every lamp
+elec.main_bus_a.volts,float,V,electrical,Main Bus A voltage
+elec.main_bus_b.volts,float,V,electrical,Main Bus B voltage
+elec.ind.main_bus_a,bool,-,electrical,Main Bus A powered indicator
+elec.ind.main_bus_b,bool,-,electrical,Main Bus B powered indicator
+elec.cabin_lights.on,bool,-,electrical,Cabin floodlights energised
+ace.active,bool,-,ace,ACE powered and enabled
+prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
+prop.thruster.*.on,bool,-,dynamics,Thruster actually firing (propellant available)
+prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
+prop.rcs_a.qty_kg,float,kg,dynamics,RCS ring A propellant remaining
+prop.rcs_b.qty_kg,float,kg,dynamics,RCS ring B propellant remaining
+dyn.alt_m,float,m,dynamics,Geocentric altitude above the equatorial radius
+dyn.speed_mps,float,m/s,dynamics,Inertial speed
+dyn.mass_kg,float,kg,dynamics,Vehicle mass
+dyn.lat_deg,float,deg,dynamics,Geodetic latitude
+dyn.lon_deg,float,deg,dynamics,Longitude
+guid.rate.roll,float,deg/s,dynamics,Body roll rate
+guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
+guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
+guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
+player.rig,string,-,main,Active rig: xr / desktop
