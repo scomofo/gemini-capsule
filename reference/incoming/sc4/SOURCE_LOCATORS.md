@@ -56,7 +56,7 @@ Document: NASA report `19680016105`, Gemini technical summary / program engineer
 | Electrical system, “Adapter Batteries” subsection | Adapter batteries used in Spacecraft 3, 4 and 6; Spacecraft 3 and 6 each had three 400-Ah batteries; **Spacecraft 4 required six 400-Ah batteries** for its four-day mission; each discharged roughly 20–25 A |
 | same subsection | Gemini IV adapter batteries delivered an estimated 2032 Ah during the mission; adapter section not recovered, so no post-flight capacity measurement was possible |
 
-This, combined with `MSC-G-R-65-3 §3.1.2.6`, is the clean source chain for the current SC-4 six × 400-Ah adapter-battery model. cite pending in repo prose; external locator is NASA report 19680016105.
+This, combined with `MSC-G-R-65-3 §3.1.2.6`, is the source chain for the current SC-4 six × 400-Ah adapter-battery model.
 
 ## NESC — NASA/TM-20220013375 / NESC-IB-22-05
 
