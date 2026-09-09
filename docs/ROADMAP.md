@@ -204,6 +204,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4C — Retrofire and entry interface
 
+**Status**: implemented; PHYSICS row 3 software-validated (motor thrust, burn time, ripple interval, retro attitude and section masses all `[estimated]`, so the historical gate stays open). `assets/data/spacecraft/retro.json` + `retro.gd`: four motors fired by sequencer events at 0 / 5.5 / 11 / 16.5 s, force applied along body +X through `Dynamics`, delta-v integrated (91.6 m/s vs the ~97 m/s documented order). Phase transactions: `retro_prep` entry jettisons the equipment section (config `retro`), `retrofire` ripple-fires and jettisons the retro section at 45 s (config `reentry`, OAMS and retro gone), `coast_to_entry` → `reentry` at 400,000 ft with the `entry_interface` event. Manual RETRO FIRE or automatic at `retrofire_get_s` when armed in AUTO. ACE gains PLATFORM mode (attitude hold to `guid.platform.target`); `guidance.gd` provides the orbit-rate and retro-attitude targets and the RETRO ATT indication. Scenario tests: platform hold, retro alignment in ~40 s, sequence and jettisons, entry-interface time within 30 s of the analytic two-body prediction (612 s vs 633 s), auto retrofire at TR, checkpoint mid-burn. Procedures `G4-RETRO-PREP-001` and `G4-RETRO-FIRE-001` (functional).
+
 - Retro sequencing and retro ΔV.
 - Adapter/retro-section configuration changes.
 - Entry-interface detection and atmospheric handoff.

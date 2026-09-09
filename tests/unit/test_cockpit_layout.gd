@@ -57,8 +57,8 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 		if CockpitLayout.TYPES[r["type"]]["kind"] == "control":
 			assert_true(Bus.has_channel(r["channel"]), "%s published its initial state" % r["id"])
 	# Params were applied with the right types.
-	assert_eq(made["AttControl"].positions, 5)
-	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT"]))
+	assert_eq(made["AttControl"].positions, 6)
+	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "PLATFORM"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
 	assert_eq(made["MeterSel"].positions, 5)

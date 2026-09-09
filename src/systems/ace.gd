@@ -3,14 +3,15 @@
 ## thrusters by group. Only fires when its load is powered.
 ##
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
-##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT)
+##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 PLATFORM)
+##         guid.platform.target (Quaternion, body relative to LVLH-aligned body, PLATFORM mode)
 ##         ctl.ace.system ("OAMS" | "RCS"), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
 ##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
 ##         elec.load.ace.powered
 ## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems
 extends Node
 
-enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY }
+enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, PLATFORM }
 
 @export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
 @export var rate_deadband_deg_s: float = 0.2
@@ -21,6 +22,9 @@ enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY }
 ## RE-ENT mode: roll-rate command per degree of bank error, and its limit.
 @export var bank_gain: float = 0.5
 @export var bank_rate_limit_deg_s: float = 15.0
+## PLATFORM mode: rate command per degree of attitude error, and its limit.
+@export var platform_gain: float = 0.3
+@export var platform_rate_limit_deg_s: float = 5.0
 
 var table: ThrusterTable
 var _pulse_armed := {"pitch": true, "yaw": true, "roll": true}
@@ -72,6 +76,18 @@ func tick(dt: float) -> void:
 	var systems := active_systems(mode)
 	Bus.set_value("ace.systems", ",".join(systems))
 	var cmds := {}  # group -> bool
+	# PLATFORM: attitude error to the platform target, as a body-axis rotation.
+	var platform_cmd := Vector3.ZERO
+	if mode == Mode.PLATFORM:
+		var cur = Bus.get_value("guid.att.lvlh", null)
+		var tgt = Bus.get_value("guid.platform.target", Quaternion.IDENTITY)
+		if cur is Quaternion and tgt is Quaternion:
+			var err: Quaternion = ((cur as Quaternion).inverse() * (tgt as Quaternion)).normalized()
+			if err.w < 0.0:
+				err = -err
+			var ang := rad_to_deg(err.get_angle())
+			if ang > 1e-4:
+				platform_cmd = err.get_axis() * clampf(ang * platform_gain, 0.0, platform_rate_limit_deg_s)
 	if powered:
 		for axis in ["roll", "pitch", "yaw"]:
 			var stick := float(Bus.get_value("ctl.hand_controller." + axis, 0.0))
@@ -92,6 +108,8 @@ func tick(dt: float) -> void:
 					var db := rate_deadband_deg_s if mode == Mode.RATE_CMD else reentry_rate_deadband_deg_s
 					var cmd_rate := 0.0 if absf(stick) < detent else stick * max_rate_deg_s[idx]
 					fire = _rate_command(axis, cmd_rate, rate, db)
+				Mode.PLATFORM:
+					fire = _rate_command(axis, platform_cmd[idx], rate, rate_deadband_deg_s)
 				Mode.REENTRY:
 					# Automatic bank to the guidance command; pitch and yaw rate-damped.
 					var cmd_rate := 0.0

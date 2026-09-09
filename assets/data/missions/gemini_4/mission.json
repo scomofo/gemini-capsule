@@ -24,7 +24,7 @@
   "data_version": 2,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): preconditions, one-shot events, configuration. Timings tagged: retro/entry values are placeholders until M4C/M4D source them.",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch). Retrofire: equipment section jettisoned on entering retro_prep, four motors ripple-fired at 5.5 s intervals, retro section jettisoned at 45 s (timings [estimated]); entry interface at 400,000 ft (121.92 km).",
     "prelaunch": {
       "next": "launch",
       "on": {
@@ -38,10 +38,6 @@
         "get_s": 338.0
       },
       "config": "launch",
-      "one_shot": [
-        "beco",
-        "seco"
-      ],
       "events": {
         "beco": 156.0,
         "seco": 338.0
@@ -68,8 +64,23 @@
     "retro_prep": {
       "next": "retrofire",
       "on": {
-        "control": "ctl.seq.retro_fire",
-        "equals": 1
+        "any": [
+          {
+            "control": "ctl.seq.retro_fire",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.retro_auto",
+                "equals": 1
+              },
+              {
+                "mission_get": "retrofire_get_s"
+              }
+            ]
+          }
+        ]
       },
       "config": "retro",
       "one_shot": [
@@ -77,18 +88,11 @@
       ]
     },
     "retrofire": {
-      "next": "reentry",
+      "next": "coast_to_entry",
       "on": {
-        "after_s": 45.0
+        "event": "sep_retro"
       },
       "config": "retro",
-      "one_shot": [
-        "retro_1",
-        "retro_2",
-        "retro_3",
-        "retro_4",
-        "sep_retro"
-      ],
       "events": {
         "retro_1": 0.0,
         "retro_2": 5.5,
@@ -103,7 +107,10 @@
         "channel": "dyn.alt_m",
         "lt": 15240.0
       },
-      "config": "reentry"
+      "config": "reentry",
+      "one_shot": [
+        "entry_interface"
+      ]
     },
     "chute_descent": {
       "next": "splashdown",
@@ -120,6 +127,16 @@
     "splashdown": {
       "next": "",
       "config": "reentry"
+    },
+    "coast_to_entry": {
+      "next": "reentry",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 121920.0
+      },
+      "config": "reentry"
     }
-  }
+  },
+  "retrofire_get_s": 350849.0,
+  "_retrofire_note": "Gemini IV retrofire GET 97:27:29 [described, press/mission summaries; locator TODO]. Used for automatic retrofire when RETRO ARM is set with the sequencer in AUTO."
 }

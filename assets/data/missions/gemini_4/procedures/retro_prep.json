@@ -1,0 +1,113 @@
+{
+ "id": "G4-RETRO-PREP-001",
+ "mission": "gemini_4",
+ "phase": "orbit_coast",
+ "fidelity": "functional",
+ "sources": [
+  {
+   "id": "CREW-MAN",
+   "locator": "TODO: Gemini IV retro preparation checklist"
+  },
+  {
+   "id": "FAM",
+   "locator": "TODO: SEDR 300 \u00a710 sequence system"
+  }
+ ],
+ "_note": "Scenario C of the ladder: power, RCS rings, PLATFORM hold aligned to the retro attitude, arm the retro rockets; verify RETRO ATT and the equipment-section jettison. Retro attitude and timings are estimated.",
+ "start": "orbit_coast",
+ "preconditions": [
+  {
+   "expect": "phase",
+   "equals": "orbit_coast"
+  }
+ ],
+ "steps": [
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AcePower",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "RcsRingA",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "RcsRingB",
+   "value": "ON"
+  },
+  {
+   "action": "set_channel",
+   "target": "ctl.ace.system",
+   "value": "RCS"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "PLATFORM"
+  },
+  {
+   "action": "set_control",
+   "target": "RetroAttAlign",
+   "value": "RETRO"
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.retro_att_ok",
+   "is_true": true,
+   "timeout_s": 150.0
+  },
+  {
+   "expect": "channel",
+   "target": "guid.att_error_deg",
+   "lt": 5.0
+  },
+  {
+   "action": "set_control",
+   "target": "RetroArm",
+   "value": "ARM"
+  },
+  {
+   "expect": "channel",
+   "target": "mission.phase",
+   "equals": "retro_prep",
+   "within_s": 0.1
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_equip",
+   "is_true": true
+  },
+  {
+   "expect": "channel",
+   "target": "seq.config",
+   "equals": "retro"
+  }
+ ]
+}

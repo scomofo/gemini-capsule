@@ -63,6 +63,9 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4C (retrofire and entry interface): code complete. Four-motor retro
+  sequence with delta-v, PLATFORM attitude hold with retro alignment,
+  section jettisons, entry-interface detection; row 3 software-validated.
 - M4B (mission sequencing and scripted launch): code complete. Phase
   state machine, scripted Titan II ascent with insertion handoff, event
   timer, JSON checkpoints with deterministic replay, data-driven

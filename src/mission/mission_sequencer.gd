@@ -41,7 +41,7 @@ func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
 	else:
 		mission.start_in_orbit(dynamics)
 		for e in ["liftoff", "beco", "seco", "sep_booster"]:
-			fired[e] = true
+			fired[e] = 0.0
 	_enter(start_phase)
 	_publish()
 
@@ -67,6 +67,9 @@ func _enter(p: String) -> void:
 			dynamics.set_configuration(spec["config"])
 	if p == "insertion" and dynamics:
 		dynamics.driven = false      # propagator takes over from the scripted state
+	# One-shot events are part of the transaction of entering the phase.
+	for id in spec.get("one_shot", []):
+		_fire(id)
 	phase_changed.emit(from, p)
 	_publish()
 
@@ -74,8 +77,9 @@ func _enter(p: String) -> void:
 func _fire(id: String) -> void:
 	if fired.has(id):
 		return
-	fired[id] = true
+	fired[id] = SimClock.get_seconds
 	Bus.set_value("mission.event.%s" % id, true)
+	Bus.set_value("mission.event_get.%s" % id, SimClock.get_seconds)
 	event_fired.emit(id)
 
 
@@ -100,14 +104,25 @@ func tick(_dt: float) -> void:
 	# Transition.
 	if spec.has("on") and spec.get("next", "") != "":
 		if _condition_met(spec["on"], t):
-			if spec.has("one_shot"):
-				for id in spec["one_shot"]:
-					_fire(id)
 			_enter(spec["next"])
 	_publish()
 
 
 func _condition_met(on: Dictionary, t: float) -> bool:
+	if on.has("any"):
+		for c in on["any"]:
+			if _condition_met(c, t):
+				return true
+		return false
+	if on.has("all"):
+		for c in on["all"]:
+			if not _condition_met(c, t):
+				return false
+		return true
+	if on.has("mission_get"):
+		# A GET stored in mission.json (e.g. retrofire_get_s); missing = never.
+		var key: String = on["mission_get"]
+		return mission.data.has(key) and t >= float(mission.data[key])
 	if on.has("event"):
 		return fired.has(on["event"])
 	if on.has("get_s"):
@@ -131,16 +146,23 @@ func _publish() -> void:
 
 
 func snapshot() -> Dictionary:
-	return {"phase": phase, "phase_entry_get": phase_entry_get, "fired": fired.keys()}
+	return {"phase": phase, "phase_entry_get": phase_entry_get, "fired": fired.duplicate()}
 
 
 func restore(d: Dictionary) -> void:
 	phase = d["phase"]
 	phase_entry_get = float(d["phase_entry_get"])
 	fired.clear()
-	for id in d["fired"]:
-		fired[id] = true
+	var f = d["fired"]
+	if f is Array:
+		for id in f:
+			fired[id] = phase_entry_get
+	else:
+		for id in f:
+			fired[id] = float(f[id])
+	for id in fired:
 		Bus.set_value("mission.event.%s" % id, true)
+		Bus.set_value("mission.event_get.%s" % id, fired[id])
 	var spec: Dictionary = mission.phases().get(phase, {})
 	if spec.has("config"):
 		Bus.set_value("seq.config", spec["config"])

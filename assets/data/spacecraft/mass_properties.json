@@ -16,7 +16,8 @@
       "systems": [
         "OAMS",
         "RCS_A",
-        "RCS_B"
+        "RCS_B",
+        "RETRO"
       ],
       "_note": "spacecraft only; the booster is not modelled as mass"
     },
@@ -35,7 +36,8 @@
       "systems": [
         "OAMS",
         "RCS_A",
-        "RCS_B"
+        "RCS_B",
+        "RETRO"
       ]
     },
     "retro": {
@@ -52,7 +54,8 @@
       ],
       "systems": [
         "RCS_A",
-        "RCS_B"
+        "RCS_B",
+        "RETRO"
       ]
     },
     "reentry": {

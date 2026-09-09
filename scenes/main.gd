@@ -47,7 +47,8 @@ func _ready() -> void:
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
 	_runtime = SimRuntime.from_nodes(mission, _dynamics, _sequencer,
-		{"electrical": $Systems/Electrical, "ace": $Systems/ACE, "event_timer": $Systems/EventTimer}, _controls)
+		{"electrical": $Systems/Electrical, "guidance": $Systems/Guidance, "ace": $Systems/ACE,
+		"retro": $Systems/Retro, "event_timer": $Systems/EventTimer}, _controls)
 	_sequencer.start(start_phase)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
 

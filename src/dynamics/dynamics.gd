@@ -186,6 +186,10 @@ func tick(dt: float) -> void:
 		Bus.set_value("prop.thruster.%s.level" % id, lv)
 	if burned:
 		update_mass()
+	# External body forces (retro rockets) published by other systems.
+	var ext = Bus.get_value("retro.force_body", null)
+	if ext is Vector3 and system_available("RETRO"):
+		f_body += ext
 	last_torque = t_body
 	last_force_body = f_body
 	if not driven:

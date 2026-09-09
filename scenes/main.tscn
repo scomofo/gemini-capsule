@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=14 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="6_world"]
 [ext_resource type="Script" path="res://src/mission/mission_sequencer.gd" id="7_seq"]
 [ext_resource type="Script" path="res://src/systems/event_timer.gd" id="8_timer"]
+[ext_resource type="Script" path="res://src/systems/retro.gd" id="9_retro"]
+[ext_resource type="Script" path="res://src/systems/guidance.gd" id="10_guid"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -58,6 +60,12 @@ script = ExtResource("4_ace")
 
 [node name="EventTimer" type="Node" parent="Systems"]
 script = ExtResource("8_timer")
+
+[node name="Guidance" type="Node" parent="Systems"]
+script = ExtResource("10_guid")
+
+[node name="Retro" type="Node" parent="Systems"]
+script = ExtResource("9_retro")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

@@ -23,7 +23,7 @@ ComputerOn,LeftSwitchPanel,toggle,COMPUTER,-40,-45,0,ctl.comp.on,labels=OFF|ON,C
 PlatformOn,LeftSwitchPanel,toggle,PLATFORM,40,-45,0,ctl.platform.on,labels=OFF|ON,-,FAM §6,D,all,placeholder
 RcsRingA,LeftSwitchPanel,toggle,RCS A,-70,-150,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM §7,D,all,placeholder
 RcsRingB,LeftSwitchPanel,toggle,RCS B,-35,-150,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM §7,D,all,placeholder
-AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=5;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT;detent_deg=25;start_angle_deg=-50,C_ATT_MODE,FAM §6,D,all,placeholder
+AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=6;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|PLATFORM;detent_deg=25;start_angle_deg=-62.5,C_ATT_MODE,FAM §6,D,all,placeholder
 LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,40,-105,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D,all,placeholder
 FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,50,0,guid.att.lvlh,,L_FDAI,FAM §5,D,all,placeholder
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM §5,D,all,placeholder
@@ -42,3 +42,9 @@ CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,0,100,0,ctl.elec.cb.platform
 CbUhf,LeftCircuitBreakerPanel,breaker,UHF,40,100,0,ctl.elec.cb.uhf,rated_amps=5,-,FAM §8,D,all,placeholder
 CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,80,100,0,ctl.elec.cb.suit_fan,rated_amps=5,-,FAM §8,D,all,placeholder
 CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,120,100,0,ctl.elec.cb.sequencer,rated_amps=2,-,FAM §10,D,all,placeholder
+RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-90,120,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,-,FAM §6,D,all,placeholder
+RetroAttLamp,Pedestal,lamp,RETRO ATT,-30,120,0,guid.retro_att_ok,,L_SEQ_LIGHTS,FAM §5,D,all,placeholder
+RetroAuto,Pedestal,toggle,RETRO SEQ,30,120,0,ctl.seq.retro_auto,labels=MANUAL|AUTO,L_RETRO_ARM,FAM §10,D,all,placeholder
+RetroArm,Pedestal,toggle,RETRO ROCKET ARM,-60,40,0,ctl.seq.retro_arm,labels=SAFE|ARM;guarded=true,L_RETRO_ARM,FAM §10,D,all,placeholder
+RetroFire,Pedestal,pushbutton,RETRO FIRE,30,40,0,ctl.seq.retro_fire,,L_RETRO_FIRE,FAM §10,D,all,placeholder
+RetroDeltaV,Pedestal,numeric,RETRO DV FT/S,0,-60,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,FAM §5,D,all,placeholder

@@ -15,7 +15,7 @@ ctl.comp.on,int,position,control,COMPUTER ON/OFF
 ctl.platform.on,int,position,control,PLATFORM power
 ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
-ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 PLATFORM
 ctl.ace.system,string,-,control,Thruster source for ACE: OAMS / RCS
 ctl.prop.rcs_a,int,position,control,RCS ring A enabled
 ctl.prop.rcs_b,int,position,control,RCS ring B enabled
@@ -71,3 +71,14 @@ ctl.timer.preset_s,float,s,control,EVENT TIMER preset
 time.event_timer_s,float,s,event_timer,EVENT TIMER value
 time.event_timer_running,bool,-,event_timer,EVENT TIMER running
 dyn.accel_g,float,g,dynamics,Sensed axial acceleration (scripted ascent)
+ctl.seq.retro_auto,int,position,control,RETRO SEQ 0 MANUAL / 1 AUTO (fire at retrofire_get_s when armed)
+ctl.guid.retro_align,int,position,control,Platform target 0 ORB RATE / 1 RETRO attitude
+guid.platform.target,quaternion,-,guidance,Platform target attitude relative to LVLH-aligned body
+guid.retro_att_ok,bool,-,guidance,Attitude within tolerance of the retro attitude
+guid.att_error_deg,float,deg,guidance,Angle to the retro attitude
+mission.event_get.*,float,s,sequencer,GET at which a one-shot event fired
+retro.motor.*.on,bool,-,retro,Retro motor burning
+retro.thrust_n,float,N,retro,Total retro thrust
+retro.force_body,vector3,N,retro,Retro force on the vehicle in body axes
+retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
+retro.complete,bool,-,retro,All four motors burned out
