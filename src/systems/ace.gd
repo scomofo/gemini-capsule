@@ -8,7 +8,8 @@
 ##         ctl.ace.source (0 OAMS / 1 RCS), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
 ##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
 ##         elec.load.ace.powered
-## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems,
+## Writes: prop.thruster.<id>.cmd (bool), prop.thruster.<id>.duty (valve-open
+##         fraction of the coming step, 0..1), ace.active (bool), ace.systems,
 ##         ace.mode_implemented, ace.autonomous (a mode that can fire without a
 ##         new crew input: PLATFORM or RE-ENT while powered; blocks coarse coasting)
 extends Node
@@ -41,7 +42,9 @@ enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, HORIZ_SCAN, PLAT
 var table: ThrusterTable
 var _pulse_armed := {"pitch": true, "yaw": true, "roll": true}
 var _firing := {"pitch": 0, "yaw": 0, "roll": 0}   # current sign, for hysteresis
-var _pulse_timer := {}   # id -> seconds remaining
+var _pulse_timer := {}   # id -> seconds of valve-open time remaining
+var _last_rate := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}   # for the sub-step switch-off
+var _axis_open := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}   # valve time this step per axis
 
 
 func _ready() -> void:
@@ -69,8 +72,12 @@ func active_systems(mode: int) -> Array:
 	return out
 
 
+var _last_err := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}
+
+
 func _rate_command(axis: String, cmd_rate: float, rate: float, deadband: float) -> int:
 	var err := cmd_rate - rate
+	_last_err[axis] = err
 	var was: int = _firing[axis]
 	var fire := 0
 	if absf(err) > deadband:
@@ -110,6 +117,7 @@ func tick(dt: float) -> void:
 			if ang > 1e-4:
 				platform_cmd = err.get_axis() * clampf(ang * platform_gain, 0.0, platform_rate_limit_deg_s)
 	if powered:
+		var was_firing := _firing.duplicate()
 		for axis in ["roll", "pitch", "yaw"]:
 			var stick := float(Bus.get_value("ctl.hand_controller." + axis, 0.0))
 			var rate := float(Bus.get_value("guid.rate." + axis, 0.0))
@@ -141,18 +149,40 @@ func tick(dt: float) -> void:
 						var sgn := float(Bus.get_value("guid.bank_roll_sign", bank_roll_sign))
 						cmd_rate = sgn * clampf(err * bank_gain, -bank_rate_limit_deg_s, bank_rate_limit_deg_s)
 					fire = _rate_command(axis, cmd_rate, rate, reentry_rate_deadband_deg_s)
+			var open := 0.0
 			if fire != 0:
 				cmds[axis + ("+" if fire > 0 else "-")] = true
+				# PULSE: exactly one minimum-impulse bit (per-thruster valve
+				# time, applied below); DIRECT: the whole step; rate loops:
+				# the whole step unless the switch-off estimate below is shorter.
+				open = 0.0 if mode == Mode.PULSE else dt
+				if mode != Mode.PULSE and mode != Mode.DIRECT:
+					# Analog switch-off inside the step: the rate loop opens the
+					# valves only for as long as it takes the error to reach the
+					# hysteresis threshold, using the rate change the previous
+					# firing step produced as the estimate of this step's change.
+					var db := rate_deadband_deg_s
+					if mode == Mode.REENTRY_RATE_CMD or mode == Mode.REENTRY:
+						db = reentry_rate_deadband_deg_s
+					var delta := absf(rate - _last_rate[axis])
+					var remaining := absf(_last_err[axis]) - db * hysteresis
+					if was_firing[axis] == fire and delta > 1e-6 and remaining < delta:
+						open = clampf(remaining / delta, 0.0, 1.0) * dt
+			_axis_open[axis] = open
+			_last_rate[axis] = rate
 	for group in cmds:
+		var axis: String = group.substr(0, group.length() - 1)
 		for sys in systems:
 			for id in table.group_in_system(group, sys):
-				_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), table.thrusters[id]["min_impulse"])
+				var t: Dictionary = table.thrusters[id]
+				var open: float = maxf(_axis_open[axis], float(t["min_impulse"]))
+				_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), open)
 	for id in table.thrusters:
-		var on := false
-		if _pulse_timer.get(id, 0.0) > 0.0:
-			on = true
-			_pulse_timer[id] -= dt
-		Bus.set_value("prop.thruster.%s.cmd" % id, on)
+		var remaining: float = _pulse_timer.get(id, 0.0)
+		var duty := clampf(remaining / dt, 0.0, 1.0) if dt > 0.0 else 0.0
+		_pulse_timer[id] = maxf(remaining - dt, 0.0)
+		Bus.set_value("prop.thruster.%s.cmd" % id, duty > 0.0)
+		Bus.set_value("prop.thruster.%s.duty" % id, duty)
 
 
 ## Restore phase 2: republish the ACE outputs from the restored state
@@ -171,6 +201,7 @@ func publish_state() -> void:
 	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
 	for id in table.thrusters:
 		Bus.set_value("prop.thruster.%s.cmd" % id, _pulse_timer.get(id, 0.0) > 0.0)
+		Bus.set_value("prop.thruster.%s.duty" % id, 1.0 if _pulse_timer.get(id, 0.0) > 0.0 else 0.0)
 
 
 func snapshot() -> Dictionary:

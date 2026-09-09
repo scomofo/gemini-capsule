@@ -11,8 +11,12 @@ class_name Dynamics
 extends Node
 
 ## Thrust ramp-up and tail-off time constants, seconds (PHYSICS.md §3.2).
+## Valve/chamber transients [estimated] ramp-up 12 ms; the tail-off is
+## [derived] so that a minimum-impulse command (10 ms valve time for the
+## sourced 0.25 lbf-s at 25 lbf, thrusters.csv) delivers that impulse
+## through this first-order model: 12 ms.
 const TAU_ON: float = 0.012
-const TAU_OFF: float = 0.020
+const TAU_OFF: float = 0.012
 
 var orbit: Orbit = Orbit.new()
 var attitude: Attitude = Attitude.new()
@@ -220,12 +224,15 @@ func tick(dt: float) -> void:
 		var sys: String = t["system"]
 		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
 			and system_available(sys) and propellant[sys] > 0.0 and not failed_thrusters.has(id)
+		# Valve-open fraction of this step (ACE sub-step timing); a bare cmd
+		# with no duty published (tests, direct bus writes) is a full step.
+		var duty: float = clampf(float(Bus.get_value("prop.thruster.%s.duty" % id, 1.0)), 0.0, 1.0) if cmd else 0.0
 		# First-order ramp toward the commanded level.
-		var target := 1.0 if cmd else 0.0
-		var tau := TAU_ON if cmd else TAU_OFF
+		var target := duty
+		var tau := TAU_ON if target > level[id] else TAU_OFF
 		var lv: float = level[id]
 		lv += (target - lv) * (1.0 - exp(-dt / tau))
-		if not cmd and lv < 0.005:
+		if target <= 0.0 and lv < 0.005:
 			lv = 0.0
 		level[id] = lv
 		if lv > 0.0:
@@ -234,7 +241,7 @@ func tick(dt: float) -> void:
 			var kg := Units.mass_flow(t["thrust"], t["isp"]) * lv * dt
 			propellant[sys] = maxf(propellant[sys] - kg, 0.0)
 			burned = true
-		Bus.set_value("prop.thruster.%s.on" % id, lv > 0.5)
+		Bus.set_value("prop.thruster.%s.on" % id, cmd or lv > 0.5)
 		Bus.set_value("prop.thruster.%s.level" % id, lv)
 	# External body forces (retro rockets) published by other systems.
 	var ext = Bus.get_value("retro.force_body", null)
