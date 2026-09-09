@@ -20,7 +20,7 @@ func before_each() -> void:
 	Bus.set_value("ctl.elec.main_batt_2", 1)
 	Bus.set_value("ctl.ace.power", 1)
 	Bus.set_value("ctl.ace.source", 1)
-	Bus.set_value("ctl.ace.mode", 5)   # PLATFORM
+	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
 
 
 func _align_retro(timeout_s: float = 150.0) -> float:

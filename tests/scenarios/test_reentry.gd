@@ -38,7 +38,7 @@ func _fly_to_entry(bank_mode: int, chute_auto: int = 1) -> void:
 	for c in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3", "ctl.elec.main_batt_4", "ctl.elec.squib_batt_1", "ctl.ace.power"]:
 		Bus.set_value(c, 1)
 	Bus.set_value("ctl.ace.source", 1)
-	Bus.set_value("ctl.ace.mode", 5)
+	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
 	Bus.set_value("ctl.guid.retro_align", 1)
 	var t0 := SimClock.get_seconds
 	while not Bus.get_value("guid.retro_att_ok", false) and SimClock.get_seconds - t0 < 150.0:

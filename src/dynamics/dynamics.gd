@@ -308,3 +308,4 @@ func _publish() -> void:
 	for sys in propellant:
 		Bus.set_value("prop.%s.qty_kg" % sys.to_lower(), propellant[sys])
 		Bus.set_value("prop.%s.press_pa" % sys.to_lower(), mass_props.tank_pressure(sys, propellant[sys]))
+		Bus.set_value("prop.%s.qty_pct" % sys.to_lower(), 100.0 * propellant[sys] / mass_props.tank_capacity(sys))

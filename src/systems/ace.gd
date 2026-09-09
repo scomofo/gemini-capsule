@@ -11,7 +11,10 @@
 ## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems
 extends Node
 
-enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, PLATFORM }
+## Physical ATT CONTROL detents in spec order (C_ATT_MODE). HORIZ SCAN is a
+## flown detent with no control law here: the ACE publishes
+## ace.mode_implemented = false and fires nothing.
+enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, HORIZ_SCAN, PLATFORM }
 
 @export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
 @export var rate_deadband_deg_s: float = 0.2
@@ -82,6 +85,10 @@ func tick(dt: float) -> void:
 	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
 	var systems := active_systems(mode)
 	Bus.set_value("ace.systems", ",".join(systems))
+	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
+	if mode == Mode.HORIZ_SCAN:
+		powered = false
+		Bus.set_value("ace.active", false)
 	var cmds := {}  # group -> bool
 	# PLATFORM: attitude error to the platform target, as a body-axis rotation.
 	var platform_cmd := Vector3.ZERO

@@ -117,3 +117,26 @@ M3C should not be framed as merely "replace x/y coordinates." Before overlay QA 
 - breaker rows are tied to an SC-4 breaker schedule or explicit photo/manual locator.
 
 Only after those inventory corrections should the project promote placements from confidence D using drawing overlays.
+## Reconciliation applied (calibration pass)
+
+`controls.csv` now carries a `role` column validated by `CockpitLayout` and
+reported by `CockpitLayout.coverage()` (`tests/unit/test_cockpit_layout.gd`
+prints the inventory completeness). Decisions taken from the audit above:
+
+| Audit decision | Applied as |
+|---|---|
+| Electrical inventory-blocked | SC-4 source inventory corrected (4 main, 3 squib, 6 adapter, `SC4_ELECTRICAL_EVIDENCE.md`); every battery switch, the bus tie, both bus lamps and the whole breaker bank are `untraced` until the SC-3/4 control figures and breaker schedule are indexed. |
+| `AltitudeNmi` proxy-mismatch | Replaced by `AltitudeFt`, a round gauge in feet (0–100,000, L_ALT type), `historical`; dial markings still confidence D. |
+| `OamsQty` proxy-mismatch (units) | Reads the new `prop.oams.qty_pct` channel on a 0–100 % scale (C_OAMS_QTY), `historical`. |
+| `PitchRate` proxy-mismatch | Kept as a development gauge, marked `proxy` for L_ARI; the cross-pointer prefab is still to build. |
+| `CabinLights` proxy-mismatch | Kept as a toggle, marked `proxy` for L_CABIN_LIGHTS pending the 0–100 lighting control. |
+| `RetroDeltaV` | Marked `proxy` for L_IVI (single numeric, not the three-axis IVI). |
+| `MeterSel` detents inventory-blocked | Marked `proxy` for C_METER_SEL: the 15 positions mirror the source inventory, not the SC-4 monitor switch. |
+| ATT CONTROL selector | Now the seven flown detents in spec order (DIRECT, PULSE, RATE CMD, RE-ENT RATE CMD, RE-ENT, HORIZ SCAN, PLATFORM); HORIZ SCAN publishes `ace.mode_implemented = false` and drives nothing. |
+| `CabinLightsLamp`, `AcePowerLamp`, `LampTest`, `BankMode`, `BlackoutLamp` | `dev`: development-only helpers, excluded from completeness. |
+| `PlatformOn`, `AceSource`, `RetroAttAlign`, `RetroAuto`, `ChuteAuto` | `untraced`: functional stand-ins without a spec row (`RetroAuto` no longer claims L_RETRO_ARM). |
+| Everything with a source-supported function and a matching prefab type | `historical`, still `placeholder` / confidence D until M3C geometry QA. |
+
+M3C can now start from a reconciled inventory: the completeness report
+separates realised, proxied and missing spec rows, and no proxy or helper
+impersonates a historical control.
