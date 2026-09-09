@@ -108,7 +108,7 @@ func test_thr_sc4_02_table_5_1_viii_all_three_axes() -> void:
 	# inertia_provenance). Fit rows are calibration regressions; the A+B row
 	# is the independent check. Every axis is compared, none hidden.
 	var c := _case("THR-SC4-02")
-	assert_eq(c["model_status"], "inertia_fitted_geometry_estimated")
+	assert_eq(c["model_status"], "inertia_fitted_rcs_geometry_sourced")
 	assert_eq(c["condition"], "orbit")
 	var st := _state(c)
 	var tol := float(c["expect"]["report_tolerance_deg_s2"])

@@ -161,7 +161,7 @@ func test_reentry_rate_command_uses_rcs_with_wider_deadband() -> void:
 	Bus.set_value("ctl.hand_controller.yaw", 0.5)
 	SimClock.advance(3.0)
 	assert_eq(Bus.get_value("ace.systems"), "RCS_A,RCS_B")
-	assert_true(Bus.get_value("prop.thruster.rcsa_7.on") or Bus.get_value("guid.rate.yaw") > 1.0)
+	assert_true(Bus.get_value("prop.thruster.rcsa_3.on") or Bus.get_value("guid.rate.yaw") > 1.0)
 	assert_almost_eq(dyn.propellant["OAMS"], 190.0, 1e-9, "OAMS untouched")
 	SimClock.advance(20.0)
 	assert_almost_eq(Bus.get_value("guid.rate.yaw"), 5.0, ace.reentry_rate_deadband_deg_s + 0.05)
