@@ -1,39 +1,27 @@
 {
-  "_note": "Retrograde section: four solid retro rockets fired in sequence (FAM \u00a710). Gemini IV ignition order/timing is mission-specific data in mission.json and is sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). The motor thrust and 5.5 s burn duration here remain [estimated] at ~2,500 lbf / ~5.5 s pending a motor-performance source, as does the Isp below. Force acts on the vehicle along body +X (toward the nose) because the spacecraft flies blunt-end-forward for retrofire.",
+  "_note": "Retrograde section: four Thiokol TE-385 / TE-M-385 solid retro motors fired in sequence. Gemini IV ignition order/timing is mission-specific data in mission.json and is sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). Smithsonian/NASM artifact records for Gemini TE-385 motors give 2,580 lbf thrust for 5.4-5.7 s. Runtime uses the sourced nominal thrust and the 5.55 s midpoint of that published burn-duration range; the midpoint is [derived], not a claim that every flown motor burned exactly 5.55 s. Isp remains [estimated]. Force acts on the vehicle along body +X (toward the nose) because the spacecraft flies blunt-end-forward for retrofire.",
+  "provenance": {
+    "motor": "TE-385 / TE-M-385 / 5.4-KS-2580",
+    "source": "NASM-TE385",
+    "locator": "Smithsonian/NASM A19720503000 and A19731447000: 2,580 lbf, 5.4-5.7 s; NASA NTRS 19650003030 p.18 independently describes approximately 2,500 lbf for about 5.5 s",
+    "reference_fixture": "res://reference/gemini_te385_retro_motor.json"
+  },
   "motors": [
-    {
-      "id": "retro_1",
-      "thrust_n": 11120.0,
-      "burn_s": 5.5
-    },
-    {
-      "id": "retro_2",
-      "thrust_n": 11120.0,
-      "burn_s": 5.5
-    },
-    {
-      "id": "retro_3",
-      "thrust_n": 11120.0,
-      "burn_s": 5.5
-    },
-    {
-      "id": "retro_4",
-      "thrust_n": 11120.0,
-      "burn_s": 5.5
-    }
+    {"id": "retro_1", "thrust_n": 11476.411767372088, "burn_s": 5.55},
+    {"id": "retro_2", "thrust_n": 11476.411767372088, "burn_s": 5.55},
+    {"id": "retro_3", "thrust_n": 11476.411767372088, "burn_s": 5.55},
+    {"id": "retro_4", "thrust_n": 11476.411767372088, "burn_s": 5.55}
   ],
-  "direction_body": [
-    1.0,
-    0.0,
-    0.0
-  ],
+  "burn_duration_s_range": [5.4, 5.7],
+  "burn_duration_runtime_status": "derived_midpoint",
+  "direction_body": [1.0, 0.0, 0.0],
   "retro_attitude": {
     "yaw_deg": 180.0,
     "pitch_deg": -16.0,
-    "_note": "[estimated] blunt end forward, pitched so the heat shield leads slightly nose-high; confirm sign against FAM \u00a710"
+    "_note": "[estimated] blunt end forward, pitched so the heat shield leads slightly nose-high; confirm sign/value against the applicable retrofire attitude source"
   },
   "retro_att_tolerance_deg": 5.0,
   "entry_interface_alt_m": 121920.0,
   "isp_s": 230.0,
-  "_isp_note": "[estimated] solid-motor specific impulse; with 4 x 11,120 N x 5.5 s this is ~108 kg of propellant (mass_properties.json tank RETRO), consumed by Dynamics through retro.mass_flow_kg_s"
+  "_isp_note": "[estimated] solid-motor specific impulse and associated runtime propellant mass remain calibration debt; do not infer them from the museum thrust/burn record alone"
 }
