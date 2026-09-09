@@ -20,7 +20,9 @@ AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,0,0,ctl.ace.power,labels=OFF|ON,L_
 AcePowerLamp,LeftSwitchPanel,lamp,ACE,40,0,0,ace.active,,-,FAM §6,D
 ComputerOn,LeftSwitchPanel,toggle,COMPUTER,-40,-45,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM §6,D
 PlatformOn,LeftSwitchPanel,toggle,PLATFORM,40,-45,0,ctl.platform.on,labels=OFF|ON,-,FAM §6,D
-AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=3;labels=DIRECT|PULSE|RATE CMD,C_ATT_MODE,FAM §6,D
+RcsRingA,LeftSwitchPanel,toggle,RCS A,-70,-150,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM §7,D
+RcsRingB,LeftSwitchPanel,toggle,RCS B,-35,-150,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM §7,D
+AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=5;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT;detent_deg=25;start_angle_deg=-50,C_ATT_MODE,FAM §6,D
 LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,40,-105,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D
 FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,50,0,guid.att.lvlh,,L_FDAI,FAM §5,D
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM §5,D

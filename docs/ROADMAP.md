@@ -182,7 +182,7 @@ Implement and test the reusable families before populating panels:
 
 ### M4A — OAMS/RCS propulsion and ACE modes
 
-**Status**: propellant bookkeeping and minimum impulse exist in `Dynamics`/`ace.gd`; ramp/tail-off, re-entry modes, CG updates not started.
+**Status**: done in code, geometry still `[estimated]`. Thruster table complete for OAMS (8 attitude + 8 manoeuvre) and RCS rings A/B (8 each); first-order ramp-up (12 ms) and tail-off (20 ms) with minimum impulse bits; propellant bookkeeping per tank with regulated pressure; `MassProperties` from `assets/data/spacecraft/mass_properties.json` gives mass, CG and inertia per configuration (orbit / retro / reentry, selected by `seq.config`) plus propellant point masses, and configuration removes the OAMS. ACE modes DIRECT, PULSE, RATE CMD (now with hysteresis: 0.98°/s for 1°/s), RE-ENT RATE CMD (RCS only, wider deadband) and RE-ENT (automatic bank to `guid.bank_cmd_deg`, pitch/yaw damped); RCS ring A/B selection. Regression per mode in `tests/unit/test_propulsion.gd`, including propellant use within 1% of ṁ·t and direct-mode acceleration within 2% of τ/I.
 
 - Complete sourced thruster table.
 - Propellant bookkeeping, minimum impulse behaviour, ramp/tail-off.

@@ -127,11 +127,13 @@ func test_ace_needs_power() -> void:
 
 func test_rcs_select_uses_rcs_thrusters() -> void:
 	_make_vehicle()
-	Bus.set_value("ctl.ace.system", "RCS_A")
+	Bus.set_value("ctl.ace.system", "RCS")
+	Bus.set_value("ctl.prop.rcs_b", 0)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
 	SimClock.advance(1.0)
 	assert_true(Bus.get_value("prop.thruster.rcsa_pitch_up.on"))
+	assert_false(Bus.get_value("prop.thruster.rcsb_pitch_up.on"))
 	assert_false(Bus.get_value("prop.thruster.oams_pitch_up.on"))
 
 

@@ -61,6 +61,9 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off,
+  propellant and tank pressure, mass/CG/inertia by configuration, five ACE
+  modes including RE-ENT bank hold, RCS ring selection.
 - M3D (electrical network): code complete. Data-driven Gemini bus
   topology with batteries, bus tie, breakers, loads, voltage sag, meter
   selector, and checklist procedure tests.

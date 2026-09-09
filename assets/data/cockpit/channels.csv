@@ -15,8 +15,17 @@ ctl.comp.on,int,position,control,COMPUTER ON/OFF
 ctl.platform.on,int,position,control,PLATFORM power
 ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
-ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD
-ctl.ace.system,string,-,control,Thruster system for ACE: OAMS / RCS_A / RCS_B
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT
+ctl.ace.system,string,-,control,Thruster source for ACE: OAMS / RCS
+ctl.prop.rcs_a,int,position,control,RCS ring A enabled
+ctl.prop.rcs_b,int,position,control,RCS ring B enabled
+seq.config,string,-,sequencer,Vehicle configuration: orbit / retro / reentry
+guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for RE-ENT mode
+guid.roll_deg,float,deg,dynamics,Roll (bank) angle relative to LVLH
+ace.systems,string,-,ace,Thruster systems the ACE is using
+prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off
+prop.*.press_pa,float,Pa,dynamics,Tank regulated pressure
+dyn.cg_x_m,float,m,dynamics,CG station
 ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection
 ctl.hand_controller.yaw,float,-1..1,input,Attitude hand controller yaw deflection
 ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflection

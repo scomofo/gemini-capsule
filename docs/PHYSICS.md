@@ -150,7 +150,7 @@ and `guid.horizon.*` channels, and writes `prop.thruster.<id>.cmd`.
 | 4 | Re-entry footprint | Full-lift-up vs full-lift-down landing points differ by an amount consistent with Gemini's ~500 nmi downrange control capability | M4 |
 | 5 | Rate command | Commanded 1°/s pitch reached and held within deadband using documented thruster count | passes (`tests/unit/test_attitude_control.gd`) |
 
-Note on the deadband: the current rate-command loop stops firing once the
-error is inside the deadband, so a 1°/s command settles at ~0.8°/s. The
-real ACE used a proportional-plus-deadband scheme; refine once the FAM
-§6 description of the rate gyro loop is in the reference library.
+Note on the deadband: the rate-command loop fires when the error exceeds
+the deadband and keeps firing until it is inside a quarter of it, so a
+1°/s command settles at ~0.98°/s. Refine against the FAM §6 description
+of the rate gyro loop once it is in the reference library.
