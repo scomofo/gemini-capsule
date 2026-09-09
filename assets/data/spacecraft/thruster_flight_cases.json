@@ -43,7 +43,7 @@
    "id": "THR-SC4-02",
    "title": "RCS operational check: angular accelerations (Mission Report Table 5.1-VIII)",
    "status": "sourced",
-   "_status_note": "Table 5.1-VIII is fully transcribed in report_table_rows (condition: adapter-attached orbit configuration at GET 96:35:40). The orbit inertias in mass_properties.json are FITTED to these rows with the estimated RCS geometry (inertia_provenance), so the fit rows are calibration regressions and the A+B row is the independent check. rows[] are structural command diagnostics.",
+   "_status_note": "Table 5.1-VIII is fully transcribed in report_table_rows (condition: adapter-attached orbit configuration at GET 96:35:40). The RCS geometry is now the sourced NESC-IB-22-05 App. B Tables B.1-B.3 (reference/nesc_gemini_thruster_geometry.json); the orbit inertias in mass_properties.json are FITTED to the rows marked fit_* with that geometry (inertia_provenance), so those rows are calibration regressions and the A+B row is the independent check. rows[] are structural command diagnostics.",
    "condition": "orbit",
    "condition_get_s": 347740.0,
    "_condition_note": "RCS checkout actual GET 96:35:40 (Table 5.1-IV), before adapter separation at GET 97:39:14.2 (Table 5.1-X). The equipment adapter was still attached.",
@@ -207,17 +207,15 @@
     "report_tolerance_deg_s2": 0.5,
     "_note": "expected_deg_s2 array order is [pitch, roll, yaw]. report_table_rows are direct MR p. 5-59 observations; rows[] also carries structural command diagnostics."
    },
-   "model_status": "inertia_fitted_geometry_estimated",
+   "model_status": "inertia_fitted_rcs_geometry_sourced",
    "fit": {
     "fitted": [
-     "orbit/launch I_yy = I_zz = 6860 kg m^2: least squares over the full-pair rows A 5,6 / A 1,2 / B 1,2",
-     "orbit/launch I_xx = 3050 kg m^2: roll of the single-jet row B 5,6 (TCA 5B failed), TCA 6 on the +Y side"
+     "orbit/launch I_yy = I_zz = 6560 kg m^2: least squares over the full-pair rows A 5,6 / A 1,2 / B 1,2 with the NESC RCS geometry",
+     "orbit/launch I_xx = 3000 kg m^2: roll of the single-jet row B 5,6 (TCA 5B failed) with the NESC lateral offsets and cant"
     ],
     "estimated_inputs": [
-     "RCS station 4.65 / 4.75 m",
-     "lateral pitch-jet offsets 0.35 m",
-     "25 lbf thrust",
-     "launch-gross CG as the checkout CG (OAMS partly used by GET 96:35 is neglected)"
+     "launch-gross CG as the checkout CG (OAMS partly used by GET 96:35 is neglected)",
+     "25 lbf nominal thrust (no chamber-pressure or plume correction)"
     ],
     "roles": {
      "0": "fit_roll",
@@ -225,7 +223,12 @@
      "2": "fit_pitch",
      "3": "fit_pitch",
      "4": "check"
-    }
+    },
+    "sourced_inputs": [
+     "RCS ring A/B stations 188.77 / 183.17 in and jet positions (+-14.9, +-12.31) in, NESC App. B Tables B.1-B.2",
+     "jet force vectors 24.835 / 2.865 lbf components, Table B.3"
+    ],
+    "_findings": "With the sourced geometry the report's B ring shows slightly MORE pitch authority than A (B 1,2 -3.7 vs A 1,2 -3.6; B 5,6 single jet 2.1 vs A pair 3.9) while NESC places ring A 5.6 in further from the CG (about 7 % more arm). The geometry is not tuned to close that gap (REFERENCE_POLICY); it stays a finding. The full-pair roll residuals (model -0.14 / +0.14 from the launch-CG lateral offset, report +0.13 / -0.16 / -0.18) have the opposite sign on every row, so either the report's roll sign convention or the sign of the lateral CG offset in GeminiFrame needs a source check."
    }
   },
   {
@@ -265,8 +268,8 @@
    "status": "structural",
    "condition": "reentry",
    "fire": {
-    "yaw_right": "yaw-@RCS_A",
-    "yaw_left": "yaw+@RCS_A"
+    "yaw_right": "yaw+@RCS_A",
+    "yaw_left": "yaw-@RCS_A"
    },
    "expect": {
     "coupled_axis": "roll",

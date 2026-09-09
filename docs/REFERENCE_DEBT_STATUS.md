@@ -49,7 +49,7 @@ Battery **physical source count** is known; cockpit switch/contact grouping is a
 
 ### Thruster coordinates
 
-Thrust families, TCA identities and several force vectors are known. Exact SC-4 structural installation positions still need source-backed geometry. A thruster's structural location is fixed; torque must use current CG separately.
+Thrust families, TCA identities and several force vectors are known; the RCS ring A/B positions and force vectors are sourced from NESC-IB-22-05 App. B Tables B.1–B.3. Exact SC-4 OAMS installation positions still need source-backed geometry (the NESC OAMS tables are estimates and disagree with the THR-SC4-01 derived arms). A thruster's structural location is fixed; torque must use current CG separately.
 
 ### Audio cue boundaries
 

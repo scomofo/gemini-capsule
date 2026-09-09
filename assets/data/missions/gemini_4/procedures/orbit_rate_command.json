@@ -59,8 +59,9 @@
    "target": "guid.rate.pitch",
    "between": [
     0.7,
-    1.05
-   ]
+    1.1
+   ],
+   "_note": "RATE CMD settles at cmd +- (deadband x hysteresis + one 20 ms pulse quantum): 1 +- (0.05 + ~0.08 deg/s) with the OAMS pitch pair and the Table 5.1-VIII fitted I_yy (PHYSICS.md 3.2/3.3), so the upper bound carries that quantum."
   },
   {
    "action": "advance_time",
