@@ -2,16 +2,17 @@
 
 This manifest identifies the drawing/manual/photo sources needed to retire M1C/M3C geometry placeholders. It distinguishes **datum authority** from **configuration authority**: an early dimensioned McDonnell drawing can establish station geometry, while SC-4 field changes and flight-hardware photos decide what Gemini IV actually flew.
 
-## 1. Primary drawing target: 52-00005
+Machine-readable research status: `reference/gemini_cabin_geometry_sources.json`.
+
+## 1. Drawing 52-00005 — located, extraction still pending
 
 **McDonnell drawing 52-00005 — `Interior Arrangement “Gemini” Spacecraft (Inboard Profile)`**
 
 Public archival index lead:
 
-- Space in Miniature, Gemini drawings from the National Archives:
-  https://www.spaceinminiature.com/ref/gem/nara_files25.html
+- Space in Miniature, Gemini drawings from the National Archives: `https://www.spaceinminiature.com/ref/gem/nara_files25.html`
 
-The index identifies an early version dated **1962-01-29** and the following captured zones/views:
+The December 2025 NARA Fort Worth research index confirms an early version dated **1962-01-29** and identifies six photographed zones/views:
 
 | Archive image tag | Content described by index | Use in project |
 |---|---|---|
@@ -22,32 +23,55 @@ The index identifies an early version dated **1962-01-29** and the following cap
 | `IMG_4788` | side view with abort/retrograde separation joint shaped charge | module boundary / longitudinal datum |
 | `IMG_4791` | side view with nose gear and docking latches (never used) | early-design context only |
 
+The blocker is therefore no longer **locating** 52-00005. It is acquiring/inspecting these photographs at readable resolution, extracting their dimensions/datum, and proving which structural relationships survived into SC-4.
+
 ### Configuration warning
 
-The indexed 52-00005 sheet is an **early 1962 design**, so it must not be treated as a complete Gemini IV as-flown drawing. Features such as paraglider/landing-gear provisions and early docking hardware are evidence of configuration drift.
+The indexed 52-00005 sheet is an **early 1962 design**, so it must not be treated as a complete Gemini IV as-flown drawing. Paraglider/landing-gear provisions and early docking hardware demonstrate configuration drift.
 
 Use it to establish source-backed structural relationships only when the dimension is not superseded by later drawings/field-change notices.
 
-## 2. SC-4-specific field-change evidence
+## 2. Later dimensioned general-arrangement cross-check: 52-00103 Rev B
 
-The same NARA index includes SC-4 effectivity changes close to flight. These are higher configuration authority than an unchanged 1962 baseline for the specific feature they modify.
+The same NARA index identifies **52-00103, General Arrangement, Rev B, dated 1964-04-01** as a scanned single-sheet side view with basic dimensions. The index specifically records that the heatshield base is dimensioned **1.7 in wider** than the adjoining adapter section.
+
+This source is closer to the Gemini IV build era and is useful for external-envelope, module-boundary and station/datum reconciliation. It does **not** by itself supply panel planes, seat reference points or the command-pilot design eye point.
+
+## 3. Crew-station specification acquisition target: McDonnell Report 8635
+
+**McDonnell Report 8635 — `Gemini Spacecraft-Crew Station System Specification`** defines displays, controls, crew integration and crew responsibility.
+
+Known source history:
+
+- original issue: 1962-02-20;
+- early documented revision: 1962-07-13 (NASA Gemini chronology);
+- a NASA Contractor Report bibliography independently cites **F. E. Jones, Report No. 8635, Revised April 1964**, prepared by McDonnell under NAS 9-170.
+
+The April 1964 revision is now a high-priority acquisition target because it is temporally much closer to SC-4 than the early 52-00005 baseline and is specifically a crew-station specification. Do not assume it contains dimensioned geometry until a readable copy is obtained; use it as specification/ergonomic authority first and dimensional authority only where the document actually supplies dimensions.
+
+## 4. Seat orientation — source-backed independently of seat position
+
+SEDR 300 Volume I, Section III `Cabin Interior Arrangement`, Crew Seating, p. 3-3 states that the two crew seats are canted:
+
+- **12° outboard**;
+- **8° forward**.
+
+These installation angles may graduate from `[estimated]` status now. They do **not** establish the seat rail/reference-point coordinates, seat spacing, eye point, or the plane/position of any instrument panel.
+
+## 5. SC-4-specific field-change evidence
+
+The NARA index includes SC-4 effectivity changes close to flight. These are higher configuration authority than an unchanged 1962 baseline for the specific feature they modify.
 
 Notable examples:
 
 - `52-00001 4M5`, General Assembly field change notice, effectivity **SC 4**, dated **1965-05-19**; tape width changed to 0.44 in from 0.66 in.
-- window silk-screen marking change (`IMG_4775` in the index), effectivity **SC 4**, dated **1965-05-21**. The index author notes that the markings are not evident in available flight-hardware photography; this is a good example of a source conflict that should remain explicitly unresolved until checked against the drawing itself and flight photos.
+- `52-00001 4M7`, window silk-screen marking change, effectivity **SC 4**, dated **1965-05-21**. The archive researcher notes the markings are not evident in available flight-hardware photography; preserve this as a source conflict until the drawing and flight photos are reconciled.
 
 These FCNs should be ingested as configuration overlays rather than merged invisibly into a generic Gemini model.
 
-## 3. Primary manual: SEDR 300 Volume I
+## 6. Primary manual: SEDR 300 Volume I
 
-**Project Gemini Familiarization Manual, SEDR 300, Volume I — Long Range and Modified Configurations**
-
-Public scan:
-
-- https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
-
-This is the correct starting manual for the GT-3 / GT-4 / GT-7 family and is preferable to later rendezvous-configuration material when layouts differ.
+**Project Gemini Familiarization Manual, SEDR 300, Volume I — Long Range and Modified Configurations** is the correct starting manual for the GT-3 / GT-4 / GT-7 family and is preferable to later rendezvous-configuration material when layouts differ.
 
 High-value extraction targets:
 
@@ -60,13 +84,11 @@ High-value extraction targets:
 
 For geometry, manual illustrations are usually **configuration evidence**, not automatically dimensional authority. A figure without dimensions cannot graduate a placement to confidence A.
 
-## 4. Gemini IV mission-report configuration evidence
+## 7. Gemini IV mission-report configuration evidence
 
-**Gemini Program Mission Report: Gemini IV**, MSC-G-R-65-3.
+**Gemini Program Mission Report: Gemini IV**, MSC-G-R-65-3, remains the principal as-flown configuration cross-check.
 
-- NASA NTRS: https://ntrs.nasa.gov/citations/19670095754
-
-Useful configuration observations include:
+Useful observations include:
 
 - spacecraft 4 instrument panels were modified relative to spacecraft 3;
 - electrical power used the SC-4 six-battery adapter module;
@@ -74,9 +96,9 @@ Useful configuration observations include:
 - figure 3-12 shows the RCS arrangement;
 - figure 3-13 shows the OAMS arrangement.
 
-The mission report is especially valuable for confirming what **SC-4 actually contained**, but its small system illustrations should not replace dimensioned installation drawings when those exist.
+The mission report confirms what **SC-4 actually contained**, but its small system illustrations should not replace dimensioned installation drawings when those exist.
 
-## 5. Geometry extraction package to create when 52-00005 imagery is acquired
+## 8. Geometry extraction package
 
 For every relevant drawing view, record:
 
@@ -91,16 +113,16 @@ For every relevant drawing view, record:
 - primary panel-plane anchors/angles;
 - any feature marked deleted/superseded by later FCNs.
 
-Do not reduce the drawing to a screenshot-only reference. Extract the dimensions into `reference/datum_sheet.md` while preserving the original units and locator.
+Do not reduce a drawing to a screenshot-only reference. Extract dimensions into `reference/datum_sheet.md` while preserving original units and exact locator.
 
-## 6. Source priority for a geometry conflict
+## 9. Source priority for a geometry conflict
 
 For a Gemini IV as-flown feature, use this order:
 
 1. SC-4-effective dimensioned drawing / field-change notice;
 2. later dimensioned drawing proven unchanged for SC-4;
 3. early dimensioned baseline drawing, with configuration warning;
-4. SEDR 300 SC-4/GT-4 configuration figure;
+4. SEDR 300 SC-4/GT-4 configuration figure or source-backed explicit installation value (such as seat cant);
 5. actual Gemini IV prelaunch/in-flight photo from a useful camera position;
 6. Gemini simulator photo, only after hardware-vs-simulator differences are considered;
 7. museum object / restoration photo;
@@ -108,7 +130,7 @@ For a Gemini IV as-flown feature, use this order:
 
 A lower-ranked source may expose a contradiction, but it does not silently override a higher-ranked source.
 
-## 7. M1C/M3C graduation checklist
+## 10. M1C/M3C graduation checklist
 
 A geometry row may graduate from placeholder only when:
 
@@ -120,4 +142,6 @@ A geometry row may graduate from placeholder only when:
 - the corresponding model datum can be measured automatically;
 - seat-view/photo QA does not reveal an unresolved contradiction.
 
-M3C as a whole remains blocked until the **design eye point, primary panel planes, seat relationship, hatch/window envelope and pressure-vessel envelope** are source-backed enough to make the project's <1 cm overlay claim meaningful.
+**Current partial graduation:** the 12° outboard / 8° forward seat installation orientation is source-backed and may be promoted independently.
+
+M3C as a whole remains blocked until the **design eye point, primary panel planes, seat structural relationship, hatch/window envelope and pressure-vessel envelope** are source-backed enough to make the project's <1 cm overlay claim meaningful.
