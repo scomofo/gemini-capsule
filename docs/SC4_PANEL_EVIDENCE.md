@@ -1,0 +1,119 @@
+# Spacecraft 4 Panel Evidence Matrix
+
+This audit compares the generated cockpit inventory introduced by M3B with `docs/COCKPIT_SPEC.md` and currently available Gemini IV / SEDR 300 evidence.
+
+It does **not** validate placement. Every generated row is currently confidence D, so the main purpose is to distinguish:
+
+- functionally plausible SC-4 items;
+- generated proxies that do not match the historical instrument/control type;
+- rows with no spec trace;
+- source/configuration mismatches that should be fixed before M3C geometry QA.
+
+## Evidence sources used
+
+- `docs/COCKPIT_SPEC.md` — project master inventory.
+- SEDR 300 Volume I — GT-3 / GT-4 / GT-7 configuration family:
+  https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
+- Gemini IV Mission Report, MSC-G-R-65-3:
+  https://ntrs.nasa.gov/citations/19670095754
+- M3B generated inventory: `assets/data/cockpit/controls.csv`.
+
+## Status vocabulary
+
+- **functional-only** — source supports the control/display family or function, but exact SC-4 label/placement/dimensions are not yet sourced.
+- **proxy-mismatch** — current generated object is a development proxy for a different historical instrument/control type.
+- **inventory-blocked** — source evidence shows the present inventory/topology needs correction or more specific tracing before it should be treated as SC-4.
+- **untraced** — no `COCKPIT_SPEC.md` row currently owns the generated object.
+- **geometry-blocked** — function may be valid, but M3C placement remains confidence D.
+
+## Generated inventory audit
+
+| Generated ID | Spec ID | Evidence assessment | Current decision |
+|---|---|---|---|
+| `MainBatt1` | — | SEDR Vol I explicitly says SC-4 has four 45-Ah re-entry main batteries plus six 400-Ah adapter batteries. Current 3-switch model does not establish correct grouping/labels. | **inventory-blocked**; derive crew switch topology from SC-3/4 electrical figures before naming switches individually. |
+| `MainBatt2` | — | Same as above. | **inventory-blocked**. |
+| `MainBatt3` | — | Same as above; only three generated main-battery controls cannot be assumed historical. | **inventory-blocked**. |
+| `MainBusLamp` | — | Main-bus monitoring/telelights exist in SEDR; exact SC-4 label and location not traced. | **untraced / geometry-blocked**. |
+| `SquibBatt1` | — | SEDR Vol I specifies three 15-Ah squib batteries; exact crew switch grouping requires SC-3/4 figure evidence. | **inventory-blocked**. |
+| `SquibBatt2` | — | Same; two generated controls must not be equated automatically with three batteries. | **inventory-blocked**. |
+| `BusTie` | — | Bus-tie function is supported by Gemini electrical architecture; exact SC-4 switch label/location still needs figure locator. | **functional-only / untraced**. |
+| `CcbLamp` | — | Common-control-bus monitoring is source-supported; exact telelight presentation untraced. | **functional-only / untraced**. |
+| `CabinLights` | `L_CABIN_LIGHTS` | Spec describes cabin/panel lighting as rotary/thumbwheel 0–100; generated object is a 2-position toggle. | **proxy-mismatch**. |
+| `CabinLightsLamp` | — | No owning spec row. | **untraced**; likely development feedback, not historical panel content. |
+| `AcePower` | `L_ACE_PWR` | ACE power control is functionally supported by guidance/control documentation. | **functional-only / geometry-blocked**. |
+| `AcePowerLamp` | — | No owning spec row. | **untraced**; verify whether SC-4 had a dedicated ACE indication or remove as a development-only aid. |
+| `ComputerOn` | `C_COMP_ON` | Computer on/off control is present in the cockpit spec / guidance system. | **functional-only / geometry-blocked**. |
+| `PlatformOn` | — | Platform controls belong to the pedestal/guidance system, but this exact generic `PLATFORM ON` row is not traced. | **untraced**; replace with source-correct platform control semantics. |
+| `RcsRingA` | `L_RCS_A` | Independent RCS A/B ring operation is source-supported. | **functional-only / geometry-blocked**. |
+| `RcsRingB` | `L_RCS_B` | Independent RCS A/B ring operation is source-supported. | **functional-only / geometry-blocked**. |
+| `AttControl` | `C_ATT_MODE` | Historical spec lists DIRECT, PULSE, RATE CMD, RE-ENT RATE CMD, RE-ENT, HORIZ SCAN, PLATFORM. Generated rotary currently exposes only five positions. | **inventory-blocked**; current control is a functional subset, not the complete historical selector. |
+| `LampTest` | — | Gemini indicators used test functions, but this exact dedicated button/location is not traced to an SC-4 row. | **untraced**; locate in panel figure before historical placement. |
+| `FDAI` | `L_FDAI` | FDAI is strongly source-supported. | **functional-only / geometry-blocked**; ball markings, bezel dimensions and exact position still need source QA. |
+| `FdaiOffFlag` | `L_FDAI` | OFF/unpowered indication is plausible as part of the FDAI installation, but should be traced to the actual instrument drawing/manual description. | **functional-only / geometry-blocked**. |
+| `AltitudeNmi` | `L_ALT` | Spec calls for a round barometric/re-entry altitude gauge in feet; generated object is a numeric nautical-mile display. | **proxy-mismatch**; must not count as historical L_ALT completion. |
+| `PitchRate` | `L_ARI` | Spec calls for the attitude-rate/cross-pointer instrument; generated object is a generic round pitch-rate gauge. | **proxy-mismatch**. |
+| `MainBusVolts` | `C_ELEC_VOLTS` | Electrical voltmeter function is directly supported by SEDR. | **functional-only / geometry-blocked**. |
+| `MainBusAmps` | `C_ELEC_AMPS` | Current monitoring is source-supported. | **functional-only / geometry-blocked**. |
+| `MeterSel` | `C_METER_SEL` | Voltmeter/ammeter selector function is source-supported, but generated 5-position labels should be checked against the exact SC-4 monitor switch positions. | **functional-only**, exact detents **inventory-blocked** pending figure. |
+| `OamsQty` | `C_OAMS_QTY` | OAMS quantity indication is source-supported; cockpit spec says 0–100%, generated gauge displays converted lbm to 450. | **proxy-mismatch** in calibration/units. |
+| `CbAce` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbAttInd` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbInstr` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbCabinLights` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbComputer` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbPlatform` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbUhf` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbSuitFan` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbSequencer` | — | Sequencing power/protection exists, but exact breaker identity/rating is not traced. | **untraced / geometry-blocked**. |
+
+## High-priority corrections before M3C
+
+### 1. Electrical control inventory
+
+SEDR Volume I explicitly describes the SC-4 source configuration as:
+
+- **four** 45-Ah, 16-cell main batteries in the re-entry module;
+- **three** 15-Ah, 16-cell squib batteries;
+- **six** 400-Ah, 16-cell adapter-module batteries used in lieu of fuel cells.
+
+This does not by itself tell us that there must be one cockpit switch per battery. It does prove that the current generated names/counts cannot be treated as historical until the SC-3/4 electrical control figures establish the crew switching groups.
+
+### 2. Historical instrument-type proxies
+
+The following M3A/M3B objects are useful software demonstrations but should not contribute to historical cockpit completeness:
+
+- `AltitudeNmi` -> must become the source-correct altitude gauge;
+- `PitchRate` -> must become the correct rate/cross-pointer presentation;
+- `OamsQty` -> must use the actual quantity scale/units;
+- `CabinLights` -> must use the actual lighting control type/range.
+
+### 3. ATT CONTROL selector completeness
+
+The project cockpit spec currently lists seven modes, while the generated rotary has five. This may be intentional because only five ACE modes are implemented, but **implemented system modes and physical selector detents are different completeness measures**. The physical control should eventually represent the flown selector even if some positions initially produce an explicit `not_implemented` system state.
+
+### 4. Circuit-breaker panel
+
+The current breaker bank is a functional electrical test fixture. None of its rows currently has a `COCKPIT_SPEC.md` owner or exact SC-4 panel locator/rating source. M3C should treat it as **0% historically validated** until the SC-4 breaker schedule / panel photos are indexed.
+
+## Evidence matrix by panel
+
+| Panel | Functional inventory | Exact labels/detents | Dimensional placement | Historical status |
+|---|---|---|---|---|
+| Left switch panel | partial | partial / several untraced | none sourced | placeholder |
+| Left instrument panel | core functions present, several proxy types | partial | none sourced | placeholder |
+| Centre instrument panel | core electrical/OAMS monitor functions present | partial | none sourced | placeholder |
+| Left circuit-breaker panel | functional fixture only | not traced | none sourced | placeholder |
+| Other SC-4 panels | largely absent from generated inventory | not audited | not sourced | incomplete |
+
+## M3C acceptance consequence
+
+M3C should not be framed as merely "replace x/y coordinates." Before overlay QA can be meaningful, the generated inventory itself needs to be reconciled so that:
+
+- every historical control has a stable `spec_id`;
+- every development-only helper is marked as such and excluded from completeness;
+- proxy instrument types no longer impersonate historical spec rows;
+- SC-4 electrical controls reflect source-correct grouping and labels;
+- the physical ATT CONTROL selector represents the correct detents;
+- breaker rows are tied to an SC-4 breaker schedule or explicit photo/manual locator.
+
+Only after those inventory corrections should the project promote placements from confidence D using drawing overlays.
