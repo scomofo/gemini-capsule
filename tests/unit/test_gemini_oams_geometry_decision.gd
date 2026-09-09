@@ -9,9 +9,9 @@ func _json(path: String) -> Dictionary:
 	assert_not_null(f, "open " + path)
 	return JSON.parse_string(f.get_as_text())
 
-func test_oams_geometry_decision_remains_blocked() -> void:
+func test_oams_geometry_decision_remains_blocked_on_arm_evidence_not_basic_thrust() -> void:
 	var d := _json(DECISION_PATH)
-	assert_eq(d["decision_status"], "blocked_pending_independent_geometry_or_translation_flight_case")
+	assert_eq(d["decision_status"], "blocked_pending_independent_geometry_or_maneuver_tca_attitude_acceleration_case")
 	assert_eq(d["preferred_drawing_target"]["drawing"], "52-52701")
 	assert_eq(d["preferred_drawing_target"]["revision"], "F")
 	assert_eq(d["preferred_drawing_target"]["scan_status"], "not_located")
@@ -27,6 +27,15 @@ func test_conflicting_tca10_arms_are_preserved_without_tuning() -> void:
 	assert_almost_eq(float(derived["reported_tca_10_pitch_torque_ftlbf"]), 340.0, 1e-9)
 	assert_true(str(derived["independence_warning"]).contains("by construction"))
 
+func test_independent_flight_evidence_rejects_large_thrust_shortfall_as_reconciliation() -> void:
+	var d := _json(DECISION_PATH)
+	assert_eq(d["thrust_magnitude_constraints"].size(), 2)
+	assert_false(bool(d["thrust_hypothesis_disposition"]["large_thrust_shortfall_explains_340_vs_456_ftlbf"]))
+	var note := str(d["thrust_hypothesis_disposition"]["note"])
+	assert_true(note.contains("95-98 lbf"))
+	assert_true(note.contains("433-447 ft*lbf"))
+	assert_true(note.contains("geometry/CG/thrust-line"))
+
 func test_preseparation_tca14_observation_is_sourced_but_not_geometry_calibration() -> void:
 	var d := _json(DECISION_PATH)
 	var o: Dictionary = d["gemini_iv_individual_oams_observation"]
@@ -38,7 +47,7 @@ func test_preseparation_tca14_observation_is_sourced_but_not_geometry_calibratio
 	assert_false(bool(o["free_flight"]))
 	assert_false(bool(o["geometry_calibration_eligible"]))
 
-func test_thr_sc4_05_stays_pending_until_a_clean_free_flight_observation_exists() -> void:
+func test_thr_sc4_05_runtime_fixture_stays_pending_until_closed_loop_regression_exists() -> void:
 	var cases := _json(FLIGHT_CASES_PATH)
 	var found := false
 	for c in cases["cases"]:
