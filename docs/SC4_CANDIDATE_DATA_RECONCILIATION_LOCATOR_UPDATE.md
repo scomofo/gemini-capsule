@@ -9,8 +9,10 @@ For compact reusable locators, see `reference/incoming/sc4/SOURCE_LOCATORS.md`. 
 - Gemini IV Mission Report Table 5.1-VIII, p. 5-59: five RCS angular-acceleration rows, including the Ring-B TCA-5 failure condition.
 - Mission Report / crew narrative: command pilot inserted a 15 deg/s **left-roll command** for the rolling entry; this was a command, not the actual maintained rate.
 - Mission Report: full-lift boundary near 400,000 ft at GET 97:42:52.5; initial established roll about 6.5 deg/s; roll later grew to high rates after command activity ceased.
-- SEDR 300 Vol. I p. 5-16: four 45-Ah main, three 15-Ah squib, six 400-Ah SC-4 adapter batteries; 28.8–29.9 V open circuit.
-- SEDR 300 Fig. 5-4 p. 5-6: Main Bus, Common Control Bus, OAMS Squib Bus #1/#2 and BUS TIE #1/#2.
+- Gemini electrical documentation: four 45-Ah main batteries, three 15-Ah squib batteries, 28.8–29.9 V silver-zinc open-circuit range.
+- Gemini IV Mission Report §3.1.2.6 / Table 3-I: SC-4 adapter battery module contained six silver-zinc batteries.
+- NASA Gemini Technical Summary `19680016105`, Adapter Batteries subsection: **SC-4 used six 400-Ah adapter batteries**; S/C 3 and 6 used three 400-Ah units.
+- Applicable S/C 3/4 SEDR electrical schematic: Main Bus, Common Control Bus, OAMS Squib Bus #1/#2 and BUS TIE paths.
 - NESC-IB-22-05 Appendix B: RCS/OAMS locations, force vectors, command mappings and minimum impulses.
 - McDonnell drawing 52-00005 identity: `Interior Arrangement “Gemini” Spacecraft (Inboard Profile)`, early indexed version dated 1962-01-29.
 
