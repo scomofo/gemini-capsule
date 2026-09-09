@@ -7,11 +7,18 @@ func _json(path: String) -> Dictionary:
 	assert_not_null(f, "open " + path)
 	return JSON.parse_string(f.get_as_text())
 
+## JSON numbers parse as floats; compare TCA lists as ints.
+func _tcas(v: Array) -> Array:
+	var out := []
+	for x in v:
+		out.append(int(x))
+	return out
+
 func test_tca_9_10_linear_acceleration_matches_flight_within_five_percent() -> void:
 	var data := _json(FIXTURE)
 	var compared := 0
 	for row in data["rows"]:
-		if row["tca"] == [9, 10] and row["actual_accel_ft_s2"] != null:
+		if _tcas(row["tca"]) == [9, 10] and row["actual_accel_ft_s2"] != null:
 			var calculated := float(row["calculated_accel_ft_s2"])
 			var actual := float(row["actual_accel_ft_s2"])
 			var rel_error := absf(actual - calculated) / calculated
@@ -23,7 +30,7 @@ func test_tca_16_linear_acceleration_is_independently_constrained() -> void:
 	var data := _json(FIXTURE)
 	var found := false
 	for row in data["rows"]:
-		if row["tca"] == [16]:
+		if _tcas(row["tca"]) == [16]:
 			assert_almost_eq(float(row["calculated_accel_ft_s2"]), 0.38, 1e-9)
 			assert_almost_eq(float(row["actual_accel_ft_s2"]), 0.41, 1e-9)
 			found = true
