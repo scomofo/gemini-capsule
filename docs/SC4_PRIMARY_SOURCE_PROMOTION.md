@@ -20,9 +20,11 @@ Source: **Gemini Program Mission Report: Gemini IV**, `MSC-G-R-65-3`, Table 5.1-
 
 These values are now transcribed into `assets/data/spacecraft/thruster_flight_cases.json` under `THR-SC4-02`.
 
+The Mission Report places this checkout at **GET 96:35:40**, before adapter separation at **97:39:14.2**. The source regression therefore uses the adapter-attached orbit configuration rather than the stripped re-entry module.
+
 Important qualification: the **flight observations are sourced**, but the simulator still uses estimated RCS installation coordinates and estimated inertia. A failed comparison therefore means the current model needs calibration; it does not mean the historical tolerance should be widened.
 
-The report text also states that the approximately 2:1 pitch-acceleration difference between Rings A and B during the TCA 5/6 test established that **TCA 5B was not operating**. That anomaly is a later fault-model acceptance case and should not be silently absorbed into nominal ring geometry.
+The report text also states that the approximately 2:1 pitch-acceleration difference between Rings A and B during the TCA 5/6 test established that **TCA 5B was not operating**. The sourced regression models that failure explicitly instead of treating the low Ring-B value as nominal geometry.
 
 ## Engineering geometry located, but not promoted in this slice
 
@@ -73,14 +75,15 @@ The existing zero-lift procedure remains below historical fidelity until the exa
 
 ## Electrical disposition
 
-The family-level SC-4 electrical inventory is confirmed by SEDR 300 Vol. I p. 5-16 and the Gemini IV Mission Report:
+The SC-4 electrical source chain is now separated by what each document actually proves:
 
-- four 45-Ah main batteries;
-- three 15-Ah squib batteries;
-- six 400-Ah adapter batteries for S/C 4;
-- 28.8–29.9 V open circuit.
+- the applicable Gemini electrical documentation establishes **four 45-Ah main batteries**, **three 15-Ah squib batteries**, and the silver-zinc open-circuit range of **28.8–29.9 V**;
+- Gemini IV Mission Report `MSC-G-R-65-3 §3.1.2.6 / Table 3-I` establishes that Spacecraft 4's adapter battery module contained **six silver-zinc batteries**;
+- NASA Gemini Technical Summary `19680016105`, Electrical System — Adapter Batteries, explicitly establishes that **Spacecraft 4 required six 400-Ah adapter batteries** for the four-day mission (while Spacecraft 3 and 6 used three 400-Ah units).
 
-SEDR 300 Fig. 5-4 p. 5-6 shows the applicable flight topology as Main Bus, Common Control Bus and OAMS Squib Bus #1/#2 with BUS TIE #1/#2. Therefore the next electrical fidelity step is to add the two OAMS squib buses and the documented tie behavior—not to implement the candidate Main A/B bus matrix.
+This supports the current runtime's 4 × 45-Ah main, 3 × 15-Ah squib, and 6 × 400-Ah SC-4 adapter battery families without misapplying a later spacecraft-6 SEDR statement.
+
+The applicable S/C 3/4 SEDR schematic shows the flight topology as Main Bus, Common Control Bus and OAMS Squib Bus #1/#2 with BUS TIE paths. Therefore the next electrical fidelity step is to add the two OAMS squib buses and the documented tie behavior—not to implement the candidate Main A/B bus matrix.
 
 The candidate 30-component breaker/control fixture remains row-level source-pending. Its blanket `Historical` status is not sufficient under `REFERENCE_POLICY.md`.
 
