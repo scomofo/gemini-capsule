@@ -2,6 +2,7 @@ extends GutTest
 
 const COMMS := preload("res://src/systems/comms.gd")
 const CUES := "res://assets/data/missions/gemini_4/audio_cues.csv"
+const LINES := "res://assets/data/missions/gemini_4/audio_lines.csv"
 const START_GET := 349209.0  # File 28: 097:00:09
 const DURATION := 237.0      # 03:57
 
@@ -14,6 +15,7 @@ func before_each() -> void:
 func _scheduler() -> HistoricalComms:
 	var comms := COMMS.new()
 	comms.load_cues(CUES)
+	comms.load_lines(LINES)
 	return comms
 
 
@@ -21,6 +23,13 @@ func _cue(comms: HistoricalComms, id: String) -> Dictionary:
 	for cue in comms.cues:
 		if cue["id"] == id:
 			return cue
+	return {}
+
+
+func _line(comms: HistoricalComms, id: String) -> Dictionary:
+	for exchange in comms.lines:
+		if exchange["id"] == id:
+			return exchange
 	return {}
 
 
@@ -40,6 +49,36 @@ func test_manifest_contains_only_explicitly_aligned_published_passes() -> void:
 		assert_gte(float(cue["start_get_s"]), previous_end, "scheduled historical pass windows must not overlap")
 		assert_eq(cue["alignment_confidence"], "pass_aligned")
 		previous_end = float(cue["end_get_s"])
+	comms.free()
+
+
+func test_line_manifest_is_inside_parent_passes_and_offsets_match_get() -> void:
+	var comms := _scheduler()
+	assert_eq(comms.lines.size(), 9)
+	var ids := {}
+	var previous_end := -INF
+	for exchange in comms.lines:
+		assert_false(ids.has(exchange["id"]), "exchange ids must be unique")
+		ids[exchange["id"]] = true
+		assert_eq(exchange["alignment_confidence"], "line_aligned")
+		var parent := _cue(comms, exchange["parent_pass_id"])
+		assert_false(parent.is_empty(), "every exchange must reference a scheduled pass")
+		assert_gte(float(exchange["start_get_s"]), float(parent["start_get_s"]))
+		assert_lte(float(exchange["end_get_s"]), float(parent["end_get_s"]))
+		assert_almost_eq(
+			float(exchange["clip_offset_s"]),
+			float(exchange["start_get_s"]) - float(parent["start_get_s"]),
+			0.001)
+		assert_gte(float(exchange["start_get_s"]), previous_end, "line-aligned exchanges must not overlap")
+		previous_end = float(exchange["end_get_s"])
+	comms.free()
+
+
+func test_key_line_offsets_match_three_high_value_passes() -> void:
+	var comms := _scheduler()
+	assert_almost_eq(float(_line(comms, "GT4_CRO_23_CONFIG")["clip_offset_s"]), 10.0, 1e-9)
+	assert_almost_eq(float(_line(comms, "GT4_CRO_26_TRACKING_CONFIG")["clip_offset_s"]), 17.0, 1e-9)
+	assert_almost_eq(float(_line(comms, "GT4_CRO_28_CHECKLIST")["clip_offset_s"]), 0.0, 1e-9)
 	comms.free()
 
 
@@ -76,6 +115,17 @@ func test_pass_window_has_exact_start_and_end_boundaries() -> void:
 	comms.free()
 
 
+func test_line_boundaries_are_exact_and_gaps_remain_unlabelled() -> void:
+	var comms := _scheduler()
+	assert_eq(comms.line_at(349209.0)["id"], "GT4_CRO_28_CHECKLIST")
+	assert_eq(comms.line_at(349211.999)["id"], "GT4_CRO_28_CHECKLIST")
+	assert_true(comms.line_at(349212.0).is_empty())
+	assert_true(comms.line_at(349220.0).is_empty())
+	assert_eq(comms.cue_at(349220.0)["id"], "GT4_CRO_28", "pass remains active through an unlabelled exchange gap")
+	assert_eq(comms.line_at(349239.0)["id"], "GT4_CRO_28_REENTRY_TIMES")
+	comms.free()
+
+
 func test_radio_power_gates_audibility_but_not_historical_window() -> void:
 	var comms := _scheduler()
 	var off := comms.evaluate_at(START_GET + 10.0, false)
@@ -98,6 +148,20 @@ func test_late_radio_power_uses_get_derived_clip_offset() -> void:
 	comms.free()
 
 
+func test_evaluate_at_exposes_verified_line_metadata_only_inside_exchange() -> void:
+	var comms := _scheduler()
+	var line_state := comms.evaluate_at(349240.0, true)
+	assert_eq(line_state["line_id"], "GT4_CRO_28_REENTRY_TIMES")
+	assert_eq(line_state["line_event"], "reentry_milestone_times")
+	assert_eq(line_state["line_alignment"], "line_aligned")
+	var gap_state := comms.evaluate_at(349220.0, true)
+	assert_eq(gap_state["cue_id"], "GT4_CRO_28")
+	assert_eq(gap_state["line_id"], "")
+	assert_eq(gap_state["line_event"], "")
+	assert_eq(gap_state["line_alignment"], "")
+	comms.free()
+
+
 func test_outside_pass_clears_provenance_state() -> void:
 	var comms := _scheduler()
 	var state := comms.evaluate_at(START_GET + DURATION + 1.0, true)
@@ -108,11 +172,12 @@ func test_outside_pass_clears_provenance_state() -> void:
 	assert_eq(state["source_file"], "")
 	assert_eq(state["alignment"], "")
 	assert_eq(state["event"], "")
+	assert_eq(state["line_id"], "")
 	assert_eq(state["transcript_page"], 0)
 	comms.free()
 
 
-func test_tick_publishes_current_cue_to_bus() -> void:
+func test_tick_publishes_pass_and_line_metadata_to_bus() -> void:
 	var comms := _scheduler()
 	SimClock.get_seconds = START_GET + 42.0
 	Bus.set_value("elec.load.uhf.powered", true)
@@ -127,4 +192,7 @@ func test_tick_publishes_current_cue_to_bus() -> void:
 	assert_eq(Bus.get_value("comms.cue.transcript_page"), 366)
 	assert_eq(Bus.get_value("comms.cue.alignment"), "pass_aligned")
 	assert_eq(Bus.get_value("comms.cue.event"), "pre_reentry_times")
+	assert_eq(Bus.get_value("comms.line.id"), "GT4_CRO_28_REENTRY_TIMES")
+	assert_eq(Bus.get_value("comms.line.event"), "reentry_milestone_times")
+	assert_eq(Bus.get_value("comms.line.alignment"), "line_aligned")
 	comms.free()
