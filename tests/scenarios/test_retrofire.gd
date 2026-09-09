@@ -1,7 +1,8 @@
 ## M4C: platform hold and retro-attitude alignment, the four-motor retro
 ## sequence with delta-v bookkeeping, section jettisons as configuration
 ## changes, entry-interface detection, and PHYSICS row 3 against an
-## analytic prediction (software-validated; motor data is estimated).
+## analytic prediction. Gemini IV motor ignition order/timing is sourced;
+## thrust and burn duration remain estimated.
 extends GutTest
 
 var rt: SimRuntime
@@ -32,7 +33,6 @@ func _align_retro(timeout_s: float = 150.0) -> float:
 
 
 func test_platform_mode_holds_orbit_rate_attitude() -> void:
-	# Disturb, then PLATFORM with the orbit-rate (identity) target recovers.
 	rt.dynamics.attitude.q = (rt.dynamics.attitude.q * Quaternion(Vector3(0, 1, 0), deg_to_rad(30.0))).normalized()
 	SimClock.advance(90.0)
 	var q: Quaternion = Bus.get_value("guid.att.lvlh")
@@ -44,7 +44,6 @@ func test_retro_att_align_reaches_retro_attitude() -> void:
 	gut.p("retro attitude reached in %.0f s, error %.2f deg" % [took, Bus.get_value("guid.att_error_deg")])
 	assert_true(Bus.get_value("guid.retro_att_ok"))
 	assert_lt(took, 150.0)
-	# Nose is now pointing retrograde: body +X against the velocity.
 	var nose: Vector3 = rt.dynamics.attitude.eci_from_body().x
 	assert_lt(nose.dot(rt.dynamics.orbit.v.to_v3().normalized()), -0.9)
 
@@ -69,11 +68,14 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	Bus.set_value("ctl.seq.retro_fire", 0)
 	assert_eq(Bus.get_value("mission.phase"), "retrofire")
 	assert_true(Bus.get_value("retro.motor.retro_1.on"))
-	assert_false(Bus.get_value("retro.motor.retro_2.on"))
+	assert_false(Bus.get_value("retro.motor.retro_3.on"))
 	SimClock.advance(5.6)
-	assert_true(Bus.get_value("retro.motor.retro_2.on"), "ripple fired at 5.5 s")
+	assert_true(Bus.get_value("retro.motor.retro_3.on"), "Gemini IV motor 3 is second, +5.5 s")
 	assert_false(Bus.get_value("retro.motor.retro_1.on"), "first motor burned out")
-	SimClock.advance(20.0)
+	assert_false(Bus.get_value("retro.motor.retro_2.on"))
+	SimClock.advance(5.2)
+	assert_true(Bus.get_value("retro.motor.retro_2.on"), "Gemini IV motor 2 is third, +10.7 s")
+	SimClock.advance(15.0)
 	assert_true(Bus.get_value("retro.complete"))
 	var dv: float = Bus.get_value("retro.delta_v_mps")
 	# Rocket equation with the solid propellant actually burned (retro.json Isp).
@@ -85,22 +87,17 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	assert_almost_eq(dv / ideal, 1.0, 0.03)
 	assert_lt(rt.dynamics.mass, m_retro - 100.0, "the burn itself lowered the mass")
 	assert_between(dv, 85.0, 105.0, "of the order of the documented ~97 m/s")
-	# Speed dropped by about the delta-v (retro attitude is not exactly retrograde).
 	assert_almost_eq(v_before - rt.dynamics.orbit.v.length(), dv, 12.0)
-	# Retro section jettison 45 s after the first motor: re-entry module only.
-	SimClock.advance(25.0)
+	# MR Table 5.1-X: retroadapter separation at about 46.3 s after motor 1 ignition.
+	SimClock.advance(21.0)
 	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
 	assert_true(Bus.get_value("mission.event.sep_retro"))
 	assert_eq(rt.dynamics.config, "reentry")
-	# MR §3.3: retrograde 5,432 lb -> re-entry 4,726 lb, a ~320 kg retro section.
 	assert_almost_eq(m_retro - rt.dynamics.mass, 320.0, 15.0, "retro section gone")
 	assert_false(rt.dynamics.system_available("RETRO"))
 
 
 func test_entry_interface_matches_analytic_prediction() -> void:
-	# PHYSICS row 3 (software-validated): after the burn, two-body Kepler
-	# predicts the time to reach 121.92 km; the simulation must agree
-	# within +/-30 s and detect the interface at the right altitude.
 	_align_retro()
 	Bus.set_value("ctl.seq.retro_arm", 1)
 	SimClock.advance(0.1)
@@ -110,16 +107,14 @@ func test_entry_interface_matches_analytic_prediction() -> void:
 	Bus.set_value("ctl.seq.retro_fire", 1)
 	SimClock.advance(0.1)
 	Bus.set_value("ctl.seq.retro_fire", 0)
-	SimClock.advance(46.0)
+	SimClock.advance(47.0)
 	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
-	# Analytic: from the post-burn state find the true anomaly where
-	# r = RE + EI altitude and the time to reach it.
 	var el := rt.dynamics.orbit.elements()
 	var r_ei := Orbit.RE + 121920.0
 	var p: float = el["a"] * (1.0 - el["e"] * el["e"])
 	var cos_nu: float = (p / r_ei - 1.0) / float(el["e"])
 	assert_between(cos_nu, -1.0, 1.0, "the post-burn orbit reaches entry interface")
-	var nu_ei := TAU - acos(cos_nu)   # descending toward perigee
+	var nu_ei := TAU - acos(cos_nu)
 	var t_pred := _time_between(el, el["nu"], nu_ei)
 	var t0 := SimClock.get_seconds
 	while Bus.get_value("mission.phase") == "coast_to_entry" and SimClock.get_seconds - t0 < 3600.0:
@@ -132,7 +127,6 @@ func test_entry_interface_matches_analytic_prediction() -> void:
 	assert_almost_eq(rt.dynamics.orbit.altitude(), 121920.0, 150.0)
 
 
-## Time from true anomaly nu0 to nu1 (forward) on an ellipse.
 static func _time_between(el: Dictionary, nu0: float, nu1: float) -> float:
 	var e: float = el["e"]
 	var n := sqrt(Orbit.MU / pow(el["a"], 3))
@@ -147,7 +141,6 @@ static func _mean_anomaly(e: float, nu: float) -> float:
 
 
 func test_auto_retrofire_at_tr_when_armed() -> void:
-	# Synthetic fixture: bring TR forward so the test runs in seconds.
 	rt.mission.data["retrofire_get_s"] = SimClock.get_seconds + 20.0
 	Bus.set_value("ctl.seq.retro_arm", 1)
 	Bus.set_value("ctl.seq.retro_auto", 1)
@@ -180,12 +173,9 @@ func test_retro_state_survives_checkpoint_mid_burn() -> void:
 	for k in rt2.systems:
 		autofree(rt2.systems[k])
 	rt2.restore(SimRuntime.from_json(snap))
-	assert_true(Bus.get_value("mission.event.retro_2", false), "second motor already fired at the checkpoint")
+	assert_true(Bus.get_value("mission.event.retro_3", false), "second motor (3) already fired at the checkpoint")
 	SimClock.advance(0.02)
-	assert_true(Bus.get_value("retro.motor.retro_2.on"), "and still burning after restore")
+	assert_true(Bus.get_value("retro.motor.retro_3.on"), "motor 3 still burning after restore")
 	SimClock.advance(30.0)
-	# The retro system integrates with the mass published by the previous
-	# step; after a restore the first step sees the restored mass instead,
-	# so the replayed delta-v differs at the 1e-7 level.
 	assert_almost_eq(Bus.get_value("retro.delta_v_mps"), dv_ref, 1e-4)
 	assert_true(Bus.get_value("retro.complete"))

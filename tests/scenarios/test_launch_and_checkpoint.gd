@@ -86,14 +86,14 @@ func test_one_shot_events_do_not_duplicate_across_restore() -> void:
 	assert_eq(rt.dynamics.config, "retro")
 	assert_true(Bus.get_value("mission.event.retro_1"))
 	SimClock.advance(6.0)
-	assert_true(Bus.get_value("mission.event.retro_2"))
+	assert_true(Bus.get_value("mission.event.retro_3"), "motor 3 is second in the sourced Gemini IV firing sequence")
 	var fired_before: int = count["n"]
 	var snap := rt.snapshot()
-	# Restore just after retro_2 and continue: retro_1/2 must not re-fire.
+	# Restore after motors 1 and 3, then continue through motor 2; prior events must not duplicate.
 	rt.restore(snap)
 	SimClock.advance(6.0)
-	assert_true(Bus.get_value("mission.event.retro_3"))
-	assert_eq(count["n"], fired_before + 1, "only retro_3 fired after restore")
+	assert_true(Bus.get_value("mission.event.retro_2"))
+	assert_eq(count["n"], fired_before + 1, "only motor 2 fired after restore")
 
 
 func test_checkpoint_round_trip_and_deterministic_replay() -> void:
