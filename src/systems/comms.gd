@@ -16,7 +16,7 @@ signal cue_window_entered(cue: Dictionary)
 signal cue_window_exited(cue_id: String)
 signal cue_audibility_changed(cue_id: String, audible: bool)
 
-const DEFAULT_CUES_PATH := "res://assets/data/missions/gemini_4_audio_cues.csv"
+const DEFAULT_CUES_PATH := "res://assets/data/missions/gemini_4/audio_cues.csv"
 
 var cues: Array[Dictionary] = []
 var _window_id := ""
