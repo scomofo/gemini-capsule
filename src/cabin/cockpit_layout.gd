@@ -8,7 +8,8 @@ const CONTROLS_PATH := "res://assets/data/cockpit/controls.csv"
 const CHANNELS_PATH := "res://assets/data/cockpit/channels.csv"
 const SPEC_PATH := "res://docs/COCKPIT_SPEC.md"
 
-const COLUMNS := ["id", "panel", "type", "label", "x_mm", "y_mm", "rot_deg", "channel", "params", "spec_id", "source", "confidence"]
+const COLUMNS := ["id", "panel", "type", "label", "x_mm", "y_mm", "rot_deg", "channel", "params", "spec_id", "source", "confidence", "spacecraft", "status"]
+const STATUS := ["placeholder", "implemented", "validated"]
 const CONFIDENCE := ["A", "B", "C", "D"]
 
 ## type key -> {scene, kind}. kind "control" rows publish; "display" rows subscribe.
@@ -139,6 +140,12 @@ func validate(datum: CabinDatum) -> bool:
 				errors.append("%s: (%d, %d) mm is outside %s (±%d, ±%d)" % [where, x, y, r["panel"], half.x, half.y])
 		if not CONFIDENCE.has(r.get("confidence", "")):
 			errors.append("%s: confidence must be one of A-D" % where)
+		if not STATUS.has(r.get("status", "")):
+			errors.append("%s: status must be placeholder / implemented / validated" % where)
+		if r.get("spacecraft", "") == "":
+			errors.append("%s: spacecraft applicability is required" % where)
+		if r.get("status", "") == "validated" and r.get("confidence", "") in ["C", "D"]:
+			errors.append("%s: a validated row needs confidence A or B" % where)
 		var sid: String = r.get("spec_id", "-")
 		if sid != "-" and not spec_ids.is_empty() and not spec_ids.has(sid):
 			errors.append("%s: spec_id '%s' not found in COCKPIT_SPEC.md" % [where, sid])
@@ -203,6 +210,7 @@ func build(cabin: Node3D) -> Dictionary:
 		node.position = Vector3(float(r["x_mm"]) / 1000.0, float(r["y_mm"]) / 1000.0, 0.0)
 		node.rotation.z = deg_to_rad(float(r["rot_deg"]))
 		node.set_meta("row", r)
+		node.set_meta("cockpit_id", r["id"])
 		panel.add_child(node)
 		_add_lettering(panel, node, r)
 		made[r["id"]] = node

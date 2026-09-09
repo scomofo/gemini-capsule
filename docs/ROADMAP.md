@@ -80,7 +80,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M2A — Two-body propagator and truth-state API
 
-**Status (PR #2)**: done. `Vec3d`/`Orbit` in float64, RK4, `Mission` loader for Gemini IV insertion. PHYSICS test 1 passes (< 1 mm after one orbit at 1 s steps).
+**Status (PR #2)**: software-validated. `Vec3d`/`Orbit` in float64, RK4, `Mission` loader for Gemini IV insertion. PHYSICS test 1: < 1 mm after one orbit at 1 s steps.
 
 - Float64 orbital state independent of Godot scene coordinates.
 - RK4 fixed-step propagation.
@@ -91,7 +91,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M2B — J2, mission time, and Earth-fixed geometry
 
-**Status (PR #2)**: done except the accelerated-vs-real-time agreement test. J2, GMST, geodetic ground track. PHYSICS test 2 passes (0.6% of analytic over 3 days).
+**Status (PR #2)**: software-validated except PHYSICS test 7 (time-acceleration invariance), not implemented. J2, GMST, geodetic ground track. PHYSICS test 2: 0.6% of analytic over 3 days.
 
 - J2 perturbation.
 - Earth rotation/GMST from mission UTC.
@@ -116,7 +116,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M2D — Attitude dynamics, ACE vertical slice, and FDAI
 
-**Status (PR #2)**: done. Quaternion attitude, thruster table (geometry `[estimated]`), DIRECT / PULSE / RATE CMD, FDAI bound to `guid.att.lvlh`. PHYSICS test 5 passes; note the pure-deadband loop settles at ~0.8°/s for a 1°/s command (PHYSICS.md §6).
+**Status (PR #2, refined in PR #4)**: software-validated at ACE level L1. Quaternion attitude, thruster table (geometry `[estimated]`), DIRECT / PULSE / RATE CMD, FDAI bound to `guid.att.lvlh`. PHYSICS test 5: 1°/s command settles at 0.98°/s with hysteresis. Historical fidelity (L2/L3) gated on sourced thruster and mass data.
 
 - Quaternion attitude truth state and body rates.
 - First sourced thruster table subset sufficient for one-axis testing.
@@ -133,7 +133,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M3A — Control prefab library
 
-**Status**: done in code. Toggle (2/3 position, guarded, lever-lock, momentary), rotary selector, momentary/latching pushbutton with integral lamp, push-pull circuit breaker, lamp with press-to-test, round gauge (one or two needles, named unit conversion, linear or Curve calibration, unpowered parking), numeric display (format, units, blank when unpowered), flag indicator. Each has desktop actuation, a fingertip direction rule, a bus binding and tests (`tests/unit/test_control_library.gd`). XR actuation untested on hardware.
+**Status**: implemented (desktop and automated); XR hardware acceptance per VR_ACCEPTANCE.md not recorded. Toggle (2/3 position, guarded, lever-lock, momentary), rotary selector, momentary/latching pushbutton with integral lamp, push-pull circuit breaker, lamp with press-to-test, round gauge (one or two needles, named unit conversion, linear or Curve calibration, unpowered parking), numeric display (format, units, blank when unpowered), flag indicator. Each has desktop actuation, a fingertip direction rule, a bus binding and tests (`tests/unit/test_control_library.gd`). XR actuation untested on hardware.
 
 Implement and test the reusable families before populating panels:
 - toggle, guarded toggle, lever-lock and momentary switch;
@@ -148,7 +148,7 @@ Implement and test the reusable families before populating panels:
 
 ### M3B — Data-driven panel generation
 
-**Status**: done in code. `assets/data/cockpit/controls.csv` is the only source of control placement (mm offsets in the panel plane, prefab type, params, bus channel, `spec_id` traced to COCKPIT_SPEC.md, source, confidence); `assets/data/cockpit/channels.csv` is the bus registry. `CockpitLayout` validates (duplicate ids, unknown panel/type, unregistered channel, off-panel coordinates, unknown params, bad confidence, spec id not in the spec) and generates nodes with `Label3D` lettering. Tests prove round-trip row → node → bus, that the fixture of malformed rows fails with one error each, and that every channel written at runtime is registered. All placements are still confidence D.
+**Status**: implemented; every row is `status=placeholder` (COCKPIT_DATA_CONTRACT.md §7) because placement is confidence D. `assets/data/cockpit/controls.csv` is the only source of control placement (mm offsets in the panel plane, prefab type, params, bus channel, `spec_id` traced to COCKPIT_SPEC.md, source, confidence); `assets/data/cockpit/channels.csv` is the bus registry. `CockpitLayout` validates (duplicate ids, unknown panel/type, unregistered channel, off-panel coordinates, unknown params, bad confidence, spec id not in the spec) and generates nodes with `Label3D` lettering. Tests prove round-trip row → node → bus, that the fixture of malformed rows fails with one error each, and that every channel written at runtime is registered. All placements are still confidence D.
 
 - Introduce authoritative `controls.csv` generated from/traceable to `COCKPIT_SPEC.md`.
 - Generate control placement and lettering from data rather than hand placement.
@@ -166,7 +166,7 @@ Implement and test the reusable families before populating panels:
 
 ### M3D — Electrical system and breaker network
 
-**Status**: done in code. Topology is data in `assets/data/spacecraft/electrical.json` (Gemini 3/4 batteries: three main batteries on the Main Bus, two squib batteries on the Common Control Bus, a bus tie; nine breaker-gated loads). Each tick solves paralleled batteries with internal resistance under the connected load current, so voltage sags with load and rises when batteries are paralleled; buses publish volts/amps/powered/undervolt, loads publish powered, batteries publish charge; a VOLT/AMP selector drives the meters. Procedure tests in `tests/procedures/test_electrical_procedures.gd`: pre-launch power-up, pulled breaker, bus tie, sag and paralleling, depletion, meter selector, power-down. Capacities, resistances and load currents are `[estimated]`.
+**Status**: implemented, procedure tests pass at fidelity `functional` (MISSION_PROCEDURE_TESTING.md §10); procedures are GUT scripts, not yet the data-driven runner the contract asks for (planned with M4B checkpoints). Topology is data in `assets/data/spacecraft/electrical.json` (Gemini 3/4 batteries: three main batteries on the Main Bus, two squib batteries on the Common Control Bus, a bus tie; nine breaker-gated loads). Each tick solves paralleled batteries with internal resistance under the connected load current, so voltage sags with load and rises when batteries are paralleled; buses publish volts/amps/powered/undervolt, loads publish powered, batteries publish charge; a VOLT/AMP selector drives the meters. Procedure tests in `tests/procedures/test_electrical_procedures.gd`: pre-launch power-up, pulled breaker, bus tie, sag and paralleling, depletion, meter selector, power-down. Capacities, resistances and load currents are `[estimated]`.
 
 - Replace the M1 demo electrical model with Gemini bus topology.
 - Implement breakers, bus feeds, selected loads, undervoltage/off states, and instrument dependencies.
@@ -182,7 +182,7 @@ Implement and test the reusable families before populating panels:
 
 ### M4A — OAMS/RCS propulsion and ACE modes
 
-**Status**: done in code, geometry still `[estimated]`. Thruster table complete for OAMS (8 attitude + 8 manoeuvre) and RCS rings A/B (8 each); first-order ramp-up (12 ms) and tail-off (20 ms) with minimum impulse bits; propellant bookkeeping per tank with regulated pressure; `MassProperties` from `assets/data/spacecraft/mass_properties.json` gives mass, CG and inertia per configuration (orbit / retro / reentry, selected by `seq.config`) plus propellant point masses, and configuration removes the OAMS. ACE modes DIRECT, PULSE, RATE CMD (now with hysteresis: 0.98°/s for 1°/s), RE-ENT RATE CMD (RCS only, wider deadband) and RE-ENT (automatic bank to `guid.bank_cmd_deg`, pitch/yaw damped); RCS ring A/B selection. Regression per mode in `tests/unit/test_propulsion.gd`, including propellant use within 1% of ṁ·t and direct-mode acceleration within 2% of τ/I.
+**Status**: implemented, software-validated at ACE level L1; all geometry, masses and time constants `[estimated]`. Thruster table complete for OAMS (8 attitude + 8 manoeuvre) and RCS rings A/B (8 each); first-order ramp-up (12 ms) and tail-off (20 ms) with minimum impulse bits; propellant bookkeeping per tank with regulated pressure; `MassProperties` from `assets/data/spacecraft/mass_properties.json` gives mass, CG and inertia per configuration (orbit / retro / reentry, selected by `seq.config`) plus propellant point masses, and configuration removes the OAMS. ACE modes DIRECT, PULSE, RATE CMD (now with hysteresis: 0.98°/s for 1°/s), RE-ENT RATE CMD (RCS only, wider deadband) and RE-ENT (automatic bank to `guid.bank_cmd_deg`, pitch/yaw damped); RCS ring A/B selection. Regression per mode in `tests/unit/test_propulsion.gd`, including propellant use within 1% of ṁ·t and direct-mode acceleration within 2% of τ/I.
 
 - Complete sourced thruster table.
 - Propellant bookkeeping, minimum impulse behaviour, ramp/tail-off.

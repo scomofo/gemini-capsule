@@ -27,9 +27,10 @@ func test_bad_rows_are_each_reported() -> void:
 	var joined := "\n".join(layout.errors)
 	for expected in ["duplicate id", "unknown panel 'NoSuchPanel'", "unknown type 'lever'",
 			"channel 'ctl.nope.missing' not in channels.csv", "outside LeftSwitchPanel",
-			"has no property 'no_such_prop'", "confidence must be", "spec_id 'NOT_A_SPEC_ID' not found"]:
+			"has no property 'no_such_prop'", "confidence must be", "spec_id 'NOT_A_SPEC_ID' not found",
+			"status must be", "spacecraft applicability is required"]:
 		assert_true(joined.contains(expected), "expected error: " + expected)
-	assert_eq(layout.errors.size(), 8)
+	assert_eq(layout.errors.size(), 10)
 
 
 func test_channel_wildcards() -> void:
@@ -52,6 +53,7 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 		assert_almost_eq(node.position.x, float(r["x_mm"]) / 1000.0, 1e-6)
 		assert_almost_eq(node.position.y, float(r["y_mm"]) / 1000.0, 1e-6)
 		assert_eq(node.get("channel"), r["channel"], r["id"])
+		assert_eq(node.get_meta("cockpit_id"), r["id"])
 		if CockpitLayout.TYPES[r["type"]]["kind"] == "control":
 			assert_true(Bus.has_channel(r["channel"]), "%s published its initial state" % r["id"])
 	# Params were applied with the right types.
