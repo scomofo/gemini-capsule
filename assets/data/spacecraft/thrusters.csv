@@ -8,12 +8,22 @@
 # Thrust families [drawing]: OAMS attitude 8 x 25 lbf, OAMS translation 6 x 100 + 2 x 85 lbf
 # (TCA 11/12, canted; -79.9 / +-29.1 lbf components), RCS 2 rings x 8 x 25 lbf.
 # min_impulse_lbf_s [drawing]: 0.25 (25 lbf), 21.3 (85 lbf), 25 (100 lbf), NESC App. B.
-# Geometry: OAMS attitude-jet station and TCA 9/10 vertical arm are [derived] from the
-# Gemini IV mission-report torque case THR-SC4-01 (334 ft-lbf pitch pair, 340 ft-lbf TCA 10
-# nose-up, about the launch CG incl. its 1.43 in Z offset); every other coordinate is [estimated] from FAM adapter/RCS diagrams. The
-# direction convention is the force on the vehicle. Isp values are [estimated]. RCS pitch jets:
-# TCA 6 sits on the +Y side and TCA 5 on -Y so that a lone jet 6 (Gemini IV B ring, TCA 5 failed)
-# rolls negative as MR Table 5.1-VIII row 'B 5,6' records [derived]; the offsets themselves stay estimated.
+# Geometry. RCS rings A/B [sourced]: positions and force vectors are NESC-IB-22-05 App. B
+# Tables B.1-B.3 (reference/nesc_gemini_thruster_geometry.json; App. B B.2.1 says they come
+# from the Gemini propulsion-system specification), converted inches -> metres without any
+# axis permutation (the NESC frame is the GeminiFrame body frame): ring A at station 188.77 in
+# (4.7948 m), ring B at 183.17 in (4.6525 m), jets at (+-14.9, +-12.31) in, each jet canted so
+# its 25 lbf splits 24.835 / 2.865 lbf (dx,dy,dz carry the source lbf components; the loader
+# normalises). Command map Table B.7: +pitch 5,6 / -pitch 1,2 / +yaw 3,4 / -yaw 7,8 / +roll 3,7 /
+# -roll 4,8 (about +X nose, +Y stbd, +Z down; +yaw is nose right). A lone jet 6 (Gemini IV B ring,
+# TCA 5 failed) rolls negative as MR Table 5.1-VIII row 'B 5,6' records.
+# OAMS: the attitude-jet station and TCA 9/10 vertical arm are [derived] from the Gemini IV
+# mission-report torque case THR-SC4-01 (334 ft-lbf pitch pair, 340 ft-lbf TCA 10 nose-up, about
+# the launch CG incl. its 1.43 in Z offset); the other OAMS coordinates are [estimated]. NESC
+# Tables B.4-B.5 (App. B B.2.2: engineering estimates) put the attitude jets at x = 20 in and
+# TCA 9/10 at z = -+54.7 in, which would give ~456 ft-lbf for the TCA 10 case, so the two sources
+# disagree and the OAMS geometry is left as derived pending a dimensioned installation source.
+# The direction convention is the force on the vehicle. Isp values are [estimated].
 id,tca,system,ring,groups,x,y,z,dx,dy,dz,thrust_lbf,min_impulse_lbf_s,isp_s,source,confidence,status
 oams_1,1,OAMS,OAMS,pitch-,0.64,0.6,1.45,0,0,-1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
 oams_2,2,OAMS,OAMS,pitch-,0.64,-0.6,1.45,0,0,-1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
@@ -31,19 +41,19 @@ oams_13,13,OAMS,OAMS,trans_y+,1.45,-1.4,0.0,0,1,0,100,25,270,NESC-B,D,estimated
 oams_14,14,OAMS,OAMS,trans_y-,1.45,1.4,0.0,0,-1,0,100,25,270,NESC-B,D,estimated
 oams_15,15,OAMS,OAMS,trans_z-,1.45,0.0,1.4,0,0,-1,100,25,270,NESC-B,D,estimated
 oams_16,16,OAMS,OAMS,trans_z+,1.45,0.0,-1.4,0,0,1,100,25,270,NESC-B,D,estimated
-rcsa_1,1,RCS_A,A,pitch-,4.65,0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
-rcsa_2,2,RCS_A,A,pitch-,4.65,-0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
-rcsa_3,3,RCS_A,A,yaw-|roll+,4.65,0.5,0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
-rcsa_4,4,RCS_A,A,yaw-|roll-,4.65,0.5,-0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
-rcsa_5,5,RCS_A,A,pitch+,4.65,-0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
-rcsa_6,6,RCS_A,A,pitch+,4.65,0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
-rcsa_7,7,RCS_A,A,yaw+|roll+,4.65,-0.5,-0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
-rcsa_8,8,RCS_A,A,yaw+|roll-,4.65,-0.5,0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
-rcsb_1,1,RCS_B,B,pitch-,4.75,0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
-rcsb_2,2,RCS_B,B,pitch-,4.75,-0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
-rcsb_3,3,RCS_B,B,yaw-|roll+,4.75,0.5,0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
-rcsb_4,4,RCS_B,B,yaw-|roll-,4.75,0.5,-0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
-rcsb_5,5,RCS_B,B,pitch+,4.75,-0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
-rcsb_6,6,RCS_B,B,pitch+,4.75,0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
-rcsb_7,7,RCS_B,B,yaw+|roll+,4.75,-0.5,-0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
-rcsb_8,8,RCS_B,B,yaw+|roll-,4.75,-0.5,0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
+rcsa_1,1,RCS_A,A,pitch-,4.7948,0.3785,-0.3127,0,-2.865,24.835,25,0.25,260,NESC-B,B,sourced
+rcsa_2,2,RCS_A,A,pitch-,4.7948,-0.3785,-0.3127,0,2.865,24.835,25,0.25,260,NESC-B,B,sourced
+rcsa_3,3,RCS_A,A,yaw+|roll+,4.7948,-0.3127,-0.3785,0,24.835,2.865,25,0.25,260,NESC-B,B,sourced
+rcsa_4,4,RCS_A,A,yaw+|roll-,4.7948,-0.3127,0.3785,0,24.835,-2.865,25,0.25,260,NESC-B,B,sourced
+rcsa_5,5,RCS_A,A,pitch+,4.7948,-0.3785,0.3127,0,2.865,-24.835,25,0.25,260,NESC-B,B,sourced
+rcsa_6,6,RCS_A,A,pitch+,4.7948,0.3785,0.3127,0,-2.865,-24.835,25,0.25,260,NESC-B,B,sourced
+rcsa_7,7,RCS_A,A,yaw-|roll+,4.7948,0.3127,0.3785,0,-24.835,-2.865,25,0.25,260,NESC-B,B,sourced
+rcsa_8,8,RCS_A,A,yaw-|roll-,4.7948,0.3127,-0.3785,0,-24.835,2.865,25,0.25,260,NESC-B,B,sourced
+rcsb_1,1,RCS_B,B,pitch-,4.6525,0.3785,-0.3127,0,-2.865,24.835,25,0.25,260,NESC-B,B,sourced
+rcsb_2,2,RCS_B,B,pitch-,4.6525,-0.3785,-0.3127,0,2.865,24.835,25,0.25,260,NESC-B,B,sourced
+rcsb_3,3,RCS_B,B,yaw+|roll+,4.6525,-0.3127,-0.3785,0,24.835,2.865,25,0.25,260,NESC-B,B,sourced
+rcsb_4,4,RCS_B,B,yaw+|roll-,4.6525,-0.3127,0.3785,0,24.835,-2.865,25,0.25,260,NESC-B,B,sourced
+rcsb_5,5,RCS_B,B,pitch+,4.6525,-0.3785,0.3127,0,2.865,-24.835,25,0.25,260,NESC-B,B,sourced
+rcsb_6,6,RCS_B,B,pitch+,4.6525,0.3785,0.3127,0,-2.865,-24.835,25,0.25,260,NESC-B,B,sourced
+rcsb_7,7,RCS_B,B,yaw-|roll+,4.6525,0.3127,0.3785,0,-24.835,-2.865,25,0.25,260,NESC-B,B,sourced
+rcsb_8,8,RCS_B,B,yaw-|roll-,4.6525,0.3127,-0.3785,0,-24.835,2.865,25,0.25,260,NESC-B,B,sourced

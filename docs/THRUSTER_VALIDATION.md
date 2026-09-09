@@ -67,8 +67,8 @@ Gemini RCS consists of two independent rings, each with eight 25-lbf jets. The s
 |---|---|
 | pitch up | 5 + 6 |
 | pitch down | 1 + 2 |
-| yaw right | 3 + 4 |
-| yaw left | 7 + 8 |
+| yaw right (+yaw, +Z nose right) | 3 + 4 |
+| yaw left (−yaw) | 7 + 8 |
 | roll right | 3 + 7 |
 | roll left | 4 + 8 |
 
@@ -181,21 +181,25 @@ provides the fault injection and survives checkpoints.
 | Case | Status | What is asserted now |
 |---|---|---|
 | THR-SC4-01 | sourced (calibration regression) | TCA 10 +340 / pitch pair −334 / net ~6 ft·lbf within 15 ft·lbf at the launch CG with TCA 9 failed. The attitude-jet station and TCA 9/10 arm were *derived from* this case, so the test guards the calibration; it is not independent evidence for the geometry. Independent validation needs an installation drawing or a different flight firing case. |
-| THR-SC4-02 | sourced, inertia fitted | Table 5.1-VIII transcribed (PR #15). The re-entry inertias are now *fitted* to it with the estimated RCS geometry (`mass_properties.json` `inertia_provenance`): I_yy = I_zz = 4270 kg·m² least-squares over the three full-pair rows, I_xx = 2780 kg·m² from the single-jet B 5,6 roll. The harness compares every row on all three axes: fit rows within 0.4 (pitch) / 0.15–0.3 (roll) deg/s²; the A+B row is the independent check (model 5.54 / −0.80 / 0.00 vs report 5.30 / −0.65 / −0.45). The yaw residuals come from asymmetries the symmetric estimated geometry cannot produce. |
-| THR-SC4-03 | sourced (B-ring TCA 5) | Gemini IV's failed re-entry pitch thruster is B-ring TCA 5 (MR §5.1.4), so the B 5,6 row is jet 6 alone: model +1.94 / −0.80 vs report +2.1 / −0.8 deg/s². Roll is the I_xx calibration row (not independent); pitch and the half-authority ratio are checks against the I_yy fit. TCA 6 is placed on the +Y side so that the lone jet rolls negative as recorded. |
-| THR-SC4-04 | structural | yaw pairs couple into roll by exactly `cg_z · ΣF_y` at the 1.58 in offset (3.3 % of yaw with estimated arms); zero without the offset |
+| THR-SC4-02 | sourced, RCS geometry sourced, inertia fitted | Table 5.1-VIII transcribed (PR #15); checkout at GET 96:35:40 with the adapter attached, so it constrains the launch/orbit inertias. The RCS geometry is now NESC-IB-22-05 App. B Tables B.1–B.3 (PR after #22), and the orbit inertias are *refitted* with it (`mass_properties.json` `inertia_provenance`): I_yy = I_zz = 6560 kg·m² least-squares over the three full-pair rows, I_xx = 3000 kg·m² from the single-jet B 5,6 roll. Before the refit (old fit 6860 / 3050 with the estimated geometry) the sourced geometry already put every row within the 0.5 deg/s² tolerance: B 5,6 1.70 / −0.79 / −0.20, A 5,6 3.65 / −0.14 / 0.00, B 1,2 −3.40 / 0.14 / 0.00, A 1,2 −3.65 / 0.14 / 0.00, A+B 5.35 / −0.92 / −0.20. After the refit the fit rows sit at 3.80 / −3.55 / −3.80 (pitch) and the held-out A+B check row is 5.57 / −0.94 / −0.20 vs report 5.30 / −0.65 / −0.45. Two findings are recorded, not tuned away: the report gives ring B slightly more pitch authority than ring A while NESC places ring A 5.6 in further from the CG; and the full-pair roll residuals from the launch-CG lateral offset have the opposite sign to the report on every row (roll sign convention or lateral-CG sign to be source-checked). |
+| THR-SC4-03 | sourced (B-ring TCA 5) | Gemini IV's failed re-entry pitch thruster is B-ring TCA 5 (MR §5.1.4), so the B 5,6 row is jet 6 alone: model +1.77 / −0.80 vs report +2.1 / −0.8 deg/s² with the NESC geometry (TCA 6 at +14.9 in, +12.31 in; its 2.865 lbf cant component reduces the roll the 14.9 in arm alone would give). Roll is the I_xx calibration row (not independent); pitch and the half-authority ratio are checks against the I_yy fit. |
+| THR-SC4-04 | structural | yaw pairs couple into roll by exactly `cg_z · ΣF_y` at the 1.58 in offset (2.9 % of yaw with the NESC arms; the canted components cancel pairwise); zero without the offset |
 | THR-SC4-05 | transcription_pending | a 1 s single-TCA firing changes the rate vector as torque/inertia predicts within 5 %; the observed report values are `null` |
 
 Remaining transcription debt: the individual OAMS firing observations for
-THR-SC4-05. Note that a fitted inertia is not a measured one: any sourced
-RCS installation geometry replaces the fit and re-opens the comparison.
+THR-SC4-05. Note that a fitted inertia is not a measured one: the fit was
+redone when the sourced RCS geometry arrived and must be redone again if the
+CG at the checkout condition or the jet thrust is sourced more precisely.
+NESC Tables B.4–B.5 give OAMS positions that disagree with the THR-SC4-01
+derived arms (about 456 vs 340 ft·lbf for TCA 10); the OAMS geometry stays
+`[derived]`/`[estimated]` until a dimensioned installation source decides it.
 
 ## 8. Immediate implementation warnings
 
 The following assumptions should remain visibly provisional in current M4 work:
 
 1. **all OAMS manoeuvre jets = 100 lbf** — source-inconsistent for Gemini;
-2. **perfectly symmetric RCS moment arms** — likely to erase documented cross-axis response;
+2. ~~perfectly symmetric RCS moment arms~~ — resolved: the RCS rows carry the NESC App. B positions and canted force vectors, which reproduce the lone-jet roll and the yaw-to-roll coupling;
 3. **semantic jet names without TCA identity** — makes comparison with mission reports unnecessarily difficult;
 4. **duration-only minimum impulse** — should be checked against source impulse in lbf·s;
 5. **thruster coordinates relative to a nominal CG** — installation geometry should be fixed in spacecraft structure coordinates; CG moves separately as mass changes.

@@ -25,13 +25,13 @@
           "OAMS": 190.0,
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
-        3050.0,
-        6860.0,
-        6860.0
+        3000.0,
+        6560.0,
+        6560.0
       ],
       "systems": [
         "OAMS",
@@ -44,7 +44,7 @@
         "source": "MR",
         "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-VIII p. 5-59 (RCS system test at GET 96:35:40, adapter attached)",
         "status": "derived",
-        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the ESTIMATED RCS station (4.65 / 4.75 m) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the ESTIMATED 0.35 m lateral offset. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Any sourced RCS geometry replaces this fit."
+        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the SOURCED NESC-IB-22-05 App. B RCS geometry (ring A 188.77 in / ring B 183.17 in, jets at +-14.9 / +-12.31 in, 24.835 / 2.865 lbf components) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the same geometry. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Refit 2026-09-09 after the NESC RCS geometry migration (previous fit with the estimated geometry: 3050 / 6860)."
       }
     },
     "orbit": {
@@ -60,13 +60,13 @@
           "OAMS": 190.0,
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
-        3050.0,
-        6860.0,
-        6860.0
+        3000.0,
+        6560.0,
+        6560.0
       ],
       "systems": [
         "OAMS",
@@ -79,7 +79,7 @@
         "source": "MR",
         "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-VIII p. 5-59 (RCS system test at GET 96:35:40, adapter attached)",
         "status": "derived",
-        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the ESTIMATED RCS station (4.65 / 4.75 m) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the ESTIMATED 0.35 m lateral offset. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Any sourced RCS geometry replaces this fit."
+        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the SOURCED NESC-IB-22-05 App. B RCS geometry (ring A 188.77 in / ring B 183.17 in, jets at +-14.9 / +-12.31 in, 24.835 / 2.865 lbf components) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the same geometry. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Refit 2026-09-09 after the NESC RCS geometry migration (previous fit with the estimated geometry: 3050 / 6860)."
       }
     },
     "retro": {
@@ -94,7 +94,7 @@
         "propellant_kg": {
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
@@ -167,14 +167,14 @@
       "_note": "[estimated]"
     },
     "RETRO": {
-      "capacity_kg": 108.0,
+      "capacity_kg": 113.0,
       "pos": [
         2.55,
         0.0,
         0.0
       ],
       "regulated_pa": 0.0,
-      "_note": "[estimated] retro-motor solid propellant, total impulse / (Isp g0) from retro.json; position in the retro section just aft of the heat shield"
+      "_note": "[estimated] retro-motor solid propellant: the runtime total impulse (4 x sourced TE-385 2,580 lbf x derived 5.55 s, retro.json) over the estimated 230 s Isp, so the tank empties exactly as the fourth motor burns out; position in the retro section just aft of the heat shield"
     }
   }
 }

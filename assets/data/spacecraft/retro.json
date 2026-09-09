@@ -23,5 +23,5 @@
   "retro_att_tolerance_deg": 5.0,
   "entry_interface_alt_m": 121920.0,
   "isp_s": 230.0,
-  "_isp_note": "[estimated] solid-motor specific impulse and associated runtime propellant mass remain calibration debt; do not infer them from the museum thrust/burn record alone"
+  "_isp_note": "[estimated] solid-motor specific impulse. The runtime RETRO tank (mass_properties.json, 113 kg) is the runtime total impulse over this Isp so that Dynamics burns the propellant at the rate the thrust implies; both stay calibration debt and are not upgraded by the museum thrust/burn record"
 }

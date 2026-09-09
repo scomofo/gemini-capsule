@@ -36,7 +36,7 @@ func test_table_loads_all_systems() -> void:
 	# Historical RCS command map (THRUSTER_VALIDATION.md §3): roll right = 3 + 7.
 	assert_eq(_table.group_in_system("roll+", "RCS_A"), ["rcsa_3", "rcsa_7"])
 	assert_eq(_table.group_in_system("roll-", "RCS_A"), ["rcsa_4", "rcsa_8"])
-	assert_eq(_table.group_in_system("yaw-", "RCS_A"), ["rcsa_3", "rcsa_4"])
+	assert_eq(_table.group_in_system("yaw+", "RCS_A"), ["rcsa_3", "rcsa_4"], "yaw right (+Z, nose right) = 3 + 4, NESC Table B.7")
 
 
 func test_thrust_families_and_minimum_impulse() -> void:
