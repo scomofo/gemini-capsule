@@ -2,8 +2,8 @@
  "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md §4). Each case names the vehicle condition, jets fired, failed jets and expectations. Source observations are kept distinct from structural diagnostics. Angular accelerations still depend on [estimated] inertias, so a source-data mismatch is a calibration finding rather than permission to widen the historical value.",
  "_provenance": {
   "source": "MR",
-  "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1; Table 5.1-VIII p. 5-59 RCS operational check; NTRS 19670095754",
-  "transcription": "Table 5.1-VIII RCS angular accelerations transcribed 2026-09-09. The report states the Ring-B TCA 5/6 result established that TCA 5B was not operating. Individual OAMS firing observations for THR-SC4-05 remain pending."
+  "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1; Table 5.1-IV pp. 5-52–5-56; Table 5.1-VIII p. 5-59 RCS operational check; NTRS 19670095754",
+  "transcription": "Table 5.1-VIII RCS angular accelerations transcribed 2026-09-09. The report places RCS checkout at GET 96:35:40, before adapter separation at 97:39:14.2, so THR-SC4-02 uses the adapter-attached orbit configuration. The report states the Ring-B TCA 5/6 result established that TCA 5B was not operating. Individual OAMS firing observations for THR-SC4-05 remain pending."
  },
  "cases": [
   {
@@ -28,8 +28,10 @@
    "id": "THR-SC4-02",
    "title": "RCS operational check: angular accelerations (Mission Report Table 5.1-VIII)",
    "status": "transcription_pending",
-   "_status_note": "Table 5.1-VIII itself is fully transcribed below. The overall case remains transcription_pending because additional yaw/roll command diagnostics in rows[] are not report rows and some RCS geometry/inertia inputs remain estimated.",
-   "condition": "reentry",
+   "_status_note": "Table 5.1-VIII itself is fully transcribed below. The overall case remains transcription_pending because additional yaw/roll command diagnostics in rows[] are not report rows and the orbit-configuration inertia/propellant state remains estimated.",
+   "condition": "orbit",
+   "condition_get_s": 347740.0,
+   "_condition_note": "RCS checkout actual GET 96:35:40 (Table 5.1-IV), before adapter separation at GET 97:39:14.2 (Table 5.1-X). The equipment adapter was still attached.",
    "report_table_rows": [
     {"ring": "B", "tca": [5, 6], "command": "pitch+", "systems": ["RCS_B"], "failed": ["rcsb_5"], "expected_deg_s2": [2.1, -0.8, 0.02]},
     {"ring": "A", "tca": [5, 6], "command": "pitch+", "systems": ["RCS_A"], "failed": [], "expected_deg_s2": [3.9, 0.13, 0.0]},
