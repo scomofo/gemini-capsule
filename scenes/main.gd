@@ -6,6 +6,7 @@ extends Node3D
 const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 
+@onready var _cabin: CabinBlockout = $CabinBlockout
 @onready var _player_anchor: Node3D = $PlayerAnchor
 @onready var _hud: Label = $Hud/Label
 
@@ -14,10 +15,14 @@ var _rig: Node3D
 
 
 func _ready() -> void:
+	# The cabin datum owns crew placement. Player rigs only compensate for the
+	# user's tracked/seated height; they must never move cabin geometry.
+	_player_anchor.position = _cabin.get_command_pilot_seat_anchor()
 	_rig = _try_start_xr()
 	if _rig == null:
 		_rig = DESKTOP_RIG.instantiate()
 		print("Main: no OpenXR runtime, using desktop rig")
+	_rig.set("design_eye_height", _cabin.design_eye_height)
 	_player_anchor.add_child(_rig)
 	Bus.set_value("player.rig", "xr" if _xr_interface else "desktop")
 
@@ -35,7 +40,7 @@ func _try_start_xr() -> Node3D:
 
 
 func _process(_delta: float) -> void:
-	_hud.text = "GET %s   rate %sx%s" % [
+	_hud.text = "GET %s   rate %sx%s   M1A ESTIMATED GEOMETRY" % [
 		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else ""]
 
 
