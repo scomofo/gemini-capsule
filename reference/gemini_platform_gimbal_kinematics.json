@@ -1,28 +1,49 @@
 {
   "id": "GEMINI-PLATFORM-GIMBAL-KINEMATICS",
-  "purpose": "Define what the Gemini IV Mission Report Table 4-IV pitch/yaw/roll gimbal columns mean before any station-keeping row is converted into a simulator body attitude.",
+  "purpose": "Define the Gemini IV Mission Report Table 4-IV pitch/yaw/roll gimbal columns and reconstruct post-alignment spacecraft attitude without substituting a generic Euler convention.",
   "sources": [
     {
       "id": "SEDR300",
       "document": "Project Gemini Familiarization Manual, SEDR 300, Guidance and Control",
       "locators": [
-        "Inertial platform description and modes, pp. 8-57 through 8-66",
-        "Computer-platform interface, Figure 8-29, p. 8-119"
+        "ACME control functions / attitude convention: positive pitch up, yaw right and roll right",
+        "Inertial platform modes: CAGE, SEF, ORB RATE, BEF and FREE",
+        "BEF is SEF with horizon-sensor phases reversed; ORB RATE is inertially free in roll/yaw and torques the pitch gyro pitch-down at the preset orbital rate",
+        "Computer-platform interface, Figure 8-29"
       ]
+    },
+    {
+      "id": "GEMINI-DESIGN-SURVEY",
+      "document": "Mercury/Gemini Program Design Survey, Stability Guidance and Control, Report F917, 31 Jan 1968",
+      "use": "Independent source for BEF cage equivalents and ORB RATE sign.",
+      "facts": [
+        "SEF cage may be represented as 0,0,0 or 180,180,180 with respect to spacecraft coordinates",
+        "BEF cage may be represented as 0,180,0 or 180,0,180 with respect to spacecraft coordinates",
+        "ORB RATE torques pitch at approximately four degrees per minute pitch-down while roll and yaw remain inertially free"
+      ]
+    },
+    {
+      "id": "IBM-ASCENT-APP-E",
+      "document": "Gemini Preliminary Ascent Guidance Simulation Report, Appendix E Guidance Equations",
+      "locators": [
+        "E-17: spacecraft body-axis roll/pitch/yaw definitions",
+        "E-18: relationship between Gemini gimbal rates and body rates",
+        "E-23: standard Gemini platform-to-body relationships"
+      ],
+      "use": "Primary mathematical source for the non-default Gemini reported-gimbal rotation sequence."
     },
     {
       "id": "MR",
       "document": "Gemini Program Mission Report: Gemini IV, MSC-G-R-65-3",
-      "locator": "§5.1.5.2.2 Orbital phase, first post-separation platform alignment"
+      "locators": [
+        "§5.1.5.2.2: first post-separation BEF platform alignment and 246.4 deg/hr orbital-rate bias",
+        "Crew/mission discussion: with spacecraft remaining BEF, alignment began about 00:13:30 and ended about 00:20:00; the platform was then placed in ORB RATE",
+        "Table 4-IV: 66 post-alignment station-keeping rows contain pitch/yaw/roll gimbal triplets"
+      ]
     }
   ],
   "platform": {
-    "gimbal_order_inside_to_outside": [
-      "gimbal_1_pitch",
-      "gimbal_2_inner_roll",
-      "gimbal_3_yaw",
-      "gimbal_4_outer_roll"
-    ],
+    "gimbal_order_inside_to_outside": ["gimbal_1_pitch", "gimbal_2_inner_roll", "gimbal_3_yaw", "gimbal_4_outer_roll"],
     "freedom": {
       "gimbal_1_pitch_deg": "continuous_360",
       "gimbal_2_inner_roll_deg": [-15.0, 15.0],
@@ -30,57 +51,95 @@
       "gimbal_4_outer_roll_deg": "continuous_360"
     },
     "inner_roll_to_yaw_nominal_separation_deg": 90.0,
-    "computer_reported_angles": {
-      "pitch": "gimbal_1_pitch",
-      "yaw": "gimbal_3_yaw",
-      "roll": "gimbal_4_outer_roll"
-    },
+    "computer_reported_angles": {"pitch": "gimbal_1_pitch", "yaw": "gimbal_3_yaw", "roll": "gimbal_4_outer_roll"},
     "inner_roll_is_normal_reported_attitude_angle": false,
-    "coordinate_warning": "SEDR 300 explicitly warns that inertial-guidance x/y/z attitude and translation axes are not to be confused with the spacecraft structural coordinate axes."
+    "coordinate_warning": "Inertial-guidance axes must be transformed explicitly into GeminiFrame; do not conflate raw gimbal channels with structural axes."
+  },
+  "body_sign_convention": {
+    "gemini_frame": "+X nose, +Y starboard, +Z crew-down, right-handed",
+    "positive_roll": "right",
+    "positive_pitch": "up",
+    "positive_yaw": "right",
+    "rotation_axes": {"roll": "+X", "pitch": "+Y", "yaw": "+Z"},
+    "status": "sourced_and_consistent_with_GeminiFrame"
+  },
+  "reported_triplet_transform": {
+    "symbols": {"theta": "reported pitch / gimbal 1", "psi": "reported yaw / gimbal 3", "phi": "reported outer roll / gimbal 4"},
+    "body_basis_in_platform": "R_y(theta) * R_z(psi) * R_x(phi)",
+    "not_godot_default_euler": true,
+    "source_body_rate_equations": {
+      "p_roll": "phi_dot + theta_dot * sin(psi)",
+      "q_pitch": "psi_dot * sin(phi) + theta_dot * cos(phi) * cos(psi)",
+      "r_yaw": "psi_dot * cos(phi) - theta_dot * sin(phi) * cos(psi)"
+    },
+    "implementation": "src/core/gemini_platform_kinematics.gd",
+    "verification": "Finite-difference the Y-Z-X matrix product and compare with the IBM E-18 body-rate equations."
   },
   "mode_reference_semantics": {
-    "CAGE": "Gimbals are torqued to synchro null; at null the platform gimbals are aligned with the spacecraft body axes.",
-    "SEF_BEF": "Horizon-sensor pitch and roll are balanced against platform pitch and outer-roll synchros so pitch/roll align to earth local vertical; a gyro-compass loop aligns yaw to the orbit plane.",
-    "ORB_RATE": "The platform maintains an orbital-rate reference, with pitch gyro torqued at approximately orbital rate.",
-    "FREE": "The platform is inertial except for drift compensation."
+    "CAGE": "Platform gimbals are torqued to the applicable cage relationship with the spacecraft body axes before fine alignment.",
+    "SEF": "Horizon-sensor pitch/roll plus gyrocompass yaw align the platform to earth local vertical and the orbit plane with small end forward phasing.",
+    "BEF": "Same local-vertical/orbit-plane alignment function as SEF with horizon-sensor phases reversed for blunt end forward spacecraft orientation.",
+    "ORB_RATE": "Used to maintain attitude reference during spacecraft maneuvers; roll and yaw are inertially free while pitch is torqued pitch-down at the preset orbital rate.",
+    "FREE": "Completely inertial except for drift compensation; selected automatically at retrofire."
   },
   "servo_geometry": {
-    "pitch_gimbal_resolver_role": "Coordinates roll/yaw servo response when pitch is not zero or 180 degrees, because body roll and yaw then cross-sense the platform gimbals.",
-    "outer_roll_role": "Outer-roll servo follows the inner-roll resolver and maintains the required relationship between the inner-roll and yaw gimbals.",
-    "yaw_quadrant_behavior": "Servo phase sense changes as the yaw gimbal passes the 90-degree relationship described by the manual.",
-    "consequence": "The three reported pitch/yaw/roll gimbal values must not be treated as three independent body-axis Euler rotations."
+    "pitch_gimbal_resolver_role": "Coordinates roll/yaw servo response when pitch is away from zero/180 because body roll and yaw cross-sense the platform gimbals.",
+    "outer_roll_role": "Outer-roll servo maintains the required relationship with the inner-roll/yaw gimbals.",
+    "consequence": "Use the sourced Gemini Y-Z-X transform instead of a generic Euler conversion."
   },
   "gemini_iv_known_alignment_case": {
     "phase": "first post-separation BEF platform alignment following yaw turnaround",
-    "platform_mode_sequence_context": "platform caged BEF before horizon-sensor fine alignment",
     "platform_axes_vs_spacecraft_axes_at_alignment_start_deg": "within_1",
-    "spacecraft_vs_local_horizontal_at_alignment_start_deg": {
-      "pitch": -12.0,
-      "roll": 1.8
-    },
+    "spacecraft_vs_local_horizontal_at_alignment_start_deg": {"pitch": -12.0, "roll": 1.8},
     "alignment_duration_s": 389.0,
-    "end_state": "Mission Report says good alignment; pitch and roll errors were essentially nulled and yaw alignment was good.",
-    "validation_use": "A future gimbal-to-GeminiFrame transform must reproduce the CAGE body-axis relationship and the BEF local-vertical/orbit-plane relationship for this mission-specific case before Table 4-IV attitudes become runtime-eligible."
+    "alignment_begin_get_s_prose_approx": 810.0,
+    "alignment_end_get_s_prose_approx": 1200.0,
+    "end_state": "Pitch and roll errors essentially nulled; yaw alignment good.",
+    "post_alignment_mode": "ORB_RATE",
+    "orbit_rate_bias_deg_hr": 246.4
+  },
+  "reference_frame_reconstruction": {
+    "first_bef_alignment": {
+      "end_get_s_approx": 1200.0,
+      "spacecraft_orientation": "BEF",
+      "aligned_platform_reference": "earth local vertical plus orbit-plane yaw alignment",
+      "canonical_bef_body_in_platform_gimbals_deg": [0.0, 180.0, 0.0],
+      "equivalent_bef_body_in_platform_gimbals_deg": [180.0, 0.0, 180.0],
+      "physical_interpretation_in_project_lvlh": "body +X points retrograde (-LVLH X), body +Z remains crew-down/nadir (+LVLH Z)"
+    },
+    "post_alignment_mode": "ORB_RATE",
+    "gemini_iv_orbit_rate_bias_deg_hr": 246.4,
+    "orbit_rate_sign": "pitch_down_negative_about_GeminiFrame_plus_Y",
+    "propagation": "Anchor platform reference to the project LVLH basis at alignment completion, then rotate about that reference +Y by -246.4 deg/hr times elapsed time. Roll and yaw remain inertially free in ORB RATE.",
+    "implementation": "GeminiPlatformKinematics.gemini4_orbit_rate_reference_basis_in_eci"
   },
   "gemini_iv_stationkeeping": {
     "source": "Gemini IV Mission Report MSC-G-R-65-3 Table 4-IV",
     "ledger_rows": 71,
     "rows_with_numeric_gimbal_triplets": 66,
     "rows_without_gimbal_triplets": 5,
-    "reported_columns": ["pitch_gimbal_deg", "yaw_gimbal_deg", "roll_gimbal_deg"]
+    "numeric_triplet_interval_get_s": [1295.344, 5206.297],
+    "reported_columns": ["pitch_gimbal_deg", "yaw_gimbal_deg", "roll_gimbal_deg"],
+    "source_table_status": "NASA NTRS indexed table exposes all 66 numeric triplets; retain a separate row-level transcription fixture before runtime scenario use."
   },
   "runtime_gate": {
-    "body_attitude_transform_eligible": false,
+    "reported_triplet_to_body_basis_eligible": true,
+    "post_alignment_stationkeeping_eci_attitude_eligible": true,
+    "full_71_row_stationkeeping_attitude_eligible": false,
     "resolved": [
-      "four-gimbal nesting and which gimbals provide normal pitch/yaw/roll outputs",
-      "CAGE relationship between platform and spacecraft body axes",
-      "SEF/BEF relationship to local vertical and orbit plane",
-      "one Gemini-IV-specific post-separation alignment state suitable as a transform validation anchor"
+      "four-gimbal nesting and normal reported outputs",
+      "positive body-axis sign convention",
+      "exact reported-angle Y-Z-X matrix product",
+      "source body-rate Jacobian and inverse away from reported-yaw singularity",
+      "BEF physical orientation and equivalent cage triplets",
+      "first Gemini-IV BEF alignment completion epoch",
+      "Gemini-IV ORB RATE mode and 246.4 deg/hr pitch-down reference bias",
+      "post-alignment platform-reference propagation rule"
     ],
-    "missing_source_or_validation": [
-      "positive-angle sign convention and exact matrix/quaternion transform from the platform/gimbal axes into GeminiFrame",
-      "implementation test that reproduces the known Gemini IV alignment case and handles yaw-quadrant/roll-yaw resolver coupling"
+    "remaining": [
+      "ingest and row-check the 66 NTRS Table 4-IV numeric gimbal triplets",
+      "encode source-backed attitudes/constraints for the first five burns, which occur before/during platform alignment and therefore have no Table 4-IV gimbal triplets"
     ],
-    "do_not": "Do not inject Table 4-IV pitch/yaw/roll gimbal columns as ordinary Euler angles or silently infer gimbal 2 from them."
+    "do_not": "Do not pass Table 4-IV pitch/yaw/roll through Godot's generic Euler conversion. Use GeminiPlatformKinematics and the separately reconstructed ORB RATE reference."
   }
 }
