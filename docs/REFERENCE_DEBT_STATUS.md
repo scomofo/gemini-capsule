@@ -9,7 +9,7 @@ This is the compact status ledger for the research package in PR #6. It separate
 - **partially resolved** — major source facts are known; exact installation/placement details remain open.
 - **source-blocked** — source has been identified but the needed dimension/table/drawing has not yet been acquired or indexed precisely enough.
 
-## Six parallel research lanes
+## Seven parallel research lanes
 
 | Lane | Status | Result | Runtime consequence |
 |---|---|---|---|
@@ -19,6 +19,7 @@ This is the compact status ledger for the research package in PR #6. It separate
 | Gemini IV seat-view reference set | **resolved for IDs/roles; asset ingestion pending** | Curated actual prelaunch/in-flight SC-4 photos plus simulator/training views; documented fisheye/mirroring/configuration hazards and a canonical 4-image comparison set. | Ready for recurring qualitative QA; quantitative overlays require original-resolution ingestion and camera/lens solving where applicable. See `GEMINI4_SEAT_VIEW_REFERENCES.md`. |
 | SC-4 electrical source hunt | **partially resolved with major correction identified** | Source-backed inventory: 4×45-Ah re-entry main, 3×15-Ah squib, 6×400-Ah adapter batteries; 28.8–29.9 V open circuit. Flight report supplies aggregate/transient validation bounds. | Current M3D physical source inventory is not historical. Correct source families/counts/capacities in a dedicated runtime PR; keep internal resistance/load currents/thresholds explicitly tuned until sourced. See `SC4_ELECTRICAL_EVIDENCE.md`. |
 | Thruster validation research | **partially resolved with major correction identified** | Source-backed OAMS family is 8×25-lbf attitude plus 6×100-lbf and 2×85-lbf translation; RCS is two independent 8×25-lbf rings. Historical TCA numbering/command response and Gemini IV failure/torque cases are available as regressions. | Current table's all-100-lbf manoeuvre assumption is not source-correct. Do not patch IDs until historical TCA-to-generated-ID geometry mapping is explicit. See `THRUSTER_VALIDATION.md`. |
+| Gemini archival audio / transcript synchronization | **resolved as a retrieval + timing contract; asset ingestion pending** | Registered NASA transcript, JSC vault, Carnarvon, Fearless Steps and NARA source IDs; defined GET/UTC/IRIG/reel timing rules; indexed all 28 Carnarvon numbered passes plus EVA network segment 3a in machine-readable form. | Historical CAPCOM/comms playback can now be implemented from structured cue metadata instead of hard-coded clips. See `AUDIO_ARCHIVE_AND_SYNC.md` and `reference/gemini4_audio_pass_index.csv`. |
 
 ## Historical facts ready to use immediately
 
@@ -33,6 +34,8 @@ These can be used in documentation, acceptance criteria and tests without waitin
 - Gemini IV historical re-entry procedure: manual / zero-lift after the onboard computer could not be used for re-entry.
 - SC-4 physical electrical source inventory: **4 main + 3 squib + 6 adapter batteries**, with the capacities documented in `SC4_ELECTRICAL_EVIDENCE.md`.
 - Gemini liquid-propulsion thrust families: OAMS 25/85/100 lbf; RCS 25 lbf, with the detailed family counts in `THRUSTER_VALIDATION.md`.
+- Gemini IV technical transcript identity (`GT04_TEC`) and PAO transcript identity (`GT04_PAO`) are source-resolved for cue alignment.
+- Carnarvon Gemini IV pass audio has explicit published start GET/duration for the complete numbered pass set, with transcript-page links for nearly every pass.
 
 ## Source-backed but not safe to copy directly
 
@@ -48,6 +51,10 @@ Battery **physical source count** is known; cockpit switch/contact grouping is a
 
 Thrust families, TCA identities and several force vectors are known. Exact SC-4 structural installation positions still need source-backed geometry. A thruster's structural location is fixed; torque must use current CG separately.
 
+### Audio cue boundaries
+
+Pass-level start GET/duration is source-backed, but individual spoken cue boundaries/speakers inside each pass still require transcript-line alignment before those clips are used as `historical` runtime cues. Curated Carnarvon files also have inter-pass silence removed/reduced, so file continuity is not evidence of continuous spacecraft contact.
+
 ## Concrete runtime follow-ups now ready to open
 
 These are no longer research questions, but they should be separate implementation PRs so failures are easy to attribute:
@@ -57,6 +64,7 @@ These are no longer research questions, but they should be separate implementati
 3. **CG import/origin helper** — define simulator body origin, implement/test legacy Gemini coordinate conversion, then replace source-backed configuration CGs.
 4. **Cockpit inventory reconciliation** — mark development-only helpers, replace proxy instruments, correct ATT CONTROL physical detents, and resolve SC-4 electrical control grouping before M3C placement work.
 5. **Reference asset ingestion** — store original-resolution canonical seat-view images plus drawing/manual source files with retrieval metadata/checksums.
+6. **Gemini IV historical comms seed** — create mission `audio_cues.csv`, align the Carnarvon ~097 h pre-reentry pass to exact `GT04_TEC` lines, ingest the corresponding archival source audio, and schedule playback from GET + station/radio state with deterministic checkpoint behavior.
 
 ## Remaining true research blockers
 
@@ -66,6 +74,8 @@ The highest-value unresolved research is now narrower:
 - establish source-backed command-pilot design eye point and panel-plane geometry;
 - identify exact SC-4 breaker schedule/ratings and detailed electrical load data if declassified sources exist;
 - acquire exact SC-4 thruster installation coordinates/angles from propulsion drawings;
-- map the mission-report structural origin to the simulator's chosen body origin from source-backed station geometry.
+- map the mission-report structural origin to the simulator's chosen body origin from source-backed station geometry;
+- ingest original-resolution archival audio/photos/drawings and attach checksums/metadata;
+- line-align selected Carnarvon/JSC audio events to `GT04_TEC` before calling individual runtime clips historically timed.
 
 Everything else in this package can already be consumed by implementation and acceptance work.
