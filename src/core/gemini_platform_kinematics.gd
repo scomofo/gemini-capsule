@@ -1,23 +1,31 @@
 ## Gemini inertial-platform gimbal kinematics.
 ##
 ## The three normal reported angles are gimbal 1 pitch (theta), gimbal 3 yaw
-## (psi), and gimbal 4 outer roll (phi).  The four-gimbal hardware also has
+## (psi), and gimbal 4 outer roll (phi). The four-gimbal hardware also has
 ## gimbal 2 inner roll; the outer-roll servo keeps the required relationship
 ## through the yaw quadrants, so the normal attitude triplet is not Godot's
 ## default Euler convention.
 ##
-## IBM's Gemini ascent-guidance derivation gives the body-rate equations
+## IBM's Gemini guidance derivation gives the body-rate equations
 ##
 ##   p = phi_dot + theta_dot * sin(psi)
 ##   q = psi_dot * sin(phi) + theta_dot * cos(phi) * cos(psi)
 ##   r = psi_dot * cos(phi) - theta_dot * sin(phi) * cos(psi)
 ##
 ## Those equations are exactly the body rates produced by the rotation
-## product R = Ry(theta) * Rz(psi) * Rx(phi).  This class keeps that sourced
+## product R = Ry(theta) * Rz(psi) * Rx(phi). This class keeps that sourced
 ## sequence explicit instead of passing the report triplet through a generic
 ## Euler-angle API.
 class_name GeminiPlatformKinematics
 extends RefCounted
+
+## Gemini IV Mission Report orbital-phase platform data. The first BEF fine
+## alignment ended at about 00:20:00 GET; the platform then remained in ORB
+## RATE during the first-revolution station-keeping period. Postflight analysis
+## gives the platform orbital-rate bias as 246.4 deg/hr. ORB RATE is inertially
+## free in roll/yaw and torques the pitch gyro pitch-down at the preset rate.
+const GEMINI_IV_FIRST_BEF_ALIGNMENT_END_GET_S: float = 1200.0
+const GEMINI_IV_ORBIT_RATE_BIAS_DEG_HR: float = 246.4
 
 
 ## Columns are Gemini body axes expressed in the platform/reference frame.
@@ -34,11 +42,46 @@ static func body_basis_in_platform_deg(pitch_deg: float, yaw_deg: float, outer_r
 	return body_basis_in_platform(deg_to_rad(pitch_deg), deg_to_rad(yaw_deg), deg_to_rad(outer_roll_deg))
 
 
+## BEF is the same physical body orientation for the two source-equivalent
+## cage triplets (0,180,0) and (180,0,180): nose retrograde while crew-down
+## remains toward nadir. The first representation is the canonical one here.
+static func bef_body_basis_in_platform() -> Basis:
+	return body_basis_in_platform_deg(0.0, 180.0, 0.0)
+
+
+## Propagate the Gemini IV aligned platform reference after the first BEF
+## alignment. [anchor_reference_basis_in_eci] is the local-horizontal/orbit-
+## plane platform reference at alignment completion (the simulator's LVLH
+## basis at that epoch). ORB RATE rotates that reference pitch-down about its
+## +Y axis at the fixed platform bias while roll and yaw remain inertially free.
+static func gemini4_orbit_rate_reference_basis_in_eci(
+		anchor_reference_basis_in_eci: Basis,
+		get_s: float,
+		orbit_rate_bias_deg_hr: float = GEMINI_IV_ORBIT_RATE_BIAS_DEG_HR) -> Basis:
+	var elapsed_s := get_s - GEMINI_IV_FIRST_BEF_ALIGNMENT_END_GET_S
+	assert(elapsed_s >= -1.0e-6, "Gemini IV first-alignment ORB RATE reference is only valid at/after 00:20:00 GET")
+	var pitch_down_rad := deg_to_rad(-orbit_rate_bias_deg_hr * elapsed_s / 3600.0)
+	return anchor_reference_basis_in_eci * Basis(Vector3(0.0, 1.0, 0.0), pitch_down_rad)
+
+
 ## Compose the Gemini gimbal attitude with a platform/reference frame whose
-## columns are expressed in ECI (for example an aligned LVLH/BEF frame).
-## The result's columns are the Gemini body axes expressed in ECI.
+## columns are expressed in ECI. The result's columns are Gemini body axes in
+## ECI.
 static func body_basis_in_eci(reference_basis_in_eci: Basis, pitch_deg: float, yaw_deg: float, outer_roll_deg: float) -> Basis:
 	return reference_basis_in_eci * body_basis_in_platform_deg(pitch_deg, yaw_deg, outer_roll_deg)
+
+
+## Convenience path for Gemini IV Table 4-IV rows after the first BEF
+## alignment. The caller supplies the platform/LVLH reference basis at
+## 00:20:00 GET so orbital propagation remains separated from mission data.
+static func gemini4_stationkeeping_body_basis_in_eci(
+		anchor_reference_basis_in_eci: Basis,
+		get_s: float,
+		pitch_deg: float,
+		yaw_deg: float,
+		outer_roll_deg: float) -> Basis:
+	var reference := gemini4_orbit_rate_reference_basis_in_eci(anchor_reference_basis_in_eci, get_s)
+	return body_basis_in_eci(reference, pitch_deg, yaw_deg, outer_roll_deg)
 
 
 ## Source equation E-18: body angular rates [p,q,r] from the rates of the
@@ -50,9 +93,6 @@ static func body_rates_from_reported_gimbal_rates(
 		pitch_rate_rad_s: float,
 		yaw_rate_rad_s: float,
 		outer_roll_rate_rad_s: float) -> Vector3:
-	# pitch_rad does not appear explicitly in this Euler-rate Jacobian; it is
-	# retained in the signature because it is part of the reported attitude
-	# state and makes call sites unambiguous.
 	@warning_ignore("unused_parameter")
 	var _pitch := pitch_rad
 	var sy := sin(yaw_rad)
