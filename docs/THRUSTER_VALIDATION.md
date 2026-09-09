@@ -173,6 +173,23 @@ At minimum:
 - one individual OAMS firing/rate-change case;
 - commanded-rate behavior with the resulting sourced torque authority.
 
+Status (calibration pass): the five cases live in
+`assets/data/spacecraft/thruster_flight_cases.json` and run from
+`tests/unit/test_thruster_flight_cases.gd`; `Dynamics.failed_thrusters`
+provides the fault injection and survives checkpoints.
+
+| Case | Status | What is asserted now |
+|---|---|---|
+| THR-SC4-01 | sourced | TCA 10 +340 / pitch pair −334 / net ~6 ft·lbf within 15 ft·lbf at the launch CG with TCA 9 failed |
+| THR-SC4-02 | transcription_pending | dominant-axis acceleration sign and "a few deg/s²" range per RCS command; cross-axis terms printed; the Table 5.1-VIII rows are `null` until transcribed |
+| THR-SC4-03 | structural | one failed pitch jet halves pitch authority and couples ≥20 % of it into roll with the sign set by the surviving jet |
+| THR-SC4-04 | structural | yaw pairs couple into roll by exactly `cg_z · ΣF_y` at the 1.58 in offset (3.3 % of yaw with estimated arms); zero without the offset |
+| THR-SC4-05 | transcription_pending | a 1 s single-TCA firing changes the rate vector as torque/inertia predicts within 5 %; the observed report values are `null` |
+
+The `null` fields are the transcription debt: NTRS was not reachable from
+the calibration environment, so the report table must be supplied and the
+rows filled before any of these cases can claim flight validation.
+
 ## 8. Immediate implementation warnings
 
 The following assumptions should remain visibly provisional in current M4 work:

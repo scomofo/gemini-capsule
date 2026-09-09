@@ -23,6 +23,8 @@ var config: String = "orbit"
 var propellant: Dictionary = {"OAMS": 190.0, "RCS_A": 15.0, "RCS_B": 15.0}
 var mass: float = 3574.0
 var cg: Vector3 = Vector3.ZERO
+## Jets that never fire (fault injection, e.g. the Gemini IV TCA 9 failure).
+var failed_thrusters: Array = []
 var level: Dictionary = {}       # thruster id -> 0..1 thrust fraction
 ## True while a script (the ascent profile) sets the state each tick; the
 ## propagator does not integrate.
@@ -148,6 +150,7 @@ func snapshot() -> Dictionary:
 		"driven": driven,
 		"landed": landed,
 		"use_j2": orbit.use_j2,
+		"failed": failed_thrusters.duplicate(),
 	}
 
 
@@ -167,6 +170,7 @@ func restore(d: Dictionary) -> void:
 		level[id] = float(d["level"].get(id, 0.0))
 	driven = bool(d.get("driven", false))
 	landed = bool(d.get("landed", false))
+	failed_thrusters = Array(d.get("failed", []))
 	set_configuration(d["config"])
 	_publish()
 
@@ -190,7 +194,7 @@ func tick(dt: float) -> void:
 		var t: Dictionary = table.thrusters[id]
 		var sys: String = t["system"]
 		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
-			and system_available(sys) and propellant[sys] > 0.0
+			and system_available(sys) and propellant[sys] > 0.0 and not failed_thrusters.has(id)
 		# First-order ramp toward the commanded level.
 		var target := 1.0 if cmd else 0.0
 		var tau := TAU_ON if cmd else TAU_OFF
