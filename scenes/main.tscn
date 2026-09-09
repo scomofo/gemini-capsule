@@ -1,0 +1,62 @@
+[gd_scene load_steps=8 format=3 uid="uid://cgemini0main0000"]
+
+[ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
+sky_top_color = Color(0.02, 0.02, 0.05, 1)
+sky_horizon_color = Color(0.05, 0.05, 0.1, 1)
+ground_bottom_color = Color(0.02, 0.02, 0.05, 1)
+ground_horizon_color = Color(0.05, 0.05, 0.1, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_mat")
+
+[sub_resource type="Environment" id="env"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 2
+ambient_light_energy = 0.3
+
+[sub_resource type="BoxMesh" id="cabin_box"]
+size = Vector3(2.2, 1.5, 2.0)
+flip_faces = true
+
+[sub_resource type="StandardMaterial3D" id="cabin_mat"]
+albedo_color = Color(0.45, 0.5, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="panel_box"]
+size = Vector3(1.6, 0.6, 0.02)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 3, 0)
+light_energy = 1.5
+shadow_enabled = true
+
+[node name="CabinBlockout" type="Node3D" parent="."]
+
+[node name="Walls" type="MeshInstance3D" parent="CabinBlockout"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("cabin_box")
+surface_material_override/0 = SubResource("cabin_mat")
+
+[node name="PanelPlaceholder" type="MeshInstance3D" parent="CabinBlockout"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.342, 0, -0.342, 0.94, 0, 1.0, -0.7)
+mesh = SubResource("panel_box")
+
+[node name="PlayerAnchor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 0.2)
+
+[node name="Hud" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="Hud"]
+offset_left = 8.0
+offset_top = 8.0
+offset_right = 400.0
+offset_bottom = 32.0

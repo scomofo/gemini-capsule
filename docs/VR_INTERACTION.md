@@ -1,0 +1,90 @@
+# VR Interaction Design
+
+## 1. Platform
+
+- **OpenXR** through Godot's built-in OpenXR plugin (no vendor SDK).
+- Target 1: PC VR at 90 Hz (Quest 2/3/Pro via Link/Air Link, Index, Vive,
+  Pico via streaming).
+- Target 2 (v1.5): standalone Quest 3 via the Godot Android export with
+  the Meta OpenXR vendor extension for hand tracking and passthrough
+  (used only for a "museum" mode).
+- Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On start,
+  and via a menu, the user's head position is recentred to the design eye
+  point of the command pilot seat. Tracking is seated; the cabin is small
+  and the crew were strapped in.
+
+## 2. Input
+
+Use `godot-xr-tools` for hands, pickup, and pointer, extended with a
+custom `SwitchInteractable` set because panel switches need precise,
+constrained, snap-to-detent behaviour that generic grab does not provide.
+
+Supported inputs, in priority order:
+1. Motion controllers (Touch, Index, Vive wands) via the OpenXR action
+   map: `grip`, `trigger`, `primary` (menu), thumbstick for the desktop
+   fallback of hand-controller inputs.
+2. Hand tracking (OpenXR `XR_EXT_hand_tracking`): pinch to actuate
+   switches and grab; point-and-pinch for far objects.
+3. Desktop: mouse pointer with click/drag, keyboard for attitude control
+   (the same action map, remapped).
+
+## 3. Interaction model for panel controls
+
+Every control has a **near-field affordance** (touch/pinch on the physical
+switch) and a **far-field affordance** (laser pointer + trigger) so that
+anything reachable in reality is reachable in VR even with imperfect
+tracking or a smaller play space.
+
+| Control | Near action | Far action |
+|---|---|---|
+| Toggle switch | Push finger/hand through the lever; direction of travel selects position. Momentary switches spring back on release. Guarded switches require the guard to be flipped up first (separate interactable). Lever-lock switches require a pull then move. | Click cycles or, with drag, selects direction. |
+| Rotary switch | Grab and twist wrist; angle maps to detents with a snap and click. | Click to step CW, secondary click CCW. |
+| Pushbutton | Push through the button face; haptic pulse + click audio. | Click. |
+| Circuit breaker | Push to close; pinch-and-pull to open. | Click toggles. |
+| Attitude hand controller | Grab; controller orientation relative to the grab pose maps to pitch/yaw/roll with the documented ±10°-ish deflection and a breakout detent. Uses the right hand by default, matching the real mounting on the pedestal between crew. | Thumbstick + grip roll on the controller. |
+| Manoeuvre controller (T-handle) | Grab with the left hand; translation of the hand from the grab point maps to ±X/Y/Z with detents. | Thumbstick with modifier. |
+| Hatch handle, D-ring | Two-stage grab with confirmation for the D-ring (it is a one-way, mission-ending action: hold 1 s). | Not available far-field (deliberate). |
+
+Rules:
+- Switch state changes only on **crossing a detent**, never on hover; this
+  avoids accidental flips as the hand passes over dense panels.
+- All switches have position-correct **audio** (a real Gemini-style toggle
+  click, breaker clunk) and a short **haptic** pulse.
+- The hand mesh is rendered semi-transparent when it intersects panels.
+- The player's real-world seated height is compensated by recentring, not
+  by moving the seat: cabin geometry is sacred.
+
+## 4. Comfort
+
+The capsule can be tumbling at several degrees per second while the
+player is stationary in a chair. Mitigations:
+
+- The cabin is the fixed frame; only the view through the windows moves.
+  This alone makes most users comfortable, as in cockpit sims.
+- Optional **window vignette** that reduces the visible portion of the
+  window during high rates or re-entry.
+- Optional **stabilised horizon** overlay for the most sensitive users
+  (off by default; it is inauthentic).
+- Ascent and re-entry vibration: applied to the cabin mesh (a small
+  shake of the visible interior) rather than to the camera. Camera is never
+  moved programmatically.
+- G-load is conveyed by audio (breathing), a subtle darkening at the
+  periphery above ~6 g, and instrument reading; no camera effects.
+- Snap recentre bound to a controller button and a menu item.
+- Frame rate floor: 72 Hz minimum on standalone, 90 Hz on PC; the render
+  budget in ART_PIPELINE.md is set accordingly.
+
+## 5. Menus and helpers
+
+- A wrist/palm menu (left hand) for: recentre, comfort settings, time
+  acceleration, mission phase jump, checklist toggle, quit.
+- A "checklist" mode that highlights the next switch in the current
+  procedure with a subtle outline (optional, off in "authentic" mode).
+- Tooltips on gaze + pinch showing the control's label and current
+  position, for learning the panel.
+
+## 6. Desktop fallback
+
+`DesktopRig` implements the same `Interactor` interface: a screen-centre
+pointer, mouse look, WASD to move the head within a small volume,
+scroll for rotaries. All tests use this rig.

@@ -1,0 +1,4 @@
+.godot/
+*.import.tmp
+export/
+.gut_editor_config.json

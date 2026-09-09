@@ -1,0 +1,61 @@
+## Signal bus: the only coupling between controls, systems, and instruments.
+##
+## Channels are named "system.component.quantity" (see ARCHITECTURE.md §3).
+## Writers call set_value; readers call get_value; observers subscribe.
+## All physical quantities on the bus are SI. Display conversion happens
+## in the instrument, never here.
+extends Node
+
+## Emitted for every change. Prefer subscribe() for a single channel.
+signal value_changed(channel: String, value: Variant)
+
+var _values: Dictionary = {}
+var _subscribers: Dictionary = {}  # channel -> Array[Callable]
+
+
+## Publish a value. Emits only if the value actually changed.
+func set_value(channel: String, value: Variant) -> void:
+	if _values.has(channel) and _values[channel] == value:
+		return
+	_values[channel] = value
+	value_changed.emit(channel, value)
+	if _subscribers.has(channel):
+		for cb: Callable in _subscribers[channel]:
+			cb.call(value)
+
+
+## Read a value, or [param default] if the channel has never been written.
+func get_value(channel: String, default: Variant = null) -> Variant:
+	return _values.get(channel, default)
+
+
+func has_channel(channel: String) -> bool:
+	return _values.has(channel)
+
+
+## Register a callable taking one argument (the new value). If the channel
+## already has a value, the callable is invoked immediately with it.
+func subscribe(channel: String, callback: Callable) -> void:
+	if not _subscribers.has(channel):
+		_subscribers[channel] = []
+	_subscribers[channel].append(callback)
+	if _values.has(channel):
+		callback.call(_values[channel])
+
+
+func unsubscribe(channel: String, callback: Callable) -> void:
+	if _subscribers.has(channel):
+		_subscribers[channel].erase(callback)
+
+
+## Names of all channels written so far, sorted. Useful for debugging.
+func channels() -> PackedStringArray:
+	var keys := PackedStringArray(_values.keys())
+	keys.sort()
+	return keys
+
+
+## Forget every value and subscription. Used by tests and by mission reload.
+func reset() -> void:
+	_values.clear()
+	_subscribers.clear()
