@@ -24,7 +24,7 @@
   "data_version": 2,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch). Retrofire: equipment section jettisoned on entering retro_prep, four motors ripple-fired at 5.5 s intervals, retro section jettisoned at 45 s (timings [estimated]); entry interface at 400,000 ft (121.92 km).",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Retro sequence and timings [estimated]; entry interface at 400,000 ft.",
     "prelaunch": {
       "next": "launch",
       "on": {
@@ -82,10 +82,16 @@
           }
         ]
       },
-      "config": "retro",
-      "one_shot": [
-        "sep_equip"
-      ]
+      "config": "orbit",
+      "events_on_control": {
+        "sep_oams_line": "ctl.seq.sep_oams",
+        "sep_elec": "ctl.seq.sep_elec",
+        "sep_equip": "ctl.seq.sep_adapt"
+      },
+      "event_config": {
+        "sep_equip": "retro"
+      },
+      "_note": "Equipment-section separation is the crew's SEP ADAPT action (COCKPIT_SPEC L_SEP_ADAPT), not a consequence of RETRO ARM; the exact Gemini IV sequence and its automatic backups are unsourced [described]."
     },
     "retrofire": {
       "next": "coast_to_entry",
@@ -104,8 +110,24 @@
     "reentry": {
       "next": "chute_descent",
       "on": {
-        "channel": "dyn.alt_m",
-        "lt": 15240.0
+        "any": [
+          {
+            "control": "ctl.seq.drogue",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.chute_auto",
+                "equals": 1
+              },
+              {
+                "channel": "dyn.alt_m",
+                "lt": 15240.0
+              }
+            ]
+          }
+        ]
       },
       "config": "reentry",
       "one_shot": [
@@ -113,20 +135,38 @@
       ]
     },
     "chute_descent": {
-      "next": "splashdown",
+      "next": "main_descent",
       "on": {
-        "channel": "dyn.alt_m",
-        "lt": 0.0
+        "any": [
+          {
+            "control": "ctl.seq.para",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.chute_auto",
+                "equals": 1
+              },
+              {
+                "channel": "dyn.alt_m",
+                "lt": 3230.0
+              }
+            ]
+          }
+        ]
       },
       "config": "reentry",
       "one_shot": [
-        "drogue",
-        "main"
+        "drogue"
       ]
     },
     "splashdown": {
       "next": "",
-      "config": "reentry"
+      "config": "reentry",
+      "one_shot": [
+        "splashdown"
+      ]
     },
     "coast_to_entry": {
       "next": "reentry",
@@ -135,8 +175,28 @@
         "lt": 121920.0
       },
       "config": "reentry"
+    },
+    "main_descent": {
+      "next": "splashdown",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 0.5
+      },
+      "config": "reentry",
+      "one_shot": [
+        "pilot_chute",
+        "main"
+      ],
+      "events": {
+        "landing_att": 8.0
+      }
     }
   },
   "retrofire_get_s": 350849.0,
-  "_retrofire_note": "Gemini IV retrofire GET 97:27:29 [described, press/mission summaries; locator TODO]. Used for automatic retrofire when RETRO ARM is set with the sequencer in AUTO."
+  "_retrofire_note": "Gemini IV retrofire GET 97:27:29 [described, press/mission summaries; locator TODO]. Used for automatic retrofire when RETRO ARM is set with the sequencer in AUTO.",
+  "landing_target": {
+    "lat_deg": 27.73,
+    "lon_deg": -74.18,
+    "_note": "Gemini IV planned recovery area [described]; actual splashdown 27.73N 74.18W per mission summaries, locator TODO"
+  }
 }

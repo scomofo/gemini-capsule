@@ -16,7 +16,7 @@ ctl.platform.on,int,position,control,PLATFORM power
 ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
 ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 PLATFORM
-ctl.ace.system,string,-,control,Thruster source for ACE: OAMS / RCS
+ctl.ace.source,int,position,control,ATT CONTROL SOURCE 0 OAMS / 1 RCS
 ctl.prop.rcs_a,int,position,control,RCS ring A enabled
 ctl.prop.rcs_b,int,position,control,RCS ring B enabled
 seq.config,string,-,sequencer,Vehicle configuration: orbit / retro / reentry
@@ -82,3 +82,25 @@ retro.thrust_n,float,N,retro,Total retro thrust
 retro.force_body,vector3,N,retro,Retro force on the vehicle in body axes
 retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
 retro.complete,bool,-,retro,All four motors burned out
+ctl.seq.chute_auto,int,position,control,CHUTE SEQ 0 MANUAL / 1 AUTO backup deployment
+ctl.seq.drogue,bool,-,control,DROGUE deploy button
+ctl.seq.para,bool,-,control,PARA (pilot/main) deploy button
+ctl.seq.landing_att,bool,-,control,LANDING ATT (two-point suspension) button
+ctl.guid.bank_mode,int,position,control,RE-ENT BANK 0 LIFT UP / 1 HALF / 2 LIFT DOWN
+dyn.landed,bool,-,dynamics,Splashdown reached; state frozen
+aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure
+aero.heating_proxy,float,-,dynamics,sqrt(rho) v^3 heating proxy
+aero.rho,float,kg/m3,dynamics,Atmospheric density at the vehicle
+aero.blackout,bool,-,dynamics,Communications blackout (heating proxy above threshold)
+aero.plasma,float,-,dynamics,Plasma glow intensity for presentation
+recovery.cd_s,float,m2,recovery,Parachute drag area currently inflated
+recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle (null before landing attitude)
+recovery.drogue,bool,-,recovery,Drogue deployed and carrying
+recovery.main,bool,-,recovery,Main parachute deployed
+recovery.landing_att,bool,-,recovery,Landing attitude (two-point) selected
+recovery.splashdown_get_s,float,s,recovery,GET of splashdown (-1 before)
+guid.bank_deg,float,deg,dynamics,Aerodynamic bank: body lift vector about the relative velocity from up
+guid.bank_roll_sign,float,-,dynamics,+1 nose along the airflow / -1 blunt end forward: sign from body roll rate to bank
+ctl.seq.sep_oams,bool,-,control,SEP OAMS LINE button
+ctl.seq.sep_elec,bool,-,control,SEP ELECT button
+ctl.seq.sep_adapt,bool,-,control,SEP ADAPT (equipment section) button

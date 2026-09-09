@@ -24,7 +24,7 @@ var charge_ah: Dictionary = {}   # source id -> Ah remaining
 func _ready() -> void:
 	if config.is_empty():
 		load_config(DEFAULT_PATH)
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.POWER_GUIDANCE)
 
 
 func _exit_tree() -> void:

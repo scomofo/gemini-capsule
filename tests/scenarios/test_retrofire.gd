@@ -19,7 +19,7 @@ func before_each() -> void:
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.elec.main_batt_2", 1)
 	Bus.set_value("ctl.ace.power", 1)
-	Bus.set_value("ctl.ace.system", "RCS")
+	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.ace.mode", 5)   # PLATFORM
 
 
@@ -55,8 +55,12 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	Bus.set_value("ctl.seq.retro_arm", 1)
 	SimClock.advance(0.1)
 	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
-	assert_eq(rt.dynamics.config, "retro")
+	assert_eq(rt.dynamics.config, "orbit", "arming does not separate anything")
+	Bus.set_value("ctl.seq.sep_adapt", true)
+	SimClock.advance(0.1)
+	Bus.set_value("ctl.seq.sep_adapt", false)
 	assert_true(Bus.get_value("mission.event.sep_equip"))
+	assert_eq(rt.dynamics.config, "retro")
 	assert_lt(rt.dynamics.mass, m_orbit - 500.0, "equipment section gone")
 	var v_before: float = rt.dynamics.orbit.v.length()
 	var m_retro := rt.dynamics.mass
@@ -94,6 +98,9 @@ func test_entry_interface_matches_analytic_prediction() -> void:
 	_align_retro()
 	Bus.set_value("ctl.seq.retro_arm", 1)
 	SimClock.advance(0.1)
+	Bus.set_value("ctl.seq.sep_adapt", true)
+	SimClock.advance(0.1)
+	Bus.set_value("ctl.seq.sep_adapt", false)
 	Bus.set_value("ctl.seq.retro_fire", 1)
 	SimClock.advance(0.1)
 	Bus.set_value("ctl.seq.retro_fire", 0)
@@ -149,6 +156,9 @@ func test_retro_state_survives_checkpoint_mid_burn() -> void:
 	_align_retro()
 	Bus.set_value("ctl.seq.retro_arm", 1)
 	SimClock.advance(0.1)
+	Bus.set_value("ctl.seq.sep_adapt", true)
+	SimClock.advance(0.1)
+	Bus.set_value("ctl.seq.sep_adapt", false)
 	Bus.set_value("ctl.seq.retro_fire", 1)
 	SimClock.advance(0.1)
 	Bus.set_value("ctl.seq.retro_fire", 0)

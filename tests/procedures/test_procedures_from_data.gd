@@ -40,8 +40,12 @@ func test_every_procedure_validates_and_passes() -> void:
 		var ok := runner.run(proc)
 		for f in runner.failures:
 			gut.p("%s: %s" % [proc["id"], f])
+		if not ok:
+			for l in runner.log:
+				gut.p("  " + l)
 		assert_true(ok, "%s (%s)" % [proc["id"], path])
-		gut.p("%s [%s]: %d steps ok" % [proc["id"], proc["fidelity"], proc["steps"].size()])
+		if ok:
+			gut.p("%s [%s]: %d steps ok" % [proc["id"], proc["fidelity"], proc["steps"].size()])
 		# Free before the next iteration builds another runtime.
 		for n in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values():
 			n.queue_free()
@@ -61,6 +65,22 @@ func test_runner_rejects_bad_procedure() -> void:
 	assert_true(joined.contains("unknown control id"))
 	assert_true(joined.contains("unknown action"))
 	assert_true(joined.contains("neither action nor expect"))
+	assert_true(joined.contains("needs a source locator"))
+
+
+func test_runner_rejects_truth_writes_and_unsourced_functional() -> void:
+	Bus.reset()
+	SimClock.reset()
+	var rt := _build()
+	rt.sequencer.start("orbit_coast")
+	var runner := ProcedureRunner.new(rt)
+	var bad := {"id": "X", "mission": "gemini_4", "phase": "orbit_coast", "fidelity": "functional",
+		"sources": [{"id": "FAM", "locator": "TODO"}],
+		"steps": [{"action": "set_channel", "target": "dyn.alt_m", "value": 0.0}]}
+	assert_false(runner.run(bad))
+	var joined := "\n".join(runner.failures)
+	assert_true(joined.contains("only allowed in synthetic"))
+	assert_true(joined.contains("may only write ctl.*"))
 	assert_true(joined.contains("needs a source locator"))
 
 

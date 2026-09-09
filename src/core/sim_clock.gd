@@ -36,8 +36,14 @@ var paused: bool = false:
 ## advance() and frame() do. Tests set this so wall time never leaks in.
 var manual: bool = false
 
+## Deterministic tick stages (ARCHITECTURE.md §7.1). Tickers run stage by
+## stage regardless of scene-tree or registration order: mission events,
+## then power and guidance references, then command systems, then
+## dynamics integration, then systems that depend on the resulting truth.
+enum Stage { INPUT, MISSION, POWER_GUIDANCE, SYSTEMS, DYNAMICS, DEPENDENT }
+
 var _accumulator: float = 0.0
-var _tickers: Array[Callable] = []
+var _tickers: Array = [[], [], [], [], [], []]   # one Array[Callable] per stage
 var _rate_index: int = 0
 
 
@@ -74,19 +80,31 @@ func advance(sim_seconds: float, max_steps: int = -1) -> void:
 
 func _step() -> void:
 	get_seconds += FIXED_DT
-	for t in _tickers:
-		t.call(FIXED_DT)
+	for stage in _tickers:
+		for t in stage:
+			t.call(FIXED_DT)
 	ticked.emit(FIXED_DT)
 
 
-## Register a callable taking (dt: float). Called once per fixed step.
-func add_ticker(callback: Callable) -> void:
-	if not _tickers.has(callback):
-		_tickers.append(callback)
+## Register a callable taking (dt: float) in a stage. Called once per fixed
+## step, in stage order.
+func add_ticker(callback: Callable, stage: int = Stage.SYSTEMS) -> void:
+	for st in _tickers:
+		if st.has(callback):
+			return
+	_tickers[stage].append(callback)
 
 
 func remove_ticker(callback: Callable) -> void:
-	_tickers.erase(callback)
+	for st in _tickers:
+		st.erase(callback)
+
+
+func ticker_count() -> int:
+	var n := 0
+	for st in _tickers:
+		n += st.size()
+	return n
 
 
 ## Current Julian Date (UTC).
@@ -119,7 +137,8 @@ func reset(start_get: float = 0.0) -> void:
 	_rate_index = 0
 	rate = 1.0
 	paused = false
-	_tickers.clear()
+	for st in _tickers:
+		st.clear()
 	# manual is deliberately left alone: it is a harness setting, not state.
 
 

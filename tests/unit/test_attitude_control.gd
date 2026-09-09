@@ -127,7 +127,7 @@ func test_ace_needs_power() -> void:
 
 func test_rcs_select_uses_rcs_thrusters() -> void:
 	_make_vehicle()
-	Bus.set_value("ctl.ace.system", "RCS")
+	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_b", 0)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)

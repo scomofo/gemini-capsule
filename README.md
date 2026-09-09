@@ -63,6 +63,10 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4D (re-entry, chutes, splashdown): code complete. Standard atmosphere,
+  bank-steered lift with static stability, RE-ENT BANK selector, blackout
+  and plasma proxies, drogue/main/landing attitude, splashdown; row 4
+  software-validated.
 - M4C (retrofire and entry interface): code complete. Four-motor retro
   sequence with delta-v, PLATFORM attitude hold with retro alignment,
   section jettisons, entry-interface detection; row 3 software-validated.

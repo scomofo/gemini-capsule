@@ -286,7 +286,14 @@ be optimized later, but the dependency order must remain explicit:
    state outside the truth update.
 
 Tests must not depend on scene-tree child order or subscriber registration
-order. If two systems have a real cyclic dependency, resolve it with an
+order.
+
+Implementation: `SimClock.add_ticker(callback, stage)` with
+`SimClock.Stage` = INPUT, MISSION, POWER_GUIDANCE, SYSTEMS, DYNAMICS,
+DEPENDENT; each truth owner registers itself in its stage and the clock
+runs the stages in order every fixed step (`tests/unit/test_tick_stages.gd`
+proves order independence and that a retro motor fired by the sequencer
+acts on dynamics within the same step). If two systems have a real cyclic dependency, resolve it with an
 explicit staged calculation rather than incidental signal timing.
 
 ## 8. Desktop fallback

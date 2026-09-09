@@ -21,6 +21,7 @@ AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,0,0,ctl.ace.power,labels=OFF|ON,L_
 AcePowerLamp,LeftSwitchPanel,lamp,ACE,40,0,0,ace.active,,-,FAM §6,D,all,placeholder
 ComputerOn,LeftSwitchPanel,toggle,COMPUTER,-40,-45,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM §6,D,all,placeholder
 PlatformOn,LeftSwitchPanel,toggle,PLATFORM,40,-45,0,ctl.platform.on,labels=OFF|ON,-,FAM §6,D,all,placeholder
+AceSource,LeftSwitchPanel,rotary,ATT CONTROL SOURCE,40,-150,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,-,FAM §6,D,all,placeholder
 RcsRingA,LeftSwitchPanel,toggle,RCS A,-70,-150,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM §7,D,all,placeholder
 RcsRingB,LeftSwitchPanel,toggle,RCS B,-35,-150,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM §7,D,all,placeholder
 AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=6;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|PLATFORM;detent_deg=25;start_angle_deg=-62.5,C_ATT_MODE,FAM §6,D,all,placeholder
@@ -48,3 +49,13 @@ RetroAuto,Pedestal,toggle,RETRO SEQ,30,120,0,ctl.seq.retro_auto,labels=MANUAL|AU
 RetroArm,Pedestal,toggle,RETRO ROCKET ARM,-60,40,0,ctl.seq.retro_arm,labels=SAFE|ARM;guarded=true,L_RETRO_ARM,FAM §10,D,all,placeholder
 RetroFire,Pedestal,pushbutton,RETRO FIRE,30,40,0,ctl.seq.retro_fire,,L_RETRO_FIRE,FAM §10,D,all,placeholder
 RetroDeltaV,Pedestal,numeric,RETRO DV FT/S,0,-60,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,FAM §5,D,all,placeholder
+ChuteAuto,LeftConsole,toggle,CHUTE SEQ,-140,40,0,ctl.seq.chute_auto,labels=MANUAL|AUTO,-,FAM §10,D,all,placeholder
+Drogue,LeftConsole,pushbutton,DROGUE,-70,40,0,ctl.seq.drogue,,L_DROGUE,FAM §10,D,all,placeholder
+Para,LeftConsole,pushbutton,PARA,0,40,0,ctl.seq.para,,L_PARA,FAM §10,D,all,placeholder
+LandingAtt,LeftConsole,pushbutton,LANDING ATT,70,40,0,ctl.seq.landing_att,,L_LANDING_ATT,FAM §10,D,all,placeholder
+BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS §3.4,D,all,placeholder
+BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS §3.4,D,all,placeholder
+GLoad,LeftConsole,gauge,ACCEL G,100,-40,0,dyn.accel_g,min_value=-2;max_value=12;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM §5,D,all,placeholder
+SepOamsLine,Pedestal,pushbutton,SEP OAMS LINE,-100,-120,0,ctl.seq.sep_oams,,L_SEP_OAMS,FAM §10,D,all,placeholder
+SepElec,Pedestal,pushbutton,SEP ELECT,-40,-120,0,ctl.seq.sep_elec,,L_SEP_ELEC,FAM §10,D,all,placeholder
+SepAdapt,Pedestal,pushbutton,SEP ADAPT,20,-120,0,ctl.seq.sep_adapt,,L_SEP_ADAPT,FAM §10,D,all,placeholder

@@ -18,7 +18,7 @@ func _ready() -> void:
 	if config.is_empty():
 		var f := FileAccess.open(DEFAULT_PATH, FileAccess.READ)
 		config = JSON.parse_string(f.get_as_text())
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.SYSTEMS)
 
 
 func _exit_tree() -> void:

@@ -25,7 +25,7 @@ var _pending_liftoff: bool = false
 func _ready() -> void:
 	if mission == null:
 		mission = Mission.load_default()
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.MISSION)
 
 
 func _exit_tree() -> void:
@@ -93,19 +93,33 @@ func tick(_dt: float) -> void:
 		dynamics.accel_g = s["accel_g"]
 	elif dynamics and dynamics.accel_g != 0.0 and phase != "launch":
 		dynamics.accel_g = 0.0
-	# Timed one-shot events within the phase (relative to phase entry for
-	# retrofire, absolute GET for launch).
-	if spec.has("events"):
-		for id in spec["events"]:
-			var at := float(spec["events"][id])
-			var due := t >= at if phase == "launch" else t - phase_entry_get >= at
-			if due:
-				_fire(id)
+	_timed_events(spec, t)
+	# Crew-latched events within the phase, and configuration changes tied
+	# to events (e.g. SEP ADAPT -> equipment section gone).
+	for id in spec.get("events_on_control", {}):
+		if int(Bus.get_value(spec["events_on_control"][id], 0)) == 1:
+			_fire(id)
+	for id in spec.get("event_config", {}):
+		if fired.has(id) and dynamics and dynamics.config != spec["event_config"][id]:
+			Bus.set_value("seq.config", spec["event_config"][id])
+			dynamics.set_configuration(spec["event_config"][id])
 	# Transition.
 	if spec.has("on") and spec.get("next", "") != "":
 		if _condition_met(spec["on"], t):
 			_enter(spec["next"])
+			# Events due at entry (e.g. retro_1 at 0 s) fire in this same step.
+			_timed_events(mission.phases().get(phase, {}), t)
 	_publish()
+
+
+## Timed one-shot events within the phase (relative to phase entry;
+## absolute GET during launch).
+func _timed_events(spec: Dictionary, t: float) -> void:
+	for id in spec.get("events", {}):
+		var at := float(spec["events"][id])
+		var due := t >= at if phase == "launch" else t - phase_entry_get >= at
+		if due:
+			_fire(id)
 
 
 func _condition_met(on: Dictionary, t: float) -> bool:

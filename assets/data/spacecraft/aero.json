@@ -1,0 +1,38 @@
+{
+ "_note": "Re-entry module aerodynamics (PHYSICS.md \u00a73.4). Reference area from the 90 in heat shield [drawing]; hypersonic C_D and trimmed L/D [estimated] from programme descriptions (L/D ~0.2). Constant coefficients above the blend Mach; interim model, not a Mach table.",
+ "reference_area_m2": 4.105,
+ "cd_hypersonic": 1.35,
+ "lift_to_drag": 0.2,
+ "entry_interface_alt_m": 121920.0,
+ "atmosphere_top_m": 150000.0,
+ "blackout_heating_proxy": 300000000.0,
+ "plasma_heating_proxy": 100000000.0,
+ "_proxy_note": "heating proxy = sqrt(rho) * v^3 (W/m^2-like, Sutton-Graves form without the constant); thresholds [estimated] for presentation and comm blackout",
+ "chutes": {
+  "drogue": {
+   "cd_s_m2": 1.6,
+   "inflate_s": 2.0,
+   "_note": "8.3 ft conical ribbon [described]; C_D S estimated"
+  },
+  "main": {
+   "cd_s_m2": 386.0,
+   "inflate_s": 4.0,
+   "_note": "84.2 ft ringsail [described]; C_D S gives ~9 m/s terminal descent at sea level"
+  },
+  "landing_attitude_hang_deg": 35.0,
+  "drogue_auto_alt_m": 15240.0,
+  "main_auto_alt_m": 3230.0,
+  "_alt_note": "50,000 ft and 10,600 ft [described]"
+ },
+ "landing_target": {
+  "lat_deg": 27.73,
+  "lon_deg": -74.18,
+  "_note": "Gemini IV planned recovery area, Atlantic [described]"
+ },
+ "static_stability": {
+  "cm_per_rad": 0.03,
+  "cmq_per_rad_s": 0.08,
+  "reference_length_m": 2.286,
+  "_note": "[estimated] restoring pitch/yaw moment toward heat-shield-forward trim and rate damping, scaled by q S d; the blunt body is statically stable. Replace from wind-tunnel data (FAM / MR) when available."
+ }
+}

@@ -5,7 +5,7 @@
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
 ##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 PLATFORM)
 ##         guid.platform.target (Quaternion, body relative to LVLH-aligned body, PLATFORM mode)
-##         ctl.ace.system ("OAMS" | "RCS"), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
+##         ctl.ace.source (0 OAMS / 1 RCS), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
 ##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
 ##         elec.load.ace.powered
 ## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems
@@ -22,6 +22,9 @@ enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, PLATFORM }
 ## RE-ENT mode: roll-rate command per degree of bank error, and its limit.
 @export var bank_gain: float = 0.5
 @export var bank_rate_limit_deg_s: float = 15.0
+## Fallback sign relating body roll rate to bank when Dynamics has not
+## published guid.bank_roll_sign (blunt end forward: -1).
+@export var bank_roll_sign: float = -1.0
 ## PLATFORM mode: rate command per degree of attitude error, and its limit.
 @export var platform_gain: float = 0.3
 @export var platform_rate_limit_deg_s: float = 5.0
@@ -35,7 +38,7 @@ var _pulse_timer := {}   # id -> seconds remaining
 func _ready() -> void:
 	if table == null:
 		table = ThrusterTable.load_default()
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.SYSTEMS)
 
 
 func _exit_tree() -> void:
@@ -44,8 +47,8 @@ func _exit_tree() -> void:
 
 ## Thruster systems the ACE may use for the selected source and mode.
 func active_systems(mode: int) -> Array:
-	var sel: String = Bus.get_value("ctl.ace.system", "OAMS")
-	if mode >= Mode.REENTRY_RATE_CMD:
+	var sel: String = "RCS" if int(Bus.get_value("ctl.ace.source", 0)) == 1 else "OAMS"
+	if mode == Mode.REENTRY_RATE_CMD or mode == Mode.REENTRY:
 		sel = "RCS"
 	if sel == "OAMS":
 		return ["OAMS"]
@@ -71,6 +74,10 @@ func _rate_command(axis: String, cmd_rate: float, rate: float, deadband: float) 
 
 func tick(dt: float) -> void:
 	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
+	# On two-point suspension the attitude is set by the parachute harness;
+	# the ACE has nothing to control (and the crew would have it off).
+	if Bus.get_value("recovery.hang_deg", null) != null:
+		powered = false
 	Bus.set_value("ace.active", powered)
 	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
 	var systems := active_systems(mode)
@@ -115,9 +122,10 @@ func tick(dt: float) -> void:
 					var cmd_rate := 0.0
 					if axis == "roll":
 						var bank_cmd := float(Bus.get_value("guid.bank_cmd_deg", 0.0))
-						var bank := float(Bus.get_value("guid.roll_deg", 0.0))
+						var bank := float(Bus.get_value("guid.bank_deg", 0.0))
 						var err := fposmod(bank_cmd - bank + 180.0, 360.0) - 180.0
-						cmd_rate = clampf(err * bank_gain, -bank_rate_limit_deg_s, bank_rate_limit_deg_s)
+						var sgn := float(Bus.get_value("guid.bank_roll_sign", bank_roll_sign))
+						cmd_rate = sgn * clampf(err * bank_gain, -bank_rate_limit_deg_s, bank_rate_limit_deg_s)
 					fire = _rate_command(axis, cmd_rate, rate, reentry_rate_deadband_deg_s)
 			if fire != 0:
 				cmds[axis + ("+" if fire > 0 else "-")] = true

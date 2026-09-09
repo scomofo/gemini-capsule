@@ -2,7 +2,7 @@
  "id": "G4-RETRO-PREP-001",
  "mission": "gemini_4",
  "phase": "orbit_coast",
- "fidelity": "functional",
+ "fidelity": "structural",
  "sources": [
   {
    "id": "CREW-MAN",
@@ -63,8 +63,8 @@
    "value": "ON"
   },
   {
-   "action": "set_channel",
-   "target": "ctl.ace.system",
+   "action": "set_control",
+   "target": "AceSource",
    "value": "RCS"
   },
   {
@@ -94,20 +94,34 @@
    "value": "ARM"
   },
   {
-   "expect": "channel",
-   "target": "mission.phase",
+   "expect": "phase",
    "equals": "retro_prep",
    "within_s": 0.1
   },
   {
+   "action": "press_control",
+   "target": "SepOamsLine"
+  },
+  {
+   "action": "press_control",
+   "target": "SepElec"
+  },
+  {
+   "action": "press_control",
+   "target": "SepAdapt"
+  },
+  {
    "expect": "channel",
    "target": "mission.event.sep_equip",
-   "is_true": true
+   "is_true": true,
+   "within_s": 0.1
   },
   {
    "expect": "channel",
    "target": "seq.config",
-   "equals": "retro"
+   "equals": "retro",
+   "within_s": 0.1
   }
- ]
+ ],
+ "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710); causality here follows programme descriptions, not a sourced checklist."
 }

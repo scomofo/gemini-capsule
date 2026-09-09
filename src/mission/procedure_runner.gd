@@ -37,7 +37,11 @@ func validate(proc: Dictionary) -> PackedStringArray:
 		errs.append("procedure is for mission '%s', runtime is '%s'" % [proc.get("mission", ""), runtime.mission.id()])
 	if not FIDELITY.has(proc.get("fidelity", "")):
 		errs.append("fidelity must be one of %s" % [FIDELITY])
-	if proc.get("fidelity", "") in ["timing", "dynamic", "historical"]:
+	# Anything above structural claims documented behaviour and needs a real
+	# source locator; structural and synthetic may carry TODOs.
+	if proc.get("fidelity", "") in ["functional", "timing", "dynamic", "historical"]:
+		if proc.get("sources", []).is_empty():
+			errs.append("a %s-fidelity procedure needs at least one source" % proc["fidelity"])
 		for src in proc.get("sources", []):
 			if str(src.get("locator", "")).is_empty() or str(src.get("locator", "")).contains("TODO"):
 				errs.append("a %s-fidelity procedure needs a source locator" % proc["fidelity"])
@@ -50,6 +54,13 @@ func validate(proc: Dictionary) -> PackedStringArray:
 			if step["action"] in ["set_control", "press_control", "pull_breaker", "push_breaker"]:
 				if not runtime.controls.has(step.get("target", "")):
 					errs.append("step %d: unknown control id '%s'" % [i, step.get("target", "")])
+			if step["action"] == "set_channel":
+				# Fixture only: synthetic procedures, command channels only, so a
+				# test can never write the truth it then asserts on.
+				if proc.get("fidelity", "") != "synthetic":
+					errs.append("step %d: set_channel is only allowed in synthetic procedures" % i)
+				if not str(step.get("target", "")).begins_with("ctl."):
+					errs.append("step %d: set_channel may only write ctl.* command channels" % i)
 		elif step.has("expect"):
 			if step["expect"] != "channel" and step["expect"] != "phase":
 				errs.append("step %d: unknown expectation %s" % [i, step["expect"]])
@@ -105,10 +116,8 @@ func _do(step: Dictionary, where: String) -> void:
 		"press_control":
 			var c := _control(step["target"])
 			c.press()
-			if step.has("hold_s"):
-				SimClock.advance(float(step["hold_s"]))
-			else:
-				SimClock.advance(SimClock.FIXED_DT)
+			# A deliberate press lasts a quarter second unless the step says otherwise.
+			SimClock.advance(float(step.get("hold_s", 0.25)))
 			c.release()
 		"pull_breaker":
 			_control(step["target"]).set_closed(false)
@@ -138,7 +147,8 @@ func _do(step: Dictionary, where: String) -> void:
 			runtime.sequencer.inject_event(step["event"])
 		"load_checkpoint":
 			runtime.load_checkpoint(step["path"])
-	log.append("%s: %s" % [where, step["action"]])
+	log.append("%s: %s -> GET %.1f phase %s alt %.0f" % [where, step["action"], SimClock.get_seconds,
+		Bus.get_value("mission.phase", "?"), float(Bus.get_value("dyn.alt_m", 0.0))])
 
 
 func _value(step: Dictionary) -> Variant:

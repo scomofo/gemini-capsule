@@ -11,7 +11,7 @@ var _prev := {"start": false, "stop": false, "reset": false}
 
 
 func _ready() -> void:
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.DEPENDENT)
 
 
 func _exit_tree() -> void:
