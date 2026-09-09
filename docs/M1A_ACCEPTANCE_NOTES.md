@@ -1,1 +1,0 @@
-M1A intentionally separates automated structural checks from manual VR geometry checks. See `docs/M1A_ACCEPTANCE.md` for the authoritative acceptance pass.
