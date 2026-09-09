@@ -111,15 +111,21 @@
         }
       },
       "inertia": [
-        1100.0,
-        2400.0,
-        2400.0
+        2780.0,
+        4270.0,
+        4270.0
       ],
       "systems": [
         "RCS_A",
         "RCS_B"
       ],
-      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body (Aero); the trimmed body lifts toward its heavy side, so lift is along body +Z"
+      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body (Aero); the trimmed body lifts toward its heavy side, so lift is along body +Z",
+      "inertia_provenance": {
+        "source": "MR",
+        "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-VIII (angular accelerations during the RCS system test)",
+        "status": "derived",
+        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value that reproduces the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the ESTIMATED RCS station and 25 lbf jets; I_xx reproduces the -0.8 deg/s^2 roll of the B-ring 5,6 row, which is a single jet (TCA 5 had failed), with the ESTIMATED 0.35 m lateral jet offset. Any change to the RCS geometry moves these numbers; the A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02)."
+      }
     }
   },
   "tanks": {

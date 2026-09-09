@@ -34,7 +34,7 @@ func test_gemini_iv_rcs_table_5_1_viii_is_transcribed_as_reference_data() -> voi
 			break
 	assert_false(c.is_empty())
 	assert_eq(c["status"], "sourced")
-	assert_eq(c["model_status"], "pending_sourced_rcs_geometry_and_inertia")
+	assert_eq(c["model_status"], "inertia_fitted_geometry_estimated")
 	var table: Array = c["report_table"]
 	assert_eq(table.size(), 5)
 	var expected := [

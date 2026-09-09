@@ -1,8 +1,8 @@
 {
- "_note": "Gemini IV flight-derived thruster regression/reference cases (docs/THRUSTER_VALIDATION.md §4). 'status=sourced' means a report value has been transcribed and traced; it does not imply that a model using estimated installation geometry/inertia has historically validated the value. Structural probes remain separate from the source table so they can exercise the current model without silently turning estimated geometry into flight truth.",
+ "_note": "Gemini IV flight-derived thruster regression/reference cases (docs/THRUSTER_VALIDATION.md \u00a74). 'status=sourced' means a report value has been transcribed and traced; it does not imply that a model using estimated installation geometry/inertia has historically validated the value. Structural probes remain separate from the source table so they can exercise the current model without silently turning estimated geometry into flight truth.",
  "_provenance": {
   "source": "MR",
-  "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1, including Table 5.1-VIII ANGULAR ACCELERATIONS DURING THE RCS SYSTEM TEST; NTRS 19670095754",
+  "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1, including Table 5.1-VIII ANGULAR ACCELERATIONS DURING THE RCS SYSTEM TEST; NTRS 19670095754",
   "transcription": "Table 5.1-VIII is transcribed in THR-SC4-02.report_table. Individual OAMS firing observations for THR-SC4-05 still need source transcription."
  },
  "cases": [
@@ -43,41 +43,214 @@
    "id": "THR-SC4-02",
    "title": "RCS operational check: Table 5.1-VIII angular accelerations",
    "status": "sourced",
-   "model_status": "pending_sourced_rcs_geometry_and_inertia",
+   "model_status": "inertia_fitted_geometry_estimated",
    "condition": "reentry",
    "rows": [
-    {"command": "pitch+", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "pitch-", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "yaw+", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "yaw-", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "roll+", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "roll-", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": null},
-    {"command": "roll+", "system": "RCS_B", "expected_deg_s2": null}
+    {
+     "command": "pitch+",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "pitch-",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "yaw+",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "yaw-",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "roll+",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "roll-",
+     "system": "RCS_A",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "pitch+",
+     "system": "RCS_B",
+     "expected_deg_s2": null
+    },
+    {
+     "command": "roll+",
+     "system": "RCS_B",
+     "expected_deg_s2": null
+    }
    ],
    "report_table": [
-    {"ring": "B", "tca": [5, 6], "expected_deg_s2": [2.1, -0.8, 0.02]},
-    {"ring": "A", "tca": [5, 6], "expected_deg_s2": [3.9, 0.13, 0.0]},
-    {"ring": "B", "tca": [1, 2], "expected_deg_s2": [-3.7, -0.16, 0.03]},
-    {"ring": "A", "tca": [1, 2], "expected_deg_s2": [-3.6, -0.18, 0.0]},
-    {"ring": "A+B", "tca": [5, 6], "expected_deg_s2": [5.3, -0.65, -0.45]}
+    {
+     "ring": "B",
+     "tca": [
+      5,
+      6
+     ],
+     "expected_deg_s2": [
+      2.1,
+      -0.8,
+      0.02
+     ]
+    },
+    {
+     "ring": "A",
+     "tca": [
+      5,
+      6
+     ],
+     "expected_deg_s2": [
+      3.9,
+      0.13,
+      0.0
+     ]
+    },
+    {
+     "ring": "B",
+     "tca": [
+      1,
+      2
+     ],
+     "expected_deg_s2": [
+      -3.7,
+      -0.16,
+      0.03
+     ]
+    },
+    {
+     "ring": "A",
+     "tca": [
+      1,
+      2
+     ],
+     "expected_deg_s2": [
+      -3.6,
+      -0.18,
+      0.0
+     ]
+    },
+    {
+     "ring": "A+B",
+     "tca": [
+      5,
+      6
+     ],
+     "expected_deg_s2": [
+      5.3,
+      -0.65,
+      -0.45
+     ]
+    }
    ],
    "expect": {
-    "dominant_deg_s2_range": [0.5, 10.0],
-    "vector_order": ["pitch", "roll", "yaw"],
-    "_note": "report_table is the exact MR Table 5.1-VIII transcription. rows are current-model structural probes only; do not compare report magnitudes until RCS coordinates and inertias are independently sourced."
-   }
+    "dominant_deg_s2_range": [
+     0.5,
+     10.0
+    ],
+    "vector_order": [
+     "pitch",
+     "roll",
+     "yaw"
+    ],
+    "_note": "report_table is the exact MR Table 5.1-VIII transcription (locked by test_sc4_flight_reference_data). model_rows map each report row onto the model (jets fired, failed jets) with the fit/check role and per-axis tolerances [pitch, roll, yaw]; the harness compares all three axes. The yaw terms (-0.45 on A+B) come from asymmetries the symmetric estimated geometry cannot produce and are reported as residuals. 'rows' remain structural probes of the command groups."
+   },
+   "fit": {
+    "fitted": [
+     "re-entry I_yy = I_zz = 4270 kg m^2: least squares over the full-pair rows A 5,6 / A 1,2 / B 1,2",
+     "re-entry I_xx = 2780 kg m^2: roll of the single-jet row B 5,6 (TCA 5 failed), TCA 6 placed on +Y"
+    ],
+    "estimated_inputs": [
+     "RCS station 4.65 / 4.75 m",
+     "lateral jet offsets 0.35 m (pitch jets) and 0.5 m radius",
+     "25 lbf thrust"
+    ],
+    "independent_check": "row A+B 5,6 (both rings, TCA 5 failed on B)"
+   },
+   "model_rows": [
+    {
+     "report_row": 0,
+     "fire": [
+      "rcsb_6"
+     ],
+     "failed": [
+      "rcsb_5"
+     ],
+     "role": "fit_roll",
+     "tolerance_deg_s2": [
+      0.4,
+      0.15,
+      0.3
+     ]
+    },
+    {
+     "report_row": 1,
+     "fire": "pitch+@RCS_A",
+     "failed": [],
+     "role": "fit_pitch",
+     "tolerance_deg_s2": [
+      0.4,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "report_row": 2,
+     "fire": "pitch-@RCS_B",
+     "failed": [],
+     "role": "fit_pitch",
+     "tolerance_deg_s2": [
+      0.4,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "report_row": 3,
+     "fire": "pitch-@RCS_A",
+     "failed": [],
+     "role": "fit_pitch",
+     "tolerance_deg_s2": [
+      0.4,
+      0.3,
+      0.3
+     ]
+    },
+    {
+     "report_row": 4,
+     "fire": [
+      "rcsa_5",
+      "rcsa_6",
+      "rcsb_6"
+     ],
+     "failed": [
+      "rcsb_5"
+     ],
+     "role": "check",
+     "tolerance_deg_s2": [
+      0.6,
+      0.3,
+      0.6
+     ]
+    }
+   ]
   },
   {
    "id": "THR-SC4-03",
-   "title": "Failed RCS pitch thruster: pitch command couples into roll",
-   "status": "structural",
+   "title": "Failed RCS pitch thruster (Gemini IV B-ring TCA 5): pitch command couples into roll",
+   "status": "sourced",
    "condition": "reentry",
    "failed": [
-    "rcsa_5"
+    "rcsb_5"
    ],
    "fire": {
-    "pitch_up": "pitch+@RCS_A"
+    "pitch_up": "pitch+@RCS_B"
    },
    "expect": {
     "coupled_axis": "roll",
@@ -86,7 +259,17 @@
      0.4,
      0.6
     ],
-    "_note": "the report calls the unwanted roll 'substantial'; the failed TCA identity is [described] and the coupling magnitude is pending transcription"
+    "_note": "MR 5.1.4 / Table 5.1-VIII: with TCA 5 failed the B-ring pitch-up command is jet 6 alone, +2.1 deg/s^2 pitch with -0.8 deg/s^2 roll. Roll is the I_xx calibration row (calibration regression, not independent); the pitch value and the ~half authority are checks against the I_yy fit from the other rows.",
+    "report_deg_s2": [
+     2.1,
+     -0.8,
+     0.02
+    ],
+    "tolerance_deg_s2": [
+     0.4,
+     0.15,
+     0.3
+    ]
    }
   },
   {
