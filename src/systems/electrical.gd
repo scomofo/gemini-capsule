@@ -5,7 +5,7 @@
 ## sources with internal resistance under the connected load current.
 ##
 ## Reads:  every source/tie/load switch and breaker channel from the JSON,
-##         ctl.elec.meter_sel (int)
+##         ctl.elec.meter_sel (int), seq.config (sources carried by configuration)
 ## Writes: elec.bus.<bus>.volts, elec.bus.<bus>.amps, elec.bus.<bus>.undervolt,
 ##         elec.bus.<bus>.powered, elec.load.<id>.powered,
 ##         elec.source.<id>.volts, elec.source.<id>.amps, elec.source.<id>.charge,
@@ -71,8 +71,9 @@ func tick(dt: float) -> void:
 		var isl: String = island_of[b]
 		if not islands.has(isl):
 			islands[isl] = {"sources": [], "amps": 0.0}
+	var vehicle_config: String = str(Bus.get_value("seq.config", ""))
 	for s in config["sources"]:
-		if _on(s["switch"]) and charge_ah[s["id"]] > 0.0:
+		if _on(s["switch"]) and charge_ah[s["id"]] > 0.0 and source_carried(s, vehicle_config):
 			islands[island_of[s["bus"]]]["sources"].append(s)
 	var load_connected := {}
 	for l in config["loads"]:
@@ -130,6 +131,15 @@ func tick(dt: float) -> void:
 	else:
 		Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
 		Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
+
+
+## A source listing 'configurations' is physically present only while the
+## vehicle is in one of them (adapter batteries leave with the equipment
+## section). An empty vehicle configuration (no sequencer) carries everything.
+static func source_carried(s: Dictionary, vehicle_config: String) -> bool:
+	if not s.has("configurations") or vehicle_config == "":
+		return true
+	return s["configurations"].has(vehicle_config)
 
 
 ## Open-circuit voltage: flat, falling over the last 20% of charge.

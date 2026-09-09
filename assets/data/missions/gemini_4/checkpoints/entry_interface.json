@@ -5,6 +5,12 @@
     "ctl.ace.source": 1,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.on": 0,
+    "ctl.elec.adapter_batt_1": 1,
+    "ctl.elec.adapter_batt_2": 1,
+    "ctl.elec.adapter_batt_3": 1,
+    "ctl.elec.adapter_batt_4": 1,
+    "ctl.elec.adapter_batt_5": 1,
+    "ctl.elec.adapter_batt_6": 1,
     "ctl.elec.bus_tie": 0,
     "ctl.elec.cabin_lights": 0,
     "ctl.elec.cb.ace": true,
@@ -19,9 +25,11 @@
     "ctl.elec.main_batt_1": 1,
     "ctl.elec.main_batt_2": 1,
     "ctl.elec.main_batt_3": 1,
+    "ctl.elec.main_batt_4": 1,
     "ctl.elec.meter_sel": 0,
     "ctl.elec.squib_batt_1": 1,
     "ctl.elec.squib_batt_2": 1,
+    "ctl.elec.squib_batt_3": 1,
     "ctl.guid.bank_mode": 0,
     "ctl.guid.retro_align": 1,
     "ctl.hand_controller.pitch": 0.0,
@@ -43,7 +51,7 @@
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
-    "get_s": 1143.43999999925,
+    "get_s": 1087.5599999993,
     "liftoff_jd": 2438915.13609954,
     "paused": false,
     "rate": 1.0
@@ -54,6 +62,30 @@
       "position_index": 1
     },
     "AceSource": {
+      "position_index": 1
+    },
+    "AdapterBatt1": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt2": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt3": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt4": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt5": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt6": {
+      "guard_open": false,
       "position_index": 1
     },
     "AttControl": {
@@ -126,6 +158,10 @@
       "guard_open": false,
       "position_index": 1
     },
+    "MainBatt4": {
+      "guard_open": false,
+      "position_index": 1
+    },
     "MeterSel": {
       "position_index": 0
     },
@@ -176,6 +212,10 @@
       "guard_open": false,
       "position_index": 1
     },
+    "SquibBatt3": {
+      "guard_open": false,
+      "position_index": 1
+    },
     "UhfSel": {
       "position_index": 1
     }
@@ -188,51 +228,51 @@
 
     },
     "omega_body": [
-      0.00248353066854179,
-      -0.00192300882190466,
-      0.000367452041245997
+      -0.00161534058861434,
+      0.00347909284755588,
+      -0.00030331258312799
     ],
     "propellant": {
-      "OAMS": 189.936421135392,
-      "RCS_A": 12.8034651166133,
-      "RCS_B": 12.8034651166133
+      "OAMS": 189.945081055635,
+      "RCS_A": 8.40125888088536,
+      "RCS_B": 8.40125888088536
     },
     "q": [
-      -0.867368817329407,
-      0.0390209704637527,
-      -0.0857013836503029,
-      -0.488675624132156
+      -0.869778394699097,
+      0.0504149794578552,
+      -0.0499075725674629,
+      -0.488316744565964
     ],
     "r_eci": [
-      -2449164.87422821,
-      5299953.58845713,
-      2856873.43714152
+      -2043263.91808381,
+      5399587.26968833,
+      2986463.75648643
     ],
     "use_j2": true,
     "v_eci": [
-      -7108.08585253125,
-      -2068.15530036256,
-      -2467.0840941681
+      -7285.55677808819,
+      -1642.55343655384,
+      -2233.58255791617
     ]
   },
   "mission": {
     "fired": {
       "beco": 156.000000000006,
-      "entry_interface": 1142.55999999925,
+      "entry_interface": 1086.5999999993,
       "liftoff": -4.70000000000011,
-      "retro_1": 431.219999999898,
-      "retro_2": 436.739999999893,
-      "retro_3": 442.239999999888,
-      "retro_4": 447.739999999883,
+      "retro_1": 430.339999999899,
+      "retro_2": 435.859999999894,
+      "retro_3": 441.359999999889,
+      "retro_4": 446.859999999884,
       "seco": 338.019999999983,
       "sep_booster": 338.019999999983,
-      "sep_elec": 430.719999999898,
-      "sep_equip": 430.959999999898,
-      "sep_oams_line": 430.459999999898,
-      "sep_retro": 476.239999999857
+      "sep_elec": 429.839999999899,
+      "sep_equip": 430.079999999899,
+      "sep_oams_line": 429.579999999899,
+      "sep_retro": 475.359999999858
     },
     "phase": "reentry",
-    "phase_entry_get": 1142.55999999925
+    "phase_entry_get": 1086.5999999993
   },
   "mission_data_version": 2.0,
   "mission_id": "gemini_4",
@@ -256,11 +296,19 @@
     },
     "electrical": {
       "charge_ah": {
-        "main_batt_1": 398.617281481345,
-        "main_batt_2": 398.617281481345,
-        "main_batt_3": 398.617281481345,
-        "squib_batt_1": 14.9202277778091,
-        "squib_batt_2": 14.9202277778091
+        "adapter_batt_1": 399.799639020607,
+        "adapter_batt_2": 399.799639020607,
+        "adapter_batt_3": 399.799639020607,
+        "adapter_batt_4": 399.799639020607,
+        "adapter_batt_5": 399.799639020607,
+        "adapter_batt_6": 399.799639020607,
+        "main_batt_1": 44.2863081349008,
+        "main_batt_2": 44.2863081349008,
+        "main_batt_3": 44.2863081349008,
+        "main_batt_4": 44.396874801524,
+        "squib_batt_1": 14.9494055555431,
+        "squib_batt_2": 14.9494055555431,
+        "squib_batt_3": 14.9494055555431
       }
     },
     "event_timer": {
@@ -273,9 +321,9 @@
         "1": 10.0199999999999,
         "2": 160.000000000008,
         "3": 345.019999999976,
-        "4": 953.639999999423,
-        "5": 433.239999999896,
-        "6": 1142.55999999925
+        "4": 956.17999999942,
+        "5": 432.359999999897,
+        "6": 1086.5999999993
       }
     },
     "guidance": {
@@ -285,7 +333,7 @@
       "splashdown_get": -1.0
     },
     "retro": {
-      "delta_v": 91.6303613462855
+      "delta_v": 99.6583970164488
     }
   }
 }

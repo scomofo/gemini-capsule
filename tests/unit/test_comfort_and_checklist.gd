@@ -51,15 +51,14 @@ func test_checklist_follows_procedure() -> void:
 	var a: Node = add_child_autofree(ASSIST.new())
 	a.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
 	assert_eq(Bus.get_value("present.checklist.step"), 1)
-	assert_eq(Bus.get_value("present.checklist.next_control"), "MainBatt1")
-	assert_true(str(Bus.get_value("present.checklist.text")).begins_with("MAIN BATT 1"))
-	# Crew works the first three switches.
-	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.elec.main_batt_2", 1)
-	Bus.set_value("ctl.elec.main_batt_3", 1)
+	assert_eq(Bus.get_value("present.checklist.next_control"), "AdapterBatt1")
+	assert_true(str(Bus.get_value("present.checklist.text")).begins_with("ADAPT BATT 1"))
+	# Crew works the six adapter-battery switches.
+	for i in range(1, 7):
+		Bus.set_value("ctl.elec.adapter_batt_%d" % i, 1)
 	SimClock.advance(0.02)
 	# Next is an expectation on bus voltage: not yet satisfied (no electrical system here).
-	assert_eq(Bus.get_value("present.checklist.step"), 4)
+	assert_eq(Bus.get_value("present.checklist.step"), 7)
 	assert_eq(Bus.get_value("present.checklist.next_control"), "")
 	assert_true(str(Bus.get_value("present.checklist.text")).begins_with("Verify"))
 	Bus.set_value("elec.bus.main.volts", 28.0)

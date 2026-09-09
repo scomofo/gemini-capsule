@@ -5,6 +5,12 @@
     "ctl.ace.source": 0,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.on": 0,
+    "ctl.elec.adapter_batt_1": 1,
+    "ctl.elec.adapter_batt_2": 1,
+    "ctl.elec.adapter_batt_3": 1,
+    "ctl.elec.adapter_batt_4": 1,
+    "ctl.elec.adapter_batt_5": 1,
+    "ctl.elec.adapter_batt_6": 1,
     "ctl.elec.bus_tie": 0,
     "ctl.elec.cabin_lights": 0,
     "ctl.elec.cb.ace": true,
@@ -19,9 +25,11 @@
     "ctl.elec.main_batt_1": 1,
     "ctl.elec.main_batt_2": 1,
     "ctl.elec.main_batt_3": 1,
+    "ctl.elec.main_batt_4": 0,
     "ctl.elec.meter_sel": 0,
     "ctl.elec.squib_batt_1": 1,
     "ctl.elec.squib_batt_2": 1,
+    "ctl.elec.squib_batt_3": 1,
     "ctl.guid.bank_mode": 0,
     "ctl.guid.retro_align": 0,
     "ctl.platform.on": 0,
@@ -52,6 +60,30 @@
     },
     "AceSource": {
       "position_index": 0
+    },
+    "AdapterBatt1": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt2": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt3": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt4": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt5": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AdapterBatt6": {
+      "guard_open": false,
+      "position_index": 1
     },
     "AttControl": {
       "position_index": 0
@@ -123,6 +155,10 @@
       "guard_open": false,
       "position_index": 1
     },
+    "MainBatt4": {
+      "guard_open": false,
+      "position_index": 0
+    },
     "MeterSel": {
       "position_index": 0
     },
@@ -170,6 +206,10 @@
       "position_index": 1
     },
     "SquibBatt2": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "SquibBatt3": {
       "guard_open": false,
       "position_index": 1
     },
@@ -244,11 +284,19 @@
     },
     "electrical": {
       "charge_ah": {
-        "main_batt_1": 399.562670370327,
-        "main_batt_2": 399.562670370327,
-        "main_batt_3": 399.562670370327,
-        "squib_batt_1": 14.9747694444544,
-        "squib_batt_2": 14.9747694444544
+        "adapter_batt_1": 399.831757406915,
+        "adapter_batt_2": 399.831757406915,
+        "adapter_batt_3": 399.831757406915,
+        "adapter_batt_4": 399.831757406915,
+        "adapter_batt_5": 399.831757406915,
+        "adapter_batt_6": 399.831757406915,
+        "main_batt_1": 44.8991555555952,
+        "main_batt_2": 44.8991555555952,
+        "main_batt_3": 44.8991555555952,
+        "main_batt_4": 45.0,
+        "squib_batt_1": 14.9831796296255,
+        "squib_batt_2": 14.9831796296255,
+        "squib_batt_3": 14.9831796296255
       }
     },
     "event_timer": {

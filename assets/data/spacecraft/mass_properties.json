@@ -1,13 +1,32 @@
 {
-  "_note": "Mass properties by configuration (PHYSICS.md \u00a73.3). Body frame: +X nose, +Z crew-down. Dry masses, CG stations and inertias are [estimated] from the launch mass (3574 kg, press kit) and cutaway proportions; replace from the mission report mass-properties tables. The re-entry CG carries the deliberate offset that trims the blunt body for L/D ~0.2.",
+  "_note": "Mass properties by configuration (PHYSICS.md \u00a73.3). Body frame (GeminiFrame): +X nose, +Y starboard, +Z crew-down, origin at the legacy Gemini structural origin 13.44 in aft of the LV mating plane. Each configuration carries a 'reference' condition from the Gemini IV Mission Report (MSC-G-R-65-3 \u00a73.3, NTRS 19670095754) in the report's original units (lb, legacy X/Y/Z inches); MassProperties converts it and subtracts the propellant assumed loaded at that condition to obtain the dry mass and dry CG used at runtime. Inertias are still [estimated] from the launch mass and cutaway proportions. Propellant loads at each reference condition are [estimated] (tank capacities from programme descriptions).",
+  "_provenance": {
+    "source": "MR",
+    "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a73.3 spacecraft weight and balance; axis mapping NESC-IB-22-05 App. B (docs/GEMINI_COORDINATE_MAPPING.md)",
+    "retrieved": "2026-09-09",
+    "reentry_cg_offset_in": {
+      "actual": 1.56,
+      "intended": 1.46,
+      "locator": "MR \u00a75.1",
+      "_note": "vertical (legacy -Y, body +Z) offset toward the crew's feet; the report table row gives 1.58 in at 0.05 g"
+    }
+  },
   "configurations": {
     "launch": {
-      "dry_kg": 3354.0,
-      "cg": [
-        -0.3,
-        0.0,
-        0.0
-      ],
+      "reference": {
+        "condition": "Launch, gross",
+        "mass_lb": 7879.05,
+        "cg_legacy_in": [
+          -1.29,
+          -1.43,
+          105.32
+        ],
+        "propellant_kg": {
+          "OAMS": 190.0,
+          "RCS_A": 15.0,
+          "RCS_B": 15.0
+        }
+      },
       "inertia": [
         2000.0,
         8000.0,
@@ -22,12 +41,20 @@
       "_note": "spacecraft only; the booster is not modelled as mass"
     },
     "orbit": {
-      "dry_kg": 3354.0,
-      "cg": [
-        -0.3,
-        0.0,
-        0.0
-      ],
+      "reference": {
+        "condition": "Launch, gross",
+        "mass_lb": 7879.05,
+        "cg_legacy_in": [
+          -1.29,
+          -1.43,
+          105.32
+        ],
+        "propellant_kg": {
+          "OAMS": 190.0,
+          "RCS_A": 15.0,
+          "RCS_B": 15.0
+        }
+      },
       "inertia": [
         2000.0,
         8000.0,
@@ -38,15 +65,23 @@
         "RCS_A",
         "RCS_B",
         "RETRO"
-      ]
+      ],
+      "_note": "same structure as launch; the report gives no separate insertion row"
     },
     "retro": {
-      "dry_kg": 2650.0,
-      "cg": [
-        0.2,
-        0.0,
-        0.0
-      ],
+      "reference": {
+        "condition": "Retrograde",
+        "mass_lb": 5432.44,
+        "cg_legacy_in": [
+          0.05,
+          -1.65,
+          129.49
+        ],
+        "propellant_kg": {
+          "RCS_A": 15.0,
+          "RCS_B": 15.0
+        }
+      },
       "inertia": [
         1500.0,
         5200.0,
@@ -59,12 +94,19 @@
       ]
     },
     "reentry": {
-      "dry_kg": 2000.0,
-      "cg": [
-        0.95,
-        0.0,
-        -0.06
-      ],
+      "reference": {
+        "condition": "Re-entry (0.05 g)",
+        "mass_lb": 4725.71,
+        "cg_legacy_in": [
+          0.02,
+          -1.58,
+          135.21
+        ],
+        "propellant_kg": {
+          "RCS_A": 13.0,
+          "RCS_B": 13.0
+        }
+      },
       "inertia": [
         1100.0,
         2400.0,
@@ -73,36 +115,40 @@
       "systems": [
         "RCS_A",
         "RCS_B"
-      ]
+      ],
+      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body; lift acts toward -Z (Aero)"
     }
   },
   "tanks": {
     "OAMS": {
       "capacity_kg": 190.0,
       "pos": [
-        -2.0,
+        1.3,
         0.0,
         0.0
       ],
-      "regulated_pa": 2070000.0
+      "regulated_pa": 2070000.0,
+      "_note": "[estimated] mid adapter equipment section"
     },
     "RCS_A": {
       "capacity_kg": 15.0,
       "pos": [
-        1.6,
+        4.7,
         0.3,
         0.0
       ],
-      "regulated_pa": 2070000.0
+      "regulated_pa": 2070000.0,
+      "_note": "[estimated] RCS section forward of the cabin"
     },
     "RCS_B": {
       "capacity_kg": 15.0,
       "pos": [
-        1.6,
+        4.7,
         -0.3,
         0.0
       ],
-      "regulated_pa": 2070000.0
+      "regulated_pa": 2070000.0,
+      "_note": "[estimated]"
     }
   }
 }

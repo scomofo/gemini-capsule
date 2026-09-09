@@ -13,7 +13,7 @@
    "locator": "TODO: SEDR 300 \u00a78 electrical"
   }
  ],
- "_note": "Switch names and order follow the FAM \u00a78 description; the exact checklist sequence is not yet sourced, so this is functional, not historical.",
+ "_note": "SC-4 source inventory (SC4_ELECTRICAL_EVIDENCE.md): the six adapter-module batteries carry the Main Bus from the pad; the re-entry main batteries stay off the bus until retrofire minus five minutes (MR electrical performance). Switch grouping and the exact checklist sequence are not yet sourced, so this is structural, not historical.",
  "start": "prelaunch",
  "preconditions": [
   {
@@ -29,17 +29,32 @@
  "steps": [
   {
    "action": "set_control",
-   "target": "MainBatt1",
+   "target": "AdapterBatt1",
    "value": "ON"
   },
   {
    "action": "set_control",
-   "target": "MainBatt2",
+   "target": "AdapterBatt2",
    "value": "ON"
   },
   {
    "action": "set_control",
-   "target": "MainBatt3",
+   "target": "AdapterBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AdapterBatt4",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AdapterBatt5",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AdapterBatt6",
    "value": "ON"
   },
   {
@@ -61,6 +76,11 @@
   {
    "action": "set_control",
    "target": "SquibBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt3",
    "value": "ON"
   },
   {

@@ -15,7 +15,32 @@ static func load_default() -> MassProperties:
 	var f := FileAccess.open(DEFAULT_PATH, FileAccess.READ)
 	assert(f != null)
 	m.data = JSON.parse_string(f.get_as_text())
+	m._derive_dry()
 	return m
+
+
+## Configurations given as a mission-report 'reference' condition (total
+## weight in lb and CG in legacy Gemini inches, with the propellant assumed
+## loaded at that condition) are converted here into the dry mass and dry
+## CG that [method compute] works from. Explicit dry_kg/cg entries are kept.
+func _derive_dry() -> void:
+	for name in data["configurations"]:
+		var c: Dictionary = data["configurations"][name]
+		if not c.has("reference"):
+			continue
+		var ref: Dictionary = c["reference"]
+		var total := Units.lbm_to_kg(float(ref["mass_lb"]))
+		var cg_total := GeminiFrame.legacy_in_to_body_m(_v3(ref["cg_legacy_in"]))
+		var dry := total
+		var moment := cg_total * total
+		for sys in ref.get("propellant_kg", {}):
+			var kg := float(ref["propellant_kg"][sys])
+			dry -= kg
+			moment -= _v3(data["tanks"][sys]["pos"]) * kg
+		c["dry_kg"] = dry
+		c["cg"] = [moment.x / dry, moment.y / dry, moment.z / dry]
+		c["reference_total_kg"] = total
+		c["reference_cg"] = [cg_total.x, cg_total.y, cg_total.z]
 
 
 static func _v3(a: Array) -> Vector3:

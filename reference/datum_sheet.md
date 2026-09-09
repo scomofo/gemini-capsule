@@ -18,6 +18,7 @@ placeholder to be replaced.
 | Spacecraft overall length with adapter | 5.79 m (228 in) | GSFC-NEWS | [drawing] |
 | Adapter max diameter | 3.05 m (120 in) | GSFC-NEWS | [drawing] |
 | Cabin pressure vessel, max internal width | TBD | SEDR-DWG | [estimated] |
+| Body origin (simulator) = legacy Gemini structural origin, 13.44 in aft of the LV/spacecraft mating plane; axes legacy +Z → body +X (nose), +X → +Y (starboard), +Y → −Z (crew-down) | `GeminiFrame` | NESC-IB-22-05 App. B | [drawing] |
 
 ## Crew station
 
@@ -37,11 +38,11 @@ the cabin floor anchor (`scenes/player/*.gd`).
 
 The values below come from the Gemini IV Mission Report, MSC-G-R-65-3,
 §3.3 (spacecraft weight and balance) unless otherwise noted. SI values are
-conversions of the report's imperial values. The report CG coordinate frame
-has **not yet been mapped into the simulator body-frame origin/sign
-convention**, so the reported X/Y/Z coordinates must not be copied directly
-into runtime mass-properties data until that transform is documented and
-tested.
+conversions of the report's imperial values. The report coordinate frame is
+mapped into the simulator body frame by `GeminiFrame` (body origin row
+above; `tests/unit/test_gemini_frame.gd`), and
+`assets/data/spacecraft/mass_properties.json` carries the report rows as
+reference conditions in their original units.
 
 | Item | Value | Source | Confidence |
 |---|---|---|---|
@@ -53,8 +54,8 @@ tested.
 | Intended preflight CG offset | 37.084 mm (1.46 in) | MR §5.1 | [derived] |
 | Trim angle of attack during maximum heating | ~10° | MR §5.1 | [measured] |
 
-Reported spacecraft CG coordinates from MR §3.3, retained here pending
-frame mapping:
+Reported spacecraft CG coordinates from MR §3.3 (legacy axes, inches; used
+at runtime through `GeminiFrame`):
 
 | Condition | X (in) | Y (in) | Z (in) |
 |---|---:|---:|---:|

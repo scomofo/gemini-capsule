@@ -36,8 +36,8 @@ func test_bad_rows_are_each_reported() -> void:
 func test_channel_wildcards() -> void:
 	var layout := CockpitLayout.new()
 	layout.load_channels(CockpitLayout.CHANNELS_PATH)
-	assert_true(layout.channel_known("prop.thruster.oams_pitch_up.cmd"))
-	assert_false(layout.channel_known("prop.thruster.oams_pitch_up.bogus"))
+	assert_true(layout.channel_known("prop.thruster.oams_5.cmd"))
+	assert_false(layout.channel_known("prop.thruster.oams_5.bogus"))
 	assert_false(layout.channel_known("prop.thruster.cmd"))
 
 
@@ -61,7 +61,7 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "PLATFORM"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
-	assert_eq(made["MeterSel"].positions, 5)
+	assert_eq(made["MeterSel"].positions, 15)
 	# Actuating a generated control reaches the bus.
 	made["AttControl"].actuate(1)
 	assert_eq(Bus.get_value("ctl.ace.mode"), 1)

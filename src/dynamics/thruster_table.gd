@@ -6,9 +6,13 @@ extends RefCounted
 
 const DEFAULT_PATH := "res://assets/data/spacecraft/thrusters.csv"
 
-## id -> {id, system, group, pos: Vector3, dir: Vector3, thrust: N, isp: s, min_impulse: s}
+## id -> {id, tca, system, ring, groups: Array[String], pos: Vector3 (structural, m),
+##        dir: Vector3, thrust: N, isp: s, min_impulse: s, min_impulse_ns: N·s,
+##        source, confidence, status}
+## Positions are structural coordinates in the GeminiFrame body frame; callers
+## pass the current CG to [method torque] (a thruster does not move when the CG does).
 var thrusters: Dictionary = {}
-var groups: Dictionary = {}   # group -> Array[String] ids
+var groups: Dictionary = {}   # group -> Array[String] ids (a jet may be in several groups)
 
 
 static func load_default() -> ThrusterTable:
@@ -32,23 +36,33 @@ func load_csv(path: String) -> void:
 		var row := {}
 		for i in range(header.size()):
 			row[header[i]] = cols[i]
+		var thrust := Units.lbf_to_n(float(row["thrust_lbf"]))
+		var impulse := Units.lbf_to_n(float(row["min_impulse_lbf_s"]))
 		var t := {
 			"id": row["id"],
+			"tca": int(row["tca"]),
 			"system": row["system"],
-			"group": row["group"],
+			"ring": row["ring"],
+			"groups": Array(row["groups"].split("|")),
 			"pos": Vector3(float(row["x"]), float(row["y"]), float(row["z"])),
 			"dir": Vector3(float(row["dx"]), float(row["dy"]), float(row["dz"])).normalized(),
-			"thrust": Units.lbf_to_n(float(row["thrust_lbf"])),
+			"thrust": thrust,
 			"isp": float(row["isp_s"]),
-			"min_impulse": float(row["min_impulse_ms"]) / 1000.0,
+			"min_impulse_ns": impulse,
+			"min_impulse": impulse / thrust,
+			"source": row.get("source", ""),
+			"confidence": row.get("confidence", ""),
+			"status": row.get("status", ""),
 		}
 		thrusters[t["id"]] = t
-		if not groups.has(t["group"]):
-			groups[t["group"]] = []
-		groups[t["group"]].append(t["id"])
+		for g in t["groups"]:
+			if not groups.has(g):
+				groups[g] = []
+			groups[g].append(t["id"])
 
 
-## Body-frame torque (N·m) of one thruster at full thrust about [param cg].
+## Body-frame torque (N·m) of one thruster at full thrust about [param cg]
+## (structural body-frame CG; never omit it for physics).
 func torque(id: String, cg: Vector3 = Vector3.ZERO) -> Vector3:
 	var t: Dictionary = thrusters[id]
 	return (t["pos"] - cg).cross(t["dir"] * t["thrust"])
@@ -74,3 +88,11 @@ func group_torque(group: String, system: String, cg: Vector3 = Vector3.ZERO) -> 
 	for id in group_in_system(group, system):
 		sum += torque(id, cg)
 	return sum
+
+
+## Id of the jet with historical TCA number [param tca] in [param system].
+func by_tca(system: String, tca: int) -> String:
+	for id in thrusters:
+		if thrusters[id]["system"] == system and thrusters[id]["tca"] == tca:
+			return id
+	return ""

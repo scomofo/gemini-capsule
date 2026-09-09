@@ -31,10 +31,10 @@ func test_switch_kinds_and_button_release_silent() -> void:
 
 func test_thruster_thump_on_rising_edge_only() -> void:
 	add_child_autofree(AUDIO.new())
-	Bus.set_value("prop.thruster.oams_pitch_up.on", true)
-	Bus.set_value("prop.thruster.oams_pitch_up.on", true)
-	Bus.set_value("prop.thruster.oams_pitch_up.on", false)
-	Bus.set_value("prop.thruster.oams_pitch_up.on", true)
+	Bus.set_value("prop.thruster.oams_5.on", true)
+	Bus.set_value("prop.thruster.oams_5.on", true)
+	Bus.set_value("prop.thruster.oams_5.on", false)
+	Bus.set_value("prop.thruster.oams_5.on", true)
 	assert_eq(Bus.get_value("audio.events").get("thump", 0), 2)
 
 
@@ -76,7 +76,7 @@ func test_cabin_presentation_reads_plasma_and_backlight() -> void:
 	assert_true((glass.material_override as StandardMaterial3D).emission_enabled)
 	Bus.set_value("aero.plasma", 0.0)
 	assert_false((glass.material_override as StandardMaterial3D).emission_enabled)
-	Bus.set_value("prop.thruster.rcsa_pitch_up.on", true)
+	Bus.set_value("prop.thruster.rcsa_5.on", true)
 	assert_true(Bus.get_value("present.thruster_flicker"))
 	# Presentation never wrote truth channels.
 	for c in Bus.channels():
