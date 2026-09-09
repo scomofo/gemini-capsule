@@ -119,7 +119,7 @@
         "RCS_A",
         "RCS_B"
       ],
-      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body; lift acts toward -Z (Aero)"
+      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body (Aero); the trimmed body lifts toward its heavy side, so lift is along body +Z"
     }
   },
   "tanks": {
