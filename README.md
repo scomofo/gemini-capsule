@@ -44,7 +44,7 @@ Left click actuates the control under the cursor; mouse wheel pushes a
 switch up or down. In VR, push a fingertip through a switch lever.
 Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
 keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
-in VR. Power the ACE (MAIN BATT A on, ACE POWER on) and select a mode on
+in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
 the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
 
 ## Status
@@ -61,6 +61,9 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M3D (electrical network): code complete. Data-driven Gemini bus
+  topology with batteries, bus tie, breakers, loads, voltage sag, meter
+  selector, and checklist procedure tests.
 - M3B (data-driven panels): code complete. `assets/data/cockpit/controls.csv`
   and `channels.csv` generate and validate every control; malformed rows
   fail CI.

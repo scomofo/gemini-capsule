@@ -59,13 +59,13 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
-	assert_eq(made["MainBusVolts"].channel2, "elec.main_bus_b.volts")
+	assert_eq(made["MeterSel"].positions, 5)
 	# Actuating a generated control reaches the bus.
 	made["AttControl"].actuate(1)
 	assert_eq(Bus.get_value("ctl.ace.mode"), 1)
 	# Lettering exists for controls and gauges, not lamps.
-	assert_not_null(cabin.panel_node("LeftSwitchPanel").get_node_or_null("MainBattALabel"))
-	assert_null(cabin.panel_node("LeftSwitchPanel").get_node_or_null("MainBattALampLabel"))
+	assert_not_null(cabin.panel_node("LeftSwitchPanel").get_node_or_null("MainBatt1Label"))
+	assert_null(cabin.panel_node("LeftSwitchPanel").get_node_or_null("MainBusLampLabel"))
 
 
 func test_every_runtime_bus_channel_is_registered() -> void:
@@ -77,6 +77,7 @@ func test_every_runtime_bus_channel_is_registered() -> void:
 	add_child_autofree(dyn)
 	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
 	add_child_autofree(preload("res://src/systems/ace.gd").new())
+	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.ace.power", 1)
 	SimClock.advance(0.1)
 	var unknown := []

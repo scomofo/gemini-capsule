@@ -166,7 +166,7 @@ Implement and test the reusable families before populating panels:
 
 ### M3D — Electrical system and breaker network
 
-**Status**: `electrical.gd` has two battery buses, a bus tie and lamp/light loads; breakers and topology not started.
+**Status**: done in code. Topology is data in `assets/data/spacecraft/electrical.json` (Gemini 3/4 batteries: three main batteries on the Main Bus, two squib batteries on the Common Control Bus, a bus tie; nine breaker-gated loads). Each tick solves paralleled batteries with internal resistance under the connected load current, so voltage sags with load and rises when batteries are paralleled; buses publish volts/amps/powered/undervolt, loads publish powered, batteries publish charge; a VOLT/AMP selector drives the meters. Procedure tests in `tests/procedures/test_electrical_procedures.gd`: pre-launch power-up, pulled breaker, bus tie, sag and paralleling, depletion, meter selector, power-down. Capacities, resistances and load currents are `[estimated]`.
 
 - Replace the M1 demo electrical model with Gemini bus topology.
 - Implement breakers, bus feeds, selected loads, undervoltage/off states, and instrument dependencies.

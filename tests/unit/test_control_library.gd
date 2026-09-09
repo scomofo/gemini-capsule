@@ -140,7 +140,7 @@ func test_open_breaker_kills_cabin_lights() -> void:
 	SimClock.reset()
 	var elec := preload("res://src/systems/electrical.gd").new()
 	add_child_autofree(elec)
-	Bus.set_value("ctl.elec.main_batt_a", 1)
+	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.elec.cabin_lights", 1)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("elec.cabin_lights.on"))
@@ -199,10 +199,10 @@ func test_numeric_display_format_units_and_power() -> void:
 
 
 func test_flag_indicator_inverted() -> void:
-	var f := _add(FLAG, {"channel": "elec.main_bus_a.volts", "inverted": true, "threshold": 20.0})
-	Bus.set_value("elec.main_bus_a.volts", 0.0)
+	var f := _add(FLAG, {"channel": "elec.bus.main.volts", "inverted": true, "threshold": 20.0})
+	Bus.set_value("elec.bus.main.volts", 0.0)
 	assert_true(f.shown, "OFF flag shows when unpowered")
-	Bus.set_value("elec.main_bus_a.volts", 28.0)
+	Bus.set_value("elec.bus.main.volts", 28.0)
 	assert_false(f.shown)
 
 

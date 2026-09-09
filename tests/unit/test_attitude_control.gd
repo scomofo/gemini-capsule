@@ -58,8 +58,7 @@ func _make_vehicle() -> Array:
 	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
 	var ace := ACE.new()
 	add_child_autofree(ace)
-	Bus.set_value("elec.main_bus_a.volts", 28.0)
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("elec.load.ace.powered", true)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.RATE_CMD)
 	return [dyn, ace]
 
@@ -119,7 +118,7 @@ func test_pulse_mode_fires_one_impulse_per_deflection() -> void:
 
 func test_ace_needs_power() -> void:
 	_make_vehicle()
-	Bus.set_value("ctl.ace.power", 0)
+	Bus.set_value("elec.load.ace.powered", false)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
 	SimClock.advance(2.0)
 	assert_false(Bus.get_value("ace.active"))

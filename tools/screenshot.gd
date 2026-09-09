@@ -23,7 +23,9 @@ func _ready() -> void:
 	await get_tree().process_frame
 	# Power the cabin so the lamps and cabin light are visible.
 	var panel: Node = main.get_node("CabinBlockout").panel_node("LeftSwitchPanel")
-	panel.get_node("MainBattA").actuate(1)
+	panel.get_node("MainBatt1").actuate(1)
+	panel.get_node("MainBatt2").actuate(1)
+	panel.get_node("SquibBatt1").actuate(1)
 	panel.get_node("CabinLights").actuate(1)
 	panel.get_node("AcePower").actuate(1)
 	panel.get_node("AttControl").actuate(1)

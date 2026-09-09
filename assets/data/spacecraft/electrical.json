@@ -1,0 +1,28 @@
+{
+  "_note": "Gemini 3/4 battery configuration (FAM §8). Topology from the Familiarization Manual description: main batteries feed the Main Bus, squib batteries feed the Common Control Bus, a bus tie parallels them. Capacities, open-circuit voltage, internal resistance and load currents are [estimated] pending FAM §8 tables.",
+  "buses": ["main", "common_control"],
+  "sources": [
+    {"id": "main_batt_1", "bus": "main", "switch": "ctl.elec.main_batt_1", "capacity_ah": 400, "volts_oc": 28.6, "r_int_ohm": 0.05},
+    {"id": "main_batt_2", "bus": "main", "switch": "ctl.elec.main_batt_2", "capacity_ah": 400, "volts_oc": 28.6, "r_int_ohm": 0.05},
+    {"id": "main_batt_3", "bus": "main", "switch": "ctl.elec.main_batt_3", "capacity_ah": 400, "volts_oc": 28.6, "r_int_ohm": 0.05},
+    {"id": "squib_batt_1", "bus": "common_control", "switch": "ctl.elec.squib_batt_1", "capacity_ah": 15, "volts_oc": 28.6, "r_int_ohm": 0.08},
+    {"id": "squib_batt_2", "bus": "common_control", "switch": "ctl.elec.squib_batt_2", "capacity_ah": 15, "volts_oc": 28.6, "r_int_ohm": 0.08}
+  ],
+  "ties": [
+    {"id": "bus_tie", "switch": "ctl.elec.bus_tie", "a": "main", "b": "common_control"}
+  ],
+  "loads": [
+    {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "ctl.ace.power", "amps": 4.0},
+    {"id": "att_ind", "bus": "main", "breaker": "ctl.elec.cb.att_ind", "switch": "", "amps": 1.5},
+    {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
+    {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},
+    {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
+    {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.on", "amps": 5.0},
+    {"id": "uhf", "bus": "main", "breaker": "ctl.elec.cb.uhf", "switch": "ctl.comms.uhf.on", "amps": 2.5},
+    {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "amps": 3.0},
+    {"id": "sequencer", "bus": "common_control", "breaker": "ctl.elec.cb.sequencer", "switch": "", "amps": 0.5}
+  ],
+  "min_volts": 22.0,
+  "undervolt_volts": 24.0,
+  "meter_positions": ["main", "common_control", "main_batt_1", "main_batt_2", "main_batt_3"]
+}

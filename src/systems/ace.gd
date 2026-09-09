@@ -6,7 +6,7 @@
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
 ##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD), ctl.ace.power (0/1)
 ##         ctl.ace.system ("OAMS" | "RCS_A" | "RCS_B")
-##         guid.rate.pitch|yaw|roll (deg/s), elec.main_bus_a.volts
+##         guid.rate.pitch|yaw|roll (deg/s), elec.load.ace.powered
 ## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool)
 extends Node
 
@@ -32,8 +32,7 @@ func _exit_tree() -> void:
 
 
 func tick(dt: float) -> void:
-	var powered: bool = int(Bus.get_value("ctl.ace.power", 0)) == 1 \
-		and float(Bus.get_value("elec.main_bus_a.volts", 0.0)) >= 20.0
+	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
 	Bus.set_value("ace.active", powered)
 	var system: String = Bus.get_value("ctl.ace.system", "OAMS")
 	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))

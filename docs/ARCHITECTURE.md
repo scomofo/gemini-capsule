@@ -151,10 +151,13 @@ so they read correctly at VR viewing angles and parallax.
 Each system is a `Node` with `tick(dt)` called by `SimClock` at a fixed
 rate (default 50 Hz), reading control channels and publishing state.
 
-- **Electrical**: main buses A/B, squib buses, fuel cell stacks (Gemini 5+)
-  or batteries (Gemini 3/4), bus ties, breaker-gated loads. Simple
-  voltage-vs-load model; the goal is that pulling the right breaker kills
-  the right instrument.
+- **Electrical**: topology from `assets/data/spacecraft/electrical.json`:
+  sources (batteries on Gemini 3/4; fuel cells later) feed buses (Main,
+  Common Control) through switches, ties parallel buses, loads hang off
+  buses through breakers and switches. Paralleled Thevenin sources under
+  the connected load current give voltage sag; buses, sources and loads
+  publish `elec.bus.*`, `elec.source.*`, `elec.load.*.powered`. Pulling
+  the right breaker kills the right instrument.
 - **OAMS** (Orbit Attitude and Maneuver System): 16 thrusters in the
   adapter (8 attitude at 25 lbf, 8 manoeuvre at 85/100 lbf), propellant
   mass, pressurant, thruster selection logic per hand-controller mode.

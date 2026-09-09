@@ -60,9 +60,9 @@ func _try_start_xr() -> Node3D:
 
 
 func _process(_delta: float) -> void:
-	_hud.text = "GET %s   rate %sx%s   bus A %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg" % [
+	_hud.text = "GET %s   rate %sx%s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg" % [
 		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else "",
-		Bus.get_value("elec.main_bus_a.volts", 0.0),
+		Bus.get_value("elec.bus.main.volts", 0.0),
 		Units.m_to_nmi(Bus.get_value("dyn.alt_m", 0.0)), Units.m_to_ft(Bus.get_value("dyn.speed_mps", 0.0)),
 		Bus.get_value("dyn.lat_deg", 0.0), Bus.get_value("dyn.lon_deg", 0.0),
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),

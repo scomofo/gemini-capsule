@@ -6,21 +6,36 @@
 # realises, or '-' if it is not yet in the spec. confidence: A drawing with
 # dimensions, B drawing/photo, C inferred, D placeholder placement.
 id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence
-MainBattA,LeftSwitchPanel,toggle,MAIN BATT A,-40,130,0,ctl.elec.main_batt_a,labels=OFF|ON,-,FAM §8,D
-MainBattALamp,LeftSwitchPanel,lamp,MAIN BATT A,40,130,0,elec.ind.main_bus_a,,-,FAM §8,D
-MainBattB,LeftSwitchPanel,toggle,MAIN BATT B,-40,80,0,ctl.elec.main_batt_b,labels=OFF|ON,-,FAM §8,D
-MainBattBLamp,LeftSwitchPanel,lamp,MAIN BATT B,40,80,0,elec.ind.main_bus_b,,-,FAM §8,D
-BusTie,LeftSwitchPanel,toggle,BUS TIE,-40,30,0,ctl.elec.bus_tie,labels=OFF|ON,-,FAM §8,D
-CabinLights,LeftSwitchPanel,toggle,CABIN LIGHTS,-40,-20,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM §8,D
-CabinLightsLamp,LeftSwitchPanel,lamp,CABIN LIGHTS,40,-20,0,elec.cabin_lights.on,,-,FAM §8,D
-AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,-70,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM §6,D
-AcePowerLamp,LeftSwitchPanel,lamp,ACE,40,-70,0,ace.active,,-,FAM §6,D
-AttControl,LeftSwitchPanel,rotary,ATT CONTROL,0,-120,0,ctl.ace.mode,positions=3;labels=DIRECT|PULSE|RATE CMD,C_ATT_MODE,FAM §6,D
-LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,0,-158,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D
+MainBatt1,LeftSwitchPanel,toggle,MAIN BATT 1,-60,140,0,ctl.elec.main_batt_1,labels=OFF|ON,-,FAM §8,D
+MainBatt2,LeftSwitchPanel,toggle,MAIN BATT 2,-20,140,0,ctl.elec.main_batt_2,labels=OFF|ON,-,FAM §8,D
+MainBatt3,LeftSwitchPanel,toggle,MAIN BATT 3,20,140,0,ctl.elec.main_batt_3,labels=OFF|ON,-,FAM §8,D
+MainBusLamp,LeftSwitchPanel,lamp,MAIN BUS,60,140,0,elec.ind.main,,-,FAM §8,D
+SquibBatt1,LeftSwitchPanel,toggle,SQUIB BATT 1,-60,95,0,ctl.elec.squib_batt_1,labels=OFF|ON,-,FAM §8,D
+SquibBatt2,LeftSwitchPanel,toggle,SQUIB BATT 2,-20,95,0,ctl.elec.squib_batt_2,labels=OFF|ON,-,FAM §8,D
+BusTie,LeftSwitchPanel,toggle,BUS TIE,20,95,0,ctl.elec.bus_tie,labels=OFF|ON,-,FAM §8,D
+CcbLamp,LeftSwitchPanel,lamp,CCB,60,95,0,elec.ind.common_control,,-,FAM §8,D
+CabinLights,LeftSwitchPanel,toggle,CABIN LIGHTS,-40,45,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM §8,D
+CabinLightsLamp,LeftSwitchPanel,lamp,CABIN LIGHTS,40,45,0,elec.cabin_lights.on,,-,FAM §8,D
+AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,0,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM §6,D
+AcePowerLamp,LeftSwitchPanel,lamp,ACE,40,0,0,ace.active,,-,FAM §6,D
+ComputerOn,LeftSwitchPanel,toggle,COMPUTER,-40,-45,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM §6,D
+PlatformOn,LeftSwitchPanel,toggle,PLATFORM,40,-45,0,ctl.platform.on,labels=OFF|ON,-,FAM §6,D
+AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=3;labels=DIRECT|PULSE|RATE CMD,C_ATT_MODE,FAM §6,D
+LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,40,-105,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D
 FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,50,0,guid.att.lvlh,,L_FDAI,FAM §5,D
-FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,ace.active,inverted=true,L_FDAI,FAM §5,D
-AltitudeNmi,LeftInstrumentPanel,numeric,ALTITUDE NMI,-100,-60,0,dyn.alt_m,converter=m_to_nmi;format=%03.0f;power_channel=elec.main_bus_a.volts,L_ALT,FAM §5,D
-PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,100,-80,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.main_bus_a.volts,L_ARI,FAM §5,D
-MainBusVolts,CentreInstrumentPanel,gauge,MAIN BUS VOLTS,-80,140,0,elec.main_bus_a.volts,channel2=elec.main_bus_b.volts;min_value=0;max_value=35,C_ELEC_VOLTS,FAM §8,D
-OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY,80,140,0,prop.oams.qty_kg,converter=kg_to_lbm;max_value=450;power_channel=elec.main_bus_a.volts,C_OAMS_QTY,FAM §7,D
-CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-200,100,0,ctl.elec.cb.cabin_lights,rated_amps=5,-,FAM §8,D
+FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM §5,D
+AltitudeNmi,LeftInstrumentPanel,numeric,ALTITUDE NMI,-100,-60,0,dyn.alt_m,converter=m_to_nmi;format=%03.0f;power_channel=elec.bus.main.volts,L_ALT,FAM §5,D
+PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,100,-80,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,FAM §5,D
+MainBusVolts,CentreInstrumentPanel,gauge,VOLTS,-100,140,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM §8,D
+MainBusAmps,CentreInstrumentPanel,gauge,AMPS,-30,140,0,elec.meter.amps,min_value=0;max_value=100,C_ELEC_AMPS,FAM §8,D
+MeterSel,CentreInstrumentPanel,rotary,VOLT/AMP SEL,-65,80,0,ctl.elec.meter_sel,positions=5;labels=MAIN|CCB|BATT 1|BATT 2|BATT 3;detent_deg=25;start_angle_deg=-50,C_METER_SEL,FAM §8,D
+OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY,80,140,0,prop.oams.qty_kg,converter=kg_to_lbm;max_value=450;power_channel=elec.bus.main.volts,C_OAMS_QTY,FAM §7,D
+CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,100,0,ctl.elec.cb.ace,rated_amps=7.5,-,FAM §8,D
+CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-160,100,0,ctl.elec.cb.att_ind,rated_amps=5,-,FAM §8,D
+CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-120,100,0,ctl.elec.cb.instr,rated_amps=5,-,FAM §8,D
+CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-80,100,0,ctl.elec.cb.cabin_lights,rated_amps=5,-,FAM §8,D
+CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-40,100,0,ctl.elec.cb.computer,rated_amps=10,-,FAM §8,D
+CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,0,100,0,ctl.elec.cb.platform,rated_amps=10,-,FAM §8,D
+CbUhf,LeftCircuitBreakerPanel,breaker,UHF,40,100,0,ctl.elec.cb.uhf,rated_amps=5,-,FAM §8,D
+CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,80,100,0,ctl.elec.cb.suit_fan,rated_amps=5,-,FAM §8,D
+CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,120,100,0,ctl.elec.cb.sequencer,rated_amps=2,-,FAM §10,D
