@@ -1,23 +1,30 @@
 ## Attitude Control Electronics (PHYSICS.md §5). Reads the hand controller
 ## and the selected mode, compares with the measured body rates, and commands
-## thrusters by group. Only fires when powered from Main Bus A and switched
-## on.
+## thrusters by group. Only fires when its load is powered.
 ##
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
-##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD), ctl.ace.power (0/1)
-##         ctl.ace.system ("OAMS" | "RCS_A" | "RCS_B")
-##         guid.rate.pitch|yaw|roll (deg/s), elec.main_bus_a.volts
-## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool)
+##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT)
+##         ctl.ace.system ("OAMS" | "RCS"), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
+##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
+##         elec.load.ace.powered
+## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems
 extends Node
 
-enum Mode { DIRECT, PULSE, RATE_CMD }
+enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY }
 
 @export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
 @export var rate_deadband_deg_s: float = 0.2
+@export var reentry_rate_deadband_deg_s: float = 0.5
+## Once firing, keep firing until the error is inside this fraction of the deadband.
+@export var hysteresis: float = 0.25
 @export var detent: float = 0.10
+## RE-ENT mode: roll-rate command per degree of bank error, and its limit.
+@export var bank_gain: float = 0.5
+@export var bank_rate_limit_deg_s: float = 15.0
 
 var table: ThrusterTable
 var _pulse_armed := {"pitch": true, "yaw": true, "roll": true}
+var _firing := {"pitch": 0, "yaw": 0, "roll": 0}   # current sign, for hysteresis
 var _pulse_timer := {}   # id -> seconds remaining
 
 
@@ -31,12 +38,39 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
+## Thruster systems the ACE may use for the selected source and mode.
+func active_systems(mode: int) -> Array:
+	var sel: String = Bus.get_value("ctl.ace.system", "OAMS")
+	if mode >= Mode.REENTRY_RATE_CMD:
+		sel = "RCS"
+	if sel == "OAMS":
+		return ["OAMS"]
+	var out := []
+	if int(Bus.get_value("ctl.prop.rcs_a", 1)) == 1:
+		out.append("RCS_A")
+	if int(Bus.get_value("ctl.prop.rcs_b", 1)) == 1:
+		out.append("RCS_B")
+	return out
+
+
+func _rate_command(axis: String, cmd_rate: float, rate: float, deadband: float) -> int:
+	var err := cmd_rate - rate
+	var was: int = _firing[axis]
+	var fire := 0
+	if absf(err) > deadband:
+		fire = 1 if err > 0.0 else -1
+	elif was != 0 and absf(err) > deadband * hysteresis and signi(int(err * 1e6)) == was:
+		fire = was
+	_firing[axis] = fire
+	return fire
+
+
 func tick(dt: float) -> void:
-	var powered: bool = int(Bus.get_value("ctl.ace.power", 0)) == 1 \
-		and float(Bus.get_value("elec.main_bus_a.volts", 0.0)) >= 20.0
+	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
 	Bus.set_value("ace.active", powered)
-	var system: String = Bus.get_value("ctl.ace.system", "OAMS")
 	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
+	var systems := active_systems(mode)
+	Bus.set_value("ace.systems", ",".join(systems))
 	var cmds := {}  # group -> bool
 	if powered:
 		for axis in ["roll", "pitch", "yaw"]:
@@ -54,17 +88,25 @@ func tick(dt: float) -> void:
 							_pulse_armed[axis] = false
 					else:
 						_pulse_armed[axis] = true
-				Mode.RATE_CMD:
+				Mode.RATE_CMD, Mode.REENTRY_RATE_CMD:
+					var db := rate_deadband_deg_s if mode == Mode.RATE_CMD else reentry_rate_deadband_deg_s
 					var cmd_rate := 0.0 if absf(stick) < detent else stick * max_rate_deg_s[idx]
-					var err := cmd_rate - rate
-					if absf(err) > rate_deadband_deg_s:
-						fire = 1 if err > 0.0 else -1
+					fire = _rate_command(axis, cmd_rate, rate, db)
+				Mode.REENTRY:
+					# Automatic bank to the guidance command; pitch and yaw rate-damped.
+					var cmd_rate := 0.0
+					if axis == "roll":
+						var bank_cmd := float(Bus.get_value("guid.bank_cmd_deg", 0.0))
+						var bank := float(Bus.get_value("guid.roll_deg", 0.0))
+						var err := fposmod(bank_cmd - bank + 180.0, 360.0) - 180.0
+						cmd_rate = clampf(err * bank_gain, -bank_rate_limit_deg_s, bank_rate_limit_deg_s)
+					fire = _rate_command(axis, cmd_rate, rate, reentry_rate_deadband_deg_s)
 			if fire != 0:
 				cmds[axis + ("+" if fire > 0 else "-")] = true
-	# Apply pulse minimum impulse: a commanded pulse stays on for min_impulse.
 	for group in cmds:
-		for id in table.group_in_system(group, system):
-			_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), table.thrusters[id]["min_impulse"])
+		for sys in systems:
+			for id in table.group_in_system(group, sys):
+				_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), table.thrusters[id]["min_impulse"])
 	for id in table.thrusters:
 		var on := false
 		if _pulse_timer.get(id, 0.0) > 0.0:

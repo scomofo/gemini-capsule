@@ -75,3 +75,20 @@ static func mps2_to_g(a: float) -> float:
 ## Mass flow for a thruster: kg/s = thrust / (Isp · g0).
 static func mass_flow(thrust_n: float, isp_s: float) -> float:
 	return thrust_n / (isp_s * G0)
+
+
+## Convert an SI value by a named conversion, for data-driven instruments.
+## Names: "none", "m_to_ft", "m_to_nmi", "mps_to_fps", "pa_to_psi", "k_to_f",
+## "n_to_lbf", "kg_to_lbm", "mps2_to_g", "rad_to_deg".
+static func convert(value: float, kind: String) -> float:
+	match kind:
+		"m_to_ft": return m_to_ft(value)
+		"m_to_nmi": return m_to_nmi(value)
+		"mps_to_fps": return m_to_ft(value)
+		"pa_to_psi": return pa_to_psi(value)
+		"k_to_f": return k_to_f(value)
+		"n_to_lbf": return n_to_lbf(value)
+		"kg_to_lbm": return kg_to_lbm(value)
+		"mps2_to_g": return mps2_to_g(value)
+		"rad_to_deg": return rad_to_deg(value)
+	return value

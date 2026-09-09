@@ -26,10 +26,7 @@ func start_in_orbit(dyn: Node) -> void:
 		float(ins["perigee_km"]) * 1000.0, float(ins["apogee_km"]) * 1000.0,
 		deg_to_rad(float(ins["inclination_deg"])), deg_to_rad(float(ins["raan_deg"])),
 		deg_to_rad(float(ins["argp_deg"])), deg_to_rad(float(ins["true_anomaly_deg"])))
-	dyn.mass = float(data["mass"]["orbit_kg"])
-	var i: Array = data["mass"]["inertia_kg_m2"]
-	dyn.attitude.inertia = Vector3(float(i[0]), float(i[1]), float(i[2]))
-	dyn.prop_oams = float(data["propellant"]["oams_kg"])
-	dyn.prop_rcs_a = float(data["propellant"]["rcs_a_kg"])
-	dyn.prop_rcs_b = float(data["propellant"]["rcs_b_kg"])
+	for sys in ["OAMS", "RCS_A", "RCS_B"]:
+		dyn.propellant[sys] = float(data["propellant"][sys])
+	dyn.set_configuration(data.get("configuration", "orbit"))
 	dyn.align_lvlh()

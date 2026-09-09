@@ -1,0 +1,60 @@
+# Bus channel registry (ARCHITECTURE.md §3). Every channel written or read by
+# a control, instrument or system must be listed; controls.csv rows are
+# validated against this file. Wildcards (*) match one path segment.
+channel,type,units,writer,description
+ctl.elec.main_batt_1,int,position,control,MAIN BATT 1 switch 0 OFF / 1 ON
+ctl.elec.main_batt_2,int,position,control,MAIN BATT 2 switch
+ctl.elec.main_batt_3,int,position,control,MAIN BATT 3 switch
+ctl.elec.squib_batt_1,int,position,control,SQUIB BATT 1 switch
+ctl.elec.squib_batt_2,int,position,control,SQUIB BATT 2 switch
+ctl.elec.bus_tie,int,position,control,BUS TIE switch parallels Main Bus and Common Control Bus
+ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS switch
+ctl.elec.meter_sel,int,position,control,VOLT/AMP meter selector
+ctl.elec.cb.*,bool,closed,control,Circuit breakers (closed = true)
+ctl.comp.on,int,position,control,COMPUTER ON/OFF
+ctl.platform.on,int,position,control,PLATFORM power
+ctl.comms.uhf.on,int,position,control,UHF transceiver on
+ctl.ace.power,int,position,control,ACE POWER switch
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT
+ctl.ace.system,string,-,control,Thruster source for ACE: OAMS / RCS
+ctl.prop.rcs_a,int,position,control,RCS ring A enabled
+ctl.prop.rcs_b,int,position,control,RCS ring B enabled
+seq.config,string,-,sequencer,Vehicle configuration: orbit / retro / reentry
+guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for RE-ENT mode
+guid.roll_deg,float,deg,dynamics,Roll (bank) angle relative to LVLH
+ace.systems,string,-,ace,Thruster systems the ACE is using
+prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off
+prop.*.press_pa,float,Pa,dynamics,Tank regulated pressure
+dyn.cg_x_m,float,m,dynamics,CG station
+ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection
+ctl.hand_controller.yaw,float,-1..1,input,Attitude hand controller yaw deflection
+ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflection
+sys.lamp_test,bool,-,control,Press-to-test lights every lamp
+elec.bus.*.volts,float,V,electrical,Bus voltage (main / common_control)
+elec.bus.*.amps,float,A,electrical,Bus load current
+elec.bus.*.powered,bool,-,electrical,Bus above minimum voltage
+elec.bus.*.undervolt,bool,-,electrical,Bus below the undervoltage warning level
+elec.ind.*,bool,-,electrical,Bus powered indicator lamp (alias of elec.bus.*.powered)
+elec.source.*.volts,float,V,electrical,Battery open-circuit voltage
+elec.source.*.amps,float,A,electrical,Battery current
+elec.source.*.charge,float,fraction,electrical,Battery charge remaining
+elec.load.*.powered,bool,-,electrical,Load connected and its bus above minimum
+elec.cabin_lights.on,bool,-,electrical,Cabin floodlights energised
+elec.meter.volts,float,V,electrical,Selected voltmeter reading
+elec.meter.amps,float,A,electrical,Selected ammeter reading
+ace.active,bool,-,ace,ACE powered and enabled
+prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
+prop.thruster.*.on,bool,-,dynamics,Thruster actually firing (propellant available)
+prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
+prop.rcs_a.qty_kg,float,kg,dynamics,RCS ring A propellant remaining
+prop.rcs_b.qty_kg,float,kg,dynamics,RCS ring B propellant remaining
+dyn.alt_m,float,m,dynamics,Geocentric altitude above the equatorial radius
+dyn.speed_mps,float,m/s,dynamics,Inertial speed
+dyn.mass_kg,float,kg,dynamics,Vehicle mass
+dyn.lat_deg,float,deg,dynamics,Geodetic latitude
+dyn.lon_deg,float,deg,dynamics,Longitude
+guid.rate.roll,float,deg/s,dynamics,Body roll rate
+guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
+guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
+guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
+player.rig,string,-,main,Active rig: xr / desktop

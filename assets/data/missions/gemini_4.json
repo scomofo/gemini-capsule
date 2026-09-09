@@ -13,16 +13,11 @@
     "true_anomaly_deg": 0.0,
     "_note": "Apsides and inclination from the mission report; RAAN/argp/nu [estimated] pending the insertion vector."
   },
-  "mass": {
-    "orbit_kg": 3574.0,
-    "reentry_module_kg": 2100.0,
-    "inertia_kg_m2": [2000.0, 8000.0, 8000.0],
-    "_note": "Launch mass from the press kit; RM mass and inertia [estimated]."
-  },
   "propellant": {
-    "oams_kg": 190.0,
-    "rcs_a_kg": 15.0,
-    "rcs_b_kg": 15.0,
-    "_note": "[estimated] from FAM tank capacities."
-  }
+    "OAMS": 190.0,
+    "RCS_A": 15.0,
+    "RCS_B": 15.0,
+    "_note": "[estimated] loaded masses; tank capacities in mass_properties.json"
+  },
+  "configuration": "orbit"
 }

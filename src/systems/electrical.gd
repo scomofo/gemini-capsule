@@ -1,23 +1,29 @@
-## Electrical power system, first cut. Two main buses fed by batteries
-## (spacecraft 3/4 configuration) through MAIN BATT switches, a bus tie, and
-## breaker-gated loads. Enough for a switch to light a lamp for the right
-## reason; fuel cells and load-dependent voltage arrive in M4.
+## Electrical power system (ROADMAP M3D). Topology is data in
+## assets/data/spacecraft/electrical.json: sources feed buses through
+## switches, ties parallel buses, loads hang off buses through breakers and
+## switches. Each tick solves a simple lumped model: paralleled battery
+## sources with internal resistance under the connected load current.
 ##
-## Reads:   ctl.elec.main_batt_a (0/1), ctl.elec.main_batt_b (0/1),
-##          ctl.elec.bus_tie (0/1), ctl.elec.cabin_lights (0/1)
-## Writes:  elec.main_bus_a.volts, elec.main_bus_b.volts,
-##          elec.ind.main_bus_a, elec.ind.main_bus_b, elec.cabin_lights.on
+## Reads:  every source/tie/load switch and breaker channel from the JSON,
+##         ctl.elec.meter_sel (int)
+## Writes: elec.bus.<bus>.volts, elec.bus.<bus>.amps, elec.bus.<bus>.undervolt,
+##         elec.bus.<bus>.powered, elec.load.<id>.powered,
+##         elec.source.<id>.volts, elec.source.<id>.amps, elec.source.<id>.charge,
+##         elec.meter.volts, elec.meter.amps
+##
+## Compatibility aliases kept for instruments: elec.ind.main_bus,
+## elec.ind.common_control, elec.cabin_lights.on.
 extends Node
 
-const BATTERY_VOLTS: float = 28.0
-const LAMP_MIN_VOLTS: float = 20.0
+const DEFAULT_PATH := "res://assets/data/spacecraft/electrical.json"
 
-var _batt_a_charge: float = 1.0   # fraction, drains slowly under load
-var _batt_b_charge: float = 1.0
-var _discharge_per_s: float = 1.0 / (72.0 * 3600.0)  # ~3 days at nominal load
+var config: Dictionary = {}
+var charge_ah: Dictionary = {}   # source id -> Ah remaining
 
 
 func _ready() -> void:
+	if config.is_empty():
+		load_config(DEFAULT_PATH)
 	SimClock.add_ticker(tick)
 
 
@@ -25,28 +31,115 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
+func load_config(path: String) -> void:
+	var f := FileAccess.open(path, FileAccess.READ)
+	assert(f != null, "cannot open " + path)
+	config = JSON.parse_string(f.get_as_text())
+	for s in config["sources"]:
+		charge_ah[s["id"]] = float(s["capacity_ah"])
+
+
+static func _on(channel: String, default: bool = false) -> bool:
+	if channel == "":
+		return true
+	var v = Bus.get_value(channel, null)
+	if v == null:
+		return default
+	return bool(v) if v is bool else int(v) != 0
+
+
+## Breakers default closed (pre-flight configuration) until pulled.
+static func _closed(channel: String) -> bool:
+	return _on(channel, true)
+
+
 func tick(dt: float) -> void:
-	var a_on := int(Bus.get_value("ctl.elec.main_batt_a", 0)) == 1
-	var b_on := int(Bus.get_value("ctl.elec.main_batt_b", 0)) == 1
-	var tie := int(Bus.get_value("ctl.elec.bus_tie", 0)) == 1
-	var va := BATTERY_VOLTS * _sag(_batt_a_charge) if a_on else 0.0
-	var vb := BATTERY_VOLTS * _sag(_batt_b_charge) if b_on else 0.0
-	if tie:
-		var v := maxf(va, vb)
-		va = v
-		vb = v
-	if va > 0.0:
-		_batt_a_charge = maxf(_batt_a_charge - _discharge_per_s * dt, 0.0)
-	if vb > 0.0:
-		_batt_b_charge = maxf(_batt_b_charge - _discharge_per_s * dt, 0.0)
-	Bus.set_value("elec.main_bus_a.volts", va)
-	Bus.set_value("elec.main_bus_b.volts", vb)
-	Bus.set_value("elec.ind.main_bus_a", va >= LAMP_MIN_VOLTS)
-	Bus.set_value("elec.ind.main_bus_b", vb >= LAMP_MIN_VOLTS)
-	var lights_sw := int(Bus.get_value("ctl.elec.cabin_lights", 0)) == 1
-	Bus.set_value("elec.cabin_lights.on", lights_sw and va >= LAMP_MIN_VOLTS)
+	# 1. Group buses joined by closed ties into islands.
+	var island_of := {}
+	for b in config["buses"]:
+		island_of[b] = b
+	for t in config["ties"]:
+		if _on(t["switch"]):
+			var a: String = island_of[t["a"]]
+			var b: String = island_of[t["b"]]
+			for k in island_of:
+				if island_of[k] == b:
+					island_of[k] = a
+	# 2. Per island: connected sources and load current.
+	var islands := {}
+	for b in config["buses"]:
+		var isl: String = island_of[b]
+		if not islands.has(isl):
+			islands[isl] = {"sources": [], "amps": 0.0}
+	for s in config["sources"]:
+		if _on(s["switch"]) and charge_ah[s["id"]] > 0.0:
+			islands[island_of[s["bus"]]]["sources"].append(s)
+	var load_connected := {}
+	for l in config["loads"]:
+		var connected := _closed(l["breaker"]) and _on(l["switch"])
+		load_connected[l["id"]] = connected
+		if connected:
+			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])
+	# 3. Solve each island: parallel Thevenin sources.
+	var bus_volts := {}
+	var bus_amps := {}
+	var source_amps := {}
+	for isl in islands:
+		var srcs: Array = islands[isl]["sources"]
+		var i_total: float = islands[isl]["amps"]
+		var v := 0.0
+		if not srcs.is_empty():
+			var g_sum := 0.0
+			var gv_sum := 0.0
+			for s in srcs:
+				var g := 1.0 / float(s["r_int_ohm"])
+				g_sum += g
+				gv_sum += g * _open_circuit(s)
+			v = maxf((gv_sum - i_total) / g_sum, 0.0)
+			for s in srcs:
+				var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
+				source_amps[s["id"]] = i_s
+				charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
+		for b in config["buses"]:
+			if island_of[b] == isl:
+				bus_volts[b] = v
+				bus_amps[b] = i_total if b == isl else 0.0
+	# 4. Publish.
+	var min_v := float(config["min_volts"])
+	for b in config["buses"]:
+		Bus.set_value("elec.bus.%s.volts" % b, bus_volts[b])
+		Bus.set_value("elec.bus.%s.amps" % b, bus_amps[b])
+		Bus.set_value("elec.bus.%s.powered" % b, bus_volts[b] >= min_v)
+		Bus.set_value("elec.bus.%s.undervolt" % b, bus_volts[b] > 0.0 and bus_volts[b] < float(config["undervolt_volts"]))
+		Bus.set_value("elec.ind.%s" % b, bus_volts[b] >= min_v)
+	for s in config["sources"]:
+		Bus.set_value("elec.source.%s.volts" % s["id"], _open_circuit(s))
+		Bus.set_value("elec.source.%s.amps" % s["id"], source_amps.get(s["id"], 0.0))
+		Bus.set_value("elec.source.%s.charge" % s["id"], charge_ah[s["id"]] / float(s["capacity_ah"]))
+	for l in config["loads"]:
+		var powered: bool = load_connected[l["id"]] and bus_volts[l["bus"]] >= min_v
+		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
+	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
+	# Meter selector.
+	var sel := int(Bus.get_value("ctl.elec.meter_sel", 0))
+	var positions: Array = config["meter_positions"]
+	var pick: String = positions[clampi(sel, 0, positions.size() - 1)]
+	if bus_volts.has(pick):
+		Bus.set_value("elec.meter.volts", bus_volts[pick])
+		Bus.set_value("elec.meter.amps", bus_amps[pick])
+	else:
+		Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
+		Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
 
 
-## Simple open-circuit voltage curve: flat, then falling in the last 20%.
-static func _sag(charge: float) -> float:
-	return clampf(charge / 0.2, 0.6, 1.0)
+## Open-circuit voltage: flat, falling over the last 20% of charge.
+func _open_circuit(s: Dictionary) -> float:
+	var frac: float = charge_ah[s["id"]] / float(s["capacity_ah"])
+	return float(s["volts_oc"]) * clampf(frac / 0.2, 0.6, 1.0)
+
+
+func load_ids() -> Array:
+	var out := []
+	for l in config["loads"]:
+		out.append(l["id"])
+	return out

@@ -44,7 +44,7 @@ Left click actuates the control under the cursor; mouse wheel pushes a
 switch up or down. In VR, push a fingertip through a switch lever.
 Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
 keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
-in VR. Power the ACE (MAIN BATT A on, ACE POWER on) and select a mode on
+in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
 the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
 
 ## Status
@@ -61,6 +61,18 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off,
+  propellant and tank pressure, mass/CG/inertia by configuration, five ACE
+  modes including RE-ENT bank hold, RCS ring selection.
+- M3D (electrical network): code complete. Data-driven Gemini bus
+  topology with batteries, bus tie, breakers, loads, voltage sag, meter
+  selector, and checklist procedure tests.
+- M3B (data-driven panels): code complete. `assets/data/cockpit/controls.csv`
+  and `channels.csv` generate and validate every control; malformed rows
+  fail CI.
+- M3A (control prefab library): code complete. Guarded / lever-lock /
+  momentary toggles, rotary selector, pushbutton, circuit breaker, gauge,
+  numeric display, flag indicator, lamp test; one of each on the panels.
 - M2 (orbital dynamics): code complete. Double-precision RK4 propagator
   with J2, attitude dynamics with the thruster table, ACE in DIRECT /
   PULSE / RATE CMD, FDAI, Earth/Sun/Moon/stars around a fixed cabin with

@@ -1,0 +1,12 @@
+id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence,spacecraft,status
+Dup,LeftSwitchPanel,toggle,A,0,0,0,ctl.elec.bus_tie,,-,x,D,all,placeholder
+Dup,LeftSwitchPanel,toggle,B,0,10,0,ctl.elec.bus_tie,,-,x,D,all,placeholder
+BadPanel,NoSuchPanel,toggle,C,0,0,0,ctl.elec.bus_tie,,-,x,D,all,placeholder
+BadType,LeftSwitchPanel,lever,D,0,0,0,ctl.elec.bus_tie,,-,x,D,all,placeholder
+BadChannel,LeftSwitchPanel,toggle,E,0,0,0,ctl.nope.missing,,-,x,D,all,placeholder
+OffPanel,LeftSwitchPanel,toggle,F,500,0,0,ctl.elec.bus_tie,,-,x,D,all,placeholder
+BadParam,LeftSwitchPanel,toggle,G,0,0,0,ctl.elec.bus_tie,no_such_prop=1,-,x,D,all,placeholder
+BadConf,LeftSwitchPanel,toggle,H,0,0,0,ctl.elec.bus_tie,,-,x,Z,all,placeholder
+BadSpec,LeftSwitchPanel,toggle,I,0,0,0,ctl.elec.bus_tie,,NOT_A_SPEC_ID,x,D,all,placeholder
+BadStatus,LeftSwitchPanel,toggle,J,0,0,0,ctl.elec.bus_tie,,-,x,D,all,done
+BadCraft,LeftSwitchPanel,toggle,K,0,0,0,ctl.elec.bus_tie,,-,x,D,,placeholder

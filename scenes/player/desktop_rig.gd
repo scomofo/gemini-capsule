@@ -64,7 +64,7 @@ func _click(screen_pos: Vector2, dir: int) -> void:
 		return
 	var control := (hit.collider as Node).get_parent()
 	if control is ControlBase:
-		control.actuate(dir)
+		control.actuate_far(dir)
 
 
 func _process(delta: float) -> void:

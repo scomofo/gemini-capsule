@@ -6,9 +6,13 @@ extends Node3D
 @export var label: String = ""
 @export var colour: Color = Color(1.0, 0.6, 0.1)
 @export var threshold: float = 0.5
+## Bus channel (bool) that lights every lamp for a press-to-test.
+@export var test_channel: String = "sys.lamp_test"
 
 var lit: bool = false:
 	set = set_lit
+var _source_lit: bool = false
+var _test: bool = false
 
 @onready var _lens: MeshInstance3D = $Lens
 var _mat: StandardMaterial3D
@@ -23,13 +27,18 @@ func _ready() -> void:
 	set_lit(false)
 	if channel != "":
 		Bus.subscribe(channel, _on_value)
+	if test_channel != "":
+		Bus.subscribe(test_channel, _on_test)
 
 
 func _on_value(v: Variant) -> void:
-	if v is bool:
-		set_lit(v)
-	else:
-		set_lit(float(v) > threshold)
+	_source_lit = v if v is bool else float(v) > threshold
+	set_lit(_source_lit or _test)
+
+
+func _on_test(v: Variant) -> void:
+	_test = bool(v)
+	set_lit(_source_lit or _test)
 
 
 func set_lit(value: bool) -> void:

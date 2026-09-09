@@ -31,19 +31,19 @@ func test_toggle_publishes_position() -> void:
 func test_switch_to_bus_to_lamp() -> void:
 	add_child_autofree(ELECTRICAL.new())
 	var sw := TOGGLE.instantiate()
-	sw.channel = "ctl.elec.main_batt_a"
+	sw.channel = "ctl.elec.main_batt_1"
 	add_child_autofree(sw)
 	var lamp := LAMP.instantiate()
-	lamp.channel = "elec.ind.main_bus_a"
+	lamp.channel = "elec.ind.main"
 	add_child_autofree(lamp)
 
 	SimClock.advance(0.1)
-	assert_almost_eq(Bus.get_value("elec.main_bus_a.volts"), 0.0, 1e-9)
+	assert_almost_eq(Bus.get_value("elec.bus.main.volts"), 0.0, 1e-9)
 	assert_false(lamp.lit)
 
 	sw.actuate(1)
 	SimClock.advance(0.1)
-	assert_almost_eq(Bus.get_value("elec.main_bus_a.volts"), 28.0, 1e-3)
+	assert_gt(Bus.get_value("elec.bus.main.volts"), 27.0)
 	assert_true(lamp.lit)
 
 	sw.actuate(-1)
@@ -53,12 +53,12 @@ func test_switch_to_bus_to_lamp() -> void:
 
 func test_bus_tie_feeds_dead_bus() -> void:
 	add_child_autofree(ELECTRICAL.new())
-	Bus.set_value("ctl.elec.main_batt_b", 1)
+	Bus.set_value("ctl.elec.squib_batt_1", 1)
 	SimClock.advance(0.1)
-	assert_false(Bus.get_value("elec.ind.main_bus_a"))
+	assert_false(Bus.get_value("elec.ind.main"))
 	Bus.set_value("ctl.elec.bus_tie", 1)
 	SimClock.advance(0.1)
-	assert_true(Bus.get_value("elec.ind.main_bus_a"))
+	assert_true(Bus.get_value("elec.ind.main"))
 
 
 func test_cabin_lights_need_bus_power() -> void:
@@ -66,7 +66,7 @@ func test_cabin_lights_need_bus_power() -> void:
 	Bus.set_value("ctl.elec.cabin_lights", 1)
 	SimClock.advance(0.1)
 	assert_false(Bus.get_value("elec.cabin_lights.on"))
-	Bus.set_value("ctl.elec.main_batt_a", 1)
+	Bus.set_value("ctl.elec.main_batt_1", 1)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("elec.cabin_lights.on"))
 
