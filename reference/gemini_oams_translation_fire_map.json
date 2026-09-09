@@ -28,6 +28,8 @@
   ],
   "gemini_iv_stationkeeping": {
     "ledger": "reference/gemini4_stationkeeping_maneuvers.csv",
+    "attitudes": "reference/gemini4_stationkeeping_attitudes.csv",
+    "anomaly": "reference/gemini4_oams_tca9_anomaly.json",
     "mapping_status": "resolved",
     "labels_present": ["Aft", "Forward", "Right", "Up"],
     "historical_tca_groups": {
@@ -36,9 +38,12 @@
       "Right": [14],
       "Up": [16]
     },
-    "attitude_source": "Gemini IV Mission Report Table 4-IV also publishes pitch/yaw/roll gimbal angles for 66 of the 71 maneuver rows; the first five rows show dashes.",
-    "attitude_transform_status": "pending",
-    "attitude_transform_gate": "Preserve the Mission Report gimbal triplets as source observables first. Do not treat them as ordinary body Euler angles until the Gemini inertial-platform gimbal sequence, reference frame and alignment convention are explicitly implemented and tested.",
-    "runtime_scenario_eligible": false
+    "attitude_source": "Gemini IV Mission Report Table 4-IV publishes pitch/yaw/roll gimbal angles for 66 of the 71 maneuver rows; the first five are represented by separate event/prose constraints rather than invented gimbal values.",
+    "attitude_transform_status": "resolved_for_post_alignment_rows",
+    "attitude_transform": "GeminiPlatformKinematics: Ry(pitch) * Rz(yaw) * Rx(outer_roll), composed with the first-BEF-alignment ORB-RATE reference propagated at the Gemini-IV 246.4 deg/hr pitch-down bias.",
+    "source_replay_program": "src/mission/gemini4_stationkeeping_program.gd",
+    "source_replay_plan_eligible": true,
+    "free_dynamics_historical_validation_eligible": false,
+    "validation_gate": "The source-guided replay may impose sourced attitudes and explicit TCA-9 assumptions. A later free-dynamics validation must reproduce trajectory/rate observables without re-imposing the answer."
   }
 }
