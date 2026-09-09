@@ -1,7 +1,9 @@
 ## Panel EVENT TIMER: counts up or down from a preset in mission seconds.
 ## Reads:  ctl.timer.start (bool, momentary), ctl.timer.stop (bool),
 ##         ctl.timer.reset (bool), ctl.timer.count_down (0/1),
-##         ctl.timer.preset_s (float)
+##         ctl.timer.set_min / ctl.timer.set_sec10 (thumbwheel positions:
+##         minutes 0-9, tens of seconds 0-5), or ctl.timer.preset_s (float,
+##         headless override when present)
 ## Writes: time.event_timer_s, time.event_timer_running
 extends Node
 
@@ -27,7 +29,7 @@ func _edge(name: String) -> bool:
 
 func tick(dt: float) -> void:
 	if _edge("reset"):
-		seconds = float(Bus.get_value("ctl.timer.preset_s", 0.0)) if int(Bus.get_value("ctl.timer.count_down", 0)) == 1 else 0.0
+		seconds = preset_s() if int(Bus.get_value("ctl.timer.count_down", 0)) == 1 else 0.0
 		running = false
 	if _edge("start"):
 		running = true
@@ -42,6 +44,15 @@ func tick(dt: float) -> void:
 			seconds += dt
 	Bus.set_value("time.event_timer_s", seconds)
 	Bus.set_value("time.event_timer_running", running)
+
+
+## Count-down preset: the thumbwheels, unless a headless test set the
+## preset channel directly.
+static func preset_s() -> float:
+	var direct = Bus.get_value("ctl.timer.preset_s", null)
+	if direct != null:
+		return float(direct)
+	return 60.0 * int(Bus.get_value("ctl.timer.set_min", 0)) + 10.0 * int(Bus.get_value("ctl.timer.set_sec10", 0))
 
 
 func snapshot() -> Dictionary:

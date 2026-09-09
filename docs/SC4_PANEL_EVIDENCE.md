@@ -137,6 +137,8 @@ prints the inventory completeness). Decisions taken from the audit above:
 | `PlatformOn`, `AceSource`, `RetroAttAlign`, `RetroAuto`, `ChuteAuto` | `untraced`: functional stand-ins without a spec row (`RetroAuto` no longer claims L_RETRO_ARM). |
 | Everything with a source-supported function and a matching prefab type | `historical`, still `placeholder` / confidence D until M3C geometry QA. |
 
+Added after the audit, all `historical` / confidence D: `GetClock` (L_GET), `EventTimer` with `TimerDir`, `TimerStart`, `TimerStop`, `TimerReset`, `TimerSetMin`, `TimerSetSec` (L_EVT_TIMER), `CompMode` and `StartComp` (C_COMP_MODE, C_START_COMP). The computer itself is not modelled: the selector publishes its detent and `guid.comp.mode_implemented = false`.
+
 M3C can now start from a reconciled inventory: the completeness report
 separates realised, proxied and missing spec rows, and no proxy or helper
 impersonates a historical control.

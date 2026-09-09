@@ -25,6 +25,7 @@ const TYPES := {
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
 	"gauge": {"scene": "res://scenes/instruments/gauge_round.tscn", "kind": "display"},
 	"numeric": {"scene": "res://scenes/instruments/numeric_display.tscn", "kind": "display"},
+	"clock": {"scene": "res://scenes/instruments/clock_display.tscn", "kind": "display"},
 	"flag": {"scene": "res://scenes/instruments/flag_indicator.tscn", "kind": "display"},
 	"fdai": {"scene": "res://scenes/instruments/fdai.tscn", "kind": "display"},
 }
