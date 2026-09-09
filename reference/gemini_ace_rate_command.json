@@ -1,0 +1,36 @@
+{
+  "id": "GEMINI-ACE-RATE-COMMAND",
+  "source": {
+    "id": "FAM",
+    "locator": "SEDR 300, Guidance and Control Systems, Rate Command Mode, p. 8-21",
+    "applies_to": "Gemini long-range/modified spacecraft including GT-4"
+  },
+  "law": {
+    "command_signal": "directly proportional to attitude hand-controller displacement outside the neutral deadband",
+    "full_scale_rate_deg_s": {
+      "roll": 15.0,
+      "pitch": 10.0,
+      "yaw": 10.0
+    },
+    "neutral_deadband_handle_travel_deg": 1.0,
+    "rate_damping_deadband_deg_s": {
+      "OAMS": 0.2,
+      "RCS": 0.5
+    }
+  },
+  "gemini_iv_flown_mapping": {
+    "measured_established_roll_rate_deg_s": -6.5,
+    "full_scale_roll_rate_deg_s": 15.0,
+    "normalized_electronic_command_fraction": -0.43333333333333335,
+    "derivation": "-6.5 / 15.0",
+    "status": "derived from two sourced quantities",
+    "important_limit": "This validates normalized command fraction under the documented linear Rate Command law. It does not yet map that fraction to an exact physical handle angle or potentiometer voltage beyond the 1 degree neutral deadband."
+  },
+  "runtime_disposition": {
+    "linear_stick_to_rate_mapping": "source-backed",
+    "roll_full_scale_15_deg_s": "source-backed",
+    "pitch_yaw_full_scale_10_deg_s": "source-backed",
+    "minus_0_433_for_minus_6_5_deg_s": "derived and reproducible",
+    "physical_handle_angle_for_minus_0_433": "source-pending"
+  }
+}
