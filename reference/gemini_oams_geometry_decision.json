@@ -1,7 +1,7 @@
 {
   "id": "GEMINI-OAMS-GEOMETRY-DECISION",
   "purpose": "Keep the conflicting Gemini OAMS geometry hypotheses explicit until an independent source can decide between the NESC engineering estimate and the Gemini-IV torque-derived runtime arms.",
-  "decision_status": "blocked_pending_independent_geometry_or_translation_flight_case",
+  "decision_status": "blocked_pending_independent_geometry_or_maneuver_tca_attitude_acceleration_case",
   "hypotheses": [
     {
       "id": "NESC-B4-B5",
@@ -24,6 +24,26 @@
       "independence_warning": "This geometry reproduces THR-SC4-01 by construction and therefore cannot use THR-SC4-01 as independent validation."
     }
   ],
+  "thrust_magnitude_constraints": [
+    {
+      "source_fixture": "reference/gemini4_oams_aft_thrust_performance.json",
+      "spacecraft": "Gemini IV",
+      "tca": [9, 10],
+      "evidence": "95 lbf from acceptance-test data corrected with in-flight propellant temperature/pressure; 98 lbf average required to fit the preretro OAMS translation trajectory",
+      "independent_of_thr_sc4_01_arm_derivation": true
+    },
+    {
+      "source_fixture": "reference/gemini7_oams_translation_performance.json",
+      "spacecraft": "Gemini VII",
+      "tca": [9, 10],
+      "evidence": "five complete major-burn rows give actual linear acceleration within 5 percent of the mission report's calculated acceleration",
+      "independent_of_gemini4_thr_sc4_01": true
+    }
+  ],
+  "thrust_hypothesis_disposition": {
+    "large_thrust_shortfall_explains_340_vs_456_ftlbf": false,
+    "note": "Same-spacecraft Gemini-IV evidence places aft-TCA thrust near 95-98 lbf, and independent Gemini-VII TCA 9/10 translation rows agree with calculated linear acceleration within a few percent. Scaling the NESC 456 ft*lbf prediction from 100 lbf to 95-98 lbf still gives roughly 433-447 ft*lbf, so the one-third torque discrepancy remains primarily a geometry/CG/thrust-line question rather than permission to reduce thrust."
+  },
   "preferred_drawing_target": {
     "drawing": "52-52701",
     "revision": "F",
@@ -36,9 +56,10 @@
     "note": "This is a more specific acquisition target than a generic OAMS installation drawing. Do not assume it contains usable TCA dimensions until a readable revision/effectivity-correct copy is inspected."
   },
   "independent_flight_case_requirements": {
-    "preferred": "A free-flight single or otherwise isolatable TCA 9/10 translation event with measured angular acceleration/rate change plus applicable mass, CG and inertia state.",
+    "preferred": "A free-flight single or otherwise isolatable TCA 9/10 translation event with measured angular acceleration/rate change plus applicable mass, CG and inertia state; Gemini VIII Mission Report Table 5.1.8-III is the current highest-value acquisition target.",
     "acceptable_alternative": "A dimensioned installation drawing that fixes TCA 9/10 structural position and thrust line independently of THR-SC4-01.",
     "not_sufficient_by_itself": [
+      "linear translation acceleration, because it strongly constrains thrust divided by mass but is insensitive to moment arm",
       "the Gemini-IV TCA 9/10 separation pair, because symmetric-pair disturbance torque is weakly discriminating for the individual vertical arm",
       "a single attitude-jet anomaly such as Gemini VIII TCA 8, because it can check the attitude-jet geometry but does not directly decide the TCA 9/10 translation arm",
       "NESC Tables B.4-B.5 alone, because NESC explicitly labels the OAMS locations/vectors as estimates"
@@ -57,5 +78,5 @@
     "geometry_calibration_eligible": false,
     "reason_not_calibration_eligible": "The firing occurred before spacecraft separation while damping GLV rates; a pure spacecraft torque/inertia interpretation would silently ignore the coupled pre-separation vehicle state. Preserve it as a sourced observation, not THR-SC4-05's free-flight calibration point."
   },
-  "runtime_disposition": "Keep current OAMS coordinates explicitly derived/estimated. Do not migrate to NESC B.4/B.5 or claim THR-SC4-01-independent validation until one of the decision-eligible sources is obtained."
+  "runtime_disposition": "Keep current OAMS coordinates explicitly derived/estimated. Do not migrate to NESC B.4/B.5 or claim THR-SC4-01-independent geometry validation until a decision-eligible attitude-acceleration case or dimensioned installation source is obtained."
 }

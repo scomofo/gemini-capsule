@@ -1,0 +1,84 @@
+{
+  "id": "GEMINI7-OAMS-TRANSLATION-PERFORMANCE",
+  "purpose": "Use an independent Gemini flight to constrain OAMS maneuver-thruster linear performance separately from the unresolved Gemini-IV moment-arm geometry question.",
+  "source": {
+    "document": "Gemini Program Mission Report: Gemini VII",
+    "table": "5.1.8-II",
+    "title": "OAMS MANEUVER TRANSLATION PERFORMANCE SUMMARY",
+    "source_url": "https://www.ibiblio.org/apollo/Documents/Gemini7MissionReport.pdf",
+    "provenance": "published_numeric_table"
+  },
+  "rows": [
+    {
+      "maneuver": "Separation",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": null,
+      "planned_delta_v_ft_s": 2.0,
+      "actual_delta_v_ft_s": 3.03,
+      "calculated_accel_ft_s2": 0.75,
+      "actual_accel_ft_s2": null,
+      "note": "Telemetry loss; do not infer the missing actual duration/acceleration."
+    },
+    {
+      "maneuver": "Closing",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": 2.4,
+      "planned_delta_v_ft_s": 2.0,
+      "actual_delta_v_ft_s": 1.72,
+      "calculated_accel_ft_s2": 0.75,
+      "actual_accel_ft_s2": 0.72
+    },
+    {
+      "maneuver": "D-4 & D-7 experiment",
+      "tca": [16],
+      "actual_thrust_duration_s": 21.2,
+      "planned_delta_v_ft_s": 10.0,
+      "actual_delta_v_ft_s": 8.78,
+      "calculated_accel_ft_s2": 0.38,
+      "actual_accel_ft_s2": 0.41
+    },
+    {
+      "maneuver": "Perigee adjust (1)",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": 75.2,
+      "planned_delta_v_ft_s": 59.0,
+      "actual_delta_v_ft_s": 58.1,
+      "calculated_accel_ft_s2": 0.76,
+      "actual_accel_ft_s2": 0.77
+    },
+    {
+      "maneuver": "Perigee adjust (2)",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": 16.2,
+      "planned_delta_v_ft_s": 12.4,
+      "actual_delta_v_ft_s": 12.6,
+      "calculated_accel_ft_s2": 0.76,
+      "actual_accel_ft_s2": 0.78
+    },
+    {
+      "maneuver": "Circularization (1)",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": 75.6,
+      "planned_delta_v_ft_s": 61.2,
+      "actual_delta_v_ft_s": 60.0,
+      "calculated_accel_ft_s2": 0.77,
+      "actual_accel_ft_s2": 0.79
+    },
+    {
+      "maneuver": "Circularization (2)",
+      "tca": [9, 10],
+      "actual_thrust_duration_s": 15.1,
+      "planned_delta_v_ft_s": 12.1,
+      "actual_delta_v_ft_s": 12.1,
+      "calculated_accel_ft_s2": 0.77,
+      "actual_accel_ft_s2": 0.80
+    }
+  ],
+  "interpretation": {
+    "independent_of_gemini4_thr_sc4_01": true,
+    "thrust_performance_constraint": true,
+    "geometry_decision_eligible": false,
+    "reason": "Linear acceleration constrains net thrust divided by mass but is largely insensitive to the TCA structural moment arm. It therefore cannot directly choose the NESC versus THR-SC4-01-derived TCA 9/10 position.",
+    "decision_consequence": "The repeated TCA 9/10 rows agree with calculated acceleration to within a few percent, so a roughly one-third Gemini-IV torque discrepancy should not be explained by silently reducing maneuver-thruster thrust by a similar fraction. Investigate moment arm, CG and thrust-line geometry instead."
+  }
+}
