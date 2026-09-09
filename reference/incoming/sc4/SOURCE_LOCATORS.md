@@ -9,18 +9,18 @@ Document: `MSC-G-R-65-3`, Gemini Mission Evaluation Team, NASA Manned Spacecraft
 | Locator | Use |
 |---|---|
 | p. 3-12; Fig. 3-1(b) p. 3-24 | Spacecraft dimensional-axis origin/convention; Z reference 13.44 in aft of LV/S/C mating plane |
-| §3.1.2.6 / Table 3-I p. 3-13 | SC-4 electrical change: six adapter silver-zinc batteries; instrument panels modified |
-| Fig. 3-11 p. 3-34 | SC-4 electrical-power-system overview |
+| §3.1.2.6 / Table 3-I p. 3-13 | SC-4 electrical change: adapter battery module contained **six silver-zinc batteries**; instrument panels modified |
+| Fig. 3-11 p. 3-34 | SC-4 electrical-power-system overview; battery-module configuration cross-check |
 | Fig. 3-12 p. 3-35 | RCS thrust chamber arrangement and pitch/yaw/roll command pairing |
 | Fig. 3-13 p. 3-36 | OAMS arrangement overview |
 | Fig. 3-14 p. 3-37 | SC-4 spacecraft controls and displays |
 | Table 4-I / NASA SP-4012 Table 2-40 cross-check | Retrofire about GET 97:40:01; splashdown GET 97:56:12 |
 | Table 4-IV pp. 4-16 onward | Detailed Gemini IV station-keeping maneuver burn times/durations |
-| Table 5.1-IV pp. 5-52 onward | Guidance/control event summary; separation and end-of-mission control events |
+| Table 5.1-IV pp. 5-52 onward | Guidance/control event summary; RCS checkout at 96:35:40, adapter separation later at 97:39:14.2 |
 | Table 5.1-VIII p. 5-59 | RCS system-test angular accelerations |
 | Table 5.1-X p. 5-60 | Sequential event telemetry |
 | pp. 5-22–5-25; Fig. 5.1-13 p. 5-77 | Gemini IV rolling-entry rate history and RCS-failure coupling |
-| Fig. 5.1-5 p. 5-65 | Postflight trim angle of attack / L/D derived using 1.56-in c.g. offset |
+| Fig. 5.1-5 p. 5-65 | Postflight angle of attack / L/D derived using 1.56-in c.g. offset |
 | pp. 7-12–7-13 | Crew narrative: command pilot inserted a 15 deg/s left roll; gyro disengaged; rate later rose greatly |
 
 ### Table 5.1-VIII transcription
@@ -33,18 +33,30 @@ Document: `MSC-G-R-65-3`, Gemini Mission Evaluation Team, NASA Manned Spacecraft
 | A | 1,2 | -3.6 | -0.18 | 0 |
 | A+B | 5,6 | +5.3 | -0.65 | -0.45 |
 
-## FAM — Project Gemini Familiarization Manual, SEDR 300, Vol. I
+## FAM — Project Gemini Familiarization Manual, SEDR 300
 
-Applicable long-range / modified configuration material including S/C 3 and S/C 4.
+Use only the revision/effectivity applicable to the spacecraft/configuration being modeled. Later searchable revisions include spacecraft-specific notes that must not be silently back-applied to SC-4.
 
 | Locator | Use |
 |---|---|
-| Fig. 3-5 Sheet 3/4 of 5, S/C 4, pp. 3-23–3-24 | As-flown-family instrument/switch/circuit-breaker panel content and labels |
-| Fig. 5-4 p. 5-6 | Schematic — Electrical Power System (S/C 3 & 4): Main Bus, Common Control Bus, OAMS Squib Bus #1/#2, batteries and bus ties |
-| Fig. 5-6 p. 5-9 | Adapter Battery Module (S/C 3 & 4); SC-4 batteries 1A/1B/1C + 2A/2B/2C |
-| p. 5-12 | BUS-TIE operating description; normally OFF, emergency main-bus feed to OAMS squib buses |
-| p. 5-16 | Four 45-Ah main; three 15-Ah squib; SC-4 six 400-Ah adapter batteries; 28.8–29.9 V open circuit |
+| Fig. 3-5 Sheet 4 of 5, S/C 4, p. 3-24 in the applicable Vol. I material | As-flown-family instrument/switch/circuit-breaker panel content and labels |
+| Fig. 5-4 p. 5-6, S/C 3 & 4 schematic | Main Bus, Common Control Bus, two OAMS Squib Buses, batteries and BUS TIE paths |
+| p. 5-12 in applicable S/C 3/4 material | BUS-TIE operating description; normally OFF, emergency main-bus feed to OAMS squib buses |
+| Silver-zinc battery system-unit description | Four 45-Ah main batteries; three 15-Ah squib batteries; silver-zinc open-circuit range 28.8–29.9 V |
 | sequence-system pp. 4-16–4-18 in applicable SEDR revision | TR-30 SEP OAMS LINE / SEP ELEC / SEP ADAPT crew sequence and redundant squib logic |
+
+**Correction:** do not use the later SEDR searchable transcription's spacecraft-6 `three 400 Ah` adapter-battery statement as the SC-4 capacity locator. SC-4's six-battery count comes from the mission report; the six-**400-Ah** capacity is explicitly established by the Gemini Technical Summary below.
+
+## TECH-SUM — Gemini Technical Summary
+
+Document: NASA report `19680016105`, Gemini technical summary / program engineering summary.
+
+| Locator | Use |
+|---|---|
+| Electrical system, “Adapter Batteries” subsection | Adapter batteries used in Spacecraft 3, 4 and 6; Spacecraft 3 and 6 each had three 400-Ah batteries; **Spacecraft 4 required six 400-Ah batteries** for its four-day mission; each discharged roughly 20–25 A |
+| same subsection | Gemini IV adapter batteries delivered an estimated 2032 Ah during the mission; adapter section not recovered, so no post-flight capacity measurement was possible |
+
+This, combined with `MSC-G-R-65-3 §3.1.2.6`, is the clean source chain for the current SC-4 six × 400-Ah adapter-battery model. cite pending in repo prose; external locator is NASA report 19680016105.
 
 ## NESC — NASA/TM-20220013375 / NESC-IB-22-05
 
