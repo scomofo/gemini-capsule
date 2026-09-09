@@ -75,9 +75,31 @@
     "implementation": "src/core/gemini_platform_kinematics.gd",
     "verification": "Finite-difference the Y-Z-X matrix product and compare with the IBM E-18 body-rate equations."
   },
+  "mode_reference_semantics": {
+    "CAGE": "Platform gimbals are torqued to the applicable cage relationship with the spacecraft body axes before fine alignment.",
+    "SEF": "Horizon-sensor pitch/roll plus gyrocompass yaw align the platform to earth local vertical and the orbit plane with small end forward phasing.",
+    "BEF": "Same local-vertical/orbit-plane alignment function as SEF with horizon-sensor phases reversed for blunt end forward spacecraft orientation.",
+    "ORB_RATE": "Used to maintain attitude reference during spacecraft maneuvers; roll and yaw are inertially free while pitch is torqued pitch-down at the preset orbital rate.",
+    "FREE": "Completely inertial except for drift compensation; selected automatically at retrofire."
+  },
+  "servo_geometry": {
+    "pitch_gimbal_resolver_role": "Coordinates roll/yaw servo response when pitch is away from zero/180 because body roll and yaw cross-sense the platform gimbals.",
+    "outer_roll_role": "Outer-roll servo maintains the required relationship with the inner-roll/yaw gimbals.",
+    "consequence": "Use the sourced Gemini Y-Z-X transform instead of a generic Euler conversion."
+  },
+  "gemini_iv_known_alignment_case": {
+    "phase": "first post-separation BEF platform alignment following yaw turnaround",
+    "platform_axes_vs_spacecraft_axes_at_alignment_start_deg": "within_1",
+    "spacecraft_vs_local_horizontal_at_alignment_start_deg": {"pitch": -12.0, "roll": 1.8},
+    "alignment_duration_s": 389.0,
+    "alignment_begin_get_s_prose_approx": 810.0,
+    "alignment_end_get_s_prose_approx": 1200.0,
+    "end_state": "Pitch and roll errors essentially nulled; yaw alignment good.",
+    "post_alignment_mode": "ORB_RATE",
+    "orbit_rate_bias_deg_hr": 246.4
+  },
   "reference_frame_reconstruction": {
     "first_bef_alignment": {
-      "begin_get_s_approx": 810.0,
       "end_get_s_approx": 1200.0,
       "spacecraft_orientation": "BEF",
       "aligned_platform_reference": "earth local vertical plus orbit-plane yaw alignment",
@@ -88,7 +110,7 @@
     "post_alignment_mode": "ORB_RATE",
     "gemini_iv_orbit_rate_bias_deg_hr": 246.4,
     "orbit_rate_sign": "pitch_down_negative_about_GeminiFrame_plus_Y",
-    "propagation": "Anchor the platform reference to the project LVLH basis at alignment completion, then rotate about that reference +Y by -246.4 deg/hr times elapsed time. Roll and yaw remain inertially free in ORB RATE.",
+    "propagation": "Anchor platform reference to the project LVLH basis at alignment completion, then rotate about that reference +Y by -246.4 deg/hr times elapsed time. Roll and yaw remain inertially free in ORB RATE.",
     "implementation": "GeminiPlatformKinematics.gemini4_orbit_rate_reference_basis_in_eci"
   },
   "gemini_iv_stationkeeping": {
