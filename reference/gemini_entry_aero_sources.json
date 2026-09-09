@@ -45,7 +45,9 @@
     "minimum_table_axes": ["Mach", "angle_of_attack_deg", "L_over_D"],
     "preferred_additional_fields": ["normal_force_coefficient", "axial_force_coefficient", "center_of_pressure", "pitch_damping", "yaw_damping", "Reynolds_number"],
     "interpolation": "Document interpolation/extrapolation policy and preserve the raw published points separately from runtime interpolation tables.",
-    "validation": "Use Gemini IV Mission Report trim/trajectory observables and other Gemini flight cases as checks that were not used to fit every coefficient."
+    "validation": "Use Gemini IV Mission Report trim/trajectory observables and other Gemini flight cases as checks that were not used to fit every coefficient.",
+    "transcription_fixture": "reference/gemini_entry_aero_transcription.json",
+    "numeric_acceptance_rule": "Only human-checked visual transcriptions or published numeric tables may populate raw coefficient points; figure OCR is navigation aid only."
   },
-  "runtime_disposition": "Do not replace current aero coefficients from this manifest alone. Extract numeric tables/curves from the primary reports first, retaining source page/figure locators per row."
+  "runtime_disposition": "Do not replace current aero coefficients from this manifest alone. Extract numeric tables/curves from the primary reports first, retaining source page/figure locators per row and satisfying the transcription fixture gate."
 }
