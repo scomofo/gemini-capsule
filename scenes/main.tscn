@@ -1,8 +1,11 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=10 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
 [ext_resource type="Script" path="res://src/systems/electrical.gd" id="3_elec"]
+[ext_resource type="Script" path="res://src/systems/ace.gd" id="4_ace"]
+[ext_resource type="Script" path="res://src/dynamics/dynamics.gd" id="5_dyn"]
+[ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="6_world"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -17,7 +20,7 @@ sky_material = SubResource("sky_mat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_energy = 0.15
+ambient_light_energy = 0.08
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -25,9 +28,11 @@ script = ExtResource("1_main")
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("env")
 
-[node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866, -0.353, 0.353, 0, 0.707, 0.707, -0.5, -0.612, 0.612, 0, 3, 0)
-light_energy = 0.8
+[node name="Dynamics" type="Node" parent="."]
+script = ExtResource("5_dyn")
+
+[node name="World" parent="." instance=ExtResource("6_world")]
+dynamics_path = NodePath("../Dynamics")
 
 [node name="CabinLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.1)
@@ -42,6 +47,9 @@ omni_range = 2.5
 
 [node name="Electrical" type="Node" parent="Systems"]
 script = ExtResource("3_elec")
+
+[node name="ACE" type="Node" parent="Systems"]
+script = ExtResource("4_ace")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

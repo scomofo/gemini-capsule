@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://vocoxnoprr6i"
+
+[deps]
+
+files=["res://assets/data/spacecraft/thrusters. +Y right.translation", "res://assets/data/spacecraft/thrusters. +Z crew.translation"]
+
+source_file="res://assets/data/spacecraft/thrusters.csv"
+dest_files=["res://assets/data/spacecraft/thrusters. +Y right.translation", "res://assets/data/spacecraft/thrusters. +Z crew.translation"]
+
+[params]
+
+compress=true
+delimiter=0

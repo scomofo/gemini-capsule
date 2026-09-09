@@ -16,7 +16,7 @@ func before_each() -> void:
 
 func test_all_named_nodes_exist() -> void:
 	for n in ["PressureVessel/ConeWall", "PressureVessel/AftBulkhead", "PressureVessel/ForwardBulkhead",
-			"CommandPilotSeat", "PilotSeat", "HatchL/Plate", "HatchL/Window", "HatchR/Window"]:
+			"CommandPilotSeat", "PilotSeat", "HatchL/Plate", "HatchL/Plate/Window", "HatchR/Plate/Window"]:
 		assert_not_null(_cabin.get_node_or_null(n), n)
 	for p in _datum.panels:
 		assert_not_null(_cabin.panel_node(p["name"]), p["name"])

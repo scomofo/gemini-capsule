@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3 uid="uid://cgemini0world000"]
+
+[ext_resource type="Script" path="res://scenes/world/world.gd" id="1_world"]
+
+[sub_resource type="SphereMesh" id="earth_mesh"]
+radius = 6371.0
+height = 12742.0
+radial_segments = 128
+rings = 64
+
+[sub_resource type="SphereMesh" id="atmo_mesh"]
+radius = 6440.0
+height = 12880.0
+radial_segments = 96
+rings = 48
+
+[sub_resource type="SphereMesh" id="moon_mesh"]
+radius = 1.0
+height = 2.0
+
+[sub_resource type="StandardMaterial3D" id="moon_mat"]
+albedo_color = Color(0.7, 0.7, 0.68, 1)
+roughness = 1.0
+
+[node name="World" type="Node3D"]
+script = ExtResource("1_world")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+light_energy = 2.5
+light_color = Color(1, 0.98, 0.95, 1)
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 2.0
+directional_shadow_max_distance = 12.0
+
+[node name="Earth" type="Node3D" parent="."]
+
+[node name="Sphere" type="MeshInstance3D" parent="Earth"]
+mesh = SubResource("earth_mesh")
+
+[node name="Atmosphere" type="MeshInstance3D" parent="Earth"]
+mesh = SubResource("atmo_mesh")
+
+[node name="Moon" type="MeshInstance3D" parent="."]
+mesh = SubResource("moon_mesh")
+material_override = SubResource("moon_mat")
+
+[node name="Stars" type="MeshInstance3D" parent="."]

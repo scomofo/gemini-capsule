@@ -41,15 +41,25 @@ godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
 Left click actuates the control under the cursor; mouse wheel pushes a
 switch up or down. In VR, push a fingertip through a switch lever.
+Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
+keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
+in VR. Power the ACE (MAIN BATT A on, ACE POWER on) and select a mode on
+the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
 
 ## Status
 
 - M0 (project skeleton): done. OpenXR/desktop rigs, signal bus, simulation
   clock, unit and frame libraries, CI, reference library skeleton.
-- M1 (cabin blockout and reach test): in progress. The cabin is generated
-  from `src/cabin/cabin_datum.gd` (all values currently estimates); the
-  reach test runs in CI; the first control chain (MAIN BATT switch →
-  electrical system → bus lamp, CABIN LIGHTS → cabin light) works with
-  fingertip touch in VR and click on desktop. Remaining: replace datum
-  estimates with drawing values and verify window alignment against
-  photographs.
+- M1 (cabin blockout and reach test): code complete. The cabin is
+  generated from `src/cabin/cabin_datum.gd` (all values currently
+  estimates); the reach test runs in CI; the first control chain (MAIN
+  BATT switch → electrical system → bus lamp, CABIN LIGHTS → cabin light)
+  works with fingertip touch in VR and click on desktop. Remaining:
+  replace datum estimates with drawing values and verify window alignment
+  against photographs.
+- M2 (orbital dynamics): code complete. Double-precision RK4 propagator
+  with J2, attitude dynamics with the thruster table, ACE in DIRECT /
+  PULSE / RATE CMD, FDAI, Earth/Sun/Moon/stars around a fixed cabin with
+  real window cutouts, Gemini IV mission file. PHYSICS.md validation
+  targets 1, 2 and 5 pass in CI. Earth and star field are procedural
+  placeholders pending the Blue Marble textures and the star catalogue.

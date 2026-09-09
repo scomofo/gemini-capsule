@@ -1,0 +1,38 @@
+# Gemini thruster table (PHYSICS.md §3.2). Body frame: +X nose, +Y right, +Z crew-down.
+# Positions are metres from the nominal orbital CG; direction is the force on the vehicle.
+# group: which ACE command the thruster answers. Thrusts: OAMS attitude 25 lbf, OAMS
+# manoeuvre 100 lbf (85 lbf aft on later spacecraft), RCS 25 lbf (FAM §7).
+# Geometry is [estimated] from the FAM adapter/RCS section diagrams; replace from drawings.
+id,system,group,x,y,z,dx,dy,dz,thrust_lbf,isp_s,min_impulse_ms
+oams_pitch_up,OAMS,pitch+,-2.1,0.0,1.45,0,0,1,25,270,20
+oams_pitch_down,OAMS,pitch-,-2.1,0.0,-1.45,0,0,-1,25,270,20
+oams_yaw_right,OAMS,yaw-,-2.1,1.45,0.0,0,1,0,25,270,20
+oams_yaw_left,OAMS,yaw+,-2.1,-1.45,0.0,0,-1,0,25,270,20
+oams_roll_cw_a,OAMS,roll+,-2.1,1.45,0.0,0,0,1,25,270,20
+oams_roll_cw_b,OAMS,roll+,-2.1,-1.45,0.0,0,0,-1,25,270,20
+oams_roll_ccw_a,OAMS,roll-,-2.1,1.45,0.0,0,0,-1,25,270,20
+oams_roll_ccw_b,OAMS,roll-,-2.1,-1.45,0.0,0,0,1,25,270,20
+oams_fwd_a,OAMS,trans_x+,-2.6,0.6,0.0,1,0,0,100,270,20
+oams_fwd_b,OAMS,trans_x+,-2.6,-0.6,0.0,1,0,0,100,270,20
+oams_aft_a,OAMS,trans_x-,-1.6,0.0,1.4,-1,0,0,100,270,20
+oams_aft_b,OAMS,trans_x-,-1.6,0.0,-1.4,-1,0,0,100,270,20
+oams_up,OAMS,trans_z-,-1.6,0.0,1.4,0,0,-1,100,270,20
+oams_down,OAMS,trans_z+,-1.6,0.0,-1.4,0,0,1,100,270,20
+oams_right,OAMS,trans_y+,-1.6,-1.4,0.0,0,1,0,100,270,20
+oams_left,OAMS,trans_y-,-1.6,1.4,0.0,0,-1,0,100,270,20
+rcsa_pitch_up,RCS_A,pitch+,1.6,0.0,-0.55,0,0,-1,25,260,15
+rcsa_pitch_down,RCS_A,pitch-,1.6,0.0,0.55,0,0,1,25,260,15
+rcsa_yaw_right,RCS_A,yaw-,1.6,-0.55,0.0,0,-1,0,25,260,15
+rcsa_yaw_left,RCS_A,yaw+,1.6,0.55,0.0,0,1,0,25,260,15
+rcsa_roll_cw_a,RCS_A,roll+,1.6,0.55,0.0,0,0,1,25,260,15
+rcsa_roll_cw_b,RCS_A,roll+,1.6,-0.55,0.0,0,0,-1,25,260,15
+rcsa_roll_ccw_a,RCS_A,roll-,1.6,0.55,0.0,0,0,-1,25,260,15
+rcsa_roll_ccw_b,RCS_A,roll-,1.6,-0.55,0.0,0,0,1,25,260,15
+rcsb_pitch_up,RCS_B,pitch+,1.7,0.0,-0.55,0,0,-1,25,260,15
+rcsb_pitch_down,RCS_B,pitch-,1.7,0.0,0.55,0,0,1,25,260,15
+rcsb_yaw_right,RCS_B,yaw-,1.7,-0.55,0.0,0,-1,0,25,260,15
+rcsb_yaw_left,RCS_B,yaw+,1.7,0.55,0.0,0,1,0,25,260,15
+rcsb_roll_cw_a,RCS_B,roll+,1.7,0.55,0.0,0,0,1,25,260,15
+rcsb_roll_cw_b,RCS_B,roll+,1.7,-0.55,0.0,0,0,-1,25,260,15
+rcsb_roll_ccw_a,RCS_B,roll-,1.7,0.55,0.0,0,0,-1,25,260,15
+rcsb_roll_ccw_b,RCS_B,roll-,1.7,-0.55,0.0,0,0,1,25,260,15
