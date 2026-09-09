@@ -1,7 +1,7 @@
 extends GutTest
 
 const COMMS := preload("res://src/systems/comms.gd")
-const CUES := "res://assets/data/missions/gemini_4_audio_cues.csv"
+const CUES := "res://assets/data/missions/gemini_4/audio_cues.csv"
 const START_GET := 349209.0  # 097:00:09
 const DURATION := 237.0      # 03:57
 
