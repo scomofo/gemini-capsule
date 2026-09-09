@@ -1,9 +1,9 @@
 {
- "_note": "Gemini IV flight-derived thruster regression/reference cases (docs/THRUSTER_VALIDATION.md §4). Each case names the vehicle condition, jets fired, failed jets and expectations. 'status=sourced' means the report value itself is transcribed and traceable; it does not imply that a model using estimated installation geometry/inertia has historically validated the value. Structural cases assert qualitative behavior; transcription_pending cases still lack the report observation.",
+ "_note": "Gemini IV flight-derived thruster regression/reference cases (docs/THRUSTER_VALIDATION.md §4). 'status=sourced' means a report value has been transcribed and traced; it does not imply that a model using estimated installation geometry/inertia has historically validated the value. Structural probes remain separate from the source table so they can exercise the current model without silently turning estimated geometry into flight truth.",
  "_provenance": {
   "source": "MR",
   "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1, including Table 5.1-VIII ANGULAR ACCELERATIONS DURING THE RCS SYSTEM TEST; NTRS 19670095754",
-  "transcription": "Table 5.1-VIII is transcribed in THR-SC4-02. Individual OAMS firing observations for THR-SC4-05 still need source transcription."
+  "transcription": "Table 5.1-VIII is transcribed in THR-SC4-02.report_table. Individual OAMS firing observations for THR-SC4-05 still need source transcription."
  },
  "cases": [
   {
@@ -46,40 +46,26 @@
    "model_status": "pending_sourced_rcs_geometry_and_inertia",
    "condition": "reentry",
    "rows": [
-    {
-     "command": "pitch+",
-     "systems": ["RCS_B"],
-     "tca": [5, 6],
-     "expected_deg_s2": [2.1, -0.8, 0.02]
-    },
-    {
-     "command": "pitch+",
-     "systems": ["RCS_A"],
-     "tca": [5, 6],
-     "expected_deg_s2": [3.9, 0.13, 0.0]
-    },
-    {
-     "command": "pitch-",
-     "systems": ["RCS_B"],
-     "tca": [1, 2],
-     "expected_deg_s2": [-3.7, -0.16, 0.03]
-    },
-    {
-     "command": "pitch-",
-     "systems": ["RCS_A"],
-     "tca": [1, 2],
-     "expected_deg_s2": [-3.6, -0.18, 0.0]
-    },
-    {
-     "command": "pitch+",
-     "systems": ["RCS_A", "RCS_B"],
-     "tca": [5, 6],
-     "expected_deg_s2": [5.3, -0.65, -0.45]
-    }
+    {"command": "pitch+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "pitch-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "yaw+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "yaw-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": null},
+    {"command": "roll+", "system": "RCS_B", "expected_deg_s2": null}
+   ],
+   "report_table": [
+    {"ring": "B", "tca": [5, 6], "expected_deg_s2": [2.1, -0.8, 0.02]},
+    {"ring": "A", "tca": [5, 6], "expected_deg_s2": [3.9, 0.13, 0.0]},
+    {"ring": "B", "tca": [1, 2], "expected_deg_s2": [-3.7, -0.16, 0.03]},
+    {"ring": "A", "tca": [1, 2], "expected_deg_s2": [-3.6, -0.18, 0.0]},
+    {"ring": "A+B", "tca": [5, 6], "expected_deg_s2": [5.3, -0.65, -0.45]}
    ],
    "expect": {
+    "dominant_deg_s2_range": [0.5, 10.0],
     "vector_order": ["pitch", "roll", "yaw"],
-    "_note": "Exact flight values transcribed from MR Table 5.1-VIII. They are independent historical reference targets. Current RCS coordinates and inertias are estimated, so model residuals are reported but not accepted/rejected until those prerequisites are sourced."
+    "_note": "report_table is the exact MR Table 5.1-VIII transcription. rows are current-model structural probes only; do not compare report magnitudes until RCS coordinates and inertias are independently sourced."
    }
   },
   {
