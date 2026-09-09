@@ -55,7 +55,7 @@ func _ready() -> void:
 	_sequencer.dynamics = _dynamics
 	_runtime = SimRuntime.from_nodes(mission, _dynamics, _sequencer,
 		{"electrical": $Systems/Electrical, "guidance": $Systems/Guidance, "ace": $Systems/ACE,
-		"retro": $Systems/Retro, "recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork, "event_timer": $Systems/EventTimer}, _controls)
+		"retro": $Systems/Retro, "recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork, "historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
 	_sequencer.start(start_phase)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
 
@@ -96,6 +96,12 @@ func _try_start_xr() -> Node3D:
 func _process(_delta: float) -> void:
 	var capcom: String = Bus.get_value("comms.capcom.text", "")
 	var station: String = Bus.get_value("comms.station", "")
+	var cue: String = Bus.get_value("comms.cue.id", "")
+	if cue != "":
+		var line: String = Bus.get_value("comms.line.event", "")
+		cue = "  archive %s %s+%.0fs%s%s" % [cue, "on" if Bus.get_value("comms.cue.active", false) else "muted",
+			Bus.get_value("comms.cue.offset_s", 0.0), (" " + line) if line != "" else "",
+			"" if Bus.get_value("comms.cue.asset_ready", false) else " (no audio asset)"]
 	_hud.text = "GET %s   rate %sx%s   %s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg   %.1f g   [T liftoff  F5 save  F9 load]" % [
 		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else "",
 		Bus.get_value("mission.phase", "?").to_upper(),
@@ -104,7 +110,7 @@ func _process(_delta: float) -> void:
 		Bus.get_value("dyn.lat_deg", 0.0), Bus.get_value("dyn.lon_deg", 0.0),
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),
 		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0),
-		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom] \
+		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom + cue] \
 		+ ("\nCHECKLIST %s %d/%d: %s" % [Bus.get_value("present.checklist.id", ""), Bus.get_value("present.checklist.step", 0),
 			Bus.get_value("present.checklist.total", 0), Bus.get_value("present.checklist.text", "")] if Bus.get_value("present.checklist.id", "") != "" else "") \
 		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "") \

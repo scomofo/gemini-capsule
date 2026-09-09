@@ -29,7 +29,7 @@ func _ready() -> void:
 	_rng.seed = 4
 	enabled = DisplayServer.get_name() != "headless"
 	Bus.value_changed.connect(_on_bus)
-	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar"]:
+	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch"]:
 		var p := AudioStreamPlayer.new()
 		p.name = id
 		add_child(p)
@@ -51,6 +51,9 @@ func _count(kind: String) -> void:
 	last = kind
 	Bus.set_value("audio.events", counts.duplicate())
 	Bus.set_value("audio.last", kind)
+
+
+var _cue_active := false
 
 
 func _on_bus(channel: String, value: Variant) -> void:
@@ -82,6 +85,11 @@ func _on_bus(channel: String, value: Variant) -> void:
 	elif channel == "comms.capcom.text" and str(value) != _last_capcom and str(value) != "":
 		_last_capcom = str(value)
 		_play("quindar")
+	elif channel == "comms.cue.active" and bool(value) != _cue_active:
+		# Historical pass window opening/closing through the powered UHF:
+		# squelch tail, the placeholder until archive audio is ingested.
+		_cue_active = bool(value)
+		_play("squelch")
 
 
 ## Continuous layers: thruster hiss, retro rumble, ascent g, aero noise.
@@ -133,6 +141,7 @@ func _synth(kind: String) -> AudioStreamWAV:
 		"shock": dur = 0.3; freq = 70.0; noise = 0.9
 		"splash": dur = 0.8; freq = 50.0; noise = 1.0
 		"quindar": dur = 0.25; freq = 2525.0; noise = 0.0
+		"squelch": dur = 0.15; freq = 300.0; noise = 0.9
 	var n := int(dur * SAMPLE_RATE)
 	var data := PackedByteArray()
 	data.resize(n * 2)
