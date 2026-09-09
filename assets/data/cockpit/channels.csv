@@ -68,4 +68,7 @@ comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current
 comms.cue.transcript_page,int,page,comms,Physical transcript page associated with current cue
 comms.cue.alignment,string,-,comms,Alignment confidence pass_aligned line_aligned or sample_aligned
 comms.cue.event,string,-,comms,Semantic event tag for current historical cue
+comms.line.id,string,-,comms,Current transcript-aligned exchange identifier within a historical pass
+comms.line.event,string,-,comms,Semantic event tag for current transcript-aligned exchange
+comms.line.alignment,string,-,comms,Alignment confidence for current exchange line_aligned or sample_aligned
 player.rig,string,-,main,Active rig: xr / desktop
