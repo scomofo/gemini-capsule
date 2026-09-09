@@ -1,0 +1,71 @@
+# Reference Debt Research Status
+
+This is the compact status ledger for the research package in PR #6. It separates questions we have **resolved**, values that are **source-backed but not yet safe to copy into runtime**, and work that remains **source-blocked**.
+
+## Status meanings
+
+- **resolved** — evidence question answered sufficiently to define a project contract or regression target.
+- **source-backed / runtime-blocked** — historical value is known, but a coordinate/schema/configuration mapping must be completed before changing runtime data.
+- **partially resolved** — major source facts are known; exact installation/placement details remain open.
+- **source-blocked** — source has been identified but the needed dimension/table/drawing has not yet been acquired or indexed precisely enough.
+
+## Six parallel research lanes
+
+| Lane | Status | Result | Runtime consequence |
+|---|---|---|---|
+| Gemini IV CG coordinate-frame mapping | **source-backed / runtime-blocked** | Legacy Gemini axes mapped to modern simulator axes: body `(X,Y,Z) = (legacy Z, legacy X, -legacy Y)`. Mission-report origin is 13.44 in aft of the LV/spacecraft mating plane. | Do not replace longitudinal CG coordinates until simulator body-origin translation is defined and unit-tested. See `GEMINI_COORDINATE_MAPPING.md`. |
+| M1C/M3C geometry source acquisition | **partially resolved / source-blocked for dimensions** | Located McDonnell drawing 52-00005 in archival indexes; documented useful zones/views and SC-4 field-change evidence. Identified SEDR 300 Vol I as SC-4 configuration authority. | Current cabin/panel geometry must remain estimated until actual dimensioned drawing data is extracted. See `GEOMETRY_SOURCE_MANIFEST.md`. |
+| SC-4 panel evidence matrix | **resolved as an inventory audit; geometry still blocked** | Audited all current generated M3B rows. Found multiple development proxies/untraced rows and SC-4 electrical/control inventory questions that must be reconciled before coordinate overlay QA. | M3C cannot be treated as an x/y-coordinate-only task. See `SC4_PANEL_EVIDENCE.md`. |
+| Gemini IV seat-view reference set | **resolved for IDs/roles; asset ingestion pending** | Curated actual prelaunch/in-flight SC-4 photos plus simulator/training views; documented fisheye/mirroring/configuration hazards and a canonical 4-image comparison set. | Ready for recurring qualitative QA; quantitative overlays require original-resolution ingestion and camera/lens solving where applicable. See `GEMINI4_SEAT_VIEW_REFERENCES.md`. |
+| SC-4 electrical source hunt | **partially resolved with major correction identified** | Source-backed inventory: 4×45-Ah re-entry main, 3×15-Ah squib, 6×400-Ah adapter batteries; 28.8–29.9 V open circuit. Flight report supplies aggregate/transient validation bounds. | Current M3D physical source inventory is not historical. Correct source families/counts/capacities in a dedicated runtime PR; keep internal resistance/load currents/thresholds explicitly tuned until sourced. See `SC4_ELECTRICAL_EVIDENCE.md`. |
+| Thruster validation research | **partially resolved with major correction identified** | Source-backed OAMS family is 8×25-lbf attitude plus 6×100-lbf and 2×85-lbf translation; RCS is two independent 8×25-lbf rings. Historical TCA numbering/command response and Gemini IV failure/torque cases are available as regressions. | Current table's all-100-lbf manoeuvre assumption is not source-correct. Do not patch IDs until historical TCA-to-generated-ID geometry mapping is explicit. See `THRUSTER_VALIDATION.md`. |
+
+## Historical facts ready to use immediately
+
+These can be used in documentation, acceptance criteria and tests without waiting for additional drawings:
+
+- Gemini IV launch gross weight: **7,879.05 lb** (~3,573.88 kg).
+- Retrograde condition weight: **5,432.44 lb** (~2,464.11 kg).
+- Re-entry (0.05 g) weight: **4,725.71 lb** (~2,143.55 kg).
+- Main-parachute deployment weight: **4,415.30 lb** (~2,002.75 kg).
+- Actual Gemini IV re-entry vertical CG offset: **1.56 in** (39.624 mm), versus intended 1.46 in.
+- Reported trim angle during maximum heating: about **10°**.
+- Gemini IV historical re-entry procedure: manual / zero-lift after the onboard computer could not be used for re-entry.
+- SC-4 physical electrical source inventory: **4 main + 3 squib + 6 adapter batteries**, with the capacities documented in `SC4_ELECTRICAL_EVIDENCE.md`.
+- Gemini liquid-propulsion thrust families: OAMS 25/85/100 lbf; RCS 25 lbf, with the detailed family counts in `THRUSTER_VALIDATION.md`.
+
+## Source-backed but not safe to copy directly
+
+### Mission-report CG coordinates
+
+Axis mapping is solved, but the report-origin-to-simulator-origin translation is not yet represented as a source-backed datum. Preserve the report coordinates in original inches and use them for provenance/tests; do not overwrite runtime structural CG positions until origin mapping is explicit.
+
+### Electrical switch/control count
+
+Battery **physical source count** is known; cockpit switch/contact grouping is a different question. Use SC-3/4 electrical control figures before renaming generated controls to one-switch-per-battery semantics.
+
+### Thruster coordinates
+
+Thrust families, TCA identities and several force vectors are known. Exact SC-4 structural installation positions still need source-backed geometry. A thruster's structural location is fixed; torque must use current CG separately.
+
+## Concrete runtime follow-ups now ready to open
+
+These are no longer research questions, but they should be separate implementation PRs so failures are easy to attribute:
+
+1. **SC4 electrical source correction** — represent 4 re-entry main, 3 squib and 6 adapter batteries; source capacities/OCV; adapter source removal at separation; leave analog resistance/load values marked tuned.
+2. **Thruster data-contract correction** — add historical `tca`/`ring` identity and minimum impulse; encode 25/85/100-lbf families once TCA mapping is explicit; preserve structural coordinates independently of CG.
+3. **CG import/origin helper** — define simulator body origin, implement/test legacy Gemini coordinate conversion, then replace source-backed configuration CGs.
+4. **Cockpit inventory reconciliation** — mark development-only helpers, replace proxy instruments, correct ATT CONTROL physical detents, and resolve SC-4 electrical control grouping before M3C placement work.
+5. **Reference asset ingestion** — store original-resolution canonical seat-view images plus drawing/manual source files with retrieval metadata/checksums.
+
+## Remaining true research blockers
+
+The highest-value unresolved research is now narrower:
+
+- acquire/extract dimensions from drawing 52-00005 and later SC-4-effective interior drawings/FCNs;
+- establish source-backed command-pilot design eye point and panel-plane geometry;
+- identify exact SC-4 breaker schedule/ratings and detailed electrical load data if declassified sources exist;
+- acquire exact SC-4 thruster installation coordinates/angles from propulsion drawings;
+- map the mission-report structural origin to the simulator's chosen body origin from source-backed station geometry.
+
+Everything else in this package can already be consumed by implementation and acceptance work.
