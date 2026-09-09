@@ -1,10 +1,12 @@
 {
   "bus": {
-    "ctl.ace.mode": 5,
+    "ctl.ace.mode": 6,
     "ctl.ace.power": 1,
     "ctl.ace.source": 1,
     "ctl.comms.uhf.on": 1,
+    "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
+    "ctl.comp.start": false,
     "ctl.elec.adapter_batt_1": 1,
     "ctl.elec.adapter_batt_2": 1,
     "ctl.elec.adapter_batt_3": 1,
@@ -48,6 +50,12 @@
     "ctl.seq.sep_adapt": false,
     "ctl.seq.sep_elec": false,
     "ctl.seq.sep_oams": false,
+    "ctl.timer.count_down": 0,
+    "ctl.timer.reset": false,
+    "ctl.timer.set_min": 0,
+    "ctl.timer.set_sec10": 0,
+    "ctl.timer.start": false,
+    "ctl.timer.stop": false,
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
@@ -89,7 +97,7 @@
       "position_index": 1
     },
     "AttControl": {
-      "position_index": 5
+      "position_index": 6
     },
     "BankMode": {
       "position_index": 0
@@ -131,6 +139,9 @@
     },
     "ChuteAuto": {
       "guard_open": false,
+      "position_index": 0
+    },
+    "CompMode": {
       "position_index": 0
     },
     "ComputerOn": {
@@ -215,6 +226,28 @@
     "SquibBatt3": {
       "guard_open": false,
       "position_index": 1
+    },
+    "StartComp": {
+      "value": false
+    },
+    "TimerDir": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "TimerReset": {
+      "value": false
+    },
+    "TimerSetMin": {
+      "position_index": 0
+    },
+    "TimerSetSec": {
+      "position_index": 0
+    },
+    "TimerStart": {
+      "value": false
+    },
+    "TimerStop": {
+      "value": false
     },
     "UhfSel": {
       "position_index": 1
@@ -319,7 +352,7 @@
       }
     },
     "guidance": {
-
+      "comp_running": false
     },
     "historical_comms": {
 
