@@ -5,6 +5,7 @@
 ##
 ## Reads:  mission.event_get.retro_<n> (GET each motor was fired), dyn.mass_kg
 ## Writes: retro.motor.<id>.on, retro.thrust_n, retro.force_body (Vector3),
+##         retro.mass_flow_kg_s (solid propellant leaving, thrust / (Isp g0)),
 ##         retro.delta_v_mps, retro.complete
 extends Node
 
@@ -48,6 +49,7 @@ func tick(dt: float) -> void:
 	if thrust > 0.0 and mass > 0.0:
 		delta_v += thrust / mass * dt
 	Bus.set_value("retro.thrust_n", thrust)
+	Bus.set_value("retro.mass_flow_kg_s", Units.mass_flow(thrust, float(config.get("isp_s", 230.0))))
 	Bus.set_value("retro.force_body", force)
 	Bus.set_value("retro.delta_v_mps", delta_v)
 	Bus.set_value("retro.complete", all_done)

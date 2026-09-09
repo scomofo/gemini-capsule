@@ -223,8 +223,15 @@ func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	add_child_autofree(host2)
 	var rt2 := SimRuntime.build(host2, "res://assets/data/missions/gemini_4/mission.json", false)
 	rt2.restore(snap)
-	SimClock.advance(0.02)
+	# Restore phase 2 republishes everything with no time advance: the cue,
+	# the electrical buses and the recovery/retro state are all readable now.
 	assert_eq(Bus.get_value("comms.cue.id"), "GT4_CRO_28")
+	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.1, 0.05)
+	assert_true(Bus.get_value("comms.cue.active"))
+	assert_gt(float(Bus.get_value("elec.bus.main.volts", 0.0)), 27.0, "electrical republished on restore")
+	assert_true(Bus.has_channel("retro.thrust_n"))
+	assert_true(Bus.has_channel("recovery.cd_s"))
+	SimClock.advance(0.02)
 	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.12, 0.05)
 	# Pulling the UHF breaker mutes the pass without erasing it.
 	Bus.set_value("ctl.elec.cb.uhf", false)

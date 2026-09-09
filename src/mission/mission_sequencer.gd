@@ -157,6 +157,38 @@ func _condition_met(on: Dictionary, t: float) -> bool:
 func _publish() -> void:
 	Bus.set_value("mission.phase", phase)
 	Bus.set_value("mission.phase_get_s", phase_entry_get)
+	Bus.set_value("seq.next_event_get_s", next_scheduled_get())
+
+
+## GET of the earliest scheduled (time-keyed) event or transition in the
+## current phase that has not happened yet, or -1. SimClock never lets a
+## coarse coast step cross it.
+func next_scheduled_get() -> float:
+	var spec: Dictionary = mission.phases().get(phase, {})
+	var soonest := -1.0
+	for id in spec.get("events", {}):
+		if fired.has(id):
+			continue
+		var at := float(spec["events"][id])
+		var get_at := at if phase == "launch" else phase_entry_get + at
+		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
+	for get_at in _scheduled_gets(spec.get("on", {})):
+		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
+	return soonest
+
+
+func _scheduled_gets(on: Dictionary) -> Array:
+	var out := []
+	for key in ["any", "all"]:
+		for c in on.get(key, []):
+			out.append_array(_scheduled_gets(c))
+	if on.has("mission_get") and mission.data.has(on["mission_get"]):
+		out.append(float(mission.data[on["mission_get"]]))
+	if on.has("get_s"):
+		out.append(float(on["get_s"]))
+	if on.has("after_s"):
+		out.append(phase_entry_get + float(on["after_s"]))
+	return out
 
 
 func snapshot() -> Dictionary:

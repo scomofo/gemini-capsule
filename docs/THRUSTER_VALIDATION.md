@@ -180,7 +180,7 @@ provides the fault injection and survives checkpoints.
 
 | Case | Status | What is asserted now |
 |---|---|---|
-| THR-SC4-01 | sourced | TCA 10 +340 / pitch pair −334 / net ~6 ft·lbf within 15 ft·lbf at the launch CG with TCA 9 failed |
+| THR-SC4-01 | sourced (calibration regression) | TCA 10 +340 / pitch pair −334 / net ~6 ft·lbf within 15 ft·lbf at the launch CG with TCA 9 failed. The attitude-jet station and TCA 9/10 arm were *derived from* this case, so the test guards the calibration; it is not independent evidence for the geometry. Independent validation needs an installation drawing or a different flight firing case. |
 | THR-SC4-02 | transcription_pending | dominant-axis acceleration sign and "a few deg/s²" range per RCS command; cross-axis terms printed; the Table 5.1-VIII rows are `null` until transcribed |
 | THR-SC4-03 | structural | one failed pitch jet halves pitch authority and couples ≥20 % of it into roll with the sign set by the surviving jet |
 | THR-SC4-04 | structural | yaw pairs couple into roll by exactly `cg_z · ΣF_y` at the 1.58 in offset (3.3 % of yaw with estimated arms); zero without the offset |

@@ -17,11 +17,12 @@
     "OAMS": 190.0,
     "RCS_A": 15.0,
     "RCS_B": 15.0,
-    "_note": "[estimated] loaded masses; tank capacities in mass_properties.json"
+    "_note": "[estimated] loaded masses; tank capacities in mass_properties.json",
+    "RETRO": 108.0
   },
   "configuration": "orbit",
   "id": "gemini_4",
-  "data_version": 3,
+  "data_version": 4,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
     "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Retro sequence and timings [estimated]; entry interface at 400,000 ft.",
