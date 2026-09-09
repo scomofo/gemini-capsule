@@ -1,0 +1,43 @@
+{
+  "id": "GEMINI4-OAMS-SINGLE-TCA-PLUME-CHECK",
+  "purpose": "Retire the source-transcription block on THR-SC4-05 with a clean, free-flight, individual OAMS maneuver-thruster firing from the Gemini IV Mission Report.",
+  "source": {
+    "id": "MR",
+    "document": "Gemini Program Mission Report: Gemini IV, MSC-G-R-65-3",
+    "locator": "§5.1.5 orbital phase, Thruster plume check, GET 69:43:21-69:44:01; individual firing at GET 69:43:35",
+    "ntrs_document_id": "19670095754"
+  },
+  "event": {
+    "get": "69:43:35",
+    "get_s": 251015.0,
+    "tca": 11,
+    "runtime_id": "oams_11",
+    "burn_s": 1.1,
+    "free_flight": true,
+    "initial_rates": "very_close_to_zero",
+    "final_rate_deg_s": {
+      "pitch": 0.30,
+      "roll": 0.10,
+      "yaw": 0.25
+    },
+    "delta_rate_deg_s": {
+      "pitch": 0.30,
+      "roll": 0.10,
+      "yaw": 0.25
+    },
+    "report_interpretation": "The Mission Report states that the observed yaw and pitch rate changes were verified to be very close to the theoretical values for one maneuver-thruster firing."
+  },
+  "geometry_use": {
+    "thr_sc4_05_source_transcription_resolved": true,
+    "independent_of_thr_sc4_01": true,
+    "tests_translation_thruster_off_axis_response": true,
+    "directly_resolves_tca9_10_vertical_arm": false,
+    "reason": "The event fires TCA 11, the canted forward-firing 85-lbf family, so it is an independent vector-rate regression for translation-thruster geometry but not a direct measurement of TCA 9/10's disputed vertical arm."
+  },
+  "runtime_promotion": {
+    "eligible_as_observed_flight_case": true,
+    "expected_array_order": ["pitch", "roll", "yaw"],
+    "observed_deg_s": [0.30, 0.10, 0.25],
+    "note": "Promote THR-SC4-05 to this TCA 11 / 1.1-s event when the active runtime-calibration branches are reconciled. Do not alter geometry merely to force agreement."
+  }
+}
