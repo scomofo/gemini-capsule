@@ -1,0 +1,59 @@
+{
+  "id": "GEMINI8-OAMS-ATTITUDE-PAIR-PERFORMANCE",
+  "purpose": "Provide an independent Gemini flight-data discriminator for OAMS attitude-jet geometry without reusing Gemini IV THR-SC4-01, which currently participates in the runtime geometry derivation.",
+  "source": {
+    "document": "Gemini Program Mission Report for Gemini VIII / Spacecraft 8 Attitude Control Anomaly Report",
+    "locator": "Table 5.1.8-IV, OAMS and RCS Attitude Engine Performance Summary, mission-report p. 5-96",
+    "table_note": "Flight values are typical values determined at various times throughout the mission."
+  },
+  "units": {
+    "thrust": "lbf per commanded attitude pair",
+    "angular_acceleration": "deg/s^2"
+  },
+  "oams_pairs": [
+    {
+      "tca": [1, 2],
+      "axis_family": "pitch",
+      "preflight_thrust_lbf": 45.7,
+      "flight_thrust_lbf": 43.0,
+      "preflight_angular_accel_deg_s2": 3.7,
+      "flight_angular_accel_deg_s2": 3.5
+    },
+    {
+      "tca": [3, 4],
+      "axis_family": "yaw",
+      "preflight_thrust_lbf": 46.1,
+      "flight_thrust_lbf": 44.0,
+      "preflight_angular_accel_deg_s2": 3.7,
+      "flight_angular_accel_deg_s2": 3.5
+    },
+    {
+      "tca": [5, 6],
+      "axis_family": "pitch",
+      "preflight_thrust_lbf": 45.8,
+      "flight_thrust_lbf": 44.0,
+      "preflight_angular_accel_deg_s2": 3.7,
+      "flight_angular_accel_deg_s2": 3.5
+    },
+    {
+      "tca": [7, 8],
+      "axis_family": "yaw",
+      "preflight_thrust_lbf": 46.4,
+      "flight_thrust_lbf": 43.0,
+      "preflight_angular_accel_deg_s2": 3.7,
+      "flight_angular_accel_deg_s2": 3.6
+    }
+  ],
+  "geometry_use": {
+    "independent_of_gemini4_thr_sc4_01": true,
+    "can_test_oams_attitude_jet_station_and_lateral_arms": true,
+    "can_directly_choose_tca9_10_translation_arm": false,
+    "reason_tca9_10_still_blocked": "Table 5.1.8-IV covers the 25-lbf OAMS attitude pairs 1-8, not the aft-firing translational TCAs 9/10 whose moment arm is disputed.",
+    "calibration_requirements": [
+      "Gemini VIII mass/CG applicable to the sampled flight performance",
+      "Gemini VIII pitch/yaw inertias applicable to the sampled flight performance",
+      "coordinate/sign reconciliation between the source response axes and GeminiFrame"
+    ]
+  },
+  "runtime_disposition": "Do not change OAMS geometry from this table alone. Use it as a held-out flight discriminator once the applicable Gemini VIII mass properties are independently sourced; keep the TCA 9/10 arm decision drawing- or translation-flight-case-gated."
+}
