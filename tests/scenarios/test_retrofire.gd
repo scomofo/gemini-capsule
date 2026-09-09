@@ -80,13 +80,23 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	var dv: float = Bus.get_value("retro.delta_v_mps")
 	# Rocket equation with the solid propellant actually burned (retro.json Isp).
 	var isp: float = rt.systems["retro"].config["isp_s"]
-	var burned := 108.0 - float(Bus.get_value("prop.retro.qty_kg"))
+	var capacity: float = rt.dynamics.mass_props.data["tanks"]["RETRO"]["capacity_kg"]
+	var burned := capacity - float(Bus.get_value("prop.retro.qty_kg"))
 	var ideal := isp * Units.G0 * log(m_retro / (m_retro - burned))
 	gut.p("retro delta-v %.1f m/s (rocket equation %.1f, %.1f kg burned)" % [dv, ideal, burned])
-	assert_almost_eq(burned, 108.0, 2.0, "all four motors consumed their propellant")
+	assert_almost_eq(burned, capacity, 2.0, "all four motors consumed their propellant")
 	assert_almost_eq(dv / ideal, 1.0, 0.03)
 	assert_lt(rt.dynamics.mass, m_retro - 100.0, "the burn itself lowered the mass")
-	assert_between(dv, 85.0, 105.0, "of the order of the documented ~97 m/s")
+	# Independent order-of-magnitude check: the NASM/secondary total-impulse
+	# cross-check for four TE-385 motors over the mean mass during the burn
+	# (reference/gemini_te385_retro_motor.json). The earlier "~97 m/s" band
+	# had no locator and belonged to a heavier retro condition.
+	var f := FileAccess.open("res://reference/gemini_te385_retro_motor.json", FileAccess.READ)
+	var te385: Dictionary = JSON.parse_string(f.get_as_text())
+	var impulse_cc := 4.0 * float(te385["performance"]["total_impulse_ns_crosscheck"])
+	var dv_cc := impulse_cc / (m_retro - 0.5 * burned)
+	gut.p("retro delta-v vs TE-385 total-impulse cross-check: %.1f m/s" % dv_cc)
+	assert_almost_eq(dv / dv_cc, 1.0, 0.03, "four sourced motors over the mean burn mass")
 	assert_almost_eq(v_before - rt.dynamics.orbit.v.length(), dv, 12.0)
 	# MR Table 5.1-X: retroadapter separation at about 46.3 s after motor 1 ignition.
 	SimClock.advance(21.0)

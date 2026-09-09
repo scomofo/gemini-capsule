@@ -25,7 +25,7 @@
           "OAMS": 190.0,
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
@@ -60,7 +60,7 @@
           "OAMS": 190.0,
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
@@ -94,7 +94,7 @@
         "propellant_kg": {
           "RCS_A": 15.0,
           "RCS_B": 15.0,
-          "RETRO": 108.0
+          "RETRO": 113.0
         }
       },
       "inertia": [
@@ -167,14 +167,14 @@
       "_note": "[estimated]"
     },
     "RETRO": {
-      "capacity_kg": 108.0,
+      "capacity_kg": 113.0,
       "pos": [
         2.55,
         0.0,
         0.0
       ],
       "regulated_pa": 0.0,
-      "_note": "[estimated] retro-motor solid propellant, total impulse / (Isp g0) from retro.json; position in the retro section just aft of the heat shield"
+      "_note": "[estimated] retro-motor solid propellant: the runtime total impulse (4 x sourced TE-385 2,580 lbf x derived 5.55 s, retro.json) over the estimated 230 s Isp, so the tank empties exactly as the fourth motor burns out; position in the retro section just aft of the heat shield"
     }
   }
 }
