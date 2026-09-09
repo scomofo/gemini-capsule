@@ -1,0 +1,55 @@
+{
+  "id": "GEMINI8-OAMS-MANEUVER-ACCELERATION-TABLE-TARGET",
+  "purpose": "Track the highest-value remaining independent OAMS translation-thruster flight-data table without converting incomplete OCR into calibration numbers.",
+  "primary_source": {
+    "document": "Gemini Program Mission Report: Gemini VIII",
+    "report": "MSC-G-R-66-4",
+    "date": "1966-04-29",
+    "table": "5.1.8-III",
+    "title": "SPACECRAFT ATTITUDE ACCELERATIONS INDUCED BY OAMS MANEUVER-THRUSTER FIRINGS",
+    "report_page": "5-95",
+    "adjacent_tables": {
+      "5.1.8-II": "OAMS MANEUVER ENGINE SUMMARY, p. 5-94",
+      "5.1.8-IV": "OAMS AND RCS ATTITUDE ENGINE PERFORMANCE SUMMARY, p. 5-96"
+    }
+  },
+  "access_routes": [
+    {
+      "id": "NASA-HISTORY-PDF",
+      "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/43455667-Gemini-Program-Mission-Report-Gemini-Viii.pdf",
+      "status": "public_pdf_search_index_exposes_toc_but_table_rows_not_extracted"
+    },
+    {
+      "id": "SMITHSONIAN-BELLCOMM",
+      "record": "NASM.XXXX.0093_ref674",
+      "holding": "Bellcomm, Inc Technical Library Collection, Gemini Program Mission Report - Gemini VIII",
+      "status": "catalog_record_verified_no_access_restrictions_digital_table_not_exposed"
+    }
+  ],
+  "numeric_transcription": {
+    "complete": false,
+    "rows": [],
+    "accepted_provenance": [
+      "manual_visual_transcription_from_readable_table_image",
+      "published_machine_readable_table"
+    ],
+    "rejected_provenance": [
+      "search_snippet_ocr",
+      "figure_or_table_ocr_without_visual_verification",
+      "values_inferred_from_neighboring_text",
+      "values_back_solved_from_runtime_geometry"
+    ]
+  },
+  "decision_value": {
+    "potentially_tests_tca9_16_translation_thruster_attitude_coupling": true,
+    "potentially_independent_of_gemini4_thr_sc4_01": true,
+    "geometry_decision_eligible_now": false,
+    "promotion_requirements": [
+      "readable Table 5.1.8-III numeric rows and row/column headings",
+      "TCA or maneuver-direction identity for each row",
+      "applicable Gemini VIII mass/CG/inertia state or a source-supported way to interpret the published acceleration comparison",
+      "coordinate/sign reconciliation into GeminiFrame"
+    ]
+  },
+  "runtime_disposition": "Do not use Table 5.1.8-III numerically until its rows are visually or table-text verified. Continue to treat 52-52701 or another dimensioned installation drawing as the cleanest direct TCA 9/10 geometry discriminator."
+}
