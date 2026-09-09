@@ -30,7 +30,9 @@ func test_bad_rows_are_each_reported() -> void:
 			"has no property 'no_such_prop'", "confidence must be", "spec_id 'NOT_A_SPEC_ID' not found",
 			"status must be", "spacecraft applicability is required"]:
 		assert_true(joined.contains(expected), "expected error: " + expected)
-	assert_eq(layout.errors.size(), 10)
+	assert_true(joined.contains("role must be"), "expected error: role vocabulary")
+	assert_true(joined.contains("spec_id of its own"), "expected error: proxy without spec row")
+	assert_eq(layout.errors.size(), 12)
 
 
 func test_channel_wildcards() -> void:
@@ -57,8 +59,8 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 		if CockpitLayout.TYPES[r["type"]]["kind"] == "control":
 			assert_true(Bus.has_channel(r["channel"]), "%s published its initial state" % r["id"])
 	# Params were applied with the right types.
-	assert_eq(made["AttControl"].positions, 6)
-	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "PLATFORM"]))
+	assert_eq(made["AttControl"].positions, 7)
+	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "HORIZ SCAN", "PLATFORM"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
 	assert_eq(made["MeterSel"].positions, 15)
@@ -87,3 +89,43 @@ func test_every_runtime_bus_channel_is_registered() -> void:
 		if not layout.channel_known(c):
 			unknown.append(c)
 	assert_eq(unknown, [], "unregistered channels: %s" % [unknown])
+
+
+func test_inventory_roles_and_completeness_report() -> void:
+	# SC4_PANEL_EVIDENCE.md reconciliation: proxies and helpers never count.
+	var layout := CockpitLayout.load_default()
+	assert_true(layout.validate(CabinDatum.new()))
+	var by_id := {}
+	for r in layout.rows:
+		by_id[r["id"]] = r["role"]
+	assert_eq(by_id["PitchRate"], "proxy", "round pitch-rate gauge stands in for the L_ARI cross-pointer")
+	assert_eq(by_id["CabinLights"], "proxy", "toggle stands in for the 0-100 lighting control")
+	assert_eq(by_id["AcePowerLamp"], "dev")
+	assert_eq(by_id["LampTest"], "dev")
+	assert_eq(by_id["MainBatt1"], "untraced", "battery switch grouping is not sourced")
+	assert_eq(by_id["CbAce"], "untraced", "breaker bank has no SC-4 schedule")
+	assert_eq(by_id["AltitudeFt"], "historical", "altitude is now the L_ALT round gauge in feet")
+	assert_eq(by_id["OamsQty"], "historical", "OAMS quantity is now 0-100 %")
+	var rep := layout.coverage()
+	gut.p("inventory completeness: %d/%d spec rows historical, %d proxied, %d missing; %d untraced, %d dev rows" % [
+		rep["historical"].size(), rep["spec_total"], rep["proxy"].size(), rep["missing"].size(), rep["untraced"], rep["dev"]])
+	assert_true(rep["proxy"].has("L_ARI"))
+	assert_false(rep["historical"].has("L_ARI"), "a proxied spec row is not complete")
+	assert_true(rep["historical"].has("L_FDAI"))
+	assert_true(rep["missing"].has("C_MDIU"), "the MDIU has no row at all")
+	assert_eq(rep["historical"].size() + rep["proxy"].size() + rep["missing"].size(), rep["spec_total"])
+
+
+func test_horiz_scan_detent_exists_but_is_not_implemented() -> void:
+	SimClock.reset()
+	var ace = load("res://src/systems/ace.gd").new()
+	add_child_autofree(ace)
+	Bus.set_value("elec.load.ace.powered", true)
+	Bus.set_value("ctl.ace.mode", ace.Mode.HORIZ_SCAN)
+	Bus.set_value("ctl.hand_controller.pitch", 1.0)
+	SimClock.advance(0.1)
+	assert_false(Bus.get_value("ace.mode_implemented"))
+	assert_false(Bus.get_value("ace.active"), "no control law: the ACE fires nothing in HORIZ SCAN")
+	Bus.set_value("ctl.ace.mode", ace.Mode.PLATFORM)
+	SimClock.advance(0.1)
+	assert_true(Bus.get_value("ace.mode_implemented"))

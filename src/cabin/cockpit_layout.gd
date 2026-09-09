@@ -8,7 +8,11 @@ const CONTROLS_PATH := "res://assets/data/cockpit/controls.csv"
 const CHANNELS_PATH := "res://assets/data/cockpit/channels.csv"
 const SPEC_PATH := "res://docs/COCKPIT_SPEC.md"
 
-const COLUMNS := ["id", "panel", "type", "label", "x_mm", "y_mm", "rot_deg", "channel", "params", "spec_id", "source", "confidence", "spacecraft", "status"]
+const COLUMNS := ["id", "panel", "type", "label", "x_mm", "y_mm", "rot_deg", "channel", "params", "spec_id", "source", "confidence", "spacecraft", "status", "role"]
+## Inventory role (SC4_PANEL_EVIDENCE.md): only "historical" rows count toward
+## spec completeness; "proxy" rows stand in for a spec row with the wrong
+## type/scale; "untraced" rows have no spec row yet; "dev" rows are helpers.
+const ROLES := ["historical", "proxy", "untraced", "dev"]
 const STATUS := ["placeholder", "implemented", "validated"]
 const CONFIDENCE := ["A", "B", "C", "D"]
 
@@ -149,6 +153,13 @@ func validate(datum: CabinDatum) -> bool:
 		var sid: String = r.get("spec_id", "-")
 		if sid != "-" and not spec_ids.is_empty() and not spec_ids.has(sid):
 			errors.append("%s: spec_id '%s' not found in COCKPIT_SPEC.md" % [where, sid])
+		var role: String = r.get("role", "")
+		if not ROLES.has(role):
+			errors.append("%s: role must be one of %s" % [where, ROLES])
+		elif role in ["historical", "proxy"] and sid == "-":
+			errors.append("%s: a %s row needs a spec_id of its own" % [where, role])
+		elif role in ["untraced", "dev"] and sid != "-":
+			errors.append("%s: a %s row must not claim spec row %s" % [where, role, sid])
 		if TYPES.has(r.get("type", "")):
 			var probe: Node = load(TYPES[r["type"]]["scene"]).instantiate()
 			for k in parse_params(r.get("params", "")):
@@ -156,6 +167,31 @@ func validate(datum: CabinDatum) -> bool:
 					errors.append("%s: %s has no property '%s'" % [where, r["type"], k])
 			probe.free()
 	return errors.is_empty()
+
+
+## Inventory completeness (COCKPIT_DATA_CONTRACT.md §9): spec rows realised
+## by historical rows, spec rows only proxied, spec rows with no row at all,
+## plus the untraced/dev row counts. Proxies never count as complete.
+func coverage() -> Dictionary:
+	var historical := {}
+	var proxy := {}
+	var untraced := 0
+	var dev := 0
+	for r in rows:
+		match r.get("role", ""):
+			"historical": historical[r["spec_id"]] = true
+			"proxy": proxy[r["spec_id"]] = true
+			"untraced": untraced += 1
+			"dev": dev += 1
+	var missing := []
+	for sid in spec_ids:
+		if not historical.has(sid) and not proxy.has(sid):
+			missing.append(sid)
+	for sid in historical:
+		proxy.erase(sid)
+	missing.sort()
+	return {"spec_total": spec_ids.size(), "historical": historical.keys(), "proxy": proxy.keys(),
+		"missing": missing, "untraced": untraced, "dev": dev}
 
 
 static func _has_property(node: Object, name: String) -> bool:

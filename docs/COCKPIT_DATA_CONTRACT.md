@@ -29,6 +29,7 @@ Every generated control/display record must include:
 | `source` | yes | Source ID plus locator where available |
 | `confidence` | yes | A/B/C/D per `COCKPIT_SPEC.md` |
 | `status` | yes | `placeholder`, `implemented`, `validated` |
+| `role` | yes | `historical` (realises its `spec_id`, counts toward inventory completeness), `proxy` (stands in for its `spec_id` with a different type/scale; never counts), `untraced` (plausible function, no spec row yet; `spec_id` must be `-`), `dev` (development helper; `spec_id` must be `-`) |
 
 Geometry-driven generation also requires a transform source: measured/drawing coordinates or an explicitly provisional transform.
 
@@ -139,7 +140,7 @@ M3B tooling should fail CI when:
 
 Report completeness separately; do not collapse everything into one percentage:
 
-- **inventory completeness**: known spec rows represented;
+- **inventory completeness**: known spec rows represented by `historical` rows (`CockpitLayout.coverage()`; `proxy` rows are reported separately and never count);
 - **functional completeness**: rows with working bus/system behaviour;
 - **geometry confidence**: A/B/C/D distribution;
 - **XR acceptance**: controls manually exercised on target hardware;

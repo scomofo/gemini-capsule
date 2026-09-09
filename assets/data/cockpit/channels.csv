@@ -51,9 +51,13 @@ elec.cabin_lights.on,bool,-,electrical,Cabin floodlights energised
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
 elec.meter.amps,float,A,electrical,Selected ammeter reading
 ace.active,bool,-,ace,ACE powered and enabled
+ace.mode_implemented,bool,-,ace,Selected ATT CONTROL detent has an implemented control law (HORIZ SCAN does not)
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
 prop.thruster.*.on,bool,-,dynamics,Thruster actually firing (propellant available)
 prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
+prop.oams.qty_pct,float,percent,dynamics,OAMS propellant remaining as a percentage of tank capacity (C_OAMS_QTY)
+prop.rcs_a.qty_pct,float,percent,dynamics,RCS ring A propellant remaining as a percentage of tank capacity
+prop.rcs_b.qty_pct,float,percent,dynamics,RCS ring B propellant remaining as a percentage of tank capacity
 prop.rcs_a.qty_kg,float,kg,dynamics,RCS ring A propellant remaining
 prop.rcs_b.qty_kg,float,kg,dynamics,RCS ring B propellant remaining
 dyn.alt_m,float,m,dynamics,Geocentric altitude above the equatorial radius
