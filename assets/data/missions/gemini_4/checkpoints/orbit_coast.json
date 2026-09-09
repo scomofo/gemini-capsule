@@ -220,6 +220,7 @@
   "dynamics": {
     "config": "orbit",
     "driven": false,
+    "failed": [],
     "landed": false,
     "level": {
 
@@ -262,7 +263,7 @@
     "phase": "orbit_coast",
     "phase_entry_get": 358.039999999964
   },
-  "mission_data_version": 2.0,
+  "mission_data_version": 3.0,
   "mission_id": "gemini_4",
   "provenance": "simulation_checkpoint",
   "schema_version": 1,
