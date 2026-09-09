@@ -1,9 +1,9 @@
 {
- "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md \u00a74). Each case names the vehicle condition (mass_properties.json configuration at its reference propellant load), the jets fired (ids or ACE group@system), any failed jets, and expectations. 'status' is sourced (report figures asserted), structural (the report describes the effect qualitatively; the harness asserts sign/order and prints the values for later comparison) or transcription_pending (the report table has not been transcribed; only structural checks run). Angular accelerations use the [estimated] inertias, so magnitudes are software-validated only.",
+ "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md §4). Each case names the vehicle condition (mass_properties.json configuration at its reference propellant load), the jets fired (ids or ACE group@system), any failed jets, and expectations. 'status' is sourced (report figures asserted), structural (the report describes the effect qualitatively; the harness asserts sign/order and prints the values for later comparison) or transcription_pending (some report observations remain untranscribed). Angular accelerations use the [estimated] inertias, so magnitudes are software-validated only.",
  "_provenance": {
   "source": "MR",
-  "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1 (RCS/OAMS performance, Table 5.1-VIII RCS operational check), NTRS 19670095754",
-  "transcription": "Table 5.1-VIII and the individual OAMS firing events still need to be transcribed from the report; ntrs.nasa.gov is not reachable from the development environment used for the calibration pass."
+  "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1; Table 5.1-VIII p. 5-59 RCS operational check; NTRS 19670095754",
+  "transcription": "Table 5.1-VIII RCS angular accelerations transcribed 2026-09-09. Individual OAMS firing observations for THR-SC4-05 remain pending."
  },
  "cases": [
   {
@@ -11,29 +11,14 @@
    "title": "OAMS TCA 9 failed; TCA 10 pitch torque against the pitch-down pair",
    "status": "sourced",
    "condition": "launch",
-   "failed": [
-    "oams_9"
-   ],
+   "failed": ["oams_9"],
    "fire": {
-    "tca10": [
-     "oams_10"
-    ],
-    "pitch_pair": [
-     "oams_1",
-     "oams_2"
-    ],
-    "complement": [
-     "oams_10",
-     "oams_1",
-     "oams_2"
-    ]
+    "tca10": ["oams_10"],
+    "pitch_pair": ["oams_1", "oams_2"],
+    "complement": ["oams_10", "oams_1", "oams_2"]
    },
    "expect": {
-    "torque_pitch_ftlbf": {
-     "tca10": 340.0,
-     "pitch_pair": -334.0,
-     "complement": 6.0
-    },
+    "torque_pitch_ftlbf": {"tca10": 340.0, "pitch_pair": -334.0, "complement": 6.0},
     "tolerance_ftlbf": 15.0,
     "reported_normal_force_lbf": 58.0,
     "_normal_force_note": "informational: the report's ~58 lbf normal to the axis includes the reacting attitude thrusters; the pitch pair alone gives 50 lbf"
@@ -43,55 +28,28 @@
    "id": "THR-SC4-02",
    "title": "RCS operational check: per-command angular accelerations (Table 5.1-VIII)",
    "status": "transcription_pending",
+   "_status_note": "The four pitch-command rows and the combined A+B pitch-up row are now sourced from Table 5.1-VIII. Separate yaw/roll command rows remain structural diagnostics because Table 5.1-VIII does not list them separately.",
    "condition": "reentry",
    "rows": [
-    {
-     "command": "pitch+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "pitch-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "yaw+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "yaw-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "pitch+",
-     "system": "RCS_B",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll+",
-     "system": "RCS_B",
-     "expected_deg_s2": null
-    }
+    {"command": "pitch+", "system": "RCS_A", "expected_deg_s2": [3.9, 0.13, 0.0]},
+    {"command": "pitch-", "system": "RCS_A", "expected_deg_s2": [-3.6, -0.18, 0.0]},
+    {"command": "yaw+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "yaw-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": [2.1, -0.8, 0.02]},
+    {"command": "pitch-", "system": "RCS_B", "expected_deg_s2": [-3.7, -0.16, 0.03]},
+    {"command": "roll+", "system": "RCS_B", "expected_deg_s2": null}
    ],
+   "combined_table_row": {
+    "rings": "A+B",
+    "tca": "5,6",
+    "expected_deg_s2": [5.3, -0.65, -0.45],
+    "_note": "Direct transcription of the final Table 5.1-VIII row; not yet represented as one test-harness command because the harness selects one RCS ring at a time."
+   },
    "expect": {
-    "dominant_deg_s2_range": [
-     0.5,
-     10.0
-    ],
-    "_note": "'a few deg/s^2' per the report; exact rows and cross-axis terms pending transcription. expected_deg_s2 rows are [pitch, roll, yaw] once filled."
+    "dominant_deg_s2_range": [0.5, 10.0],
+    "_note": "For rows with expected_deg_s2, array order is [pitch, roll, yaw] and values are sourced from MR Table 5.1-VIII p. 5-59. Other command rows remain structural diagnostics."
    }
   },
   {
@@ -99,20 +57,13 @@
    "title": "Failed RCS pitch thruster: pitch command couples into roll",
    "status": "structural",
    "condition": "reentry",
-   "failed": [
-    "rcsa_5"
-   ],
-   "fire": {
-    "pitch_up": "pitch+@RCS_A"
-   },
+   "failed": ["rcsa_5"],
+   "fire": {"pitch_up": "pitch+@RCS_A"},
    "expect": {
     "coupled_axis": "roll",
     "min_coupling_ratio": 0.2,
-    "authority_ratio_vs_intact": [
-     0.4,
-     0.6
-    ],
-    "_note": "the report calls the unwanted roll 'substantial'; the failed TCA identity is [described] and the coupling magnitude is pending transcription"
+    "authority_ratio_vs_intact": [0.4, 0.6],
+    "_note": "the report calls the unwanted roll 'substantial'; the failed TCA identity is [described] and the coupling magnitude is pending further flight-history reconciliation"
    }
   },
   {
@@ -120,15 +71,12 @@
    "title": "Re-entry yaw-to-roll coupling at the actual CG offset",
    "status": "structural",
    "condition": "reentry",
-   "fire": {
-    "yaw_right": "yaw-@RCS_A",
-    "yaw_left": "yaw+@RCS_A"
-   },
+   "fire": {"yaw_right": "yaw-@RCS_A", "yaw_left": "yaw+@RCS_A"},
    "expect": {
     "coupled_axis": "roll",
     "analytic": "2 * cg_z * F_y",
     "min_coupling_ratio": 0.01,
-    "_note": "with the 1.58 in (+Z) CG offset the yaw pair's roll torques no longer cancel; sign follows 2*cg_z*F_y; magnitude pending transcription"
+    "_note": "with the 1.58 in (+Z) CG offset the yaw pair's roll torques no longer cancel; sign follows 2*cg_z*F_y; flight magnitude is discussed in MR pp. 5-23–5-25"
    }
   },
   {
@@ -136,11 +84,7 @@
    "title": "Individual OAMS firing: vector rate change",
    "status": "transcription_pending",
    "condition": "orbit",
-   "fire": {
-    "single": [
-     "oams_16"
-    ]
-   },
+   "fire": {"single": ["oams_16"]},
    "burn_s": 1.0,
    "expect": {
     "rate_change_matches_analytic_within": 0.05,
