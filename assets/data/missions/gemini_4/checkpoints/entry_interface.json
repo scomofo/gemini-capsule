@@ -223,6 +223,7 @@
   "dynamics": {
     "config": "reentry",
     "driven": false,
+    "failed": [],
     "landed": false,
     "level": {
 
@@ -274,7 +275,7 @@
     "phase": "reentry",
     "phase_entry_get": 1086.5999999993
   },
-  "mission_data_version": 2.0,
+  "mission_data_version": 3.0,
   "mission_id": "gemini_4",
   "provenance": "simulation_checkpoint",
   "schema_version": 1,
