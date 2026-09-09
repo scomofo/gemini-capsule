@@ -1,7 +1,9 @@
-## Communications (ROADMAP M4E hooks): ground-station coverage computed
-## geometrically from the vehicle's geodetic position, and a GET/event-
-## keyed CAPCOM script. Calls are delivered only in coverage and outside
-## blackout, each exactly once; the audio itself is M5A.
+## Ground network (ROADMAP M4E hooks): ground-station coverage computed
+## geometrically from the vehicle's ECEF position, and a GET/event-keyed
+## CAPCOM script. Calls are delivered only in coverage and outside
+## blackout, each exactly once. The historical audio pass scheduler
+## (HistoricalComms, PR #8) is a separate system; this one owns the
+## comms.station / comms.in_coverage / comms.capcom.* channels only.
 ##
 ## Reads:  dyn.pos_ecef, aero.blackout,
 ##         mission.event_get.*, elec.load.uhf.powered

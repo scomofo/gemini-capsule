@@ -28,7 +28,7 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	rt.sequencer.mission = rt.mission
 	rt.sequencer.dynamics = rt.dynamics
 	parent.add_child(rt.sequencer)
-	for pair in [["electrical", "res://src/systems/electrical.gd"], ["guidance", "res://src/systems/guidance.gd"], ["ace", "res://src/systems/ace.gd"], ["retro", "res://src/systems/retro.gd"], ["recovery", "res://src/systems/recovery.gd"], ["comms", "res://src/systems/comms.gd"], ["event_timer", "res://src/systems/event_timer.gd"]]:
+	for pair in [["electrical", "res://src/systems/electrical.gd"], ["guidance", "res://src/systems/guidance.gd"], ["ace", "res://src/systems/ace.gd"], ["retro", "res://src/systems/retro.gd"], ["recovery", "res://src/systems/recovery.gd"], ["ground_network", "res://src/systems/ground_network.gd"], ["event_timer", "res://src/systems/event_timer.gd"]]:
 		var n: Node = load(pair[1]).new()
 		n.name = pair[0].capitalize()
 		parent.add_child(n)
