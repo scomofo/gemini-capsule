@@ -1,9 +1,9 @@
 {
- "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md \u00a74). Each case names the vehicle condition (mass_properties.json configuration at its reference propellant load), the jets fired (ids or ACE group@system), any failed jets, and expectations. 'status' is sourced (report figures asserted), structural (the report describes the effect qualitatively; the harness asserts sign/order and prints the values for later comparison) or transcription_pending (the report table has not been transcribed; only structural checks run). Angular accelerations use the [estimated] inertias, so magnitudes are software-validated only.",
+ "_note": "Gemini IV flight-derived thruster regression/reference cases (docs/THRUSTER_VALIDATION.md §4). 'status=sourced' means a report value has been transcribed and traced; it does not imply that a model using estimated installation geometry/inertia has historically validated the value. Structural probes remain separate from the source table so they can exercise the current model without silently turning estimated geometry into flight truth.",
  "_provenance": {
   "source": "MR",
-  "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1 (RCS/OAMS performance, Table 5.1-VIII RCS operational check), NTRS 19670095754",
-  "transcription": "Table 5.1-VIII and the individual OAMS firing events still need to be transcribed from the report; ntrs.nasa.gov is not reachable from the development environment used for the calibration pass."
+  "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1, including Table 5.1-VIII ANGULAR ACCELERATIONS DURING THE RCS SYSTEM TEST; NTRS 19670095754",
+  "transcription": "Table 5.1-VIII is transcribed in THR-SC4-02.report_table. Individual OAMS firing observations for THR-SC4-05 still need source transcription."
  },
  "cases": [
   {
@@ -41,57 +41,31 @@
   },
   {
    "id": "THR-SC4-02",
-   "title": "RCS operational check: per-command angular accelerations (Table 5.1-VIII)",
-   "status": "transcription_pending",
+   "title": "RCS operational check: Table 5.1-VIII angular accelerations",
+   "status": "sourced",
+   "model_status": "pending_sourced_rcs_geometry_and_inertia",
    "condition": "reentry",
    "rows": [
-    {
-     "command": "pitch+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "pitch-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "yaw+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "yaw-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll+",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll-",
-     "system": "RCS_A",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "pitch+",
-     "system": "RCS_B",
-     "expected_deg_s2": null
-    },
-    {
-     "command": "roll+",
-     "system": "RCS_B",
-     "expected_deg_s2": null
-    }
+    {"command": "pitch+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "pitch-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "yaw+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "yaw-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll+", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "roll-", "system": "RCS_A", "expected_deg_s2": null},
+    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": null},
+    {"command": "roll+", "system": "RCS_B", "expected_deg_s2": null}
+   ],
+   "report_table": [
+    {"ring": "B", "tca": [5, 6], "expected_deg_s2": [2.1, -0.8, 0.02]},
+    {"ring": "A", "tca": [5, 6], "expected_deg_s2": [3.9, 0.13, 0.0]},
+    {"ring": "B", "tca": [1, 2], "expected_deg_s2": [-3.7, -0.16, 0.03]},
+    {"ring": "A", "tca": [1, 2], "expected_deg_s2": [-3.6, -0.18, 0.0]},
+    {"ring": "A+B", "tca": [5, 6], "expected_deg_s2": [5.3, -0.65, -0.45]}
    ],
    "expect": {
-    "dominant_deg_s2_range": [
-     0.5,
-     10.0
-    ],
-    "_note": "'a few deg/s^2' per the report; exact rows and cross-axis terms pending transcription. expected_deg_s2 rows are [pitch, roll, yaw] once filled."
+    "dominant_deg_s2_range": [0.5, 10.0],
+    "vector_order": ["pitch", "roll", "yaw"],
+    "_note": "report_table is the exact MR Table 5.1-VIII transcription. rows are current-model structural probes only; do not compare report magnitudes until RCS coordinates and inertias are independently sourced."
    }
   },
   {

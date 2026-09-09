@@ -25,7 +25,7 @@
   "data_version": 4,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Retro sequence and timings [estimated]; entry interface at 400,000 ft.",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Gemini IV retro motor ignition order/times and retroadapter separation timing are sourced from MR Table 5.1-X; motor thrust/burn duration remain estimated. Entry interface at 400,000 ft.",
     "prelaunch": {
       "next": "launch",
       "on": {
@@ -92,7 +92,7 @@
       "event_config": {
         "sep_equip": "retro"
       },
-      "_note": "Equipment-section separation is the crew's SEP ADAPT action (COCKPIT_SPEC L_SEP_ADAPT), not a consequence of RETRO ARM; the exact Gemini IV sequence and its automatic backups are unsourced [described]."
+      "_note": "Gemini IV crew report: at TR-1 the crew performed OAMS separation, electrical separation and adapter separation; adapter shape-charge ignition is recorded at GET 97:39:14.2. Exact switch/backup logic remains below historical fidelity until the crew checklist is fully located."
     },
     "retrofire": {
       "next": "coast_to_entry",
@@ -102,11 +102,12 @@
       "config": "retro",
       "events": {
         "retro_1": 0.0,
-        "retro_2": 5.5,
-        "retro_3": 11.0,
+        "retro_3": 5.5,
+        "retro_2": 10.7,
         "retro_4": 16.5,
-        "sep_retro": 45.0
-      }
+        "sep_retro": 46.3
+      },
+      "_note": "MR Table 5.1-X / §5.1.8: motor 1 ignition 97:40:00.7, motor 3 97:40:06.2, motor 2 97:40:11.4, motor 4 97:40:17.2; retroadapter separation about 97:40:47. Motor thrust and total burn time remain estimated in retro.json."
     },
     "reentry": {
       "next": "chute_descent",
@@ -193,8 +194,8 @@
       }
     }
   },
-  "retrofire_get_s": 350849.0,
-  "_retrofire_note": "Gemini IV retrofire GET 97:27:29 [described, press/mission summaries; locator TODO]. Used for automatic retrofire when RETRO ARM is set with the sequencer in AUTO.",
+  "retrofire_get_s": 351600.7,
+  "_retrofire_note": "Gemini IV actual retrofire GET 97:40:00.70, corrected in the Mission Report errata and §5.1.6/§5.1.8. Used for the historical AUTO retrofire trigger when armed; planned TR was 97:40:02.",
   "landing_target": {
     "lat_deg": 27.73,
     "lon_deg": -74.18,
@@ -202,11 +203,14 @@
   },
   "reentry_flown": {
     "mode": "manual_zero_lift_rolling",
-    "roll_rate_deg_s": 15.0,
+    "roll_rate_deg_s": -6.5,
+    "roll_start_get_s": 351772.5,
+    "roll_start_alt_ft": 400000.0,
+    "roll_end_alt_ft": 100000.0,
     "ace_mode": "RE-ENT RATE CMD",
     "source": "MR",
-    "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1 / \u00a76: the onboard computer could not be used for re-entry; a zero-lift trajectory was flown with manual guidance (docs/REFERENCE_DEBT.md 'Historical-scenario implication')",
-    "status": "described",
-    "_note": "Distinguishes the Gemini IV flown procedure from the nominal lifting capability (RE-ENT mode bank command). Zero lift is realised by rolling the module continuously so the lift vector averages out; the roll-rate value is [estimated] pending the transcript/report figure. Procedure: procedures/entry_zero_lift_manual.json."
+    "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3 and §5.1.4: full lift held to GET 97:42:52.5 at about 400,000 ft, then a 6.5 deg/s roll was established; rolling zero-lift continued to 100,000 ft, then full lift to drogue deployment. §5.1.4 records roll commands to TCAs 4 and 8 producing negative roll.",
+    "status": "measured_described",
+    "_note": "SC-4 flight value. The generic Gemini design concept used 15 deg/s steady roll for effective zero lift, but Gemini IV established about -6.5 deg/s; the subsequent rate increased because of the B-ring TCA 5 failure. The exact hand-controller deflection/control-law mapping remains structural until ACE L2/L3 data is sourced."
   }
 }

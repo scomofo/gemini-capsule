@@ -1,6 +1,8 @@
 ## M4D: atmosphere, bank-steered re-entry from the real retrofire state,
 ## chute sequence to splashdown, and PHYSICS row 4 (lift-up vs lift-down
-## footprint), all software-validated with estimated aero data.
+## footprint), all software-validated with estimated aero data. The Gemini IV
+## flown case uses the mission-report 6.5 deg/s zero-lift roll segment, while
+## its control-law mapping remains structural.
 extends GutTest
 
 var rt: SimRuntime
@@ -115,40 +117,62 @@ func test_reentry_lift_up_to_splashdown() -> void:
 	assert_between(rep["t_splash"] - rep["t_ei"], 500.0, 2000.0)
 	assert_gt(Bus.get_value("recovery.splashdown_get_s"), 0.0)
 	assert_true(Bus.get_value("recovery.landing_att"))
-	# Splashdown is downrange of entry interface, and the state stays frozen.
 	assert_gt(_gc_km(ei_lat, ei_lon, rep["lat"], rep["lon"]), 500.0)
 	SimClock.advance(5.0)
 	assert_almost_eq(Bus.get_value("dyn.alt_m"), 0.0, 1.0)
 
 
-## Fly the Gemini IV flown entry (mission.json 'reentry_flown'): RE-ENT
-## RATE CMD with the roll stick held so the module rolls continuously and
-## the lift vector averages to zero. Returns the descent report plus the
-## bank angles seen during the heating pulse.
+## Fly the Gemini IV flown entry (mission.json 'reentry_flown'). The mission
+## report says full lift was held to ~400,000 ft, a negative 6.5 deg/s roll
+## was established for effective zero lift to ~100,000 ft, then full lift
+## resumed until drogue. The normalized controller value below is only the
+## current L1 mapping needed to reproduce that measured rate; it is not a
+## claim about historical stick displacement.
 func _fly_zero_lift_rolling() -> Dictionary:
 	_fly_to_entry(0)
 	var flown: Dictionary = rt.mission.data["reentry_flown"]
+	var ei_get := SimClock.get_seconds
+	var target_rate := float(flown["roll_rate_deg_s"])
+	var stick := target_rate / 15.0
 	Bus.set_value("ctl.ace.mode", 3)   # RE-ENT RATE CMD
-	Bus.set_value("ctl.hand_controller.roll", 1.0)
+	Bus.set_value("ctl.hand_controller.roll", stick)
 	var banks: Array[float] = []
+	var peak_g := 0.0
+	var blackout := false
 	var t0 := SimClock.get_seconds
-	while float(Bus.get_value("dyn.accel_g", 0.0)) < 1.0 and SimClock.get_seconds - t0 < 900.0:
+	while absf(float(Bus.get_value("guid.rate.roll", 0.0)) - target_rate) > 1.0 and SimClock.get_seconds - t0 < 120.0:
 		SimClock.advance(1.0)
 	var rate: float = Bus.get_value("guid.rate.roll")
-	assert_almost_eq(rate, float(flown["roll_rate_deg_s"]), 3.0, "commanded roll rate under load")
-	for _i in range(60):
+	assert_almost_eq(rate, target_rate, 1.0, "SC-4 measured roll rate established")
+	var end_alt_m := Units.ft_to_m(float(flown["roll_end_alt_ft"]))
+	t0 = SimClock.get_seconds
+	while float(Bus.get_value("dyn.alt_m", INF)) > end_alt_m and SimClock.get_seconds - t0 < 900.0:
 		SimClock.advance(1.0)
 		banks.append(float(Bus.get_value("guid.bank_deg")))
+		peak_g = maxf(peak_g, float(Bus.get_value("dyn.accel_g", 0.0)))
+		blackout = blackout or bool(Bus.get_value("aero.blackout", false))
+	assert_lte(float(Bus.get_value("dyn.alt_m")), end_alt_m + 1000.0, "rolling zero-lift segment reaches 100,000 ft")
+	Bus.set_value("ctl.hand_controller.roll", 0.0)
+	t0 = SimClock.get_seconds
+	while absf(float(Bus.get_value("guid.rate.roll", 0.0))) > 1.0 and SimClock.get_seconds - t0 < 120.0:
+		SimClock.advance(1.0)
+	# MR: full lift after ~100,000 ft. BankMode is the present development
+	# stand-in for the exact historical re-entry guidance/control path.
+	Bus.set_value("ctl.guid.bank_mode", 0)
+	Bus.set_value("ctl.ace.mode", 4)
 	var rep := _descend()
 	rep["banks"] = banks
+	rep["peak_g"] = maxf(float(rep["peak_g"]), peak_g)
+	rep["blackout"] = bool(rep["blackout"]) or blackout
+	rep["t_ei"] = ei_get
 	return rep
 
 
 func test_footprint_lift_up_zero_lift_and_lift_down() -> void:
 	# PHYSICS row 4: bank steering changes the landing point by a distance of
 	# the order Gemini could control (~hundreds of km). Software-validated
-	# with estimated L/D; the historical span is a later gate. The Gemini IV
-	# flown zero-lift rolling entry must land between the two extremes.
+	# with estimated L/D; the historical span is a later gate. The SC-4
+	# rolling segment now uses the mission-report rate and altitude bounds.
 	_fly_to_entry(0)
 	var up := _descend()
 	Bus.reset()
@@ -164,23 +188,24 @@ func test_footprint_lift_up_zero_lift_and_lift_down() -> void:
 	var roll := _fly_zero_lift_rolling()
 	var spread := _gc_km(up["lat"], up["lon"], down["lat"], down["lon"])
 	gut.p("footprint: lift-up %.2f,%.2f  lift-down %.2f,%.2f  spread %.0f km" % [up["lat"], up["lon"], down["lat"], down["lon"], spread])
-	gut.p("zero-lift rolling: %.2f,%.2f  peak %.1f g (up %.1f, down %.1f)" % [roll["lat"], roll["lon"], roll["peak_g"], up["peak_g"], down["peak_g"]])
+	gut.p("SC-4 rolling entry: %.2f,%.2f  peak %.1f g (up %.1f, down %.1f)" % [roll["lat"], roll["lon"], roll["peak_g"], up["peak_g"], down["peak_g"]])
 	assert_eq(Bus.get_value("mission.phase"), "splashdown")
 	assert_between(spread, 150.0, 2500.0)
 	assert_gt(up["peak_g"], 0.0)
 	assert_gt(down["peak_g"], up["peak_g"], "lift-down is the steeper, harder entry")
-	# The rolling entry sweeps the whole bank circle during the heating pulse.
+	# At 6.5 deg/s the flight-length rolling segment should still sample the
+	# full bank circle; this checks that we are actually averaging lift rather
+	# than freezing at one bank angle.
 	var lo := 360.0
 	var hi := -360.0
 	for b in roll["banks"]:
 		lo = minf(lo, b)
 		hi = maxf(hi, b)
-	assert_gt(hi - lo, 300.0, "bank angle circulates instead of holding")
-	# ...and lands between the two lifting extremes, with peak g in between.
+	assert_gt(hi - lo, 300.0, "bank angle circulates during the zero-lift segment")
 	var d_up := _gc_km(up["lat"], up["lon"], roll["lat"], roll["lon"])
 	var d_down := _gc_km(down["lat"], down["lon"], roll["lat"], roll["lon"])
-	assert_lt(d_up, spread, "closer to lift-up than the full footprint")
-	assert_lt(d_down, spread, "closer to lift-down than the full footprint")
+	assert_lt(d_up, spread, "rolling/full-lift case remains within the lifting footprint")
+	assert_lt(d_down, spread, "rolling/full-lift case remains within the lifting footprint")
 	assert_between(roll["peak_g"], up["peak_g"], down["peak_g"])
 	assert_almost_eq(roll["drogue_alt"], 15240.0, 300.0, "automatic chute sequence")
 	assert_between(roll["descent_rate"], 6.0, 13.0)
@@ -206,7 +231,6 @@ func test_manual_chute_buttons_and_landing_attitude() -> void:
 	assert_true(Bus.get_value("recovery.main"))
 	assert_true(Bus.get_value("recovery.landing_att"), "two-point suspension 8 s after main")
 	assert_almost_eq(Bus.get_value("recovery.hang_deg"), 35.0, 1e-9)
-	# Hang attitude: nose above the horizon by the hang angle.
 	var up := rt.dynamics.orbit.r.to_v3().normalized()
 	var nose: Vector3 = rt.dynamics.attitude.eci_from_body().x
 	assert_almost_eq(rad_to_deg(asin(nose.dot(up))), 35.0, 1.0)
