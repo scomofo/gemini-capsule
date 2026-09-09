@@ -1,0 +1,57 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://src/controls/toggle_switch.gd" id="1_toggle"]
+[ext_resource type="Script" path="res://src/systems/demo_electrical.gd" id="2_electrical"]
+[ext_resource type="Script" path="res://src/instruments/demo_lamp.gd" id="3_lamp"]
+
+[sub_resource type="BoxMesh" id="toggle_base_mesh"]
+size = Vector3(0.09, 0.11, 0.025)
+
+[sub_resource type="BoxMesh" id="toggle_lever_mesh"]
+size = Vector3(0.018, 0.075, 0.018)
+
+[sub_resource type="BoxShape3D" id="toggle_shape"]
+size = Vector3(0.11, 0.15, 0.08)
+
+[sub_resource type="SphereMesh" id="lamp_mesh"]
+radius = 0.035
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="base_mat"]
+albedo_color = Color(0.08, 0.09, 0.08, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="lever_mat"]
+albedo_color = Color(0.72, 0.72, 0.68, 1)
+metallic = 0.65
+roughness = 0.35
+
+[node name="M1DemoCircuit" type="Node3D"]
+
+[node name="Electrical" type="Node" parent="."]
+script = ExtResource("2_electrical")
+
+[node name="Toggle" type="StaticBody3D" parent="."]
+position = Vector3(-0.18, 0.92, -0.61)
+rotation_degrees = Vector3(-20, 0, 0)
+script = ExtResource("1_toggle")
+
+[node name="Base" type="MeshInstance3D" parent="Toggle"]
+mesh = SubResource("toggle_base_mesh")
+material_override = SubResource("base_mat")
+
+[node name="Lever" type="Node3D" parent="Toggle"]
+position = Vector3(0, 0, -0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="Toggle/Lever"]
+position = Vector3(0, 0.035, 0)
+mesh = SubResource("toggle_lever_mesh")
+material_override = SubResource("lever_mat")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Toggle"]
+shape = SubResource("toggle_shape")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+position = Vector3(0.18, 0.92, -0.625)
+mesh = SubResource("lamp_mesh")
+script = ExtResource("3_lamp")
