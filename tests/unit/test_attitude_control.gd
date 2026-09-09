@@ -5,28 +5,70 @@ extends GutTest
 const ACE := preload("res://src/systems/ace.gd")
 
 var _table: ThrusterTable
+var _mass: MassProperties
 
 
 func before_each() -> void:
 	Bus.reset()
 	SimClock.reset()
 	_table = ThrusterTable.load_default()
+	_mass = MassProperties.load_default()
+
+
+## Structural CG of a configuration at its reference propellant load.
+func _cg(config: String) -> Vector3:
+	var ref: Dictionary = _mass.data["configurations"][config]["reference"]
+	return _mass.compute(config, ref["propellant_kg"])["cg"]
 
 
 func test_table_loads_all_systems() -> void:
-	assert_eq(_table.group_in_system("pitch+", "OAMS").size(), 1)
+	# Historical families: 8 + 8 OAMS, 8 per RCS ring; roll is the differential
+	# use of the yaw jets so each roll group has two jets per system.
+	assert_eq(_table.thrusters.size(), 32)
+	assert_eq(_table.group_in_system("pitch+", "OAMS").size(), 2)
 	assert_eq(_table.group_in_system("roll+", "OAMS").size(), 2)
-	assert_eq(_table.group_in_system("pitch+", "RCS_A").size(), 1)
+	assert_eq(_table.group_in_system("pitch+", "RCS_A").size(), 2)
 	assert_eq(_table.group_in_system("roll-", "RCS_B").size(), 2)
-	assert_almost_eq(_table.thrusters["oams_pitch_up"]["thrust"], 111.2, 0.1)
+	assert_almost_eq(_table.thrusters["oams_5"]["thrust"], 111.2, 0.1)
+	assert_eq(_table.by_tca("OAMS", 11), "oams_11")
+	assert_eq(_table.by_tca("RCS_B", 3), "rcsb_3")
+	assert_eq(_table.thrusters["rcsb_3"]["ring"], "B")
+	# Historical RCS command map (THRUSTER_VALIDATION.md §3): roll right = 3 + 7.
+	assert_eq(_table.group_in_system("roll+", "RCS_A"), ["rcsa_3", "rcsa_7"])
+	assert_eq(_table.group_in_system("roll-", "RCS_A"), ["rcsa_4", "rcsa_8"])
+	assert_eq(_table.group_in_system("yaw-", "RCS_A"), ["rcsa_3", "rcsa_4"])
+
+
+func test_thrust_families_and_minimum_impulse() -> void:
+	var lbf := {}
+	for id in _table.thrusters:
+		var t: Dictionary = _table.thrusters[id]
+		var f := roundi(Units.n_to_lbf(t["thrust"]))
+		lbf[t["system"] + ":" + str(f)] = lbf.get(t["system"] + ":" + str(f), 0) + 1
+	assert_eq(lbf["OAMS:25"], 8)
+	assert_eq(lbf["OAMS:100"], 6)
+	assert_eq(lbf["OAMS:85"], 2)
+	assert_eq(lbf["RCS_A:25"], 8)
+	assert_eq(lbf["RCS_B:25"], 8)
+	# Minimum impulse is stored in N·s and exposed as a valve time.
+	assert_almost_eq(Units.n_to_lbf(_table.thrusters["oams_5"]["min_impulse_ns"]), 0.25, 1e-6)
+	assert_almost_eq(_table.thrusters["oams_5"]["min_impulse"], 0.010, 1e-6)
+	assert_almost_eq(Units.n_to_lbf(_table.thrusters["oams_11"]["min_impulse_ns"]), 21.3, 1e-6)
+	assert_almost_eq(Units.n_to_lbf(_table.thrusters["oams_9"]["min_impulse_ns"]), 25.0, 1e-6)
+	# TCA 11/12 are the canted 85 lbf pair: lateral components cancel.
+	var f11 := _table.force("oams_11")
+	var f12 := _table.force("oams_12")
+	assert_almost_eq(Units.n_to_lbf(f11.x), -79.9, 0.05)
+	assert_almost_eq((f11 + f12).y, 0.0, 1e-6)
 
 
 func test_each_group_torque_is_pure_about_its_axis() -> void:
 	var axis_of := {"roll": 0, "pitch": 1, "yaw": 2}
 	for system in ["OAMS", "RCS_A", "RCS_B"]:
+		var cg := _cg("orbit" if system == "OAMS" else "reentry")
 		for axis in axis_of:
 			for sign in ["+", "-"]:
-				var tq := _table.group_torque(axis + sign, system)
+				var tq := _table.group_torque(axis + sign, system, cg)
 				var i: int = axis_of[axis]
 				var expected_sign := 1.0 if sign == "+" else -1.0
 				assert_gt(tq[i] * expected_sign, 0.0, "%s %s%s torque sign" % [system, axis, sign])
@@ -34,8 +76,30 @@ func test_each_group_torque_is_pure_about_its_axis() -> void:
 
 
 func test_translation_groups_have_no_net_torque() -> void:
+	# About the launch CG the axial pairs cancel to within the few-cm lateral
+	# CG offset reported for Gemini IV (a single jet of the pair does not).
+	var cg := _cg("launch")
 	for g in ["trans_x+", "trans_x-"]:
-		assert_lt(_table.group_torque(g, "OAMS").length(), 1.0, g)
+		var ids := _table.group_in_system(g, "OAMS")
+		var single := _table.torque(ids[0], cg).length()
+		assert_lt(_table.group_torque(g, "OAMS", cg).length(), 0.1 * single, g)
+
+
+func test_gemini_iv_tca_9_10_torque_case() -> void:
+	# THR-SC4-01 (THRUSTER_VALIDATION.md §4): at the launch CG, TCA 10 alone
+	# makes ~340 ft·lbf of pitch and the pitch-down pair 1/2 ~334 ft·lbf the
+	# other way, leaving ~+6 ft·lbf. The moment arms in the table are derived
+	# from this case, so this is a consistency check of the derivation.
+	var cg := _cg("launch")
+	var ftlbf := 1.0 / (Units.LBF_IN_N * Units.ft_to_m(1.0))
+	var t10 := _table.torque("oams_10", cg).y * ftlbf
+	var t12 := _table.group_torque("pitch-", "OAMS", cg).y * ftlbf
+	# The report's figures are approximate; the reported 1.43 in lateral CG
+	# offset alone moves a 3.4 ft arm by 4%.
+	assert_almost_eq(absf(t10), 340.0, 15.0)
+	assert_almost_eq(absf(t12), 334.0, 15.0)
+	assert_lt(t10 * t12, 0.0, "the pitch pair opposes TCA 10")
+	assert_almost_eq(absf(t10 + t12), 6.0, 10.0)
 
 
 func test_attitude_free_rotation_keeps_unit_quaternion() -> void:
@@ -76,8 +140,10 @@ func test_rate_command_reaches_and_holds_one_deg_per_s() -> void:
 	# Hold: no drift, other axes quiet.
 	SimClock.advance(20.0)
 	assert_almost_eq(Bus.get_value("guid.rate.pitch"), 1.0, ace.rate_deadband_deg_s + 0.05)
-	assert_almost_eq(Bus.get_value("guid.rate.yaw"), 0.0, 0.05)
-	assert_almost_eq(Bus.get_value("guid.rate.roll"), 0.0, 0.05)
+	# Cross-axis coupling from the reported lateral CG offset stays inside
+	# the deadband, so rate command leaves it alone (THRUSTER_VALIDATION.md §4).
+	assert_almost_eq(Bus.get_value("guid.rate.yaw"), 0.0, ace.rate_deadband_deg_s)
+	assert_almost_eq(Bus.get_value("guid.rate.roll"), 0.0, ace.rate_deadband_deg_s)
 	# Propellant was consumed, and the vehicle has actually rotated.
 	assert_lt(dyn.prop_oams, 190.0)
 	assert_gt(rad_to_deg(dyn.attitude_lvlh().get_angle()), 20.0)
@@ -92,11 +158,11 @@ func test_direct_mode_fires_while_deflected() -> void:
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.yaw", 1.0)
 	SimClock.advance(2.0)
-	assert_true(Bus.get_value("prop.thruster.oams_yaw_left.on"))
+	assert_true(Bus.get_value("prop.thruster.oams_7.on"))
 	assert_gt(Bus.get_value("guid.rate.yaw"), 0.5)
 	Bus.set_value("ctl.hand_controller.yaw", 0.0)
 	SimClock.advance(0.1)
-	assert_false(Bus.get_value("prop.thruster.oams_yaw_left.on"))
+	assert_false(Bus.get_value("prop.thruster.oams_7.on"))
 
 
 func test_pulse_mode_fires_one_impulse_per_deflection() -> void:
@@ -132,9 +198,9 @@ func test_rcs_select_uses_rcs_thrusters() -> void:
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
 	SimClock.advance(1.0)
-	assert_true(Bus.get_value("prop.thruster.rcsa_pitch_up.on"))
-	assert_false(Bus.get_value("prop.thruster.rcsb_pitch_up.on"))
-	assert_false(Bus.get_value("prop.thruster.oams_pitch_up.on"))
+	assert_true(Bus.get_value("prop.thruster.rcsa_5.on"))
+	assert_false(Bus.get_value("prop.thruster.rcsb_5.on"))
+	assert_false(Bus.get_value("prop.thruster.oams_5.on"))
 
 
 func test_lvlh_alignment_puts_nose_along_track_and_feet_at_nadir() -> void:

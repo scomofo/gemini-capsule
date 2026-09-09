@@ -16,7 +16,7 @@ func before_each() -> void:
 	for k in rt.systems:
 		autofree(rt.systems[k])
 	rt.sequencer.start("orbit_coast")
-	for c in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3", "ctl.comms.uhf.on"]:
+	for c in ["ctl.elec.adapter_batt_1", "ctl.elec.adapter_batt_2", "ctl.elec.adapter_batt_3", "ctl.comms.uhf.on"]:
 		Bus.set_value(c, 1)
 
 

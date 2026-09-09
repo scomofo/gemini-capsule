@@ -1,17 +1,3 @@
 [remap]
 
-importer="csv_translation"
-type="Translation"
-uid="uid://brj5fdr0bbfk5"
-
-[deps]
-
-files=["res://tests/fixtures/bad_controls.panel.translation", "res://tests/fixtures/bad_controls.type.translation", "res://tests/fixtures/bad_controls.label.translation", "res://tests/fixtures/bad_controls.x.translation", "res://tests/fixtures/bad_controls.y.translation", "res://tests/fixtures/bad_controls.rot.translation", "res://tests/fixtures/bad_controls.channel.translation", "res://tests/fixtures/bad_controls.params.translation", "res://tests/fixtures/bad_controls.spec.translation", "res://tests/fixtures/bad_controls.source.translation", "res://tests/fixtures/bad_controls.confidence.translation", "res://tests/fixtures/bad_controls.spacecraft.translation", "res://tests/fixtures/bad_controls.status.translation"]
-
-source_file="res://tests/fixtures/bad_controls.csv"
-dest_files=["res://tests/fixtures/bad_controls.panel.translation", "res://tests/fixtures/bad_controls.type.translation", "res://tests/fixtures/bad_controls.label.translation", "res://tests/fixtures/bad_controls.x.translation", "res://tests/fixtures/bad_controls.y.translation", "res://tests/fixtures/bad_controls.rot.translation", "res://tests/fixtures/bad_controls.channel.translation", "res://tests/fixtures/bad_controls.params.translation", "res://tests/fixtures/bad_controls.spec.translation", "res://tests/fixtures/bad_controls.source.translation", "res://tests/fixtures/bad_controls.confidence.translation", "res://tests/fixtures/bad_controls.spacecraft.translation", "res://tests/fixtures/bad_controls.status.translation"]
-
-[params]
-
-compress=true
-delimiter=0
+importer="keep"

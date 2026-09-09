@@ -2,11 +2,19 @@
 # a control, instrument or system must be listed; controls.csv rows are
 # validated against this file. Wildcards (*) match one path segment.
 channel,type,units,writer,description
-ctl.elec.main_batt_1,int,position,control,MAIN BATT 1 switch 0 OFF / 1 ON
-ctl.elec.main_batt_2,int,position,control,MAIN BATT 2 switch
-ctl.elec.main_batt_3,int,position,control,MAIN BATT 3 switch
+ctl.elec.main_batt_1,int,position,control,MAIN BATT 1 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_2,int,position,control,MAIN BATT 2 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_3,int,position,control,MAIN BATT 3 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_4,int,position,control,MAIN BATT 4 (re-entry main battery) switch 0 OFF / 1 ON
 ctl.elec.squib_batt_1,int,position,control,SQUIB BATT 1 switch
 ctl.elec.squib_batt_2,int,position,control,SQUIB BATT 2 switch
+ctl.elec.squib_batt_3,int,position,control,SQUIB BATT 3 switch
+ctl.elec.adapter_batt_1,int,position,control,ADAPT BATT 1 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_2,int,position,control,ADAPT BATT 2 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_3,int,position,control,ADAPT BATT 3 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_4,int,position,control,ADAPT BATT 4 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_5,int,position,control,ADAPT BATT 5 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_6,int,position,control,ADAPT BATT 6 (adapter-module battery) switch; leaves with the equipment section
 ctl.elec.bus_tie,int,position,control,BUS TIE switch parallels Main Bus and Common Control Bus
 ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS switch
 ctl.elec.meter_sel,int,position,control,VOLT/AMP meter selector

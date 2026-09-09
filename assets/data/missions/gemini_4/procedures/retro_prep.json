@@ -39,12 +39,22 @@
   },
   {
    "action": "set_control",
+   "target": "MainBatt4",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
    "target": "SquibBatt1",
    "value": "ON"
   },
   {
    "action": "set_control",
    "target": "SquibBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt3",
    "value": "ON"
   },
   {

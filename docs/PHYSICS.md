@@ -110,6 +110,8 @@ Rate-command mode uses on/off thrusting with a deadband. Pulse mode fires a mini
 
 Current implementation (`src/dynamics/dynamics.gd`): first-order ramp-up 12 ms and tail-off 20 ms, `[estimated]`; rate-command loop fires above the deadband and holds until the error is inside a quarter of it (`hysteresis`), `[estimated]` pending the FAM §6 rate-gyro loop description.
 
+Thruster data (`assets/data/spacecraft/thrusters.csv`, `ThrusterTable`): positions are structural coordinates in the `GeminiFrame` body frame (origin = legacy Gemini structural origin, 13.44 in aft of the LV mating plane), and torque is always `(pos - cg_current) × F`; each row carries the historical TCA number, ring, the ACE groups it answers (roll is the differential use of the yaw jets, 3+7 right / 4+8 left, THRUSTER_VALIDATION.md §3), thrust family (OAMS 8 × 25 lbf attitude, 6 × 100 lbf + 2 × 85 lbf canted translation; RCS 2 rings × 8 × 25 lbf) and minimum impulse in lbf·s (0.25 / 21.3 / 25, NESC-IB-22-05 App. B) with source, confidence and status per row. The OAMS attitude-jet station and the TCA 9/10 vertical arm are `[derived]` from the Gemini IV TCA 9/10 torque case (334 / 340 ft·lbf, `test_gemini_iv_tca_9_10_torque_case`); all other coordinates remain `[estimated]`. The 0.25 lbf·s attitude minimum impulse is a 10 ms valve time, shorter than the 20 ms step: pulse mode delivers at least one step, so the delivered minimum impulse is about twice the sourced value until valve timing is integrated below the step.
+
 ### 3.3 Mass properties
 
 Mass, centre of gravity, and inertia are configuration-dependent:
@@ -121,7 +123,7 @@ Mass, centre of gravity, and inertia are configuration-dependent:
 
 Published mass and CG data outrank geometry-derived estimates. Inertia may be estimated from geometry only while tagged `[estimated]`. A derived inertia tensor may validate software stability but cannot be used to claim historically accurate rate response.
 
-Current implementation: `assets/data/spacecraft/mass_properties.json` (all `[estimated]` except the 3574 kg launch mass from the press kit) with configurations `orbit`, `retro`, `reentry`; `MassProperties` adds propellant point masses and parallel-axis terms.
+Current implementation: `assets/data/spacecraft/mass_properties.json` carries, per configuration, the Gemini IV Mission Report §3.3 weight-and-balance row (weight in lb, CG in legacy Gemini inches) as a `reference` condition together with the propellant assumed loaded at that condition; `MassProperties` converts it through `GeminiFrame` (legacy +Z → body +X, +X → +Y, +Y → −Z; origin 13.44 in aft of the mating plane, GEMINI_COORDINATE_MAPPING.md) and subtracts the propellant point masses to obtain the runtime dry mass and dry CG, so the total at the reference condition reproduces the report exactly (`test_mass_properties_reference_conditions`). Launch/orbit 7,879.05 lb, retrograde 5,432.44 lb, re-entry (0.05 g) 4,725.71 lb; the re-entry CG sits 1.58 in toward the crew's feet (+Z), which is the offset that trims the blunt body with lift toward −Z. Inertias, tank positions and the propellant load at each reference condition are `[estimated]`.
 
 ### 3.4 Aerodynamics (re-entry)
 

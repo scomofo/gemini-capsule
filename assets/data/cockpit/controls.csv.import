@@ -1,15 +1,3 @@
 [remap]
 
-importer="csv_translation"
-type="Translation"
-uid="uid://dva1t2arrw1lw"
-valid=false
-
-[deps]
-
-source_file="res://assets/data/cockpit/controls.csv"
-
-[params]
-
-compress=true
-delimiter=0
+importer="keep"

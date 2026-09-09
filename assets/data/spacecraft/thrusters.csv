@@ -1,38 +1,47 @@
-# Gemini thruster table (PHYSICS.md §3.2). Body frame: +X nose, +Y right, +Z crew-down.
-# Positions are metres from the nominal orbital CG; direction is the force on the vehicle.
-# group: which ACE command the thruster answers. Thrusts: OAMS attitude 25 lbf, OAMS
-# manoeuvre 100 lbf (85 lbf aft on later spacecraft), RCS 25 lbf (FAM §7).
-# Geometry is [estimated] from the FAM adapter/RCS section diagrams; replace from drawings.
-id,system,group,x,y,z,dx,dy,dz,thrust_lbf,isp_s,min_impulse_ms
-oams_pitch_up,OAMS,pitch+,-2.1,0.0,1.45,0,0,1,25,270,20
-oams_pitch_down,OAMS,pitch-,-2.1,0.0,-1.45,0,0,-1,25,270,20
-oams_yaw_right,OAMS,yaw-,-2.1,1.45,0.0,0,1,0,25,270,20
-oams_yaw_left,OAMS,yaw+,-2.1,-1.45,0.0,0,-1,0,25,270,20
-oams_roll_cw_a,OAMS,roll+,-2.1,1.45,0.0,0,0,1,25,270,20
-oams_roll_cw_b,OAMS,roll+,-2.1,-1.45,0.0,0,0,-1,25,270,20
-oams_roll_ccw_a,OAMS,roll-,-2.1,1.45,0.0,0,0,-1,25,270,20
-oams_roll_ccw_b,OAMS,roll-,-2.1,-1.45,0.0,0,0,1,25,270,20
-oams_fwd_a,OAMS,trans_x+,-2.6,0.6,0.0,1,0,0,100,270,20
-oams_fwd_b,OAMS,trans_x+,-2.6,-0.6,0.0,1,0,0,100,270,20
-oams_aft_a,OAMS,trans_x-,-1.6,0.0,1.4,-1,0,0,100,270,20
-oams_aft_b,OAMS,trans_x-,-1.6,0.0,-1.4,-1,0,0,100,270,20
-oams_up,OAMS,trans_z-,-1.6,0.0,1.4,0,0,-1,100,270,20
-oams_down,OAMS,trans_z+,-1.6,0.0,-1.4,0,0,1,100,270,20
-oams_right,OAMS,trans_y+,-1.6,-1.4,0.0,0,1,0,100,270,20
-oams_left,OAMS,trans_y-,-1.6,1.4,0.0,0,-1,0,100,270,20
-rcsa_pitch_up,RCS_A,pitch+,1.6,0.0,-0.55,0,0,-1,25,260,15
-rcsa_pitch_down,RCS_A,pitch-,1.6,0.0,0.55,0,0,1,25,260,15
-rcsa_yaw_right,RCS_A,yaw-,1.6,-0.55,0.0,0,-1,0,25,260,15
-rcsa_yaw_left,RCS_A,yaw+,1.6,0.55,0.0,0,1,0,25,260,15
-rcsa_roll_cw_a,RCS_A,roll+,1.6,0.55,0.0,0,0,1,25,260,15
-rcsa_roll_cw_b,RCS_A,roll+,1.6,-0.55,0.0,0,0,-1,25,260,15
-rcsa_roll_ccw_a,RCS_A,roll-,1.6,0.55,0.0,0,0,-1,25,260,15
-rcsa_roll_ccw_b,RCS_A,roll-,1.6,-0.55,0.0,0,0,1,25,260,15
-rcsb_pitch_up,RCS_B,pitch+,1.7,0.0,-0.55,0,0,-1,25,260,15
-rcsb_pitch_down,RCS_B,pitch-,1.7,0.0,0.55,0,0,1,25,260,15
-rcsb_yaw_right,RCS_B,yaw-,1.7,-0.55,0.0,0,-1,0,25,260,15
-rcsb_yaw_left,RCS_B,yaw+,1.7,0.55,0.0,0,1,0,25,260,15
-rcsb_roll_cw_a,RCS_B,roll+,1.7,0.55,0.0,0,0,1,25,260,15
-rcsb_roll_cw_b,RCS_B,roll+,1.7,-0.55,0.0,0,0,-1,25,260,15
-rcsb_roll_ccw_a,RCS_B,roll-,1.7,0.55,0.0,0,0,-1,25,260,15
-rcsb_roll_ccw_b,RCS_B,roll-,1.7,-0.55,0.0,0,0,1,25,260,15
+# Gemini thruster table (PHYSICS.md §3.2, docs/THRUSTER_VALIDATION.md). Body frame
+# (GeminiFrame): +X nose, +Y starboard, +Z crew-down; origin = legacy Gemini structural
+# origin (13.44 in aft of the LV mating plane). Positions are STRUCTURAL metres from that
+# origin, never from a CG; torque is computed from (pos - cg_current) at runtime.
+# tca: historical thrust-chamber-assembly number (NESC-IB-22-05 App. B). ring: OAMS, or RCS
+# ring A/B (the same TCA number exists in each ring). groups: ACE command groups this jet
+# answers, '|'-separated: roll is the differential use of the yaw jets (3+7 right, 4+8 left).
+# Thrust families [drawing]: OAMS attitude 8 x 25 lbf, OAMS translation 6 x 100 + 2 x 85 lbf
+# (TCA 11/12, canted; -79.9 / +-29.1 lbf components), RCS 2 rings x 8 x 25 lbf.
+# min_impulse_lbf_s [drawing]: 0.25 (25 lbf), 21.3 (85 lbf), 25 (100 lbf), NESC App. B.
+# Geometry: OAMS attitude-jet station and TCA 9/10 vertical arm are [derived] from the
+# Gemini IV mission-report torque case THR-SC4-01 (334 ft-lbf pitch pair, 340 ft-lbf TCA 10
+# nose-up, about the launch CG incl. its 1.43 in Z offset); every other coordinate is [estimated] from FAM adapter/RCS diagrams. The
+# direction convention is the force on the vehicle. Isp values are [estimated].
+id,tca,system,ring,groups,x,y,z,dx,dy,dz,thrust_lbf,min_impulse_lbf_s,isp_s,source,confidence,status
+oams_1,1,OAMS,OAMS,pitch-,0.64,0.6,1.45,0,0,-1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_2,2,OAMS,OAMS,pitch-,0.64,-0.6,1.45,0,0,-1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_3,3,OAMS,OAMS,yaw-|roll+,0.64,-1.45,-0.6,0,1,0,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_4,4,OAMS,OAMS,yaw-|roll-,0.64,-1.45,0.6,0,1,0,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_5,5,OAMS,OAMS,pitch+,0.64,0.6,-1.45,0,0,1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_6,6,OAMS,OAMS,pitch+,0.64,-0.6,-1.45,0,0,1,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_7,7,OAMS,OAMS,yaw+|roll+,0.64,1.45,0.6,0,-1,0,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_8,8,OAMS,OAMS,yaw+|roll-,0.64,1.45,-0.6,0,-1,0,25,0.25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_9,9,OAMS,OAMS,trans_x+,0.45,0.0,-1.036,1,0,0,100,25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_10,10,OAMS,OAMS,trans_x+,0.45,0.0,1.036,1,0,0,100,25,270,NESC-B;MR THR-SC4-01,C,derived
+oams_11,11,OAMS,OAMS,trans_x-,1.0,1.2,0.0,-79.9,-29.1,0,85,21.3,270,NESC-B,D,estimated
+oams_12,12,OAMS,OAMS,trans_x-,1.0,-1.2,0.0,-79.9,29.1,0,85,21.3,270,NESC-B,D,estimated
+oams_13,13,OAMS,OAMS,trans_y+,1.45,-1.4,0.0,0,1,0,100,25,270,NESC-B,D,estimated
+oams_14,14,OAMS,OAMS,trans_y-,1.45,1.4,0.0,0,-1,0,100,25,270,NESC-B,D,estimated
+oams_15,15,OAMS,OAMS,trans_z-,1.45,0.0,1.4,0,0,-1,100,25,270,NESC-B,D,estimated
+oams_16,16,OAMS,OAMS,trans_z+,1.45,0.0,-1.4,0,0,1,100,25,270,NESC-B,D,estimated
+rcsa_1,1,RCS_A,A,pitch-,4.65,0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
+rcsa_2,2,RCS_A,A,pitch-,4.65,-0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
+rcsa_3,3,RCS_A,A,yaw-|roll+,4.65,0.5,0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
+rcsa_4,4,RCS_A,A,yaw-|roll-,4.65,0.5,-0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
+rcsa_5,5,RCS_A,A,pitch+,4.65,0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
+rcsa_6,6,RCS_A,A,pitch+,4.65,-0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
+rcsa_7,7,RCS_A,A,yaw+|roll+,4.65,-0.5,-0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
+rcsa_8,8,RCS_A,A,yaw+|roll-,4.65,-0.5,0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
+rcsb_1,1,RCS_B,B,pitch-,4.75,0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
+rcsb_2,2,RCS_B,B,pitch-,4.75,-0.35,-0.5,0,0,1,25,0.25,260,NESC-B,D,estimated
+rcsb_3,3,RCS_B,B,yaw-|roll+,4.75,0.5,0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
+rcsb_4,4,RCS_B,B,yaw-|roll-,4.75,0.5,-0.35,0,-1,0,25,0.25,260,NESC-B,D,estimated
+rcsb_5,5,RCS_B,B,pitch+,4.75,0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
+rcsb_6,6,RCS_B,B,pitch+,4.75,-0.35,0.5,0,0,-1,25,0.25,260,NESC-B,D,estimated
+rcsb_7,7,RCS_B,B,yaw+|roll+,4.75,-0.5,-0.35,0,1,0,25,0.25,260,NESC-B,D,estimated
+rcsb_8,8,RCS_B,B,yaw+|roll-,4.75,-0.5,0.35,0,1,0,25,0.25,260,NESC-B,D,estimated

@@ -46,7 +46,7 @@ Flight-performance evidence includes:
 
 ## Important correction to the current runtime data
 
-The M3D implementation currently models three 400-Ah `main_batt_*` sources and two squib batteries. That does **not** match the source-backed SC-4 source inventory.
+The original M3D implementation modelled three 400-Ah `main_batt_*` sources and two squib batteries, which did **not** match the source-backed SC-4 source inventory. The calibration pass replaced it with the inventory below (`assets/data/spacecraft/electrical.json`, families `reentry_main` / `squib` / `adapter`), with the adapter batteries removed from the network at equipment-section separation.
 
 The source-backed physical source inventory is:
 

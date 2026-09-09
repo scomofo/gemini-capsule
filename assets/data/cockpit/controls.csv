@@ -7,14 +7,24 @@
 # dimensions, B drawing/photo, C inferred, D placeholder placement. spacecraft: applicability
 # (4, 5-7, 8-12, all). status: placeholder / implemented / validated (COCKPIT_DATA_CONTRACT.md §7).
 id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence,spacecraft,status
-MainBatt1,LeftSwitchPanel,toggle,MAIN BATT 1,-60,140,0,ctl.elec.main_batt_1,labels=OFF|ON,-,FAM §8,D,all,placeholder
-MainBatt2,LeftSwitchPanel,toggle,MAIN BATT 2,-20,140,0,ctl.elec.main_batt_2,labels=OFF|ON,-,FAM §8,D,all,placeholder
-MainBatt3,LeftSwitchPanel,toggle,MAIN BATT 3,20,140,0,ctl.elec.main_batt_3,labels=OFF|ON,-,FAM §8,D,all,placeholder
-MainBusLamp,LeftSwitchPanel,lamp,MAIN BUS,60,140,0,elec.ind.main,,-,FAM §8,D,all,placeholder
-SquibBatt1,LeftSwitchPanel,toggle,SQUIB BATT 1,-60,95,0,ctl.elec.squib_batt_1,labels=OFF|ON,-,FAM §8,D,all,placeholder
-SquibBatt2,LeftSwitchPanel,toggle,SQUIB BATT 2,-20,95,0,ctl.elec.squib_batt_2,labels=OFF|ON,-,FAM §8,D,all,placeholder
-BusTie,LeftSwitchPanel,toggle,BUS TIE,20,95,0,ctl.elec.bus_tie,labels=OFF|ON,-,FAM §8,D,all,placeholder
-CcbLamp,LeftSwitchPanel,lamp,CCB,60,95,0,elec.ind.common_control,,-,FAM §8,D,all,placeholder
+# Battery switches: one per source-backed SC-4 battery (4 re-entry main, 3 squib, 6 adapter; SC4_ELECTRICAL_EVIDENCE.md).
+# The crew switch/contactor grouping is NOT sourced (SC4_PANEL_EVIDENCE.md 'inventory-blocked'); positions are placeholders.
+MainBatt1,LeftSwitchPanel,toggle,MAIN BATT 1,-67,150,0,ctl.elec.main_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder
+MainBatt2,LeftSwitchPanel,toggle,MAIN BATT 2,-22,150,0,ctl.elec.main_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder
+MainBatt3,LeftSwitchPanel,toggle,MAIN BATT 3,22,150,0,ctl.elec.main_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder
+MainBatt4,LeftSwitchPanel,toggle,MAIN BATT 4,67,150,0,ctl.elec.main_batt_4,labels=OFF|ON,-,FAM §8,D,4,placeholder
+SquibBatt1,LeftSwitchPanel,toggle,SQUIB BATT 1,-67,110,0,ctl.elec.squib_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder
+SquibBatt2,LeftSwitchPanel,toggle,SQUIB BATT 2,-22,110,0,ctl.elec.squib_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder
+SquibBatt3,LeftSwitchPanel,toggle,SQUIB BATT 3,22,110,0,ctl.elec.squib_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder
+BusTie,LeftSwitchPanel,toggle,BUS TIE,67,110,0,ctl.elec.bus_tie,labels=OFF|ON,-,FAM §8,D,all,placeholder
+MainBusLamp,LeftSwitchPanel,lamp,MAIN BUS,-70,75,0,elec.ind.main,,-,FAM §8,D,all,placeholder
+CcbLamp,LeftSwitchPanel,lamp,CCB,70,75,0,elec.ind.common_control,,-,FAM §8,D,all,placeholder
+AdapterBatt1,RightSwitchPanel,toggle,ADAPT BATT 1,-67,150,0,ctl.elec.adapter_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder
+AdapterBatt2,RightSwitchPanel,toggle,ADAPT BATT 2,-22,150,0,ctl.elec.adapter_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder
+AdapterBatt3,RightSwitchPanel,toggle,ADAPT BATT 3,22,150,0,ctl.elec.adapter_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder
+AdapterBatt4,RightSwitchPanel,toggle,ADAPT BATT 4,67,150,0,ctl.elec.adapter_batt_4,labels=OFF|ON,-,FAM §8,D,4,placeholder
+AdapterBatt5,RightSwitchPanel,toggle,ADAPT BATT 5,-22,110,0,ctl.elec.adapter_batt_5,labels=OFF|ON,-,FAM §8,D,4,placeholder
+AdapterBatt6,RightSwitchPanel,toggle,ADAPT BATT 6,22,110,0,ctl.elec.adapter_batt_6,labels=OFF|ON,-,FAM §8,D,4,placeholder
 CabinLights,LeftSwitchPanel,toggle,CABIN LIGHTS,-40,45,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM §8,D,all,placeholder
 CabinLightsLamp,LeftSwitchPanel,lamp,CABIN LIGHTS,40,45,0,elec.cabin_lights.on,,-,FAM §8,D,all,placeholder
 AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,0,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM §6,D,all,placeholder
@@ -32,7 +42,7 @@ AltitudeNmi,LeftInstrumentPanel,numeric,ALTITUDE NMI,-100,-60,0,dyn.alt_m,conver
 PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,100,-80,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,FAM §5,D,all,placeholder
 MainBusVolts,CentreInstrumentPanel,gauge,VOLTS,-100,140,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM §8,D,all,placeholder
 MainBusAmps,CentreInstrumentPanel,gauge,AMPS,-30,140,0,elec.meter.amps,min_value=0;max_value=100,C_ELEC_AMPS,FAM §8,D,all,placeholder
-MeterSel,CentreInstrumentPanel,rotary,VOLT/AMP SEL,-65,80,0,ctl.elec.meter_sel,positions=5;labels=MAIN|CCB|BATT 1|BATT 2|BATT 3;detent_deg=25;start_angle_deg=-50,C_METER_SEL,FAM §8,D,all,placeholder
+MeterSel,CentreInstrumentPanel,rotary,VOLT/AMP SEL,-65,80,0,ctl.elec.meter_sel,positions=15;labels=MAIN|CCB|MAIN 1|MAIN 2|MAIN 3|MAIN 4|SQUIB 1|SQUIB 2|SQUIB 3|ADAPT 1|ADAPT 2|ADAPT 3|ADAPT 4|ADAPT 5|ADAPT 6;detent_deg=20;start_angle_deg=-140,C_METER_SEL,FAM §8,D,all,placeholder
 OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY,80,140,0,prop.oams.qty_kg,converter=kg_to_lbm;max_value=450;power_channel=elec.bus.main.volts,C_OAMS_QTY,FAM §7,D,all,placeholder
 CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,100,0,ctl.elec.cb.ace,rated_amps=7.5,-,FAM §8,D,all,placeholder
 CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-160,100,0,ctl.elec.cb.att_ind,rated_amps=5,-,FAM §8,D,all,placeholder

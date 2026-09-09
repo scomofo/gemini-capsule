@@ -35,7 +35,7 @@ func test_atmosphere_table() -> void:
 ## RE-ENT mode with the given bank mode and automatic chute backup.
 func _fly_to_entry(bank_mode: int, chute_auto: int = 1) -> void:
 	rt.sequencer.start("orbit_coast")
-	for c in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3", "ctl.elec.squib_batt_1", "ctl.ace.power"]:
+	for c in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3", "ctl.elec.main_batt_4", "ctl.elec.squib_batt_1", "ctl.ace.power"]:
 		Bus.set_value(c, 1)
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.ace.mode", 5)
