@@ -54,6 +54,11 @@ func restore(_d: Dictionary) -> void:
 	_audible = false
 
 
+## Republish the derived state for the current GET (restore phase 2).
+func publish_state() -> void:
+	_publish(evaluate_at(SimClock.get_seconds, _radio_powered()))
+
+
 func load_cues(path: String) -> void:
 	cues.clear()
 	var f := FileAccess.open(path, FileAccess.READ)

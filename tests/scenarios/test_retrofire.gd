@@ -76,9 +76,14 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	SimClock.advance(20.0)
 	assert_true(Bus.get_value("retro.complete"))
 	var dv: float = Bus.get_value("retro.delta_v_mps")
-	var ideal := 4.0 * 11120.0 * 5.5 / m_retro
-	gut.p("retro delta-v %.1f m/s (ideal %.1f)" % [dv, ideal])
+	# Rocket equation with the solid propellant actually burned (retro.json Isp).
+	var isp: float = rt.systems["retro"].config["isp_s"]
+	var burned := 108.0 - float(Bus.get_value("prop.retro.qty_kg"))
+	var ideal := isp * Units.G0 * log(m_retro / (m_retro - burned))
+	gut.p("retro delta-v %.1f m/s (rocket equation %.1f, %.1f kg burned)" % [dv, ideal, burned])
+	assert_almost_eq(burned, 108.0, 2.0, "all four motors consumed their propellant")
 	assert_almost_eq(dv / ideal, 1.0, 0.03)
+	assert_lt(rt.dynamics.mass, m_retro - 100.0, "the burn itself lowered the mass")
 	assert_between(dv, 85.0, 105.0, "of the order of the documented ~97 m/s")
 	# Speed dropped by about the delta-v (retro attitude is not exactly retrograde).
 	assert_almost_eq(v_before - rt.dynamics.orbit.v.length(), dv, 12.0)

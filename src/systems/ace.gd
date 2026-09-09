@@ -3,12 +3,14 @@
 ## thrusters by group. Only fires when its load is powered.
 ##
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
-##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 PLATFORM)
+##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 HORIZ SCAN, 6 PLATFORM)
 ##         guid.platform.target (Quaternion, body relative to LVLH-aligned body, PLATFORM mode)
 ##         ctl.ace.source (0 OAMS / 1 RCS), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
 ##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
 ##         elec.load.ace.powered
-## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems
+## Writes: prop.thruster.<id>.cmd (bool), ace.active (bool), ace.systems,
+##         ace.mode_implemented, ace.autonomous (a mode that can fire without a
+##         new crew input: PLATFORM or RE-ENT while powered; blocks coarse coasting)
 extends Node
 
 ## Physical ATT CONTROL detents in spec order (C_ATT_MODE). HORIZ SCAN is a
@@ -89,6 +91,7 @@ func tick(dt: float) -> void:
 	if mode == Mode.HORIZ_SCAN:
 		powered = false
 		Bus.set_value("ace.active", false)
+	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
 	var cmds := {}  # group -> bool
 	# PLATFORM: attitude error to the platform target, as a body-axis rotation.
 	var platform_cmd := Vector3.ZERO
@@ -146,6 +149,24 @@ func tick(dt: float) -> void:
 			on = true
 			_pulse_timer[id] -= dt
 		Bus.set_value("prop.thruster.%s.cmd" % id, on)
+
+
+## Restore phase 2: republish the ACE outputs from the restored state
+## without evaluating the control law (a zero-dt tick would arm pulse
+## timers the reference run never had and break deterministic replay).
+func publish_state() -> void:
+	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
+	if Bus.get_value("recovery.hang_deg", null) != null:
+		powered = false
+	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
+	if mode == Mode.HORIZ_SCAN:
+		powered = false
+	Bus.set_value("ace.active", powered)
+	Bus.set_value("ace.systems", ",".join(active_systems(mode)))
+	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
+	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
+	for id in table.thrusters:
+		Bus.set_value("prop.thruster.%s.cmd" % id, _pulse_timer.get(id, 0.0) > 0.0)
 
 
 func snapshot() -> Dictionary:

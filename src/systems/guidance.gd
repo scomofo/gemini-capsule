@@ -69,6 +69,17 @@ func tick(_dt: float) -> void:
 	Bus.set_value("guid.comp.mode_implemented", false)
 
 
+## Restore phase 2: same outputs as a tick, but the START COMP edge is
+## left for the next real tick.
+func publish_state() -> void:
+	var prev := _start_prev
+	var running := comp_running
+	tick(0.0)
+	_start_prev = prev
+	comp_running = running
+	Bus.set_value("guid.comp.running", comp_running)
+
+
 func snapshot() -> Dictionary:
 	return {"comp_running": comp_running}
 

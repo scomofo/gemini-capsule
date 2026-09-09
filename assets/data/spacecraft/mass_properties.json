@@ -1,5 +1,5 @@
 {
-  "_note": "Mass properties by configuration (PHYSICS.md \u00a73.3). Body frame (GeminiFrame): +X nose, +Y starboard, +Z crew-down, origin at the legacy Gemini structural origin 13.44 in aft of the LV mating plane. Each configuration carries a 'reference' condition from the Gemini IV Mission Report (MSC-G-R-65-3 \u00a73.3, NTRS 19670095754) in the report's original units (lb, legacy X/Y/Z inches); MassProperties converts it and subtracts the propellant assumed loaded at that condition to obtain the dry mass and dry CG used at runtime. Inertias are still [estimated] from the launch mass and cutaway proportions. Propellant loads at each reference condition are [estimated] (tank capacities from programme descriptions).",
+  "_note": "Mass properties by configuration (PHYSICS.md \u00a73.3). Body frame (GeminiFrame): +X nose, +Y starboard, +Z crew-down, origin at the legacy Gemini structural origin 13.44 in aft of the LV mating plane. Each configuration carries a 'reference' condition from the Gemini IV Mission Report (MSC-G-R-65-3 \u00a73.3, NTRS 19670095754) in the report's original units (lb, legacy X/Y/Z inches); MassProperties converts it and subtracts the propellant assumed loaded at that condition to obtain the dry mass and dry CG used at runtime. Inertias are still [estimated] from the launch mass and cutaway proportions. Propellant loads at each reference condition are [estimated] (tank capacities from programme descriptions). The RETRO 'tank' is the solid propellant of the four retro motors, so the retrograde-condition reference mass is the pre-burn mass and the burn itself lowers the mass.",
   "_provenance": {
     "source": "MR",
     "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a73.3 spacecraft weight and balance; axis mapping NESC-IB-22-05 App. B (docs/GEMINI_COORDINATE_MAPPING.md)",
@@ -24,7 +24,8 @@
         "propellant_kg": {
           "OAMS": 190.0,
           "RCS_A": 15.0,
-          "RCS_B": 15.0
+          "RCS_B": 15.0,
+          "RETRO": 108.0
         }
       },
       "inertia": [
@@ -52,7 +53,8 @@
         "propellant_kg": {
           "OAMS": 190.0,
           "RCS_A": 15.0,
-          "RCS_B": 15.0
+          "RCS_B": 15.0,
+          "RETRO": 108.0
         }
       },
       "inertia": [
@@ -79,7 +81,8 @@
         ],
         "propellant_kg": {
           "RCS_A": 15.0,
-          "RCS_B": 15.0
+          "RCS_B": 15.0,
+          "RETRO": 108.0
         }
       },
       "inertia": [
@@ -149,6 +152,16 @@
       ],
       "regulated_pa": 2070000.0,
       "_note": "[estimated]"
+    },
+    "RETRO": {
+      "capacity_kg": 108.0,
+      "pos": [
+        2.55,
+        0.0,
+        0.0
+      ],
+      "regulated_pa": 0.0,
+      "_note": "[estimated] retro-motor solid propellant, total impulse / (Isp g0) from retro.json; position in the retro section just aft of the heat shield"
     }
   }
 }

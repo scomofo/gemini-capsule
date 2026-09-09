@@ -63,6 +63,7 @@ var last_step_ms: float = 0.0
 var step_count: int = 0
 
 var _accumulator: float = 0.0
+var _epoch_seen: int = 0
 var _tickers: Array = [[], [], [], [], [], []]   # one Array[Callable] per stage
 var _rate_index: int = 0
 
@@ -101,11 +102,24 @@ func advance(sim_seconds: float, max_steps: int = -1) -> void:
 		_accumulator = 0.0
 
 
-## The step length the policy allows right now.
+## The step length the policy allows right now (PHYSICS.md §2). A coarse
+## coast step is taken only when the previous step declared the vehicle
+## coasting AND no command channel has changed since that step AND the step
+## would not cross the next scheduled mission event; every step that carries
+## a new command or a mission event is therefore a fine step.
 func step_dt() -> float:
-	if rate >= COAST_MIN_RATE and bool(Bus.get_value("sys.coast_ok", false)):
-		return COAST_DT
-	return FIXED_DT
+	if rate < COAST_MIN_RATE or not bool(Bus.get_value("sys.coast_ok", false)):
+		return FIXED_DT
+	if Bus.command_epoch != _epoch_seen:
+		return FIXED_DT
+	var dt := COAST_DT
+	var next_get := float(Bus.get_value("seq.next_event_get_s", -1.0))
+	if next_get >= 0.0:
+		var until := next_get - get_seconds
+		if until < COAST_DT:
+			# Land exactly on the event GET (fine steps up to it), never past it.
+			dt = maxf(floorf(until / FIXED_DT + 1e-9) * FIXED_DT, FIXED_DT)
+	return dt
 
 
 func _step(dt: float = FIXED_DT) -> void:
@@ -116,6 +130,7 @@ func _step(dt: float = FIXED_DT) -> void:
 		for t in stage:
 			t.call(dt)
 	ticked.emit(dt)
+	_epoch_seen = Bus.command_epoch
 	last_step_ms = (Time.get_ticks_usec() - t0) / 1000.0
 	step_count += 1
 
