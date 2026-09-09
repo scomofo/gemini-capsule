@@ -35,11 +35,41 @@ the cabin floor anchor (`scenes/player/*.gd`).
 
 ## Mass properties (Gemini IV)
 
+The values below come from the Gemini IV Mission Report, MSC-G-R-65-3,
+§3.3 (spacecraft weight and balance) unless otherwise noted. SI values are
+conversions of the report's imperial values. The report CG coordinate frame
+has **not yet been mapped into the simulator body-frame origin/sign
+convention**, so the reported X/Y/Z coordinates must not be copied directly
+into runtime mass-properties data until that transform is documented and
+tested.
+
 | Item | Value | Source | Confidence |
 |---|---|---|---|
-| Launch mass | 3,574 kg | GSFC-NEWS | [drawing] |
-| Re-entry module at entry | TBD | MR | [estimated] |
-| CG offset for re-entry lift | TBD | MR | [estimated] |
+| Launch gross spacecraft mass | 3,573.88 kg (7,879.05 lb) | MR §3.3 | [derived] |
+| Retrograde-condition mass | 2,464.11 kg (5,432.44 lb) | MR §3.3 | [derived] |
+| Re-entry mass at 0.05 g | 2,143.55 kg (4,725.71 lb) | MR §3.3 | [derived] |
+| Main-parachute-deployment mass | 2,002.75 kg (4,415.30 lb) | MR §3.3 | [derived] |
+| Actual vertical CG offset during re-entry | 39.624 mm (1.56 in) | MR §5.1 | [derived] |
+| Intended preflight CG offset | 37.084 mm (1.46 in) | MR §5.1 | [derived] |
+| Trim angle of attack during maximum heating | ~10° | MR §5.1 | [measured] |
+
+Reported spacecraft CG coordinates from MR §3.3, retained here pending
+frame mapping:
+
+| Condition | X (in) | Y (in) | Z (in) |
+|---|---:|---:|---:|
+| Launch, gross | -1.29 | -1.43 | 105.32 |
+| Retrograde | +0.05 | -1.65 | 129.49 |
+| Re-entry (0.05 g) | +0.02 | -1.58 | 135.21 |
+| Main parachute deployment | +0.02 | -1.74 | 129.94 |
+
+**Gemini IV historical re-entry note:** the mission report describes a
+zero-lift re-entry trajectory with manual guidance because the onboard
+computer could not be used for re-entry. The simulator may model nominal
+Gemini lifting guidance as a spacecraft capability, but the Gemini IV
+historical mission/procedure path should reproduce the flown manual/
+zero-lift strategy rather than silently substituting the nominal automatic
+profile.
 
 ## Orbit (Gemini IV, insertion)
 

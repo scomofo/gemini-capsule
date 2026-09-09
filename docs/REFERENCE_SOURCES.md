@@ -36,6 +36,22 @@ NASA is treated the same but is noted as such.
 | SEAT | Weber ejection seat documentation, Gemini seat and egress kit descriptions | Seat geometry, harness, D-ring positions |
 | TITAN | Titan II GLV Familiarization / Martin Marietta reports | Launch profile for the scripted ascent |
 
+## Mission audio and transcript archives
+
+Use these IDs for archival-audio provenance. Audio content authenticity and timestamp alignment confidence are tracked separately in cue metadata.
+
+| ID | Repository / source | Mission coverage | Use |
+|---|---|---|---|
+| GT04-TEC | NASA History `GT04_TEC.PDF`, *Gemini IV Composite Air-to-Ground and Onboard Voice Tape Transcription* | Gemini IV | Canonical dialogue/event timing spine for historical cue indexing and speaker verification. |
+| GT04-PAO | NASA History `GT04_PAO.PDF`, *Gemini IV PAO Mission Commentary Transcript* | Gemini IV | Public-affairs commentary timing and context when vault reels mix PAO with air-to-ground audio. |
+| JSC-AUDIO-GT04 | NASA/JSC historical audio vault transfers, Internet Archive item `Gemini4` | Gemini IV | Continuous reel audio, preferably lossless FLAC/WAV; source for historical air-to-ground/PAO playback and reel-level timing. |
+| CRO-GT04 | Honeysuckle Creek / Carnarvon Gemini IV pass archive | Gemini IV | Pass-by-pass air-to-ground clips with published start GET, duration and transcript page; fast second-level alignment seed set. |
+| CRO-GT04-NET | Honeysuckle Creek Gemini IV network-audio archive | Gemini IV | Network relays / station context, including EVA-era communications not limited to local Carnarvon receiver audio. |
+| FS-GT08 | CRSS / UT Dallas Fearless Steps Gemini VIII corpus | Gemini VIII | Multi-channel Mission Control audio; 30-track SoundScriber digitization and IRIG-synchronized console-loop reference model. |
+| NARA-RG255-AUDIO | U.S. National Archives Record Group 255 NASA sound-recording holdings | Gemini / NASA missions | Archival-master provenance/fallback when public digital transfers are absent or ambiguous; includes manned-spaceflight air-to-ground series. |
+
+For implementation rules and timing normalization, see `docs/AUDIO_ARCHIVE_AND_SYNC.md`.
+
 ## Environmental data
 
 | ID | Source | Use |
