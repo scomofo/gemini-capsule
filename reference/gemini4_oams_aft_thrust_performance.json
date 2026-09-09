@@ -1,0 +1,22 @@
+{
+  "id": "GEMINI4-OAMS-AFT-THRUST-PERFORMANCE",
+  "purpose": "Constrain the actual thrust magnitude of Gemini-IV aft-firing OAMS TCAs 9 and 10 independently of the THR-SC4-01 moment-arm derivation.",
+  "source": {
+    "document": "Gemini Program Mission Report: Gemini IV",
+    "section": "5.1.8.2 OAMS performance; cross-reference 4.3.1 preretro translation maneuver",
+    "source_id": "MR",
+    "provenance": "postflight_performance_analysis"
+  },
+  "aft_tca_thrust_lbf": {
+    "acceptance_test_corrected_for_flight_temperature_pressure": 95.0,
+    "trajectory_fit_required_average": 98.0,
+    "tca": [9, 10]
+  },
+  "interpretation": {
+    "independent_of_thr_sc4_01_arm_derivation": true,
+    "thrust_magnitude_constraint": true,
+    "geometry_decision_eligible": false,
+    "reason": "These values constrain maneuver-engine force magnitude but do not directly provide the TCA structural position or thrust-line lever arm.",
+    "geometry_consequence": "The NESC B.4/B.5 TCA-10 geometry predicts roughly 456 ft*lbf at 100 lbf. Scaling that prediction to the same-spacecraft 95-98 lbf thrust evidence still leaves roughly 433-447 ft*lbf, materially above the Mission Report's 340 ft*lbf TCA-10 torque calculation. A large thrust shortfall therefore cannot reconcile the geometry conflict."
+  }
+}
