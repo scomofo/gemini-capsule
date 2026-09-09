@@ -113,6 +113,8 @@ func test_inventory_roles_and_completeness_report() -> void:
 	assert_false(rep["historical"].has("L_ARI"), "a proxied spec row is not complete")
 	assert_true(rep["historical"].has("L_FDAI"))
 	assert_true(rep["missing"].has("C_MDIU"), "the MDIU has no row at all")
+	for sid in ["L_GET", "L_EVT_TIMER", "C_COMP_MODE", "C_START_COMP"]:
+		assert_true(rep["historical"].has(sid), sid + " is realised")
 	assert_eq(rep["historical"].size() + rep["proxy"].size() + rep["missing"].size(), rep["spec_total"])
 
 
@@ -129,3 +131,52 @@ func test_horiz_scan_detent_exists_but_is_not_implemented() -> void:
 	Bus.set_value("ctl.ace.mode", ace.Mode.PLATFORM)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("ace.mode_implemented"))
+
+
+func test_clock_displays_get_and_event_timer() -> void:
+	SimClock.reset()
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var layout := CockpitLayout.load_default()
+	var made := layout.build(cabin)
+	var get_clock = made["GetClock"]
+	var timer = made["EventTimer"]
+	assert_eq(get_clock.format_seconds(350849.0, "hhh:mm:ss"), "097:27:29", "Gemini IV retrofire GET")
+	assert_eq(timer.format_seconds(1509.0, "mm:ss"), "25:09")
+	Bus.set_value("elec.bus.main.volts", 28.0)
+	SimClock.get_seconds = 3661.0
+	SimClock.advance(0.02)
+	assert_eq(get_clock.text(), "001:01:01", "GET is published by the clock each step")
+	Bus.set_value("elec.bus.main.volts", 0.0)
+	assert_eq(get_clock.text(), "---:--:--", "blank when unpowered")
+
+
+func test_event_timer_thumbwheels_and_computer_mode_selector() -> void:
+	SimClock.reset()
+	var timer: Node = load("res://src/systems/event_timer.gd").new()
+	add_child_autofree(timer)
+	var guid: Node = load("res://src/systems/guidance.gd").new()
+	add_child_autofree(guid)
+	# Thumbwheels 2 min + 30 s, count down.
+	Bus.set_value("ctl.timer.set_min", 2)
+	Bus.set_value("ctl.timer.set_sec10", 3)
+	Bus.set_value("ctl.timer.count_down", 1)
+	Bus.set_value("ctl.timer.reset", true)
+	SimClock.advance(0.02)
+	Bus.set_value("ctl.timer.reset", false)
+	assert_almost_eq(Bus.get_value("time.event_timer_s"), 150.0, 1e-9)
+	# COMPUTER MODE detents publish their label; START COMP latches only when powered.
+	Bus.set_value("ctl.comp.mode", 4)
+	Bus.set_value("ctl.comp.start", true)
+	SimClock.advance(0.02)
+	assert_eq(Bus.get_value("guid.comp.mode"), "RE-ENT")
+	assert_false(Bus.get_value("guid.comp.running"), "computer unpowered")
+	assert_false(Bus.get_value("guid.comp.mode_implemented"))
+	Bus.set_value("ctl.comp.start", false)
+	SimClock.advance(0.02)
+	Bus.set_value("elec.load.computer.powered", true)
+	Bus.set_value("ctl.comp.start", true)
+	SimClock.advance(0.02)
+	assert_true(Bus.get_value("guid.comp.running"))
+	Bus.set_value("elec.load.computer.powered", false)
+	SimClock.advance(0.02)
+	assert_false(Bus.get_value("guid.comp.running"), "drops when power is lost")

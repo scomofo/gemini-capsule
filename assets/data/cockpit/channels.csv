@@ -20,6 +20,8 @@ ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS switch
 ctl.elec.meter_sel,int,position,control,VOLT/AMP meter selector
 ctl.elec.cb.*,bool,closed,control,Circuit breakers (closed = true)
 ctl.comp.on,int,position,control,COMPUTER ON/OFF
+ctl.comp.mode,int,position,control,COMPUTER MODE selector 0 PRE-LN / 1 ASC / 2 CTCH-UP / 3 RNDZ / 4 RE-ENT
+ctl.comp.start,bool,-,control,START COMP pushbutton
 ctl.platform.on,int,position,control,PLATFORM power
 ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
@@ -93,9 +95,15 @@ ctl.timer.start,bool,-,control,EVENT TIMER start
 ctl.timer.stop,bool,-,control,EVENT TIMER stop
 ctl.timer.reset,bool,-,control,EVENT TIMER reset
 ctl.timer.count_down,int,position,control,EVENT TIMER direction 0 up / 1 down
-ctl.timer.preset_s,float,s,control,EVENT TIMER preset
+ctl.timer.preset_s,float,s,control,EVENT TIMER preset (headless override of the thumbwheels)
+ctl.timer.set_min,int,position,control,EVENT TIMER minutes thumbwheel 0-9
+ctl.timer.set_sec10,int,position,control,EVENT TIMER tens-of-seconds thumbwheel 0-5
+time.get_s,float,s,clock,Ground elapsed time (L_GET)
 time.event_timer_s,float,s,event_timer,EVENT TIMER value
 time.event_timer_running,bool,-,event_timer,EVENT TIMER running
+guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
+guid.comp.running,bool,-,guidance,START COMP latched while the computer is powered
+guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law (none do yet)
 dyn.accel_g,float,g,dynamics,Sensed axial acceleration (scripted ascent)
 ctl.seq.retro_auto,int,position,control,RETRO SEQ 0 MANUAL / 1 AUTO (fire at retrofire_get_s when armed)
 ctl.guid.retro_align,int,position,control,Platform target 0 ORB RATE / 1 RETRO attitude

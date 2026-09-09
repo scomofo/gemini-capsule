@@ -111,6 +111,7 @@ func step_dt() -> float:
 func _step(dt: float = FIXED_DT) -> void:
 	var t0 := Time.get_ticks_usec()
 	get_seconds += dt
+	Bus.set_value("time.get_s", get_seconds)
 	for stage in _tickers:
 		for t in stage:
 			t.call(dt)

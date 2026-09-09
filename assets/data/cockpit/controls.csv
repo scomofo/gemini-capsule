@@ -40,6 +40,16 @@ RcsRingA,LeftSwitchPanel,toggle,RCS A,-70,-150,0,ctl.prop.rcs_a,labels=OFF|ON;in
 RcsRingB,LeftSwitchPanel,toggle,RCS B,-35,-150,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM §7,D,all,placeholder,historical
 AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM §6,D,all,placeholder,historical
 LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,40,-105,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D,all,placeholder,dev
+GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-100,170,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM §5,D,all,placeholder,historical
+EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,90,170,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.bus.main.volts,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerDir,LeftInstrumentPanel,toggle,UP/DOWN,160,170,0,ctl.timer.count_down,labels=UP|DOWN,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerStart,LeftInstrumentPanel,pushbutton,START,40,125,0,ctl.timer.start,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerStop,LeftInstrumentPanel,pushbutton,STOP,80,125,0,ctl.timer.stop,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerReset,LeftInstrumentPanel,pushbutton,RESET,120,125,0,ctl.timer.reset,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,-140,120,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,-90,120,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+CompMode,CentreInstrumentPanel,rotary,COMPUTER MODE,80,60,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM §6,D,all,placeholder,historical
+StartComp,CentreInstrumentPanel,pushbutton,START COMP,140,60,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM §6,D,all,placeholder,historical
 FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,50,0,guid.att.lvlh,,L_FDAI,FAM §5,D,all,placeholder,historical
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM §5,D,all,placeholder,historical
 AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT x1000,-100,-60,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM §5,D,all,placeholder,historical
