@@ -15,6 +15,13 @@ signal paused_changed(paused: bool)
 const FIXED_DT: float = 0.02
 ## Allowed time-acceleration rates.
 const RATES: Array[float] = [1.0, 10.0, 100.0, 1000.0]
+## Coast-step policy (PHYSICS.md §2 fixed-step contract): when the vehicle
+## reports sys.coast_ok (no thrust, no aerodynamics, not scripted) and the
+## rate is at least coast_min_rate, fixed steps are coast_dt long instead
+## of FIXED_DT. A 1 s RK4 coast step agrees with the 0.02 s step to < 1 m
+## over 600 s (tests/scenarios/test_launch_and_checkpoint.gd).
+const COAST_DT: float = 1.0
+const COAST_MIN_RATE: float = 100.0
 ## Above this rate interactive controls are locked (VR_INTERACTION.md,
 ## MISSION_PROCEDURE_TESTING.md §11); mission automation still runs.
 const INTERACTIVE_MAX_RATE: float = 10.0
@@ -50,6 +57,11 @@ var manual: bool = false
 ## dynamics integration, then systems that depend on the resulting truth.
 enum Stage { INPUT, MISSION, POWER_GUIDANCE, SYSTEMS, DYNAMICS, DEPENDENT }
 
+## Wall-clock cost of the last fixed step, milliseconds (perf monitor).
+var last_step_ms: float = 0.0
+## Steps run since reset (tests, perf).
+var step_count: int = 0
+
 var _accumulator: float = 0.0
 var _tickers: Array = [[], [], [], [], [], []]   # one Array[Callable] per stage
 var _rate_index: int = 0
@@ -78,20 +90,33 @@ func advance(sim_seconds: float, max_steps: int = -1) -> void:
 	# Small epsilon so that e.g. advance(1.0) yields exactly 50 steps despite
 	# float rounding in the repeated subtraction.
 	while _accumulator >= FIXED_DT - 1e-9 and (max_steps < 0 or steps < max_steps):
-		_step()
-		_accumulator -= FIXED_DT
+		var dt := step_dt()
+		if _accumulator < dt - 1e-9:
+			dt = FIXED_DT
+		_step(dt)
+		_accumulator -= dt
 		steps += 1
 	if max_steps >= 0 and steps >= max_steps and _accumulator >= FIXED_DT:
 		push_warning("SimClock: dropped %.2f s of simulation time" % _accumulator)
 		_accumulator = 0.0
 
 
-func _step() -> void:
-	get_seconds += FIXED_DT
+## The step length the policy allows right now.
+func step_dt() -> float:
+	if rate >= COAST_MIN_RATE and bool(Bus.get_value("sys.coast_ok", false)):
+		return COAST_DT
+	return FIXED_DT
+
+
+func _step(dt: float = FIXED_DT) -> void:
+	var t0 := Time.get_ticks_usec()
+	get_seconds += dt
 	for stage in _tickers:
 		for t in stage:
-			t.call(FIXED_DT)
-	ticked.emit(FIXED_DT)
+			t.call(dt)
+	ticked.emit(dt)
+	last_step_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	step_count += 1
 
 
 ## Register a callable taking (dt: float) in a stage. Called once per fixed
@@ -142,6 +167,7 @@ func get_display() -> String:
 func reset(start_get: float = 0.0) -> void:
 	get_seconds = start_get
 	_accumulator = 0.0
+	step_count = 0
 	_rate_index = 0
 	rate = 1.0
 	paused = false

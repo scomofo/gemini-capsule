@@ -238,6 +238,22 @@ func tick(dt: float) -> void:
 	_publish()
 
 
+## True when a coarse coast step is safe: propagator active, no thrust of
+## any kind, no aerodynamics (out of the atmosphere or not in the re-entry
+## configuration), and every thruster idle.
+func coast_ok() -> bool:
+	if driven or landed:
+		return false
+	if float(Bus.get_value("retro.thrust_n", 0.0)) > 0.0:
+		return false
+	if config == "reentry" and orbit.altitude() < float(aero.cfg["atmosphere_top_m"]):
+		return false
+	for id in level:
+		if level[id] > 0.0 or bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)):
+			return false
+	return true
+
+
 ## Under the main chute on two-point suspension the module hangs nose-up
 ## at a fixed angle; attitude follows the descent direction kinematically.
 func _hang_attitude(hang_deg: float) -> void:
@@ -261,6 +277,7 @@ func _publish() -> void:
 	Bus.set_value("dyn.cg_x_m", cg.x)
 	Bus.set_value("dyn.accel_g", accel_g)
 	Bus.set_value("dyn.landed", landed)
+	Bus.set_value("sys.coast_ok", coast_ok())
 	if not last_aero.is_empty():
 		Bus.set_value("aero.q_dyn_pa", last_aero["q_dyn"])
 		Bus.set_value("aero.heating_proxy", last_aero["heating"])

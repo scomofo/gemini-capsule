@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=21 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://src/presentation/cabin_presentation.gd" id="14_present"]
 [ext_resource type="Script" path="res://src/presentation/comfort.gd" id="15_comfort"]
 [ext_resource type="Script" path="res://src/mission/checklist_assist.gd" id="16_checklist"]
+[ext_resource type="Script" path="res://src/presentation/perf_monitor.gd" id="17_perf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -90,6 +91,9 @@ cabin_path = NodePath("../../CabinBlockout")
 
 [node name="ChecklistAssist" type="Node" parent="Presentation"]
 script = ExtResource("16_checklist")
+
+[node name="PerfMonitor" type="Node" parent="Presentation"]
+script = ExtResource("17_perf")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

@@ -52,6 +52,8 @@ GDScript `float` is 64-bit, but Godot `Vector3` storage may not be. Orbital trut
 
 Baseline integrator: RK4. Current intended sub-step guidance is approximately 0.02 s during thrusting/re-entry and up to 1 s during coast, but these are **implementation parameters**, not historical data. Change them only with convergence tests.
 
+Implemented policy: `SimClock` steps 0.02 s normally and 1.0 s when `Dynamics` publishes `sys.coast_ok` (propagator active, no thrust, no aerodynamics, every thruster idle) and the rate is ≥ 100×; any thruster command or atmospheric entry returns to 0.02 s in the same step. Validation row 7 covers the agreement.
+
 ### Numerical acceptance
 
 Every integrator or step-size change must run the validation matrix at two step sizes. A result that changes materially when the step is halved is not converged enough to claim validation.
@@ -201,7 +203,7 @@ Validation tests must report inputs, step size, expected result, measured result
 | 4 | Re-entry footprint | Lift-up/lift-down spread consistent with sourced Gemini capability/reference cases | aerodynamic model and entry state | software-validated: `tests/scenarios/test_reentry.gd`; from the simulated retrofire state (entry FPA −0.71°) full lift-up and full lift-down splash 1,298 km apart, lift-down the harder entry; chute sequence reaches splashdown with no state discontinuity. Aero coefficients, L/D, stability derivatives and chute areas are `[estimated]`; the sourced footprint comparison is the historical gate |
 | 5 | Rate command | Commanded rate achieved and maintained within sourced ACE tolerance | sourced thruster/mass/ACE parameters for historical claim | software-validated at ACE level L1: `tests/unit/test_attitude_control.gd` and `test_propulsion.gd`, 1°/s command settles at 0.98°/s (deadband 0.2°/s, hysteresis 0.25) with estimated thruster geometry and mass; historical fidelity gated on sourced data |
 | 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | software-validated: `tests/scenarios/test_launch_and_checkpoint.gd`; scripted state at SECO gives 162.0 × 281.5 km, i 32.57° (profile shape `[estimated]`); first propagated step continuous in position and speed to 1e-3 |
-| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | software-validated: rate only changes steps per frame, 600 s coast identical to 1e-3 m at 1× and 1000×; a 1 s coast step agrees with the 0.02 s step to < 1 m over 600 s (tolerance available for a future coarser coast policy) |
+| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | software-validated: with the coast-step policy, 600 s at 1000× (649 mixed 1 s / 0.02 s steps) matches the 1× result to < 1 mm; a thruster command drops back to 0.02 s steps in the same step (`test_soak.gd`) |
 | 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | software-validated: JSON checkpoint at T1, run to T2, fresh runtime restored from the JSON and run to T2 agrees in position, velocity, attitude, rates, propellant and battery charge to 1e-6 relative |
 
 ### Status vocabulary

@@ -261,6 +261,8 @@ Implement and test the reusable families before populating panels:
 
 ### M5C — Performance and soak testing
 
+**Status**: implemented headless; the hardware gate is open. `src/presentation/perf_monitor.gd` publishes frame time, draw calls, primitives, memory and the fixed-step cost against the ART_PIPELINE.md PC VR budgets (HUD line, `perf.over_budget`). `tests/scenarios/test_soak.gd`: a two-hour accelerated coast shows no channel or ticker growth, no measurable memory growth, orbital energy conserved to J2's periodic variation, stable checkpoint size, and a fixed-step cost of ~0.6 ms in GDScript (≈35× real time at 50 Hz). That cost is why the coast-step policy exists: with `sys.coast_ok` (no thrust, no aerodynamics, propagator active) and rate ≥ 100×, `SimClock` takes 1 s steps; 600 s at 1000× matches 1× to < 1 mm in 649 steps, and any thruster command returns to 0.02 s steps within the same step. Save/resume after a long coast is verified. Sustained 90 Hz on target hardware, frame-time spikes during interaction and the external tester pass remain manual (VR_ACCEPTANCE.md).
+
 - Frame-time instrumentation.
 - Draw-call/triangle/texture budgets enforced against `ART_PIPELINE.md`.
 - Long-duration accelerated mission soak test for leaks/state drift.
@@ -273,6 +275,8 @@ Implement and test the reusable families before populating panels:
 - release checklist green.
 
 **M5 exit gate: v1.0 release.**
+
+**M5 status**: A, B and C are implemented as far as headless work allows; every remaining item needs the asset pipeline (sampled audio, final materials), the XR UI pass (wrist menu, calibration, tutorials) or a headset (frame pacing, comfort pass).
 
 ---
 

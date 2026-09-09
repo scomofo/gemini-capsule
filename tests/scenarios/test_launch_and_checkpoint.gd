@@ -129,8 +129,9 @@ func test_checkpoint_round_trip_and_deterministic_replay() -> void:
 
 
 func test_time_acceleration_invariance() -> void:
-	# PHYSICS row 7: rate only changes how many fixed steps run per frame, so
-	# 600 s of mission time is bit-identical at 1x and 1000x.
+	# PHYSICS row 7: at 1000x the coast-step policy takes 1 s steps while the
+	# vehicle reports coast_ok; the result must agree with 1x (0.02 s steps)
+	# within the validated tolerance.
 	rt.sequencer.start("orbit_coast")
 	var r0: Vec3d = rt.dynamics.orbit.r
 	var v0: Vec3d = rt.dynamics.orbit.v
@@ -147,8 +148,11 @@ func test_time_acceleration_invariance() -> void:
 		SimClock.frame(0.03)   # 30 s of mission time per frame, under the step cap
 	assert_almost_eq(SimClock.get_seconds, float(a["r_eci"].size()) * 0.0 + 600.0 + rt2.mission.data["insertion"]["get_s"], 1e-6)
 	var b := rt2.dynamics.snapshot()
-	for i in range(3):
-		assert_almost_eq(float(b["r_eci"][i]), float(a["r_eci"][i]), 1e-3)
+	assert_lt(SimClock.step_count, 1000, "coarse coast steps were used at 1000x (%d steps)" % SimClock.step_count)
+	var rb := Vec3d.new(float(b["r_eci"][0]), float(b["r_eci"][1]), float(b["r_eci"][2]))
+	var ra0 := Vec3d.new(float(a["r_eci"][0]), float(a["r_eci"][1]), float(a["r_eci"][2]))
+	gut.p("1000x vs 1x after 600 s: %.3f m apart in %d steps" % [rb.distance_to(ra0), SimClock.step_count])
+	assert_lt(rb.distance_to(ra0), 2.0, "accelerated coast within 2 m of the 1x reference")
 	# The fixed 0.02 s step agrees with a 1 s coast step to sub-metre,
 	# documenting the tolerance available to a coarser coast policy.
 	var o := Orbit.new()

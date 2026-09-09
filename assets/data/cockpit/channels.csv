@@ -127,3 +127,12 @@ present.checklist.total,int,-,presentation,Steps in the procedure
 present.checklist.next_control,string,-,presentation,Cockpit id of the control to operate next
 present.checklist.text,string,-,presentation,Checklist prompt text
 present.checklist.done,bool,-,presentation,Procedure complete
+perf.frame_ms,float,ms,presentation,Last render frame time
+perf.frame_ms_max,float,ms,presentation,Worst frame in the last 90
+perf.fps,float,Hz,presentation,Frames per second
+perf.draw_calls,int,-,presentation,Draw calls in the last frame
+perf.primitives,int,-,presentation,Primitives in the last frame
+perf.over_budget,bool,-,presentation,A ART_PIPELINE budget is exceeded
+perf.memory_mb,float,MB,presentation,Static memory in use
+perf.sim_ms_per_step,float,ms,presentation,Wall-clock cost of the last fixed simulation step
+sys.coast_ok,bool,-,dynamics,Coarse coast step allowed (no thrust, no aero, propagator active)

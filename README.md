@@ -64,6 +64,8 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M5C (performance and soak): headless part done. Perf monitor against
+  the art budgets, two-hour soak, coast-step policy making 1000x usable.
 - M5B (comfort and learning): partial. Vignette, horizon aid, authentic
   mode, control lock above 10x, checklist assist on the HUD.
 - M5A (visual and audio pass): partial. Procedural placeholder audio

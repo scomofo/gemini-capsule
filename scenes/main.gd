@@ -107,7 +107,10 @@ func _process(_delta: float) -> void:
 		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom] \
 		+ ("\nCHECKLIST %s %d/%d: %s" % [Bus.get_value("present.checklist.id", ""), Bus.get_value("present.checklist.step", 0),
 			Bus.get_value("present.checklist.total", 0), Bus.get_value("present.checklist.text", "")] if Bus.get_value("present.checklist.id", "") != "" else "") \
-		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "")
+		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "") \
+		+ "\nperf %.1f ms (max %.1f)  %d draws  %dk tris  step %.2f ms%s" % [Bus.get_value("perf.frame_ms", 0.0), Bus.get_value("perf.frame_ms_max", 0.0),
+			Bus.get_value("perf.draw_calls", 0), int(Bus.get_value("perf.primitives", 0)) / 1000, Bus.get_value("perf.sim_ms_per_step", 0.0),
+			"  OVER BUDGET" if Bus.get_value("perf.over_budget", false) else ""]
 
 
 func _unhandled_input(event: InputEvent) -> void:
