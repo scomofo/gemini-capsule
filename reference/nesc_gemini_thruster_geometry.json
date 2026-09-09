@@ -1,0 +1,127 @@
+{
+  "_note": "Source fixture transcribed from NASA/TM-20220013375 (NESC-IB-22-05), Appendix B. Preserve original inches/lbf. Do not silently promote OAMS locations to drawing-grade geometry: Appendix B says RCS locations/directions come from a Gemini propulsion system specification and are considered accurate, while OAMS locations/vectors are engineering estimates aided by Jaquet [82].",
+  "_provenance": {
+    "source_id": "NESC-B",
+    "document": "NESC-IB-22-05 / NASA/TM-20220013375",
+    "appendix": "B Gemini Spacecraft Data",
+    "frame_locator": "Appendix B §B.1 p.182 (document p.203)",
+    "frame": {
+      "handedness": "right",
+      "x": "forward",
+      "y": "starboard",
+      "z": "down",
+      "origin": "13.44 in aft of launch-vehicle/spacecraft mating plane"
+    },
+    "rcs_quality_note": "Appendix B §B.2.1: location and jet-firing direction information is from a Gemini propulsion system specification and is considered accurate.",
+    "oams_quality_note": "Appendix B §B.2.2: OAMS jet location and thrust-vector estimates are aided by Jaquet [82]; treat as independent engineering estimates, not dimensioned installation-drawing truth."
+  },
+  "rcs": {
+    "ring_a": {
+      "locator": "Table B.1 p.184 (document p.205)",
+      "position_units": "in",
+      "jets": [
+        {"tca": 1, "position": [188.77, 14.9, -12.31]},
+        {"tca": 2, "position": [188.77, -14.9, -12.31]},
+        {"tca": 3, "position": [188.77, -12.31, -14.9]},
+        {"tca": 4, "position": [188.77, -12.31, 14.9]},
+        {"tca": 5, "position": [188.77, -14.9, 12.31]},
+        {"tca": 6, "position": [188.77, 14.9, 12.31]},
+        {"tca": 7, "position": [188.77, 12.31, 14.9]},
+        {"tca": 8, "position": [188.77, 12.31, -14.9]}
+      ]
+    },
+    "ring_b": {
+      "locator": "Table B.2 p.185 (document p.206)",
+      "position_units": "in",
+      "jets": [
+        {"tca": 1, "position": [183.17, 14.9, -12.31]},
+        {"tca": 2, "position": [183.17, -14.9, -12.31]},
+        {"tca": 3, "position": [183.17, -12.31, -14.9]},
+        {"tca": 4, "position": [183.17, -12.31, 14.9]},
+        {"tca": 5, "position": [183.17, -14.9, 12.31]},
+        {"tca": 6, "position": [183.17, 14.9, 12.31]},
+        {"tca": 7, "position": [183.17, 12.31, 14.9]},
+        {"tca": 8, "position": [183.17, 12.31, -14.9]}
+      ]
+    },
+    "force_vectors": {
+      "locator": "Table B.3 p.185 (document p.206)",
+      "force_units": "lbf",
+      "jets": [
+        {"tca": 1, "force": [0, -2.865, 24.835]},
+        {"tca": 2, "force": [0, 2.865, 24.835]},
+        {"tca": 3, "force": [0, 24.835, 2.865]},
+        {"tca": 4, "force": [0, 24.835, -2.865]},
+        {"tca": 5, "force": [0, 2.865, -24.835]},
+        {"tca": 6, "force": [0, -2.865, -24.835]},
+        {"tca": 7, "force": [0, -24.835, -2.865]},
+        {"tca": 8, "force": [0, -24.835, 2.865]}
+      ]
+    },
+    "command_responses": {
+      "locator": "Table B.7 p.189 (document p.210)",
+      "commands": {
+        "+pitch": [5, 6],
+        "-pitch": [1, 2],
+        "+yaw": [3, 4],
+        "-yaw": [7, 8],
+        "+roll": [3, 7],
+        "-roll": [4, 8]
+      }
+    }
+  },
+  "oams": {
+    "locations": {
+      "locator": "Table B.4 p.188 (document p.209)",
+      "position_units": "in",
+      "quality": "NESC compiled engineering estimate",
+      "jets": [
+        {"tca": 1, "position": [20.0, -44.9, 44.9]},
+        {"tca": 2, "position": [20.0, 44.9, 44.9]},
+        {"tca": 3, "position": [20.0, 44.9, 44.9]},
+        {"tca": 4, "position": [20.0, 44.9, -44.9]},
+        {"tca": 5, "position": [20.0, 44.9, -44.9]},
+        {"tca": 6, "position": [20.0, -44.9, -44.9]},
+        {"tca": 7, "position": [20.0, -44.9, -44.9]},
+        {"tca": 8, "position": [20.0, -44.9, 44.9]},
+        {"tca": 9, "position": [20.0, 0, -54.7]},
+        {"tca": 10, "position": [20.0, 0, 54.7]},
+        {"tca": 11, "position": [103.2, -45.8, 0]},
+        {"tca": 12, "position": [103.2, 45.8, 0]},
+        {"tca": 13, "position": [104.8, -45.8, 0]},
+        {"tca": 14, "position": [104.8, 45.8, 0]},
+        {"tca": 15, "position": [104.8, 0, 45.5]},
+        {"tca": 16, "position": [104.8, 0, -45.5]}
+      ]
+    },
+    "force_vectors": {
+      "locator": "Table B.5 p.189 (document p.210)",
+      "force_units": "lbf",
+      "jets": [
+        {"tca": 1, "force": [0, 0, -25]},
+        {"tca": 2, "force": [0, 0, -25]},
+        {"tca": 3, "force": [0, -25, 0]},
+        {"tca": 4, "force": [0, -25, 0]},
+        {"tca": 5, "force": [0, 0, 25]},
+        {"tca": 6, "force": [0, 0, 25]},
+        {"tca": 7, "force": [0, 25, 0]},
+        {"tca": 8, "force": [0, 25, 0]},
+        {"tca": 9, "force": [100, 0, 0]},
+        {"tca": 10, "force": [100, 0, 0]},
+        {"tca": 11, "force": [-79.9, 29.1, 0]},
+        {"tca": 12, "force": [-79.9, -29.1, 0]},
+        {"tca": 13, "force": [4.7, 99.9, 0]},
+        {"tca": 14, "force": [4.7, -99.9, 0]},
+        {"tca": 15, "force": [4.7, 0, -99.9]},
+        {"tca": 16, "force": [4.7, 0, 99.9]}
+      ]
+    }
+  },
+  "minimum_impulse": {
+    "locator": "Table B.6 p.189 (document p.210)",
+    "units": "lbf*s",
+    "attitude_25_lbf": 0.25,
+    "translation_85_lbf": 21.3,
+    "translation_100_lbf": 25.0
+  }
+}
