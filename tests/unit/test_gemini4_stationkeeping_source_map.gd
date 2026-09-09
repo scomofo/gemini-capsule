@@ -8,15 +8,22 @@ func _json(path: String) -> Dictionary:
 	assert_not_null(f, "open " + path)
 	return JSON.parse_string(f.get_as_text())
 
+## JSON numbers parse as floats; compare the TCA lists as ints.
+func _tcas(v: Array) -> Array:
+	var out := []
+	for x in v:
+		out.append(int(x))
+	return out
+
 func test_nasa_cr_115313_locks_translation_tca_identities() -> void:
 	var src := _json(MAP_PATH)
 	var m: Dictionary = src["report_label_to_tca"]
-	assert_eq(m["Aft"], [9, 10])
-	assert_eq(m["Forward"], [11, 12])
-	assert_eq(m["Left"], [13])
-	assert_eq(m["Right"], [14])
-	assert_eq(m["Down"], [15])
-	assert_eq(m["Up"], [16])
+	assert_eq(_tcas(m["Aft"]), [9, 10])
+	assert_eq(_tcas(m["Forward"]), [11, 12])
+	assert_eq(_tcas(m["Left"]), [13])
+	assert_eq(_tcas(m["Right"]), [14])
+	assert_eq(_tcas(m["Down"]), [15])
+	assert_eq(_tcas(m["Up"]), [16])
 	assert_eq(src["source"]["document_id"], "19720007192")
 	assert_true(str(src["source"]["locator"]).contains("Table VII"))
 
