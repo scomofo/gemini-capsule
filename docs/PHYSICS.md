@@ -7,7 +7,7 @@
 | ECI | Earth-centred inertial, J2000 equator/equinox | Propagation state |
 | ECEF | Earth-fixed, rotates with Earth (GMST from mission date) | Ground track, station coverage, Earth rendering |
 | LVLH | Local vertical / local horizontal: +Z toward nadir, +X along velocity, +Y completes right-hand | Orbital attitude reference, "blunt end forward" retro attitude |
-| Body | Gemini spacecraft axes: +X out the nose (small end), +Z through the crew's feet toward the heat shield... | Thruster geometry, hand controller |
+| Body | Gemini spacecraft axes: +X out the nose (small end, the crew's line of sight), +Z the crew's "down" (away from the hatches), +Y toward the pilot's seat | Thruster geometry, hand controller |
 
 **Note on Gemini body axes**: the Gemini documentation defines +X along
 the longitudinal axis toward the nose; pitch about Y, yaw about Z, roll
@@ -142,10 +142,15 @@ and `guid.horizon.*` channels, and writes `prop.thruster.<id>.cmd`.
 
 ## 6. Validation targets
 
-| Test | Pass criterion |
-|---|---|
-| Two-body orbit, no J2, 1 orbit | Position error < 10 m vs analytic Kepler solution |
-| J2 nodal regression, 3 days at Gemini 4 orbit | Within 2% of −6.1°/day (analytic) |
-| Retrofire ΔV | Documented retro ΔV (≈ 90–100 m/s) yields entry interface within ±30 s of MR timeline |
-| Re-entry footprint | Full-lift-up vs full-lift-down landing points differ by an amount consistent with Gemini's ~500 nmi downrange control capability |
-| Rate command | Commanded 1°/s pitch reached and held within deadband using documented thruster count |
+| # | Test | Pass criterion | Status |
+|---|---|---|---|
+| 1 | Two-body orbit, no J2, 1 orbit | Position error < 10 m vs analytic Kepler solution | passes (`tests/unit/test_orbit.gd`, error < 1 mm at 1 s steps) |
+| 2 | J2 nodal regression, 3 days at Gemini 4 orbit | Within 2% of the analytic secular rate (≈ −7.45°/day at 32.5°, a ≈ 6600 km) | passes (0.6% at 10 s steps) |
+| 3 | Retrofire ΔV | Documented retro ΔV (≈ 90–100 m/s) yields entry interface within ±30 s of MR timeline | M4 |
+| 4 | Re-entry footprint | Full-lift-up vs full-lift-down landing points differ by an amount consistent with Gemini's ~500 nmi downrange control capability | M4 |
+| 5 | Rate command | Commanded 1°/s pitch reached and held within deadband using documented thruster count | passes (`tests/unit/test_attitude_control.gd`) |
+
+Note on the deadband: the current rate-command loop stops firing once the
+error is inside the deadband, so a 1°/s command settles at ~0.8°/s. The
+real ACE used a proportional-plus-deadband scheme; refine once the FAM
+§6 description of the rate gyro loop is in the reference library.

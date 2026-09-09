@@ -48,3 +48,21 @@ the cabin floor anchor (`scenes/player/*.gd`).
 | Perigee / apogee | 162 × 282 km | MR | [drawing] |
 | Inclination | 32.53° | MR | [drawing] |
 | Liftoff | 1965-06-03 15:15:59 UTC | MR | [drawing] |
+
+## Cabin blockout v0 (all `[estimated]`)
+
+The values in `src/cabin/cabin_datum.gd` are placeholders chosen to be
+consistent with the overall dimensions above and with cabin photographs.
+They exist so the reach test and the interaction work can proceed; each row
+must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
+
+| Item | v0 value | Basis |
+|---|---|---|
+| Pressure vessel inner radius, aft / forward | 1.00 m / 0.65 m | Heat-shield OML 1.143 m less structure and insulation; forward bulkhead diameter from cutaway proportions |
+| Vessel length modelled | 1.70 m (aft_z +0.70 to forward_z −1.00 from the eye station) | Cabin section proportion of the 3.35 m re-entry module |
+| Seat spacing | 0.84 m | Shoulder-to-shoulder seating in photographs |
+| Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | Seat spacing; head above the spacecraft axis |
+| Reach radius from shoulder | 0.85 m | 5th–95th percentile 1960s male reach with lean, suited |
+| Hatch | 0.70 × 1.20 m, tilted 20° | Photographs of the open hatch relative to the seated crew |
+| Window | 0.28 × 0.22 m | Photographs; the real window was a trapezoid |
+| Panel planes | see `panels` in the datum | Panel diagram proportions in FAM-PANEL; distance set so all command-pilot panels satisfy the reach test |

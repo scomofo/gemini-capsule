@@ -4,8 +4,10 @@
 ##   ECI  - Earth-centred inertial, J2000 equator/equinox. Propagation state.
 ##   ECEF - Earth-fixed, rotated from ECI by GMST about +Z.
 ##   LVLH - +Z toward nadir, +X along velocity (in-plane), +Y = Z × X.
-##   Body - Gemini axes: +X out the nose, +Z toward the crew's feet
-##          (heat shield), +Y completes right-hand (out the right hatch).
+##   Body - Gemini axes: +X out the nose (the crew's line of sight), +Z the
+##          crew's "down" (away from the hatches), +Y completes right-hand
+##          (toward the pilot's seat). Sign convention to be confirmed
+##          against FAM §7; see PHYSICS.md §1.
 ##   Godot - engine axes: -Z forward, +Y up, +X right.
 ##
 ## All functions name the frame of every vector in the parameter name.
@@ -16,8 +18,8 @@ extends RefCounted
 const EARTH_ROTATION_RATE: float = 7.2921150e-5
 const J2000_JD: float = 2451545.0
 
-## Rotation taking Gemini body axes to Godot axes: body +X (nose) → Godot -Z,
-## body +Y (right) → Godot +X, body +Z (feet) → Godot -Y.
+## Rotation taking Gemini body axes to Godot cabin axes: body +X (nose) →
+## Godot -Z, body +Y (right) → Godot +X, body +Z (crew down) → Godot -Y.
 static var BODY_TO_GODOT: Basis = Basis(
 	Vector3(0, 0, -1),  # body X expressed in Godot
 	Vector3(1, 0, 0),   # body Y

@@ -1,0 +1,28 @@
+{
+  "name": "Gemini IV",
+  "spacecraft": 4,
+  "liftoff_utc": "1965-06-03T15:15:59Z",
+  "liftoff_jd": 2438915.136099537,
+  "insertion": {
+    "get_s": 356.0,
+    "perigee_km": 162.0,
+    "apogee_km": 282.0,
+    "inclination_deg": 32.53,
+    "raan_deg": 120.0,
+    "argp_deg": 200.0,
+    "true_anomaly_deg": 0.0,
+    "_note": "Apsides and inclination from the mission report; RAAN/argp/nu [estimated] pending the insertion vector."
+  },
+  "mass": {
+    "orbit_kg": 3574.0,
+    "reentry_module_kg": 2100.0,
+    "inertia_kg_m2": [2000.0, 8000.0, 8000.0],
+    "_note": "Launch mass from the press kit; RM mass and inertia [estimated]."
+  },
+  "propellant": {
+    "oams_kg": 190.0,
+    "rcs_a_kg": 15.0,
+    "rcs_b_kg": 15.0,
+    "_note": "[estimated] from FAM tank capacities."
+  }
+}

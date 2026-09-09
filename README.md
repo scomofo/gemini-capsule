@@ -15,6 +15,7 @@ Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 | [docs/VR_INTERACTION.md](docs/VR_INTERACTION.md) | OpenXR input, switch manipulation, comfort |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and acceptance criteria |
+| [docs/M1_ACCEPTANCE.md](docs/M1_ACCEPTANCE.md) | M1 inspection checklist (desktop and VR) |
 
 ## Running
 
@@ -39,9 +40,30 @@ godot --headless --path . --import
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 ```
 
+Left click actuates the control under the cursor; mouse wheel pushes a
+switch up or down. In VR, push a fingertip through a switch lever.
+Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
+keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
+in VR. Power the ACE (MAIN BATT A on, ACE POWER on) and select a mode on
+the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
+
 ## Status
 
-Milestone M0 (project skeleton) is in place: OpenXR/desktop rigs, the
-signal bus, simulation clock, unit and frame libraries with tests, CI, and
-the reference library skeleton. Next is M1, the cabin blockout and reach
-test; `godot-xr-tools` will be added then for hand interaction.
+The roadmap in `docs/ROADMAP.md` is split into gated slices (M1A/B/C,
+M2A–D, …); each slice carries a status line.
+
+- M0 (project skeleton): done. OpenXR/desktop rigs, signal bus, simulation
+  clock, unit and frame libraries, CI, reference library skeleton.
+- M1 (cabin blockout and reach test): code complete. The cabin is
+  generated from `src/cabin/cabin_datum.gd` (all values currently
+  estimates); the reach test runs in CI; the first control chain (MAIN
+  BATT switch → electrical system → bus lamp, CABIN LIGHTS → cabin light)
+  works with fingertip touch in VR and click on desktop. Remaining:
+  replace datum estimates with drawing values and verify window alignment
+  against photographs.
+- M2 (orbital dynamics): code complete. Double-precision RK4 propagator
+  with J2, attitude dynamics with the thruster table, ACE in DIRECT /
+  PULSE / RATE CMD, FDAI, Earth/Sun/Moon/stars around a fixed cabin with
+  real window cutouts, Gemini IV mission file. PHYSICS.md validation
+  targets 1, 2 and 5 pass in CI. Earth and star field are procedural
+  placeholders pending the Blue Marble textures and the star catalogue.
