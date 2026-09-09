@@ -121,10 +121,34 @@ func test_reentry_lift_up_to_splashdown() -> void:
 	assert_almost_eq(Bus.get_value("dyn.alt_m"), 0.0, 1.0)
 
 
-func test_footprint_lift_up_vs_lift_down() -> void:
+## Fly the Gemini IV flown entry (mission.json 'reentry_flown'): RE-ENT
+## RATE CMD with the roll stick held so the module rolls continuously and
+## the lift vector averages to zero. Returns the descent report plus the
+## bank angles seen during the heating pulse.
+func _fly_zero_lift_rolling() -> Dictionary:
+	_fly_to_entry(0)
+	var flown: Dictionary = rt.mission.data["reentry_flown"]
+	Bus.set_value("ctl.ace.mode", 3)   # RE-ENT RATE CMD
+	Bus.set_value("ctl.hand_controller.roll", 1.0)
+	var banks: Array[float] = []
+	var t0 := SimClock.get_seconds
+	while float(Bus.get_value("dyn.accel_g", 0.0)) < 1.0 and SimClock.get_seconds - t0 < 900.0:
+		SimClock.advance(1.0)
+	var rate: float = Bus.get_value("guid.rate.roll")
+	assert_almost_eq(rate, float(flown["roll_rate_deg_s"]), 3.0, "commanded roll rate under load")
+	for _i in range(60):
+		SimClock.advance(1.0)
+		banks.append(float(Bus.get_value("guid.bank_deg")))
+	var rep := _descend()
+	rep["banks"] = banks
+	return rep
+
+
+func test_footprint_lift_up_zero_lift_and_lift_down() -> void:
 	# PHYSICS row 4: bank steering changes the landing point by a distance of
 	# the order Gemini could control (~hundreds of km). Software-validated
-	# with estimated L/D; the historical span is a later gate.
+	# with estimated L/D; the historical span is a later gate. The Gemini IV
+	# flown zero-lift rolling entry must land between the two extremes.
 	_fly_to_entry(0)
 	var up := _descend()
 	Bus.reset()
@@ -134,12 +158,32 @@ func test_footprint_lift_up_vs_lift_down() -> void:
 	SimClock.advance(60.0)
 	assert_almost_eq(absf(Bus.get_value("guid.bank_deg")), 180.0, 10.0, "RE-ENT mode holds lift down")
 	var down := _descend()
+	Bus.reset()
+	SimClock.reset()
+	rt = _build()
+	var roll := _fly_zero_lift_rolling()
 	var spread := _gc_km(up["lat"], up["lon"], down["lat"], down["lon"])
 	gut.p("footprint: lift-up %.2f,%.2f  lift-down %.2f,%.2f  spread %.0f km" % [up["lat"], up["lon"], down["lat"], down["lon"], spread])
+	gut.p("zero-lift rolling: %.2f,%.2f  peak %.1f g (up %.1f, down %.1f)" % [roll["lat"], roll["lon"], roll["peak_g"], up["peak_g"], down["peak_g"]])
 	assert_eq(Bus.get_value("mission.phase"), "splashdown")
 	assert_between(spread, 150.0, 2500.0)
 	assert_gt(up["peak_g"], 0.0)
 	assert_gt(down["peak_g"], up["peak_g"], "lift-down is the steeper, harder entry")
+	# The rolling entry sweeps the whole bank circle during the heating pulse.
+	var lo := 360.0
+	var hi := -360.0
+	for b in roll["banks"]:
+		lo = minf(lo, b)
+		hi = maxf(hi, b)
+	assert_gt(hi - lo, 300.0, "bank angle circulates instead of holding")
+	# ...and lands between the two lifting extremes, with peak g in between.
+	var d_up := _gc_km(up["lat"], up["lon"], roll["lat"], roll["lon"])
+	var d_down := _gc_km(down["lat"], down["lon"], roll["lat"], roll["lon"])
+	assert_lt(d_up, spread, "closer to lift-up than the full footprint")
+	assert_lt(d_down, spread, "closer to lift-down than the full footprint")
+	assert_between(roll["peak_g"], up["peak_g"], down["peak_g"])
+	assert_almost_eq(roll["drogue_alt"], 15240.0, 300.0, "automatic chute sequence")
+	assert_between(roll["descent_rate"], 6.0, 13.0)
 
 
 func test_manual_chute_buttons_and_landing_attitude() -> void:

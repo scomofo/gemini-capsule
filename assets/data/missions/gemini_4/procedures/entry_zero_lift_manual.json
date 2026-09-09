@@ -1,0 +1,222 @@
+{
+ "id": "G4-ENTRY-ZERO-LIFT-001",
+ "mission": "gemini_4",
+ "phase": "reentry",
+ "fidelity": "structural",
+ "sources": [
+  {
+   "id": "MR",
+   "locator": "TODO: Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1/\u00a76 re-entry (manual zero-lift; computer unusable)"
+  },
+  {
+   "id": "CREW-MAN",
+   "locator": "TODO: Gemini IV re-entry checklist, manual re-entry procedure"
+  }
+ ],
+ "_note": "The Gemini IV FLOWN re-entry, as distinct from the nominal lifting capability in entry_chutes.json: the onboard computer could not be used for re-entry, so the crew flew a zero-lift entry by rolling the spacecraft continuously in RE-ENT RATE CMD with automatic chute sequencing. Retro prelude as in entry_chutes.json. The roll rate and the exact crew sequence are not yet sourced (mission.json 'reentry_flown'), so this is structural, not historical.",
+ "start": "orbit_coast",
+ "preconditions": [
+  {
+   "expect": "phase",
+   "equals": "orbit_coast"
+  }
+ ],
+ "steps": [
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt4",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AcePower",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "UhfSel",
+   "value": "T-R"
+  },
+  {
+   "action": "set_control",
+   "target": "AceSource",
+   "value": "RCS"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "PLATFORM"
+  },
+  {
+   "action": "set_control",
+   "target": "RetroAttAlign",
+   "value": "RETRO"
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.retro_att_ok",
+   "is_true": true,
+   "timeout_s": 150.0
+  },
+  {
+   "action": "set_control",
+   "target": "RetroArm",
+   "value": "ARM"
+  },
+  {
+   "expect": "phase",
+   "equals": "retro_prep",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "SepOamsLine"
+  },
+  {
+   "action": "press_control",
+   "target": "SepElec"
+  },
+  {
+   "action": "press_control",
+   "target": "SepAdapt"
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_equip",
+   "is_true": true,
+   "within_s": 0.1
+  },
+  {
+   "expect": "channel",
+   "target": "seq.config",
+   "equals": "retro",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "RetroFire"
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "reentry",
+   "timeout_s": 1500.0
+  },
+  {
+   "action": "set_control",
+   "target": "ChuteAuto",
+   "value": "AUTO"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT RATE CMD"
+  },
+  {
+   "action": "set_hand_controller",
+   "roll": 1.0,
+   "_note": "full deflection commands the maximum re-entry roll rate (ACE max_rate_deg_s.x = 15 deg/s [estimated]); held through the heating pulse so the lift vector averages to zero"
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.accel_g",
+   "gt": 1.0,
+   "timeout_s": 900.0
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.roll",
+   "between": [
+    12.0,
+    18.0
+   ]
+  },
+  {
+   "action": "advance_time",
+   "seconds": 60.0
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.roll",
+   "between": [
+    12.0,
+    18.0
+   ]
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.accel_g",
+   "lt": 1.0,
+   "timeout_s": 900.0
+  },
+  {
+   "action": "set_hand_controller",
+   "roll": 0.0
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.rate.roll",
+   "between": [
+    -1.0,
+    1.0
+   ],
+   "timeout_s": 60.0
+  },
+  {
+   "action": "wait_until",
+   "target": "mission.event.drogue",
+   "is_true": true,
+   "timeout_s": 900.0,
+   "_note": "latched event: with CHUTE SEQ AUTO the drogue can already be out by the time the roll is nulled"
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "splashdown",
+   "timeout_s": 1200.0
+  },
+  {
+   "expect": "channel",
+   "target": "dyn.landed",
+   "is_true": true,
+   "within_s": 2.0
+  },
+  {
+   "expect": "channel",
+   "target": "recovery.splashdown_get_s",
+   "gt": 0.0,
+   "within_s": 2.0
+  }
+ ],
+ "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710)."
+}

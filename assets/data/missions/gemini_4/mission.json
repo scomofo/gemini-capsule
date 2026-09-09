@@ -21,7 +21,7 @@
   },
   "configuration": "orbit",
   "id": "gemini_4",
-  "data_version": 2,
+  "data_version": 3,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
     "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Retro sequence and timings [estimated]; entry interface at 400,000 ft.",
@@ -198,5 +198,14 @@
     "lat_deg": 27.73,
     "lon_deg": -74.18,
     "_note": "Gemini IV planned recovery area [described]; actual splashdown 27.73N 74.18W per mission summaries, locator TODO"
+  },
+  "reentry_flown": {
+    "mode": "manual_zero_lift_rolling",
+    "roll_rate_deg_s": 15.0,
+    "ace_mode": "RE-ENT RATE CMD",
+    "source": "MR",
+    "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1 / \u00a76: the onboard computer could not be used for re-entry; a zero-lift trajectory was flown with manual guidance (docs/REFERENCE_DEBT.md 'Historical-scenario implication')",
+    "status": "described",
+    "_note": "Distinguishes the Gemini IV flown procedure from the nominal lifting capability (RE-ENT mode bank command). Zero lift is realised by rolling the module continuously so the lift vector averages out; the roll-rate value is [estimated] pending the transcript/report figure. Procedure: procedures/entry_zero_lift_manual.json."
   }
 }

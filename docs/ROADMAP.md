@@ -237,7 +237,7 @@ Calibration pass (after PR #6): the thruster table now carries the historical TC
 
 **M4 exit gate**: one historically coherent mission is fully playable end-to-end before polish or variant missions become the priority.
 
-**M4 status**: the machinery is complete and software-validated end to end (PHYSICS rows 1–8); "historically coherent" is not yet claimed: ascent, retro, aero, chute, thruster installation coordinates, inertias and all procedure timings are estimates or placeholders awaiting the reference library. Masses/CG (mission report) and the electrical source inventory (SEDR 300) are source-backed since the calibration pass; the Gemini IV flown re-entry (manual, zero-lift) is not yet a distinct scenario from the nominal lifting guidance.
+**M4 status**: the machinery is complete and software-validated end to end (PHYSICS rows 1–8); "historically coherent" is not yet claimed: ascent, retro, aero, chute, thruster installation coordinates, inertias and all procedure timings are estimates or placeholders awaiting the reference library. Masses/CG (mission report) and the electrical source inventory (SEDR 300) are source-backed since the calibration pass; the Gemini IV flown re-entry (manual, zero-lift rolling entry in RE-ENT RATE CMD, `procedures/entry_zero_lift_manual.json`, `mission.json` `reentry_flown`) is now a scenario distinct from the nominal lifting capability (`entry_chutes.json`), landing between the lift-up and lift-down extremes; its roll rate and crew sequence are `[estimated]`/`[described]` until the mission report and checklist locators are filled.
 
 ---
 
