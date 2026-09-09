@@ -5,6 +5,7 @@ extends Node
 
 const VIEWS := {
 	"forward": Vector3(0, 0, 0),
+	"panel_close": Vector3(deg_to_rad(-12), deg_to_rad(12), 0),
 	"left": Vector3(0, deg_to_rad(70), 0),
 	"up": Vector3(deg_to_rad(60), 0, 0),
 	"window": Vector3(deg_to_rad(52), 0, 0),
@@ -27,6 +28,7 @@ func _ready() -> void:
 	panel.get_node("AcePower").actuate(1)
 	panel.get_node("AttControl").actuate(1)
 	panel.get_node("AttControl").actuate(1)
+	panel.get_node("LampTest").press()
 	# Move into daylight, fly heads-down (rolled 180) so the hatch windows
 	# face the Earth, then pitch the nose up 25 degrees so the FDAI shows it.
 	var dyn: Dynamics = main.get_node("Dynamics")

@@ -61,6 +61,9 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M3A (control prefab library): code complete. Guarded / lever-lock /
+  momentary toggles, rotary selector, pushbutton, circuit breaker, gauge,
+  numeric display, flag indicator, lamp test; one of each on the panels.
 - M2 (orbital dynamics): code complete. Double-precision RK4 propagator
   with J2, attitude dynamics with the thruster table, ACE in DIRECT /
   PULSE / RATE CMD, FDAI, Earth/Sun/Moon/stars around a fixed cabin with

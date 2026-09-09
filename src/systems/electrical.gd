@@ -4,7 +4,8 @@
 ## reason; fuel cells and load-dependent voltage arrive in M4.
 ##
 ## Reads:   ctl.elec.main_batt_a (0/1), ctl.elec.main_batt_b (0/1),
-##          ctl.elec.bus_tie (0/1), ctl.elec.cabin_lights (0/1)
+##          ctl.elec.bus_tie (0/1), ctl.elec.cabin_lights (0/1),
+##          ctl.elec.cb.cabin_lights (bool, breaker closed; default closed)
 ## Writes:  elec.main_bus_a.volts, elec.main_bus_b.volts,
 ##          elec.ind.main_bus_a, elec.ind.main_bus_b, elec.cabin_lights.on
 extends Node
@@ -44,7 +45,8 @@ func tick(dt: float) -> void:
 	Bus.set_value("elec.ind.main_bus_a", va >= LAMP_MIN_VOLTS)
 	Bus.set_value("elec.ind.main_bus_b", vb >= LAMP_MIN_VOLTS)
 	var lights_sw := int(Bus.get_value("ctl.elec.cabin_lights", 0)) == 1
-	Bus.set_value("elec.cabin_lights.on", lights_sw and va >= LAMP_MIN_VOLTS)
+	var lights_cb := bool(Bus.get_value("ctl.elec.cb.cabin_lights", true))
+	Bus.set_value("elec.cabin_lights.on", lights_sw and lights_cb and va >= LAMP_MIN_VOLTS)
 
 
 ## Simple open-circuit voltage curve: flat, then falling in the last 20%.

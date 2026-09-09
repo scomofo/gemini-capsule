@@ -133,7 +133,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M3A — Control prefab library
 
-**Status**: toggle (2/3 position) and lamp exist; the rest not started.
+**Status**: done in code. Toggle (2/3 position, guarded, lever-lock, momentary), rotary selector, momentary/latching pushbutton with integral lamp, push-pull circuit breaker, lamp with press-to-test, round gauge (one or two needles, named unit conversion, linear or Curve calibration, unpowered parking), numeric display (format, units, blank when unpowered), flag indicator. Each has desktop actuation, a fingertip direction rule, a bus binding and tests (`tests/unit/test_control_library.gd`). XR actuation untested on hardware.
 
 Implement and test the reusable families before populating panels:
 - toggle, guarded toggle, lever-lock and momentary switch;

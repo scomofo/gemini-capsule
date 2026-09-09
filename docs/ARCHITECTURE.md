@@ -103,27 +103,31 @@ declare their display unit; conversion happens at the instrument.
 
 | Prefab | Parameters | Publishes |
 |---|---|---|
-| `toggle_switch` | positions (2 or 3), momentary flags, guard, lever-lock | integer position |
-| `rotary_switch` | detent labels, angle per detent | integer position |
-| `pushbutton` | latching/momentary, lamp | bool |
-| `circuit_breaker` | rated amps, pull-to-open | bool closed |
+| `toggle_switch` | positions (2 or 3), momentary positions, guarded, lever_lock | integer position |
+| `rotary_switch` | positions, labels, detent_deg, start_angle_deg | integer position |
+| `pushbutton` | latching/momentary, lamp_channel | bool |
+| `circuit_breaker` | rated_amps; push closes, pull opens | bool closed |
 | `hand_controller` | 3-axis attitude, detent, breakout force | Vector3 command (−1..1) |
 | `translation_controller` | 3-axis with pushbutton | Vector3 |
 | `thumbwheel` | range, resolution | float |
 | `hatch_handle`, `seat_adjust`, `d_ring` | mechanical | events |
 
-Each control scene has: mesh(s), a collision shape for hand interaction,
-an `XRToolsInteractable*` from godot-xr-tools (or custom for switches), a
-`ControlBinding` script that maps the physical state to a bus channel, and
-audio.
+Each control scene extends `ControlBase` (`src/interaction/control_base.gd`):
+a `Touch` Area3D that fingertip `Interactor`s cross, a `_touch_direction()`
+rule mapping the finger's local velocity to an actuation (vertical crossing
+for toggles, horizontal for rotaries, into-the-panel for buttons and
+breakers), `actuate(dir)` / `release()` for the far-field pointer, and the
+bus channel it publishes. Audio is added in M5A.
 
 ### 4.2 Instruments (`scenes/instruments/`)
 
 | Prefab | Notes |
 |---|---|
 | `fdai` | 8-ball: a textured sphere driven by a quaternion, with rate needles and attitude error needles. Rendered as a 3D mesh, not a texture. |
-| `gauge_round`, `gauge_vertical_tape` | Needle or tape driven from a channel with a calibrated mapping |
-| `lamp` | Emissive material intensity from a bool/float channel; supports press-to-test |
+| `gauge_round` | One or two real needles; channel → `Units.convert(converter)` → linear or `Curve` calibration → sweep; parks at min when unpowered |
+| `numeric_display` | `Label3D` readout with printf format and unit conversion; blank when unpowered |
+| `flag_indicator` | Two-state flag (OFF / barber pole) from a bool or thresholded float, optionally inverted |
+| `lamp` | Emissive material intensity from a bool/float channel; `sys.lamp_test` lights every lamp |
 | `event_timer`, `elapsed_time` | Mechanical-drum digit display |
 | `ivi` | Incremental Velocity Indicator (three-axis ΔV counters) |
 | `mdiu` | Manual Data Insertion Unit keyboard and readout (Gemini onboard computer interface) |

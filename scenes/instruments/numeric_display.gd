@@ -1,0 +1,42 @@
+## Numeric readout (drum counter or digital) bound to a bus channel with a
+## named unit conversion and printf format. Blank when unpowered.
+extends Node3D
+
+@export var channel: String = ""
+@export var converter: String = "none"
+@export var format: String = "%5.0f"
+@export var power_channel: String = ""
+@export var power_min_volts: float = 20.0
+@export var blank_text: String = "-----"
+
+var value: float = 0.0
+var _powered: bool = true
+
+@onready var _label: Label3D = $Label
+
+
+func _ready() -> void:
+	if channel != "":
+		Bus.subscribe(channel, _on_value)
+	if power_channel != "":
+		Bus.subscribe(power_channel, _on_power)
+	_update()
+
+
+func _on_value(v: Variant) -> void:
+	value = Units.convert(float(v), converter)
+	_update()
+
+
+func _on_power(v: Variant) -> void:
+	_powered = float(v) >= power_min_volts
+	_update()
+
+
+func text() -> String:
+	return (format % value) if _powered else blank_text
+
+
+func _update() -> void:
+	if _label:
+		_label.text = text()
