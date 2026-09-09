@@ -8,7 +8,8 @@
 ## Reads:  elec.load.uhf.powered
 ## Writes: comms.pass.in_window, comms.cue.active, comms.cue.id,
 ##         comms.cue.offset_s, comms.cue.asset_ready, comms.cue.source_ref,
-##         comms.cue.transcript_ref, comms.cue.transcript_page
+##         comms.cue.source_file, comms.cue.transcript_ref,
+##         comms.cue.transcript_page, comms.cue.alignment, comms.cue.event
 extends Node
 class_name HistoricalComms
 
@@ -17,6 +18,7 @@ signal cue_window_exited(cue_id: String)
 signal cue_audibility_changed(cue_id: String, audible: bool)
 
 const DEFAULT_CUES_PATH := "res://assets/data/missions/gemini_4/audio_cues.csv"
+const ALIGNMENTS := ["pass_aligned", "line_aligned", "sample_aligned"]
 
 var cues: Array[Dictionary] = []
 var _window_id := ""
@@ -53,8 +55,10 @@ func load_cues(path: String) -> void:
 			raw[header[i].strip_edges()] = row[i].strip_edges()
 		var start_get := float(raw["start_get_s"])
 		var duration := float(raw["duration_s"])
+		var alignment := String(raw["alignment_confidence"])
 		assert(String(raw["id"]) != "", "historical comms cue requires an id")
 		assert(duration > 0.0, "historical comms cue duration must be positive")
+		assert(ALIGNMENTS.has(alignment), "unknown historical comms alignment: " + alignment)
 		cues.append({
 			"id": String(raw["id"]),
 			"start_get_s": start_get,
@@ -64,7 +68,7 @@ func load_cues(path: String) -> void:
 			"source_file": String(raw["source_file"]),
 			"transcript_ref": String(raw["transcript_ref"]),
 			"transcript_page": int(raw["transcript_page"]),
-			"alignment_confidence": String(raw["alignment_confidence"]),
+			"alignment_confidence": alignment,
 			"event": String(raw["event"]),
 			"asset_path": String(raw["asset_path"]),
 		})
@@ -93,8 +97,11 @@ func evaluate_at(get_s: float, radio_powered: bool) -> Dictionary:
 		"offset_s": clampf(get_s - float(cue["start_get_s"]), 0.0, float(cue["duration_s"])),
 		"asset_ready": asset_path != "" and ResourceLoader.exists(asset_path),
 		"source_ref": String(cue["source_ref"]),
+		"source_file": String(cue["source_file"]),
 		"transcript_ref": String(cue["transcript_ref"]),
 		"transcript_page": int(cue["transcript_page"]),
+		"alignment": String(cue["alignment_confidence"]),
+		"event": String(cue["event"]),
 	}
 
 
@@ -114,8 +121,11 @@ func _empty_state() -> Dictionary:
 		"offset_s": 0.0,
 		"asset_ready": false,
 		"source_ref": "",
+		"source_file": "",
 		"transcript_ref": "",
 		"transcript_page": 0,
+		"alignment": "",
+		"event": "",
 	}
 
 
@@ -140,5 +150,8 @@ func _publish(state: Dictionary) -> void:
 	Bus.set_value("comms.cue.offset_s", state["offset_s"])
 	Bus.set_value("comms.cue.asset_ready", state["asset_ready"])
 	Bus.set_value("comms.cue.source_ref", state["source_ref"])
+	Bus.set_value("comms.cue.source_file", state["source_file"])
 	Bus.set_value("comms.cue.transcript_ref", state["transcript_ref"])
 	Bus.set_value("comms.cue.transcript_page", state["transcript_page"])
+	Bus.set_value("comms.cue.alignment", state["alignment"])
+	Bus.set_value("comms.cue.event", state["event"])
