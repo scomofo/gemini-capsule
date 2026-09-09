@@ -4,8 +4,26 @@
   "source": {
     "id": "MR",
     "document": "Gemini Program Mission Report: Gemini IV, MSC-G-R-65-3",
-    "locator": "§5.1.5 orbital phase, horizon-sensor checks / Thruster plume check, GET 69:43:21-69:44:01; TCA 11 firing at GET 69:43:35",
+    "locators": [
+      "§5.1.5 orbital phase, horizon-sensor checks / Thruster plume check, GET 69:43:21-69:44:01; TCA 11 firing at GET 69:43:35",
+      "Table 5.1-IV Guidance and Control Summary Chart, 69:42:00 planned / 69:43:20 actual horizon-sensor thruster-plume-check setup",
+      "§7.1.2.8.2 Flight control: rate command used during translation thrusting"
+    ],
     "ntrs_document_id": "19670095754"
+  },
+  "setup": {
+    "guidance_summary_get_actual": "69:43:20",
+    "guidance_summary_get_s": 251000.0,
+    "acme_mode": "RATE COMMAND",
+    "computer_mode": "PRELAUNCH",
+    "imu_mode": "ORBIT RATE",
+    "horizon_sensor": "PRIMARY",
+    "spacecraft_attitude_deg": {
+      "pitch": -10.0,
+      "yaw": 86.0,
+      "roll": 8.0
+    },
+    "attitude_status": "Mission Report Table 5.1-IV values for the plume-check setup approximately 15 s before the individual TCA-11 firing; use as scenario initial-attitude anchor, not as an assertion that attitude was mathematically unchanged at 69:43:35."
   },
   "event": {
     "get": "69:43:35",
@@ -47,8 +65,9 @@
     "observed_deg_s": [0.30, 0.10, 0.25],
     "required_scenario_elements": [
       "Gemini IV orbit mass/CG/inertia state applicable near GET 69:43:35",
+      "initialize near the Table 5.1-IV plume-check attitude anchor: pitch -10 deg, yaw 86 deg, roll +8 deg",
+      "ACME RATE COMMAND; computer PRELAUNCH; IMU ORBIT RATE; primary horizon sensor",
       "OAMS TCA 11 commanded for 1.1 s",
-      "ACE in RATE COMMAND with OAMS attitude jets enabled",
       "initial body rates close to zero",
       "record all maneuver and attitude TCA firings during the response"
     ],
