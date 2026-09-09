@@ -34,7 +34,7 @@ func _no_ace() -> void:
 func test_orbit_mass_and_cg_match_mission_report() -> void:
 	# MR §3.3 launch gross: 7,879.05 lb, legacy CG (-1.29, -1.43, 105.32) in.
 	assert_almost_eq(dyn.mass, Units.lbm_to_kg(7879.05), 1e-3)
-	var expected := GeminiFrame.legacy_in_to_body_m(Vector3(-1.29, -1.43, 105.32))
+	var expected := GeminiFrame.legacy_in_to_body_m(Vector3(1.29, -1.43, 105.32))   # MR row X -1.29 in, port-positive (mass_properties.json _lateral_note)
 	assert_almost_eq(dyn.cg.x, expected.x, 1e-4)
 	assert_almost_eq(dyn.cg.y, expected.y, 1e-4)
 	assert_almost_eq(dyn.cg.z, expected.z, 1e-4)

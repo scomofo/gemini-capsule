@@ -211,7 +211,7 @@
    "fit": {
     "fitted": [
      "orbit/launch I_yy = I_zz = 6560 kg m^2: least squares over the full-pair rows A 5,6 / A 1,2 / B 1,2 with the NESC RCS geometry",
-     "orbit/launch I_xx = 3000 kg m^2: roll of the single-jet row B 5,6 (TCA 5B failed) with the NESC lateral offsets and cant"
+     "orbit/launch I_xx = 2480 kg m^2: roll of the single-jet row B 5,6 (TCA 5B failed) with the NESC lateral offsets and cant about the launch CG 1.29 in starboard"
     ],
     "estimated_inputs": [
      "launch-gross CG as the checkout CG (OAMS partly used by GET 96:35 is neglected)",
@@ -226,9 +226,10 @@
     },
     "sourced_inputs": [
      "RCS ring A/B stations 188.77 / 183.17 in and jet positions (+-14.9, +-12.31) in, NESC App. B Tables B.1-B.2",
-     "jet force vectors 24.835 / 2.865 lbf components, Table B.3"
+     "jet force vectors 24.835 / 2.865 lbf components, Table B.3",
+     "launch CG lateral offset 1.29 in, MR 3.3, read starboard: the report's weight-and-balance X is port-positive (mass_properties.json _lateral_note)"
     ],
-    "_findings": "With the sourced geometry the report's B ring shows slightly MORE pitch authority than A (B 1,2 -3.7 vs A 1,2 -3.6; B 5,6 single jet 2.1 vs A pair 3.9) while NESC places ring A 5.6 in further from the CG (about 7 % more arm). The geometry is not tuned to close that gap (REFERENCE_POLICY); it stays a finding. The full-pair roll residuals (model -0.14 / +0.14 from the launch-CG lateral offset, report +0.13 / -0.16 / -0.18) have the opposite sign on every row, so either the report's roll sign convention or the sign of the lateral CG offset in GeminiFrame needs a source check."
+    "_findings": "Resolved 2026-09-09: the full-pair roll residuals had the opposite sign to the report on every row because the MR weight-and-balance X (-1.29 in) was read as starboard-positive (NESC's general legacy axis); MR 5.1.4 (TCAs 4+8 = negative roll) with NESC Table B.7 fixes the report's roll sign as right-positive, and the pair rows then require the launch CG 1.29 in STARBOARD, matching the reported magnitude. With the sign corrected the pair rows read +0.17 / -0.17 / -0.17 vs +0.13 / -0.16 / -0.18 and the held-out A+B roll -0.63 vs -0.65. Still open: the report gives ring B slightly MORE pitch authority than A (B 1,2 -3.7 vs A 1,2 -3.6; B 5,6 single jet 2.1 vs A pair 3.9) while NESC places ring A 5.6 in further from the CG (about 7 % more arm); the geometry is not tuned to close that gap. The A+B yaw -0.45 vs model -0.20 also stays open."
    }
   },
   {
