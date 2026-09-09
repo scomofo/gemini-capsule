@@ -132,6 +132,8 @@ aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure
 aero.heating_proxy,float,-,dynamics,sqrt(rho) v^3 heating proxy
 aero.rho,float,kg/m3,dynamics,Atmospheric density at the vehicle
 aero.blackout,bool,-,dynamics,Communications blackout (heating proxy above threshold)
+aero.alpha_deg,float,deg,dynamics,Angle of attack from the heat-shield-forward axis
+aero.lift_to_drag,float,-,dynamics,Instantaneous lift/drag of the trimmed body (derived; 0 under canopy)
 aero.plasma,float,-,dynamics,Plasma glow intensity for presentation
 recovery.cd_s,float,m2,recovery,Parachute drag area currently inflated
 recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle (null before landing attitude)

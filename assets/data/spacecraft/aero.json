@@ -1,8 +1,7 @@
 {
- "_note": "Re-entry module aerodynamics (PHYSICS.md \u00a73.4). Reference area from the 90 in heat shield [drawing]; hypersonic C_D and trimmed L/D [estimated] from programme descriptions (L/D ~0.2). Constant coefficients above the blend Mach; interim model, not a Mach table.",
+ "_note": "Re-entry module aerodynamics (PHYSICS.md 3.4). Reference area from the 90 in heat shield [drawing]. Body forces are an axial force C_A along the body axis and a normal force C_N_alpha * sin(alpha) opposing the lateral flow, both acting at the pressure-centre station; the moment about the actual CG (mass_properties.json, mission-report offset toward the crew's feet) trims the blunt body at an angle of attack from which lift follows. No L/D is prescribed. Coefficients and the cp station are [estimated], tuned so the reported 1.58 in offset trims near the ~10 deg the mission report gives for maximum heating; the resulting L/D (~0.13 at trim) is derived, not a source value. Interim model, not a Mach table.",
  "reference_area_m2": 4.105,
  "cd_hypersonic": 1.35,
- "lift_to_drag": 0.2,
  "entry_interface_alt_m": 121920.0,
  "atmosphere_top_m": 150000.0,
  "blackout_heating_proxy": 300000000.0,
@@ -29,10 +28,13 @@
   "lon_deg": -74.18,
   "_note": "Gemini IV planned recovery area, Atlantic [described]"
  },
- "static_stability": {
-  "cm_per_rad": 0.03,
+ "trim": {
+  "c_axial": 1.35,
+  "c_normal_per_rad": 0.31,
+  "cp_station_m": 4.43,
   "cmq_per_rad_s": 0.08,
   "reference_length_m": 2.286,
-  "_note": "[estimated] restoring pitch/yaw moment toward heat-shield-forward trim and rate damping, scaled by q S d; the blunt body is statically stable. Replace from wind-tunnel data (FAM / MR) when available."
+  "_note": "[estimated] C_A hypersonic blunt-body axial coefficient (same value as cd_hypersonic, which the chute-phase drag still uses); C_N_alpha and the pressure-centre station (1.0 m nose-ward of the re-entry CG at 3.43 m) chosen so the trim from the reported 0.040 m CG offset is ~10 deg: sin(alpha_trim) = C_A * z_cg / (C_N_alpha * (x_cp - x_cg)). Pitch/yaw rate damping cmq scaled by q S d. Replace from wind-tunnel data (FAM / MR) when available.",
+  "expected_trim_deg_note": "MR 5.1 reports about 10 deg trim during maximum heating [measured]; tests/unit/test_aero_trim.gd checks the model reproduces it"
  }
 }

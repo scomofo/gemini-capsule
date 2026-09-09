@@ -111,10 +111,25 @@ func roll_deg() -> float:
 	return rad_to_deg(e.x)
 
 
-## Aerodynamic bank angle, degrees: the body lift vector (body -Z, toward
-## the crew's heads, from the trim CG offset) measured about the relative
-## velocity from "up" (away from Earth). 0 = lift up, ±180 = lift down.
+## Body-frame direction of the lift at trim: the lateral CG-offset direction
+## (+Z, the crew's feet, for the Gemini IV offset), since the trimmed blunt
+## body lifts toward its heavy side. A fixed reference, so the bank angle
+## and the ACE bank loop stay stable while the body oscillates about trim;
+## the instantaneous lift direction is a diagnostic in last_aero.
+func lift_dir_body() -> Vector3:
+	var lateral := Vector3(0.0, cg.y, cg.z)
+	if lateral.length() > 1e-3:
+		return lateral.normalized()
+	return Vector3(0, 0, 1)
+
+
+## Aerodynamic bank angle, degrees: the body lift vector measured about the
+## relative velocity from "up" (away from Earth). 0 = lift up, ±180 = lift down.
 func bank_deg() -> float:
+	return _bank_of(lift_dir_body())
+
+
+func _bank_of(lift_body_dir: Vector3) -> float:
 	var vr := Aero.v_rel(orbit.r, orbit.v).to_v3()
 	if vr.length() < 1.0:
 		return 0.0
@@ -122,8 +137,18 @@ func bank_deg() -> float:
 	var rhat := orbit.r.to_v3().normalized()
 	var up := (rhat - vhat * rhat.dot(vhat)).normalized()
 	var side := vhat.cross(up)
-	var lift_body: Vector3 = attitude.eci_from_body() * Vector3(0, 0, -1)
+	var lift_body: Vector3 = attitude.eci_from_body() * lift_body_dir
 	return rad_to_deg(atan2(lift_body.dot(side), lift_body.dot(up)))
+
+
+## Sign of d(bank)/d(roll): +1 when a positive roll rate increases the bank
+## angle, from the geometry of the current lift vector (the ACE bank loop
+## needs it; it flips with the nose direction and the lift side).
+func bank_roll_sign() -> float:
+	var l := lift_dir_body()
+	var rolled := l.rotated(Vector3(1, 0, 0), deg_to_rad(1.0))
+	var db := fposmod(_bank_of(rolled) - _bank_of(l) + 180.0, 360.0) - 180.0
+	return 1.0 if db >= 0.0 else -1.0
 
 
 ## Overwrite the truth state (scripted phases, checkpoint restore).
@@ -229,11 +254,10 @@ func tick(dt: float) -> void:
 		# Aerodynamics on the re-entry module, plus parachutes.
 		if config == "reentry":
 			var chute_cd_s := float(Bus.get_value("recovery.cd_s", 0.0))
-			last_aero = aero.accelerations(orbit.r, orbit.v, mass, bank_deg(), chute_cd_s)
+			last_aero = aero.accelerations(orbit.r, orbit.v, mass, attitude.body_from_eci(), cg, attitude.omega, chute_cd_s)
 			a_eci = a_eci.add(last_aero["a_eci"])
 			accel_g = (last_aero["a_eci"] as Vec3d).length() / Units.G0
-			if chute_cd_s <= 0.0:
-				t_body += aero.trim_torque(last_aero["q_dyn"], Aero.v_rel(orbit.r, orbit.v), attitude.body_from_eci(), attitude.omega)
+			t_body += last_aero["torque_body"]
 		var hang = Bus.get_value("recovery.hang_deg", null)
 		if hang != null:
 			_hang_attitude(float(hang))
@@ -293,6 +317,8 @@ func _publish() -> void:
 		Bus.set_value("aero.q_dyn_pa", last_aero["q_dyn"])
 		Bus.set_value("aero.heating_proxy", last_aero["heating"])
 		Bus.set_value("aero.rho", last_aero["rho"])
+		Bus.set_value("aero.alpha_deg", last_aero["alpha_deg"])
+		Bus.set_value("aero.lift_to_drag", last_aero["lift_to_drag"])
 		var bo := float(last_aero["heating"]) > float(aero.cfg["blackout_heating_proxy"])
 		Bus.set_value("aero.blackout", bo)
 		Bus.set_value("aero.plasma", clampf(float(last_aero["heating"]) / float(aero.cfg["plasma_heating_proxy"]), 0.0, 3.0))
@@ -311,7 +337,7 @@ func _publish() -> void:
 	# nose along the airflow, -1 blunt end forward (nose against it).
 	var vr := Aero.v_rel(orbit.r, orbit.v).to_v3()
 	if vr.length() > 1.0:
-		Bus.set_value("guid.bank_roll_sign", 1.0 if attitude.eci_from_body().x.dot(vr) >= 0.0 else -1.0)
+		Bus.set_value("guid.bank_roll_sign", bank_roll_sign())
 	for sys in propellant:
 		Bus.set_value("prop.%s.qty_kg" % sys.to_lower(), propellant[sys])
 		Bus.set_value("prop.%s.press_pa" % sys.to_lower(), mass_props.tank_pressure(sys, propellant[sys]))
