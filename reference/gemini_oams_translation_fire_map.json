@@ -41,6 +41,7 @@
     "attitude_source": "Gemini IV Mission Report Table 4-IV publishes pitch/yaw/roll gimbal angles for 66 of the 71 maneuver rows; the first five are represented by separate event/prose constraints rather than invented gimbal values.",
     "attitude_transform_status": "resolved_for_post_alignment_rows",
     "attitude_transform": "GeminiPlatformKinematics: Ry(pitch) * Rz(yaw) * Rx(outer_roll), composed with the first-BEF-alignment ORB-RATE reference propagated at the Gemini-IV 246.4 deg/hr pitch-down bias.",
+    "attitude_transform_dependency": "PR #33 merged to main",
     "source_replay_program": "src/mission/gemini4_stationkeeping_program.gd",
     "source_replay_plan_eligible": true,
     "free_dynamics_historical_validation_eligible": false,
