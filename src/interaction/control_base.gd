@@ -41,7 +41,7 @@ func _ready() -> void:
 
 
 func _on_area_entered(area: Area3D) -> void:
-	if not area.is_in_group("interactor"):
+	if not area.is_in_group("interactor") or SimClock.controls_locked():
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_touch_time < retrigger_s:
@@ -68,6 +68,8 @@ func _touch_direction(v_local: Vector3) -> int:
 
 ## Far-field (pointer) actuation: actuate now, release after far_hold_s.
 func actuate_far(dir: int) -> void:
+	if SimClock.controls_locked():
+		return
 	actuate(dir)
 	if is_inside_tree():
 		get_tree().create_timer(far_hold_s).timeout.connect(release)

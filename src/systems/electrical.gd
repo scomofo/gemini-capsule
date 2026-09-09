@@ -24,7 +24,7 @@ var charge_ah: Dictionary = {}   # source id -> Ah remaining
 func _ready() -> void:
 	if config.is_empty():
 		load_config(DEFAULT_PATH)
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.POWER_GUIDANCE)
 
 
 func _exit_tree() -> void:
@@ -143,3 +143,12 @@ func load_ids() -> Array:
 	for l in config["loads"]:
 		out.append(l["id"])
 	return out
+
+
+func snapshot() -> Dictionary:
+	return {"charge_ah": charge_ah.duplicate()}
+
+
+func restore(d: Dictionary) -> void:
+	for k in d["charge_ah"]:
+		charge_ah[k] = float(d["charge_ah"][k])

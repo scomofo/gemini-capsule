@@ -193,6 +193,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4B — Mission sequencing and scripted launch
 
+**Status**: implemented; software-validated for PHYSICS rows 6, 7 and 8; procedures pass at `structural` (launch) and `functional` (power-up, rate command). `MissionSequencer` runs the phase table in `mission.json` as transactions with latched one-shot events; `ascent.json` is a time-tagged Titan II GLV profile (`[estimated]` shape, final row `[derived]` to the documented insertion orbit) that drives `Dynamics` until SECO, when the propagator takes over continuously. `EventTimer` system. Every truth owner has `snapshot()/restore()`; `SimRuntime` writes and reads JSON checkpoints with two-phase restore, and a scenario test proves deterministic replay and that one-shot events never duplicate across a restore. `ProcedureRunner` executes JSON procedures (MISSION_PROCEDURE_TESTING.md schema: `set_control`, `press_control`, `pull_breaker`, `push_breaker`, `set_hand_controller`, `advance_time`, `wait_until`, `inject_mission_event`, `load_checkpoint`) through the real data-driven controls; seven Gemini IV procedures ship and run in CI at fidelity `structural` (their source locators are still TODO, so they do not claim documented causality) or `synthetic`. Retro/entry phase timings in the table are placeholders.
+
 - Mission state machine.
 - Scripted Titan II ascent from time-tagged reference data.
 - Event timer and mission phase transitions.
@@ -202,6 +204,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4C — Retrofire and entry interface
 
+**Status**: implemented; PHYSICS row 3 software-validated (motor thrust, burn time, ripple interval, retro attitude and section masses all `[estimated]`, so the historical gate stays open). `assets/data/spacecraft/retro.json` + `retro.gd`: four motors fired by sequencer events at 0 / 5.5 / 11 / 16.5 s, force applied along body +X through `Dynamics`, delta-v integrated (91.6 m/s vs the ~97 m/s documented order). Phase transactions: `retro_prep` entry jettisons the equipment section (config `retro`), `retrofire` ripple-fires and jettisons the retro section at 45 s (config `reentry`, OAMS and retro gone), `coast_to_entry` → `reentry` at 400,000 ft with the `entry_interface` event. Manual RETRO FIRE or automatic at `retrofire_get_s` when armed in AUTO. ACE gains PLATFORM mode (attitude hold to `guid.platform.target`); `guidance.gd` provides the orbit-rate and retro-attitude targets and the RETRO ATT indication. Scenario tests: platform hold, retro alignment in ~40 s, sequence and jettisons, entry-interface time within 30 s of the analytic two-body prediction (612 s vs 633 s), auto retrofire at TR, checkpoint mid-burn. Procedures `G4-RETRO-PREP-001` and `G4-RETRO-FIRE-001` (structural). Equipment-section separation is the crew's SEP ADAPT action, not a side effect of RETRO ARM; the real Gemini IV sequencing and its automatic backups remain unsourced.
+
 - Retro sequencing and retro ΔV.
 - Adapter/retro-section configuration changes.
 - Entry-interface detection and atmospheric handoff.
@@ -209,6 +213,8 @@ Implement and test the reusable families before populating panels:
 **Accept**: PHYSICS test 3 passes: documented retro ΔV produces entry interface within ±30 s of the mission-report timeline.
 
 ### M4D — Re-entry, guidance, parachutes, splashdown
+
+**Status**: implemented; PHYSICS row 4 software-validated with `[estimated]` aerodynamics. `Atmosphere` (US Standard Atmosphere 1976 table) and `Aero` (drag, bank-steered lift with L/D 0.2, rotating atmosphere, `[estimated]` static-stability restoring moment and damping so the blunt body weathervanes heat-shield-forward) act on `Dynamics` in the `reentry` configuration; `guid.bank_deg` is the body lift vector about the relative velocity and the RE-ENT mode closes on it. `guidance.gd` supplies the bank command from a RE-ENT BANK selector (LIFT UP / HALF / LIFT DOWN); the real onboard re-entry guidance law is out of scope for v1.0 and the UI does not present the selector as it. Heating proxy √ρ·v³ drives `aero.blackout` and `aero.plasma`. `recovery.gd`: drogue and main from sequencer events (crew DROGUE / PARA buttons or the AUTO backup at 50,000 / 10,600 ft), inflation ramps, two-point suspension hang attitude 8 s after the main, splashdown freezes the state; the ACE is inhibited on the harness. Scenario tests: lift-up entry to splashdown (4.4 g peak from a −0.71° entry, blackout, drogue 15.2 km, main 3.2 km, 9.2 m/s under the main, no discontinuities), lift-up vs lift-down footprint 1,298 km apart with lift-down the harder entry, manual chute buttons. Procedure `G4-ENTRY-CHUTE-001` (structural). Gemini's actual ~7–8 g peaks came from steeper entries; the entry angle here follows from the estimated retro attitude.
 
 - Rotating atmosphere, drag/lift, bank steering.
 - Re-entry RCS modes.
@@ -219,6 +225,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4E — Gemini 4 procedure coverage
 
+**Status**: implemented at `structural` fidelity. `tests/scenarios/test_full_mission.gd` flies Gemini IV from the pad to splashdown through the JSON procedures and the real controls (GET 41:18 with immediate retrofire), writes versioned checkpoint fixtures at orbit coast, retro prep and entry interface (`assets/data/missions/gemini_4/checkpoints/`, provenance `simulation_checkpoint`), and proves a fresh runtime resumed from the entry-interface checkpoint reaches the same splashdown point and time. `comms.gd` computes ground-station coverage geometrically (station list `[described]`, 5° mask `[estimated]`) and delivers a GET/event-keyed CAPCOM script once per line, only in coverage, outside blackout and with the UHF on; the script lines are `synthetic` placeholders for the transcript (TRANS). Historical timing coverage is zero until sources carry locators; the real Gemini IV retrofire GET (97:27:29) is only used by the AUTO retro path.
+
 - Encode mission/checklist procedures as automated scenario tests where practical.
 - CAPCOM/script timing hooks exist even if final audio is not yet polished.
 - Full mission can resume from checkpoints and run under time acceleration.
@@ -227,17 +235,23 @@ Implement and test the reusable families before populating panels:
 
 **M4 exit gate**: one historically coherent mission is fully playable end-to-end before polish or variant missions become the priority.
 
+**M4 status**: the machinery is complete and software-validated end to end (PHYSICS rows 1–8); "historically coherent" is not yet claimed: ascent, retro, aero, chute, mass, electrical inventory and all procedure timings are estimates or placeholders awaiting the reference library.
+
 ---
 
 ## M5 — Polish, comfort, performance, and v1.0 (4–6 weeks)
 
 ### M5A — Visual and audio pass
 
+**Status**: partial, placeholders only. `src/presentation/audio_director.gd` synthesises every sound at runtime from bus events (switch, breaker, rotary and button clicks; thruster thumps on rising edges; separation, chute and splashdown shocks; a Quindar tone on each new CAPCOM line; a continuous rumble layer from retro thrust, ascent g and dynamic pressure), counted rather than played when headless. `src/presentation/cabin_presentation.gd` lights instrument lettering from the instrument bus, tints and lights the windows from the plasma proxy, and flags thruster flicker. Both are presentation-only and tested never to write truth. Sampled foley, CAPCOM audio (PR #8's historical pass scheduler is the source of truth for that), final materials, glass and interior wear remain open and need the asset pipeline (ART_PIPELINE.md).
+
 - Final materials, lighting, glass, labels, interior wear, Earth/space presentation.
 - Switch/breaker/controller audio.
 - Thruster, cabin, launch, re-entry, parachute, splashdown, and CAPCOM audio.
 
 ### M5B — Comfort and learning
+
+**Status**: partial. `src/presentation/comfort.gd` (rides on the camera, never moves it): window vignette from body rate and re-entry dynamic pressure, optional stabilised-horizon ring aligned to LVLH, authentic mode that disables every aid (`V` / `H` keys on desktop). Interactive controls lock above 10× time acceleration (`SimClock.INTERACTIVE_MAX_RATE`, `sys.controls_locked`, tested). `src/mission/checklist_assist.gd` follows any procedure JSON as the crew works it and publishes the next control id and prompt (`C` cycles the mission procedures on the HUD); the control highlight in the cabin and the wrist/palm menu, seated-height calibration UI and tutorials remain open (need the XR UI pass).
 
 - Wrist/palm menu.
 - Recenter and seated-height calibration.
@@ -246,6 +260,8 @@ Implement and test the reusable families before populating panels:
 - Authentic mode that disables assists.
 
 ### M5C — Performance and soak testing
+
+**Status**: implemented headless; the hardware gate is open. `src/presentation/perf_monitor.gd` publishes frame time, draw calls, primitives, memory and the fixed-step cost against the ART_PIPELINE.md PC VR budgets (HUD line, `perf.over_budget`). `tests/scenarios/test_soak.gd`: a two-hour accelerated coast shows no channel or ticker growth, no measurable memory growth, orbital energy conserved to J2's periodic variation, stable checkpoint size, and a fixed-step cost of ~0.6 ms in GDScript (≈35× real time at 50 Hz). That cost is why the coast-step policy exists: with `sys.coast_ok` (no thrust, no aerodynamics, propagator active) and rate ≥ 100×, `SimClock` takes 1 s steps; 600 s at 1000× matches 1× to < 1 mm in 649 steps, and any thruster command returns to 0.02 s steps within the same step. Save/resume after a long coast is verified. Sustained 90 Hz on target hardware, frame-time spikes during interaction and the external tester pass remain manual (VR_ACCEPTANCE.md).
 
 - Frame-time instrumentation.
 - Draw-call/triangle/texture budgets enforced against `ART_PIPELINE.md`.
@@ -259,6 +275,8 @@ Implement and test the reusable families before populating panels:
 - release checklist green.
 
 **M5 exit gate: v1.0 release.**
+
+**M5 status**: A, B and C are implemented as far as headless work allows; every remaining item needs the asset pipeline (sampled audio, final materials), the XR UI pass (wrist menu, calibration, tutorials) or a headset (frame pacing, comfort pass).
 
 ---
 

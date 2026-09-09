@@ -45,7 +45,10 @@ switch up or down. In VR, push a fingertip through a switch lever.
 Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
 keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
 in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
-the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
+the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly. `F5` saves a
+checkpoint, `F9` restores it. `C` cycles the checklist prompt, `V` toggles the
+vignette, `H` the horizon aid. Set `start_phase` on the Main node to
+`prelaunch` to begin on the pad and press `T` for liftoff.
 
 ## Status
 
@@ -61,6 +64,27 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M5C (performance and soak): headless part done. Perf monitor against
+  the art budgets, two-hour soak, coast-step policy making 1000x usable.
+- M5B (comfort and learning): partial. Vignette, horizon aid, authentic
+  mode, control lock above 10x, checklist assist on the HUD.
+- M5A (visual and audio pass): partial. Procedural placeholder audio
+  driven by bus events, window plasma glow, instrument backlighting.
+- M4E (Gemini IV procedure coverage): code complete at structural
+  fidelity. Pad-to-splashdown scenario through the procedures, checkpoint
+  fixtures per ladder step with resume, ground-station coverage and a
+  CAPCOM script.
+- M4D (re-entry, chutes, splashdown): code complete. Standard atmosphere,
+  bank-steered lift with static stability, RE-ENT BANK selector, blackout
+  and plasma proxies, drogue/main/landing attitude, splashdown; row 4
+  software-validated.
+- M4C (retrofire and entry interface): code complete. Four-motor retro
+  sequence with delta-v, PLATFORM attitude hold with retro alignment,
+  section jettisons, entry-interface detection; row 3 software-validated.
+- M4B (mission sequencing and scripted launch): code complete. Phase
+  state machine, scripted Titan II ascent with insertion handoff, event
+  timer, JSON checkpoints with deterministic replay, data-driven
+  procedure runner with four Gemini IV procedures in CI.
 - M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off,
   propellant and tank pressure, mass/CG/inertia by configuration, five ACE
   modes including RE-ENT bank hold, RCS ring selection.

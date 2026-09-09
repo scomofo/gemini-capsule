@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=21 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -6,6 +6,17 @@
 [ext_resource type="Script" path="res://src/systems/ace.gd" id="4_ace"]
 [ext_resource type="Script" path="res://src/dynamics/dynamics.gd" id="5_dyn"]
 [ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="6_world"]
+[ext_resource type="Script" path="res://src/mission/mission_sequencer.gd" id="7_seq"]
+[ext_resource type="Script" path="res://src/systems/event_timer.gd" id="8_timer"]
+[ext_resource type="Script" path="res://src/systems/retro.gd" id="9_retro"]
+[ext_resource type="Script" path="res://src/systems/guidance.gd" id="10_guid"]
+[ext_resource type="Script" path="res://src/systems/recovery.gd" id="11_rec"]
+[ext_resource type="Script" path="res://src/systems/ground_network.gd" id="12_gn"]
+[ext_resource type="Script" path="res://src/presentation/audio_director.gd" id="13_audio"]
+[ext_resource type="Script" path="res://src/presentation/cabin_presentation.gd" id="14_present"]
+[ext_resource type="Script" path="res://src/presentation/comfort.gd" id="15_comfort"]
+[ext_resource type="Script" path="res://src/mission/checklist_assist.gd" id="16_checklist"]
+[ext_resource type="Script" path="res://src/presentation/perf_monitor.gd" id="17_perf"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -31,6 +42,9 @@ environment = SubResource("env")
 [node name="Dynamics" type="Node" parent="."]
 script = ExtResource("5_dyn")
 
+[node name="MissionSequencer" type="Node" parent="."]
+script = ExtResource("7_seq")
+
 [node name="World" parent="." instance=ExtResource("6_world")]
 dynamics_path = NodePath("../Dynamics")
 
@@ -50,6 +64,36 @@ script = ExtResource("3_elec")
 
 [node name="ACE" type="Node" parent="Systems"]
 script = ExtResource("4_ace")
+
+[node name="EventTimer" type="Node" parent="Systems"]
+script = ExtResource("8_timer")
+
+[node name="Guidance" type="Node" parent="Systems"]
+script = ExtResource("10_guid")
+
+[node name="Retro" type="Node" parent="Systems"]
+script = ExtResource("9_retro")
+
+[node name="Recovery" type="Node" parent="Systems"]
+script = ExtResource("11_rec")
+
+[node name="GroundNetwork" type="Node" parent="Systems"]
+script = ExtResource("12_gn")
+
+[node name="Presentation" type="Node" parent="."]
+
+[node name="AudioDirector" type="Node" parent="Presentation"]
+script = ExtResource("13_audio")
+
+[node name="CabinPresentation" type="Node3D" parent="Presentation"]
+script = ExtResource("14_present")
+cabin_path = NodePath("../../CabinBlockout")
+
+[node name="ChecklistAssist" type="Node" parent="Presentation"]
+script = ExtResource("16_checklist")
+
+[node name="PerfMonitor" type="Node" parent="Presentation"]
+script = ExtResource("17_perf")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

@@ -1,0 +1,202 @@
+{
+ "id": "G4-ENTRY-CHUTE-001",
+ "mission": "gemini_4",
+ "phase": "reentry",
+ "fidelity": "structural",
+ "sources": [
+  {
+   "id": "CREW-MAN",
+   "locator": "TODO: Gemini IV re-entry and landing checklist"
+  },
+  {
+   "id": "FAM",
+   "locator": "TODO: SEDR 300 \u00a710 landing system"
+  }
+ ],
+ "_note": "Scenario E of the ladder from the retrofire state: RE-ENT mode lift-up, automatic chute backup off, crew deploys drogue below 50,000 ft and main below 10,600 ft, landing attitude follows, splashdown. Aero and chute data estimated.",
+ "start": "orbit_coast",
+ "preconditions": [
+  {
+   "expect": "phase",
+   "equals": "orbit_coast"
+  }
+ ],
+ "steps": [
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt2",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt3",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AcePower",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "UhfSel",
+   "value": "T-R"
+  },
+  {
+   "action": "set_control",
+   "target": "AceSource",
+   "value": "RCS"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "PLATFORM"
+  },
+  {
+   "action": "set_control",
+   "target": "RetroAttAlign",
+   "value": "RETRO"
+  },
+  {
+   "action": "wait_until",
+   "target": "guid.retro_att_ok",
+   "is_true": true,
+   "timeout_s": 150.0
+  },
+  {
+   "action": "set_control",
+   "target": "RetroArm",
+   "value": "ARM"
+  },
+  {
+   "expect": "phase",
+   "equals": "retro_prep",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "SepOamsLine"
+  },
+  {
+   "action": "press_control",
+   "target": "SepElec"
+  },
+  {
+   "action": "press_control",
+   "target": "SepAdapt"
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_equip",
+   "is_true": true,
+   "within_s": 0.1
+  },
+  {
+   "expect": "channel",
+   "target": "seq.config",
+   "equals": "retro",
+   "within_s": 0.1
+  },
+  {
+   "action": "press_control",
+   "target": "RetroFire"
+  },
+  {
+   "action": "set_control",
+   "target": "BankMode",
+   "value": "LIFT UP"
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "reentry",
+   "timeout_s": 1500.0
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT"
+  },
+  {
+   "action": "wait_until",
+   "target": "aero.blackout",
+   "is_true": true,
+   "timeout_s": 600.0
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.accel_g",
+   "gt": 1.0,
+   "timeout_s": 600.0
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.alt_m",
+   "lt": 15240.0,
+   "timeout_s": 900.0
+  },
+  {
+   "expect": "phase",
+   "equals": "reentry"
+  },
+  {
+   "action": "press_control",
+   "target": "Drogue"
+  },
+  {
+   "expect": "phase",
+   "equals": "chute_descent",
+   "within_s": 0.1
+  },
+  {
+   "action": "wait_until",
+   "target": "dyn.alt_m",
+   "lt": 3230.0,
+   "timeout_s": 600.0
+  },
+  {
+   "action": "press_control",
+   "target": "Para"
+  },
+  {
+   "expect": "phase",
+   "equals": "main_descent",
+   "within_s": 0.1
+  },
+  {
+   "action": "wait_until",
+   "target": "recovery.landing_att",
+   "is_true": true,
+   "timeout_s": 20.0
+  },
+  {
+   "action": "wait_until",
+   "expect": "phase",
+   "equals": "splashdown",
+   "timeout_s": 900.0
+  },
+  {
+   "expect": "channel",
+   "target": "dyn.landed",
+   "is_true": true,
+   "within_s": 2.0
+  },
+  {
+   "expect": "channel",
+   "target": "recovery.splashdown_get_s",
+   "gt": 0.0,
+   "within_s": 2.0
+  }
+ ],
+ "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710); causality here follows programme descriptions, not a sourced checklist."
+}

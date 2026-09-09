@@ -15,8 +15,8 @@ ctl.comp.on,int,position,control,COMPUTER ON/OFF
 ctl.platform.on,int,position,control,PLATFORM power
 ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
-ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT
-ctl.ace.system,string,-,control,Thruster source for ACE: OAMS / RCS
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 PLATFORM
+ctl.ace.source,int,position,control,ATT CONTROL SOURCE 0 OAMS / 1 RCS
 ctl.prop.rcs_a,int,position,control,RCS ring A enabled
 ctl.prop.rcs_b,int,position,control,RCS ring B enabled
 seq.config,string,-,sequencer,Vehicle configuration: orbit / retro / reentry
@@ -58,3 +58,81 @@ guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
 player.rig,string,-,main,Active rig: xr / desktop
+mission.phase,string,-,sequencer,Current mission phase
+mission.phase_get_s,float,s,sequencer,GET at entry to the current phase
+mission.event.*,bool,-,sequencer,Latched one-shot mission event
+ctl.seq.retro_arm,int,position,control,RETRO ROCKET ARM
+ctl.seq.retro_fire,int,position,control,RETRO FIRE
+ctl.timer.start,bool,-,control,EVENT TIMER start
+ctl.timer.stop,bool,-,control,EVENT TIMER stop
+ctl.timer.reset,bool,-,control,EVENT TIMER reset
+ctl.timer.count_down,int,position,control,EVENT TIMER direction 0 up / 1 down
+ctl.timer.preset_s,float,s,control,EVENT TIMER preset
+time.event_timer_s,float,s,event_timer,EVENT TIMER value
+time.event_timer_running,bool,-,event_timer,EVENT TIMER running
+dyn.accel_g,float,g,dynamics,Sensed axial acceleration (scripted ascent)
+ctl.seq.retro_auto,int,position,control,RETRO SEQ 0 MANUAL / 1 AUTO (fire at retrofire_get_s when armed)
+ctl.guid.retro_align,int,position,control,Platform target 0 ORB RATE / 1 RETRO attitude
+guid.platform.target,quaternion,-,guidance,Platform target attitude relative to LVLH-aligned body
+guid.retro_att_ok,bool,-,guidance,Attitude within tolerance of the retro attitude
+guid.att_error_deg,float,deg,guidance,Angle to the retro attitude
+mission.event_get.*,float,s,sequencer,GET at which a one-shot event fired
+retro.motor.*.on,bool,-,retro,Retro motor burning
+retro.thrust_n,float,N,retro,Total retro thrust
+retro.force_body,vector3,N,retro,Retro force on the vehicle in body axes
+retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
+retro.complete,bool,-,retro,All four motors burned out
+ctl.seq.chute_auto,int,position,control,CHUTE SEQ 0 MANUAL / 1 AUTO backup deployment
+ctl.seq.drogue,bool,-,control,DROGUE deploy button
+ctl.seq.para,bool,-,control,PARA (pilot/main) deploy button
+ctl.seq.landing_att,bool,-,control,LANDING ATT (two-point suspension) button
+ctl.guid.bank_mode,int,position,control,RE-ENT BANK 0 LIFT UP / 1 HALF / 2 LIFT DOWN
+dyn.landed,bool,-,dynamics,Splashdown reached; state frozen
+aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure
+aero.heating_proxy,float,-,dynamics,sqrt(rho) v^3 heating proxy
+aero.rho,float,kg/m3,dynamics,Atmospheric density at the vehicle
+aero.blackout,bool,-,dynamics,Communications blackout (heating proxy above threshold)
+aero.plasma,float,-,dynamics,Plasma glow intensity for presentation
+recovery.cd_s,float,m2,recovery,Parachute drag area currently inflated
+recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle (null before landing attitude)
+recovery.drogue,bool,-,recovery,Drogue deployed and carrying
+recovery.main,bool,-,recovery,Main parachute deployed
+recovery.landing_att,bool,-,recovery,Landing attitude (two-point) selected
+recovery.splashdown_get_s,float,s,recovery,GET of splashdown (-1 before)
+guid.bank_deg,float,deg,dynamics,Aerodynamic bank: body lift vector about the relative velocity from up
+guid.bank_roll_sign,float,-,dynamics,+1 nose along the airflow / -1 blunt end forward: sign from body roll rate to bank
+ctl.seq.sep_oams,bool,-,control,SEP OAMS LINE button
+ctl.seq.sep_elec,bool,-,control,SEP ELECT button
+ctl.seq.sep_adapt,bool,-,control,SEP ADAPT (equipment section) button
+comms.station,string,-,comms,Ground station in view (id) or empty
+comms.in_coverage,bool,-,comms,A station is above the elevation mask
+comms.capcom.text,string,-,comms,Last CAPCOM call delivered
+comms.capcom.who,string,-,comms,Speaker of the last call
+comms.capcom.get_s,float,s,comms,GET of the last call
+comms.calls_delivered,int,-,comms,Number of script calls delivered so far
+dyn.pos_ecef,vector3,m,dynamics,Vehicle position in ECEF
+audio.events,dictionary,-,presentation,Counters of synthesised sounds played (tests)
+audio.last,string,-,presentation,Last sound kind played
+audio.rumble_gain,float,0..1,presentation,Continuous rumble layer gain
+present.backlight,bool,-,presentation,Instrument lettering lit
+present.plasma,float,-,presentation,Window plasma glow intensity
+present.thruster_flicker,bool,-,presentation,Any thruster firing (window flicker)
+sys.controls_locked,bool,-,clock,Interactive controls locked above the interactive time-acceleration limit
+present.comfort.vignette,float,0..1,presentation,Window vignette amount
+present.comfort.horizon,bool,-,presentation,Stabilised horizon aid shown
+present.comfort.authentic,bool,-,presentation,Authentic mode (all aids off)
+present.checklist.id,string,-,presentation,Procedure being followed
+present.checklist.step,int,-,presentation,Next step number (1-based)
+present.checklist.total,int,-,presentation,Steps in the procedure
+present.checklist.next_control,string,-,presentation,Cockpit id of the control to operate next
+present.checklist.text,string,-,presentation,Checklist prompt text
+present.checklist.done,bool,-,presentation,Procedure complete
+perf.frame_ms,float,ms,presentation,Last render frame time
+perf.frame_ms_max,float,ms,presentation,Worst frame in the last 90
+perf.fps,float,Hz,presentation,Frames per second
+perf.draw_calls,int,-,presentation,Draw calls in the last frame
+perf.primitives,int,-,presentation,Primitives in the last frame
+perf.over_budget,bool,-,presentation,A ART_PIPELINE budget is exceeded
+perf.memory_mb,float,MB,presentation,Static memory in use
+perf.sim_ms_per_step,float,ms,presentation,Wall-clock cost of the last fixed simulation step
+sys.coast_ok,bool,-,dynamics,Coarse coast step allowed (no thrust, no aero, propagator active)

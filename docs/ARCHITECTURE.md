@@ -286,7 +286,14 @@ be optimized later, but the dependency order must remain explicit:
    state outside the truth update.
 
 Tests must not depend on scene-tree child order or subscriber registration
-order. If two systems have a real cyclic dependency, resolve it with an
+order.
+
+Implementation: `SimClock.add_ticker(callback, stage)` with
+`SimClock.Stage` = INPUT, MISSION, POWER_GUIDANCE, SYSTEMS, DYNAMICS,
+DEPENDENT; each truth owner registers itself in its stage and the clock
+runs the stages in order every fixed step (`tests/unit/test_tick_stages.gd`
+proves order independence and that a retro motor fired by the sequencer
+acts on dynamics within the same step). If two systems have a real cyclic dependency, resolve it with an
 explicit staged calculation rather than incidental signal timing.
 
 ## 8. Desktop fallback
@@ -441,6 +448,17 @@ For a deterministic scenario:
 A change that breaks deterministic replay must either fix the divergence or
 explicitly document why the new stochastic behavior is intentional and how it
 is seeded/replayed.
+
+### 11.6 Implementation
+
+`SimRuntime` (`src/core/sim_runtime.gd`) owns the set of truth owners for a
+running mission (`SimClock`, `MissionSequencer`, `Dynamics`, the systems,
+and the data-driven control nodes) and implements `snapshot()` /
+`restore()` across them with the two-phase order above; checkpoints are
+JSON (`save_checkpoint` / `load_checkpoint`, F5 / F9 in the main scene).
+`MissionSequencer` (`src/mission/mission_sequencer.gd`) runs the phase
+table in `mission.json`; `ProcedureRunner` (`src/mission/procedure_runner.gd`)
+executes JSON procedures against a runtime.
 
 ## 12. Architecture PR gates
 

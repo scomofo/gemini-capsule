@@ -1,0 +1,112 @@
+{
+ "_note": "Titan II GLV / Gemini IV ascent, time-tagged. Shape [estimated] from the nominal Titan II GLV profile (BECO ~156 s, SECO ~338 s); final row is [derived] so that the Earth-relative state at SECO gives the documented insertion orbit (162 x 282 km, i 32.53 deg). Replace rows from the mission report trajectory tables (MR).",
+ "launch_site": {
+  "name": "LC-19",
+  "lat_deg": 28.507,
+  "lon_deg": -80.554,
+  "source": "KSC pad coordinates [drawing]"
+ },
+ "launch_azimuth_deg": 77.099,
+ "insertion_get_s": 338.0,
+ "rows": [
+  {
+   "t_s": 0,
+   "alt_m": 0,
+   "speed_rel_mps": 0,
+   "fpa_deg": 90,
+   "accel_g": 1.25,
+   "lat_deg": 28.507,
+   "lon_deg": -80.554
+  },
+  {
+   "t_s": 20,
+   "alt_m": 1200.0,
+   "speed_rel_mps": 120,
+   "fpa_deg": 88,
+   "accel_g": 1.4,
+   "lat_deg": 28.50708,
+   "lon_deg": -80.55358
+  },
+  {
+   "t_s": 60,
+   "alt_m": 9000.0,
+   "speed_rel_mps": 450,
+   "fpa_deg": 72,
+   "accel_g": 1.9,
+   "lat_deg": 28.51282,
+   "lon_deg": -80.52506
+  },
+  {
+   "t_s": 100,
+   "alt_m": 26000.0,
+   "speed_rel_mps": 1050,
+   "fpa_deg": 50,
+   "accel_g": 2.6,
+   "lat_deg": 28.54529,
+   "lon_deg": -80.36322
+  },
+  {
+   "t_s": 140,
+   "alt_m": 52000.0,
+   "speed_rel_mps": 2200,
+   "fpa_deg": 32,
+   "accel_g": 4.0,
+   "lat_deg": 28.64565,
+   "lon_deg": -79.85931
+  },
+  {
+   "t_s": 156,
+   "alt_m": 66000.0,
+   "speed_rel_mps": 2950,
+   "fpa_deg": 24,
+   "accel_g": 5.6,
+   "lat_deg": 28.71768,
+   "lon_deg": -79.49836
+  },
+  {
+   "t_s": 160,
+   "alt_m": 68000.0,
+   "speed_rel_mps": 3000,
+   "fpa_deg": 23,
+   "accel_g": 0.9,
+   "lat_deg": 28.7393,
+   "lon_deg": -79.39051
+  },
+  {
+   "t_s": 200,
+   "alt_m": 98000.0,
+   "speed_rel_mps": 3900,
+   "fpa_deg": 12,
+   "accel_g": 1.3,
+   "lat_deg": 28.99348,
+   "lon_deg": -78.0907
+  },
+  {
+   "t_s": 250,
+   "alt_m": 128000.0,
+   "speed_rel_mps": 5000,
+   "fpa_deg": 6,
+   "accel_g": 1.8,
+   "lat_deg": 29.40899,
+   "lon_deg": -75.92083
+  },
+  {
+   "t_s": 300,
+   "alt_m": 151000.0,
+   "speed_rel_mps": 6300,
+   "fpa_deg": 2,
+   "accel_g": 2.6,
+   "lat_deg": 29.93295,
+   "lon_deg": -73.13498
+  },
+  {
+   "t_s": 338,
+   "alt_m": 162000.0,
+   "speed_rel_mps": 7440.667,
+   "fpa_deg": 0.0,
+   "accel_g": 3.3,
+   "lat_deg": 30.41863,
+   "lon_deg": -70.54804
+  }
+ ]
+}

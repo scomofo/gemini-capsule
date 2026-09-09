@@ -1,0 +1,202 @@
+{
+  "name": "Gemini IV",
+  "spacecraft": 4,
+  "liftoff_utc": "1965-06-03T15:15:59Z",
+  "liftoff_jd": 2438915.136099537,
+  "insertion": {
+    "get_s": 356.0,
+    "perigee_km": 162.0,
+    "apogee_km": 282.0,
+    "inclination_deg": 32.53,
+    "raan_deg": 120.0,
+    "argp_deg": 200.0,
+    "true_anomaly_deg": 0.0,
+    "_note": "Perigee/apogee/inclination from the mission report; RAAN/argp/nu are [derived] from the ascent profile at insertion when the mission is started from the pad, and [estimated] here for a direct orbit start."
+  },
+  "propellant": {
+    "OAMS": 190.0,
+    "RCS_A": 15.0,
+    "RCS_B": 15.0,
+    "_note": "[estimated] loaded masses; tank capacities in mass_properties.json"
+  },
+  "configuration": "orbit",
+  "id": "gemini_4",
+  "data_version": 2,
+  "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
+  "phases": {
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Retro sequence and timings [estimated]; entry interface at 400,000 ft.",
+    "prelaunch": {
+      "next": "launch",
+      "on": {
+        "event": "liftoff"
+      },
+      "config": "launch"
+    },
+    "launch": {
+      "next": "insertion",
+      "on": {
+        "get_s": 338.0
+      },
+      "config": "launch",
+      "events": {
+        "beco": 156.0,
+        "seco": 338.0
+      }
+    },
+    "insertion": {
+      "next": "orbit_coast",
+      "on": {
+        "after_s": 20.0
+      },
+      "config": "orbit",
+      "one_shot": [
+        "sep_booster"
+      ]
+    },
+    "orbit_coast": {
+      "next": "retro_prep",
+      "on": {
+        "control": "ctl.seq.retro_arm",
+        "equals": 1
+      },
+      "config": "orbit"
+    },
+    "retro_prep": {
+      "next": "retrofire",
+      "on": {
+        "any": [
+          {
+            "control": "ctl.seq.retro_fire",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.retro_auto",
+                "equals": 1
+              },
+              {
+                "mission_get": "retrofire_get_s"
+              }
+            ]
+          }
+        ]
+      },
+      "config": "orbit",
+      "events_on_control": {
+        "sep_oams_line": "ctl.seq.sep_oams",
+        "sep_elec": "ctl.seq.sep_elec",
+        "sep_equip": "ctl.seq.sep_adapt"
+      },
+      "event_config": {
+        "sep_equip": "retro"
+      },
+      "_note": "Equipment-section separation is the crew's SEP ADAPT action (COCKPIT_SPEC L_SEP_ADAPT), not a consequence of RETRO ARM; the exact Gemini IV sequence and its automatic backups are unsourced [described]."
+    },
+    "retrofire": {
+      "next": "coast_to_entry",
+      "on": {
+        "event": "sep_retro"
+      },
+      "config": "retro",
+      "events": {
+        "retro_1": 0.0,
+        "retro_2": 5.5,
+        "retro_3": 11.0,
+        "retro_4": 16.5,
+        "sep_retro": 45.0
+      }
+    },
+    "reentry": {
+      "next": "chute_descent",
+      "on": {
+        "any": [
+          {
+            "control": "ctl.seq.drogue",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.chute_auto",
+                "equals": 1
+              },
+              {
+                "channel": "dyn.alt_m",
+                "lt": 15240.0
+              }
+            ]
+          }
+        ]
+      },
+      "config": "reentry",
+      "one_shot": [
+        "entry_interface"
+      ]
+    },
+    "chute_descent": {
+      "next": "main_descent",
+      "on": {
+        "any": [
+          {
+            "control": "ctl.seq.para",
+            "equals": 1
+          },
+          {
+            "all": [
+              {
+                "control": "ctl.seq.chute_auto",
+                "equals": 1
+              },
+              {
+                "channel": "dyn.alt_m",
+                "lt": 3230.0
+              }
+            ]
+          }
+        ]
+      },
+      "config": "reentry",
+      "one_shot": [
+        "drogue"
+      ]
+    },
+    "splashdown": {
+      "next": "",
+      "config": "reentry",
+      "one_shot": [
+        "splashdown"
+      ]
+    },
+    "coast_to_entry": {
+      "next": "reentry",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 121920.0
+      },
+      "config": "reentry"
+    },
+    "main_descent": {
+      "next": "splashdown",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 0.5
+      },
+      "config": "reentry",
+      "one_shot": [
+        "pilot_chute",
+        "main"
+      ],
+      "events": {
+        "landing_att": 8.0
+      }
+    }
+  },
+  "retrofire_get_s": 350849.0,
+  "_retrofire_note": "Gemini IV retrofire GET 97:27:29 [described, press/mission summaries; locator TODO]. Used for automatic retrofire when RETRO ARM is set with the sequencer in AUTO.",
+  "landing_target": {
+    "lat_deg": 27.73,
+    "lon_deg": -74.18,
+    "_note": "Gemini IV planned recovery area [described]; actual splashdown 27.73N 74.18W per mission summaries, locator TODO"
+  }
+}

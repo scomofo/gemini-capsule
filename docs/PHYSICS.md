@@ -52,6 +52,8 @@ GDScript `float` is 64-bit, but Godot `Vector3` storage may not be. Orbital trut
 
 Baseline integrator: RK4. Current intended sub-step guidance is approximately 0.02 s during thrusting/re-entry and up to 1 s during coast, but these are **implementation parameters**, not historical data. Change them only with convergence tests.
 
+Implemented policy: `SimClock` steps 0.02 s normally and 1.0 s when `Dynamics` publishes `sys.coast_ok` (propagator active, no thrust, no aerodynamics, every thruster idle) and the rate is ≥ 100×; any thruster command or atmospheric entry returns to 0.02 s in the same step. Validation row 7 covers the agreement.
+
 ### Numerical acceptance
 
 Every integrator or step-size change must run the validation matrix at two step sizes. A result that changes materially when the step is halved is not converged enough to claim validation.
@@ -143,6 +145,8 @@ Lift direction is controlled through bank/roll. v1.0 may use a simplified bank-c
 
 Heating is not a coupled thermal model in v1.0. Plasma glow and communications blackout may use a documented proxy, with thresholds treated as presentation/system parameters unless sourced.
 
+Current implementation (`src/dynamics/aero.gd`, `assets/data/spacecraft/aero.json`): constant hypersonic C_D 1.35 and L/D 0.2 `[estimated]`, reference area from the 90 in heat shield; lift direction from the bank angle of the body lift vector (body −Z) about the relative velocity; a static-stability restoring moment (C_m 0.03/rad) and pitch/yaw damping (0.08 per rad/s) scaled by q·S·d `[estimated]`, without which a rate-damped vehicle drifts out of the airflow as the local horizontal rotates; heating proxy √ρ·v³ with `[estimated]` thresholds for blackout and plasma; chutes as drag area with inflation ramps.
+
 ### 3.5 Parachutes
 
 Parachute phases are event-driven and include drogue, pilot/main deployment, inflation ramp, suspension transition, and splashdown termination. Deployment altitudes/timings must be mission/configuration data rather than constants embedded in scene scripts.
@@ -195,12 +199,12 @@ Validation tests must report inputs, step size, expected result, measured result
 |---|---|---|---|---|
 | 1 | Two-body orbit, no J2, 1 orbit | Position error < 10 m vs independent analytic Kepler solution | none beyond standard constants | software-validated: `tests/unit/test_orbit.gd`, RK4 at 1 s steps, error < 1 mm after one Gemini IV orbit |
 | 2 | J2 nodal regression, 3 days near Gemini 4 orbit | Within 2% of independent secular-rate calculation | orbit definition; Earth constants | software-validated: `tests/unit/test_orbit.gd`, RK4 at 10 s steps, −22.49° simulated vs −22.36° analytic (0.6%) |
-| 3 | Retrofire delta-V / entry interface | Sourced retro event produces entry-interface timing within +/-30 s of mission reference | retro thrust/timing, mass, mission trajectory | M4 target |
-| 4 | Re-entry footprint | Lift-up/lift-down spread consistent with sourced Gemini capability/reference cases | aerodynamic model and entry state | M4 target |
+| 3 | Retrofire delta-V / entry interface | Sourced retro event produces entry-interface timing within +/-30 s of mission reference | retro thrust/timing, mass, mission trajectory | software-validated: `tests/scenarios/test_retrofire.gd`; estimated four-motor sequence gives 91.6 m/s (ideal 91.3 from thrust·time/mass), entry interface at 121.92 km reached 612 s after retro-section jettison vs 633 s from a two-body prediction on the post-burn elements (J2 accounts for the difference); historical gate open until MR retro/mass data is sourced |
+| 4 | Re-entry footprint | Lift-up/lift-down spread consistent with sourced Gemini capability/reference cases | aerodynamic model and entry state | software-validated: `tests/scenarios/test_reentry.gd`; from the simulated retrofire state (entry FPA −0.71°) full lift-up and full lift-down splash 1,298 km apart, lift-down the harder entry; chute sequence reaches splashdown with no state discontinuity. Aero coefficients, L/D, stability derivatives and chute areas are `[estimated]`; the sourced footprint comparison is the historical gate |
 | 5 | Rate command | Commanded rate achieved and maintained within sourced ACE tolerance | sourced thruster/mass/ACE parameters for historical claim | software-validated at ACE level L1: `tests/unit/test_attitude_control.gd` and `test_propulsion.gd`, 1°/s command settles at 0.98°/s (deadband 0.2°/s, hysteresis 0.25) with estimated thruster geometry and mass; historical fidelity gated on sourced data |
-| 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | not implemented (M4B) |
-| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | not implemented |
-| 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | not implemented (snapshot/restore planned with M4B checkpoints) |
+| 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | software-validated: `tests/scenarios/test_launch_and_checkpoint.gd`; scripted state at SECO gives 162.0 × 281.5 km, i 32.57° (profile shape `[estimated]`); first propagated step continuous in position and speed to 1e-3 |
+| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | software-validated: with the coast-step policy, 600 s at 1000× (649 mixed 1 s / 0.02 s steps) matches the 1× result to < 1 mm; a thruster command drops back to 0.02 s steps in the same step (`test_soak.gd`) |
+| 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | software-validated: JSON checkpoint at T1, run to T2, fresh runtime restored from the JSON and run to T2 agrees in position, velocity, attitude, rates, propellant and battery charge to 1e-6 relative |
 
 ### Status vocabulary
 

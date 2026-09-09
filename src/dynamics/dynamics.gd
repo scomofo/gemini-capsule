@@ -18,11 +18,19 @@ var orbit: Orbit = Orbit.new()
 var attitude: Attitude = Attitude.new()
 var table: ThrusterTable
 var mass_props: MassProperties
+var aero: Aero
 var config: String = "orbit"
 var propellant: Dictionary = {"OAMS": 190.0, "RCS_A": 15.0, "RCS_B": 15.0}
 var mass: float = 3574.0
 var cg: Vector3 = Vector3.ZERO
 var level: Dictionary = {}       # thruster id -> 0..1 thrust fraction
+## True while a script (the ascent profile) sets the state each tick; the
+## propagator does not integrate.
+var driven: bool = false
+var accel_g: float = 0.0
+## Frozen after splashdown.
+var landed: bool = false
+var last_aero: Dictionary = {}
 
 var last_torque: Vector3 = Vector3.ZERO
 var last_force_body: Vector3 = Vector3.ZERO
@@ -33,10 +41,12 @@ func _ready() -> void:
 		table = ThrusterTable.load_default()
 	if mass_props == null:
 		mass_props = MassProperties.load_default()
+	if aero == null:
+		aero = Aero.load_default()
 	for id in table.thrusters:
 		level[id] = 0.0
 	update_mass()
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.DYNAMICS)
 
 
 func _exit_tree() -> void:
@@ -93,13 +103,83 @@ func attitude_lvlh() -> Quaternion:
 	return (q_ref.inverse() * attitude.q).normalized()
 
 
-## Roll angle about the body X axis relative to LVLH, degrees (bank).
+## Roll angle about the body X axis relative to LVLH, degrees.
 func roll_deg() -> float:
 	var e := Basis(attitude_lvlh()).get_euler(EULER_ORDER_XYZ)
 	return rad_to_deg(e.x)
 
 
+## Aerodynamic bank angle, degrees: the body lift vector (body -Z, toward
+## the crew's heads, from the trim CG offset) measured about the relative
+## velocity from "up" (away from Earth). 0 = lift up, ±180 = lift down.
+func bank_deg() -> float:
+	var vr := Aero.v_rel(orbit.r, orbit.v).to_v3()
+	if vr.length() < 1.0:
+		return 0.0
+	var vhat := vr.normalized()
+	var rhat := orbit.r.to_v3().normalized()
+	var up := (rhat - vhat * rhat.dot(vhat)).normalized()
+	var side := vhat.cross(up)
+	var lift_body: Vector3 = attitude.eci_from_body() * Vector3(0, 0, -1)
+	return rad_to_deg(atan2(lift_body.dot(side), lift_body.dot(up)))
+
+
+## Overwrite the truth state (scripted phases, checkpoint restore).
+func set_state_eci(r_eci: Vec3d, v_eci: Vec3d, q_eci_from_body: Quaternion, omega_body: Vector3 = Vector3.ZERO) -> void:
+	orbit.r = r_eci
+	orbit.v = v_eci
+	attitude.q = q_eci_from_body.normalized()
+	attitude.omega = omega_body
+
+
+func snapshot() -> Dictionary:
+	var lv := {}
+	for id in level:
+		if level[id] > 0.0:
+			lv[id] = level[id]
+	return {
+		"r_eci": [orbit.r.x, orbit.r.y, orbit.r.z],
+		"v_eci": [orbit.v.x, orbit.v.y, orbit.v.z],
+		"q": [attitude.q.x, attitude.q.y, attitude.q.z, attitude.q.w],
+		"omega_body": [attitude.omega.x, attitude.omega.y, attitude.omega.z],
+		"config": config,
+		"propellant": propellant.duplicate(),
+		"level": lv,
+		"driven": driven,
+		"landed": landed,
+		"use_j2": orbit.use_j2,
+	}
+
+
+func restore(d: Dictionary) -> void:
+	var r: Array = d["r_eci"]
+	var v: Array = d["v_eci"]
+	var q: Array = d["q"]
+	var w: Array = d["omega_body"]
+	orbit.r = Vec3d.new(float(r[0]), float(r[1]), float(r[2]))
+	orbit.v = Vec3d.new(float(v[0]), float(v[1]), float(v[2]))
+	orbit.use_j2 = bool(d.get("use_j2", true))
+	attitude.q = Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized()
+	attitude.omega = Vector3(float(w[0]), float(w[1]), float(w[2]))
+	for sys in d["propellant"]:
+		propellant[sys] = float(d["propellant"][sys])
+	for id in level:
+		level[id] = float(d["level"].get(id, 0.0))
+	driven = bool(d.get("driven", false))
+	landed = bool(d.get("landed", false))
+	set_configuration(d["config"])
+	_publish()
+
+
+## True once a state has been set (mission start or restore); the
+## propagator never integrates an unset state.
+func has_state() -> bool:
+	return orbit.r.length() > 1.0
+
+
 func tick(dt: float) -> void:
+	if not has_state():
+		return
 	var cfg: String = Bus.get_value("seq.config", config)
 	if cfg != config and mass_props.has_configuration(cfg):
 		set_configuration(cfg)
@@ -129,12 +209,65 @@ func tick(dt: float) -> void:
 		Bus.set_value("prop.thruster.%s.level" % id, lv)
 	if burned:
 		update_mass()
+	# External body forces (retro rockets) published by other systems.
+	var ext = Bus.get_value("retro.force_body", null)
+	if ext is Vector3 and system_available("RETRO"):
+		f_body += ext
 	last_torque = t_body
 	last_force_body = f_body
-	attitude.step(dt, t_body)
-	var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
-	orbit.step(dt, a_eci)
+	if not driven and not landed:
+		var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
+		# Aerodynamics on the re-entry module, plus parachutes.
+		if config == "reentry":
+			var chute_cd_s := float(Bus.get_value("recovery.cd_s", 0.0))
+			last_aero = aero.accelerations(orbit.r, orbit.v, mass, bank_deg(), chute_cd_s)
+			a_eci = a_eci.add(last_aero["a_eci"])
+			accel_g = (last_aero["a_eci"] as Vec3d).length() / Units.G0
+			if chute_cd_s <= 0.0:
+				t_body += aero.trim_torque(last_aero["q_dyn"], Aero.v_rel(orbit.r, orbit.v), attitude.body_from_eci(), attitude.omega)
+		var hang = Bus.get_value("recovery.hang_deg", null)
+		if hang != null:
+			_hang_attitude(float(hang))
+		else:
+			attitude.step(dt, t_body)
+		orbit.step(dt, a_eci)
+		if orbit.altitude() <= 0.0:
+			landed = true
+			orbit.r = orbit.r.normalized().mul(Orbit.RE)
+			orbit.v = Vec3d.new()
 	_publish()
+
+
+## True when a coarse coast step is safe: propagator active, no thrust of
+## any kind, no aerodynamics (out of the atmosphere or not in the re-entry
+## configuration), and every thruster idle.
+func coast_ok() -> bool:
+	if driven or landed:
+		return false
+	if float(Bus.get_value("retro.thrust_n", 0.0)) > 0.0:
+		return false
+	if config == "reentry" and orbit.altitude() < float(aero.cfg["atmosphere_top_m"]):
+		return false
+	for id in level:
+		if level[id] > 0.0 or bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)):
+			return false
+	return true
+
+
+## Under the main chute on two-point suspension the module hangs nose-up
+## at a fixed angle; attitude follows the descent direction kinematically.
+func _hang_attitude(hang_deg: float) -> void:
+	var vr := Aero.v_rel(orbit.r, orbit.v).to_v3()
+	var up := orbit.r.to_v3().normalized()
+	var horiz := vr - up * vr.dot(up)
+	if horiz.length() < 0.1:
+		horiz = attitude.eci_from_body().x
+		horiz = horiz - up * horiz.dot(up)
+	horiz = horiz.normalized()
+	var x_axis := (horiz * cos(deg_to_rad(hang_deg)) + up * sin(deg_to_rad(hang_deg))).normalized()
+	var z_axis := (-up - x_axis * (-up).dot(x_axis)).normalized()
+	attitude.align_to(Basis(x_axis, z_axis.cross(x_axis), z_axis))
+	attitude.omega = Vector3.ZERO
 
 
 func _publish() -> void:
@@ -142,7 +275,19 @@ func _publish() -> void:
 	Bus.set_value("dyn.speed_mps", orbit.v.length())
 	Bus.set_value("dyn.mass_kg", mass)
 	Bus.set_value("dyn.cg_x_m", cg.x)
-	var geo := Frames.ecef_to_geodetic(Frames.eci_to_ecef(orbit.r.to_v3(), SimClock.julian_date()))
+	Bus.set_value("dyn.accel_g", accel_g)
+	Bus.set_value("dyn.landed", landed)
+	Bus.set_value("sys.coast_ok", coast_ok())
+	if not last_aero.is_empty():
+		Bus.set_value("aero.q_dyn_pa", last_aero["q_dyn"])
+		Bus.set_value("aero.heating_proxy", last_aero["heating"])
+		Bus.set_value("aero.rho", last_aero["rho"])
+		var bo := float(last_aero["heating"]) > float(aero.cfg["blackout_heating_proxy"])
+		Bus.set_value("aero.blackout", bo)
+		Bus.set_value("aero.plasma", clampf(float(last_aero["heating"]) / float(aero.cfg["plasma_heating_proxy"]), 0.0, 3.0))
+	var r_ecef := Frames.eci_to_ecef(orbit.r.to_v3(), SimClock.julian_date())
+	Bus.set_value("dyn.pos_ecef", r_ecef)
+	var geo := Frames.ecef_to_geodetic(r_ecef)
 	Bus.set_value("dyn.lat_deg", rad_to_deg(geo["lat"]))
 	Bus.set_value("dyn.lon_deg", rad_to_deg(geo["lon"]))
 	Bus.set_value("guid.rate.roll", rad_to_deg(attitude.omega.x))
@@ -150,6 +295,12 @@ func _publish() -> void:
 	Bus.set_value("guid.rate.yaw", rad_to_deg(attitude.omega.z))
 	Bus.set_value("guid.att.lvlh", attitude_lvlh())
 	Bus.set_value("guid.roll_deg", roll_deg())
+	Bus.set_value("guid.bank_deg", bank_deg())
+	# Sign relating a positive body roll rate to the bank angle: +1 with the
+	# nose along the airflow, -1 blunt end forward (nose against it).
+	var vr := Aero.v_rel(orbit.r, orbit.v).to_v3()
+	if vr.length() > 1.0:
+		Bus.set_value("guid.bank_roll_sign", 1.0 if attitude.eci_from_body().x.dot(vr) >= 0.0 else -1.0)
 	for sys in propellant:
 		Bus.set_value("prop.%s.qty_kg" % sys.to_lower(), propellant[sys])
 		Bus.set_value("prop.%s.press_pa" % sys.to_lower(), mass_props.tank_pressure(sys, propellant[sys]))

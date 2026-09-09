@@ -1,0 +1,144 @@
+{
+ "_note": "Gemini network stations used on Gemini IV [described: NASA network descriptions; locator TODO]. Coordinates approximate to 0.1 deg; minimum elevation 5 deg [estimated]. CAPCOM calls are placeholder script lines keyed to GET; replace from the air-to-ground transcript (TRANS).",
+ "min_elevation_deg": 5.0,
+ "stations": [
+  {
+   "id": "CNV",
+   "name": "Cape Kennedy",
+   "lat_deg": 28.5,
+   "lon_deg": -80.6
+  },
+  {
+   "id": "BDA",
+   "name": "Bermuda",
+   "lat_deg": 32.4,
+   "lon_deg": -64.7
+  },
+  {
+   "id": "CYI",
+   "name": "Canary Islands",
+   "lat_deg": 27.7,
+   "lon_deg": -15.6
+  },
+  {
+   "id": "KNO",
+   "name": "Kano",
+   "lat_deg": 12.0,
+   "lon_deg": 8.5
+  },
+  {
+   "id": "TAN",
+   "name": "Tananarive",
+   "lat_deg": -19.0,
+   "lon_deg": 47.3
+  },
+  {
+   "id": "CRO",
+   "name": "Carnarvon",
+   "lat_deg": -24.9,
+   "lon_deg": 113.7
+  },
+  {
+   "id": "CTN",
+   "name": "Canton Island",
+   "lat_deg": -2.8,
+   "lon_deg": -171.7
+  },
+  {
+   "id": "HAW",
+   "name": "Hawaii",
+   "lat_deg": 22.1,
+   "lon_deg": -159.7
+  },
+  {
+   "id": "CAL",
+   "name": "Point Arguello",
+   "lat_deg": 34.6,
+   "lon_deg": -120.6
+  },
+  {
+   "id": "GYM",
+   "name": "Guaymas",
+   "lat_deg": 27.9,
+   "lon_deg": -110.7
+  },
+  {
+   "id": "TEX",
+   "name": "Corpus Christi",
+   "lat_deg": 27.7,
+   "lon_deg": -97.4
+  },
+  {
+   "id": "RKV",
+   "name": "Rose Knot Victor (ship)",
+   "lat_deg": -5.0,
+   "lon_deg": -35.0
+  },
+  {
+   "id": "CSQ",
+   "name": "Coastal Sentry Quebec (ship)",
+   "lat_deg": 30.0,
+   "lon_deg": 140.0
+  }
+ ],
+ "calls": [
+  {
+   "get_s": -6.0,
+   "text": "T minus six seconds. Ignition.",
+   "who": "PAO",
+   "source": "synthetic"
+  },
+  {
+   "get_s": 10.0,
+   "text": "Gemini Four, you are looking good.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "get_s": 160.0,
+   "text": "BECO. Staging. Second stage burning.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "get_s": 345.0,
+   "text": "SECO. You are go for orbit, Gemini Four.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "get_s": 600.0,
+   "text": "Gemini Four, Bermuda. We have you at one sixty-two by two eighty-two.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "event": "retro_1",
+   "offset_s": 2.0,
+   "text": "Retro one. Good retros, Gemini Four.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "event": "entry_interface",
+   "offset_s": 0.0,
+   "text": "Four hundred thousand feet. Expect blackout shortly.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "event": "main",
+   "offset_s": 5.0,
+   "text": "We have you on the main chute, Gemini Four. Recovery forces are on the way.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  },
+  {
+   "event": "splashdown",
+   "offset_s": 3.0,
+   "text": "Splashdown. Welcome home.",
+   "who": "CAPCOM",
+   "source": "synthetic"
+  }
+ ]
+}

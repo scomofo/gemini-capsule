@@ -1,0 +1,276 @@
+{
+  "bus": {
+    "ctl.ace.mode": 0,
+    "ctl.ace.power": 1,
+    "ctl.ace.source": 0,
+    "ctl.comms.uhf.on": 1,
+    "ctl.comp.on": 0,
+    "ctl.elec.bus_tie": 0,
+    "ctl.elec.cabin_lights": 0,
+    "ctl.elec.cb.ace": true,
+    "ctl.elec.cb.att_ind": true,
+    "ctl.elec.cb.cabin_lights": true,
+    "ctl.elec.cb.computer": true,
+    "ctl.elec.cb.instr": true,
+    "ctl.elec.cb.platform": true,
+    "ctl.elec.cb.sequencer": true,
+    "ctl.elec.cb.suit_fan": true,
+    "ctl.elec.cb.uhf": true,
+    "ctl.elec.main_batt_1": 1,
+    "ctl.elec.main_batt_2": 1,
+    "ctl.elec.main_batt_3": 1,
+    "ctl.elec.meter_sel": 0,
+    "ctl.elec.squib_batt_1": 1,
+    "ctl.elec.squib_batt_2": 1,
+    "ctl.guid.bank_mode": 0,
+    "ctl.guid.retro_align": 0,
+    "ctl.platform.on": 0,
+    "ctl.prop.rcs_a": 1,
+    "ctl.prop.rcs_b": 1,
+    "ctl.seq.chute_auto": 0,
+    "ctl.seq.drogue": false,
+    "ctl.seq.landing_att": false,
+    "ctl.seq.para": false,
+    "ctl.seq.retro_arm": 0,
+    "ctl.seq.retro_auto": 0,
+    "ctl.seq.retro_fire": false,
+    "ctl.seq.sep_adapt": false,
+    "ctl.seq.sep_elec": false,
+    "ctl.seq.sep_oams": false,
+    "guid.bank_cmd_deg": 0.0
+  },
+  "clock": {
+    "get_s": 358.039999999964,
+    "liftoff_jd": 2438915.13609954,
+    "paused": false,
+    "rate": 1.0
+  },
+  "controls": {
+    "AcePower": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "AceSource": {
+      "position_index": 0
+    },
+    "AttControl": {
+      "position_index": 0
+    },
+    "BankMode": {
+      "position_index": 0
+    },
+    "BusTie": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "CabinLights": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "CbAce": {
+      "closed": true
+    },
+    "CbAttInd": {
+      "closed": true
+    },
+    "CbCabinLights": {
+      "closed": true
+    },
+    "CbComputer": {
+      "closed": true
+    },
+    "CbInstr": {
+      "closed": true
+    },
+    "CbPlatform": {
+      "closed": true
+    },
+    "CbSequencer": {
+      "closed": true
+    },
+    "CbSuitFan": {
+      "closed": true
+    },
+    "CbUhf": {
+      "closed": true
+    },
+    "ChuteAuto": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "ComputerOn": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "Drogue": {
+      "value": false
+    },
+    "LampTest": {
+      "value": false
+    },
+    "LandingAtt": {
+      "value": false
+    },
+    "MainBatt1": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "MainBatt2": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "MainBatt3": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "MeterSel": {
+      "position_index": 0
+    },
+    "Para": {
+      "value": false
+    },
+    "PlatformOn": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RcsRingA": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "RcsRingB": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "RetroArm": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroAttAlign": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroAuto": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroFire": {
+      "value": false
+    },
+    "SepAdapt": {
+      "value": false
+    },
+    "SepElec": {
+      "value": false
+    },
+    "SepOamsLine": {
+      "value": false
+    },
+    "SquibBatt1": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "SquibBatt2": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "UhfSel": {
+      "position_index": 1
+    }
+  },
+  "dynamics": {
+    "config": "orbit",
+    "driven": false,
+    "landed": false,
+    "level": {
+
+    },
+    "omega_body": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "propellant": {
+      "OAMS": 190.0,
+      "RCS_A": 15.0,
+      "RCS_B": 15.0
+    },
+    "q": [
+      0.190573707222939,
+      0.846663415431976,
+      -0.448111921548843,
+      -0.214566349983215
+    ],
+    "r_eci": [
+      3361259.87067762,
+      4508415.61126717,
+      3339120.47732979
+    ],
+    "use_j2": true,
+    "v_eci": [
+      -6635.78810949042,
+      3959.1657363388,
+      1337.37748754324
+    ]
+  },
+  "mission": {
+    "fired": {
+      "beco": 156.000000000006,
+      "liftoff": -4.70000000000011,
+      "seco": 338.019999999983,
+      "sep_booster": 338.019999999983
+    },
+    "phase": "orbit_coast",
+    "phase_entry_get": 358.039999999964
+  },
+  "mission_data_version": 2.0,
+  "mission_id": "gemini_4",
+  "provenance": "simulation_checkpoint",
+  "schema_version": 1,
+  "systems": {
+    "ace": {
+      "firing": {
+        "pitch": 0,
+        "roll": 0,
+        "yaw": 0
+      },
+      "pulse_armed": {
+        "pitch": true,
+        "roll": true,
+        "yaw": true
+      },
+      "pulse_timer": {
+
+      }
+    },
+    "electrical": {
+      "charge_ah": {
+        "main_batt_1": 399.562670370327,
+        "main_batt_2": 399.562670370327,
+        "main_batt_3": 399.562670370327,
+        "squib_batt_1": 14.9747694444544,
+        "squib_batt_2": 14.9747694444544
+      }
+    },
+    "event_timer": {
+      "running": false,
+      "seconds": 0.0
+    },
+    "ground_network": {
+      "delivered": {
+        "0": -5.98000000000009,
+        "1": 10.0199999999999,
+        "2": 160.000000000008,
+        "3": 345.019999999976
+      }
+    },
+    "guidance": {
+
+    },
+    "recovery": {
+      "splashdown_get": -1.0
+    },
+    "retro": {
+      "delta_v": 0.0
+    }
+  }
+}

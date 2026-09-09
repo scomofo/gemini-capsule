@@ -57,8 +57,8 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 		if CockpitLayout.TYPES[r["type"]]["kind"] == "control":
 			assert_true(Bus.has_channel(r["channel"]), "%s published its initial state" % r["id"])
 	# Params were applied with the right types.
-	assert_eq(made["AttControl"].positions, 5)
-	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT"]))
+	assert_eq(made["AttControl"].positions, 6)
+	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "PLATFORM"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
 	assert_eq(made["MeterSel"].positions, 5)
@@ -77,7 +77,7 @@ func test_every_runtime_bus_channel_is_registered() -> void:
 	add_child_autofree(preload("res://src/systems/electrical.gd").new())
 	var dyn := Dynamics.new()
 	add_child_autofree(dyn)
-	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
+	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
 	add_child_autofree(preload("res://src/systems/ace.gd").new())
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.ace.power", 1)

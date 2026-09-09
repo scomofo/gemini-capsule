@@ -126,6 +126,7 @@ Supported action classes should include:
 | `wait_until` | Advance until an observable condition or timeout |
 | `inject_mission_event` | Development/historical fixture for automatic event input |
 | `load_checkpoint` | Start from a versioned scenario checkpoint |
+| `set_channel` | Development fixture: writes a `ctl.*` command channel that has no control yet; allowed only in `synthetic` procedures |
 
 `inject_mission_event` is reserved for events external to crew control such as
 ground command, booster timeline or recovery logic. It must not bypass the

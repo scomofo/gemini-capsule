@@ -1,0 +1,78 @@
+{
+ "id": "G4-ELEC-BREAKER-PROTECT-001",
+ "mission": "gemini_4",
+ "phase": "orbit_coast",
+ "fidelity": "synthetic",
+ "sources": [],
+ "_note": "Negative test (MISSION_PROCEDURE_TESTING.md \u00a711): a breaker-gated load loses power when pulled; an unavailable system does not fire.",
+ "start": "orbit_coast",
+ "preconditions": [
+  {
+   "expect": "phase",
+   "equals": "orbit_coast"
+  }
+ ],
+ "steps": [
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AcePower",
+   "value": "ON"
+  },
+  {
+   "expect": "channel",
+   "target": "elec.load.ace.powered",
+   "is_true": true,
+   "within_s": 0.1
+  },
+  {
+   "action": "pull_breaker",
+   "target": "CbAce"
+  },
+  {
+   "expect": "channel",
+   "target": "elec.load.ace.powered",
+   "is_true": false,
+   "within_s": 0.1
+  },
+  {
+   "expect": "channel",
+   "target": "elec.load.instr.powered",
+   "is_true": true
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "DIRECT"
+  },
+  {
+   "action": "set_hand_controller",
+   "pitch": 1.0,
+   "for_s": 2.0
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.pitch",
+   "approx": 0.0,
+   "tolerance": 1e-06
+  },
+  {
+   "action": "push_breaker",
+   "target": "CbAce"
+  },
+  {
+   "action": "set_hand_controller",
+   "pitch": 1.0,
+   "for_s": 2.0
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.pitch",
+   "gt": 0.5
+  }
+ ]
+}
