@@ -1,0 +1,76 @@
+{
+  "id": "GEMINI4-OAMS-SINGLE-TCA-PLUME-CHECK",
+  "purpose": "Retire the source-transcription block on THR-SC4-05 with a free-flight individual OAMS maneuver-TCA event while preserving the fact that the spacecraft attitude loop remained active in RATE COMMAND.",
+  "source": {
+    "id": "MR",
+    "document": "Gemini Program Mission Report: Gemini IV, MSC-G-R-65-3",
+    "locators": [
+      "§5.1.5 orbital phase, horizon-sensor checks / Thruster plume check, GET 69:43:21-69:44:01; TCA 11 firing at GET 69:43:35",
+      "Table 5.1-IV Guidance and Control Summary Chart, 69:42:00 planned / 69:43:20 actual horizon-sensor thruster-plume-check setup",
+      "§7.1.2.8.2 Flight control: rate command used during translation thrusting"
+    ],
+    "ntrs_document_id": "19670095754"
+  },
+  "setup": {
+    "guidance_summary_get_actual": "69:43:20",
+    "guidance_summary_get_s": 251000.0,
+    "acme_mode": "RATE COMMAND",
+    "computer_mode": "PRELAUNCH",
+    "imu_mode": "ORBIT RATE",
+    "horizon_sensor": "PRIMARY",
+    "spacecraft_attitude_deg": {
+      "pitch": -10.0,
+      "yaw": 86.0,
+      "roll": 8.0
+    },
+    "attitude_status": "Mission Report Table 5.1-IV values for the plume-check setup approximately 15 s before the individual TCA-11 firing; use as scenario initial-attitude anchor, not as an assertion that attitude was mathematically unchanged at 69:43:35."
+  },
+  "event": {
+    "get": "69:43:35",
+    "get_s": 251015.0,
+    "maneuver_tca": 11,
+    "runtime_id": "oams_11",
+    "burn_s": 1.1,
+    "free_flight": true,
+    "attitude_control_mode": "RATE COMMAND",
+    "attitude_control_active": true,
+    "single_maneuver_tca_commanded": true,
+    "attitude_tca_activity_may_react": true,
+    "initial_rates": "very_close_to_zero",
+    "final_rate_deg_s": {
+      "pitch": 0.30,
+      "roll": 0.10,
+      "yaw": 0.25
+    },
+    "delta_rate_deg_s": {
+      "pitch": 0.30,
+      "roll": 0.10,
+      "yaw": 0.25
+    },
+    "report_interpretation": "The Mission Report states that the observed yaw and pitch rate changes were verified to be very close to the theoretical values for one maneuver-thruster firing. The same report states that the thruster plume check was performed in rate-command mode, so these observed body-rate changes are a closed-loop spacecraft response, not a pure open-loop TCA-11 torque measurement."
+  },
+  "geometry_use": {
+    "thr_sc4_05_source_transcription_resolved": true,
+    "independent_of_thr_sc4_01": true,
+    "tests_closed_loop_response_to_translation_thruster_disturbance": true,
+    "open_loop_tau_over_i_geometry_calibration_eligible": false,
+    "directly_resolves_tca9_10_vertical_arm": false,
+    "reason": "TCA 11 is the canted forward-firing maneuver family and the event is independent of THR-SC4-01, but RATE COMMAND allows reacting attitude TCAs. Reproducing the event therefore tests maneuver geometry plus ACE/rate-command compensation, mass properties and timing together; it cannot be interpreted as TCA 11 alone."
+  },
+  "runtime_promotion": {
+    "source_observation_eligible": true,
+    "open_loop_unit_regression_eligible": false,
+    "closed_loop_scenario_required": true,
+    "expected_array_order": ["pitch", "roll", "yaw"],
+    "observed_deg_s": [0.30, 0.10, 0.25],
+    "required_scenario_elements": [
+      "Gemini IV orbit mass/CG/inertia state applicable near GET 69:43:35",
+      "initialize near the Table 5.1-IV plume-check attitude anchor: pitch -10 deg, yaw 86 deg, roll +8 deg",
+      "ACME RATE COMMAND; computer PRELAUNCH; IMU ORBIT RATE; primary horizon sensor",
+      "OAMS TCA 11 commanded for 1.1 s",
+      "initial body rates close to zero",
+      "record all maneuver and attitude TCA firings during the response"
+    ],
+    "note": "Promote THR-SC4-05 as a sourced observation now, but compare the historical vector only in a closed-loop scenario. Keep the existing open-loop single-thruster unit test as a software τ/I consistency test, not as flight validation."
+  }
+}

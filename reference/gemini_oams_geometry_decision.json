@@ -1,0 +1,61 @@
+{
+  "id": "GEMINI-OAMS-GEOMETRY-DECISION",
+  "purpose": "Keep the conflicting Gemini OAMS geometry hypotheses explicit until an independent source can decide between the NESC engineering estimate and the Gemini-IV torque-derived runtime arms.",
+  "decision_status": "blocked_pending_independent_geometry_or_translation_flight_case",
+  "hypotheses": [
+    {
+      "id": "NESC-B4-B5",
+      "source_id": "NESC-B",
+      "locator": "NASA/TM-20220013375 Appendix B Tables B.4-B.5",
+      "quality": "compiled_engineering_estimate",
+      "tca_10_position_in": [20.0, 0.0, 54.7],
+      "tca_10_force_lbf": [100.0, 0.0, 0.0],
+      "flight_case_prediction_note": "At the Gemini-IV launch CG this geometry produces approximately 456 ft*lbf pitch torque for TCA 10, materially above the mission-report 340 ft*lbf calculation. Do not tune the source coordinates to close the mismatch."
+    },
+    {
+      "id": "THR-SC4-01-DERIVED",
+      "source_id": "MR",
+      "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-IV / OAMS performance discussion",
+      "quality": "derived_from_same_flight_case_used_as_regression",
+      "tca_10_runtime_position_m": [0.45, 0.0, 1.036],
+      "reported_tca_10_pitch_torque_ftlbf": 340.0,
+      "reported_pitch_pair_torque_ftlbf": -334.0,
+      "reported_complement_torque_ftlbf": 6.0,
+      "independence_warning": "This geometry reproduces THR-SC4-01 by construction and therefore cannot use THR-SC4-01 as independent validation."
+    }
+  ],
+  "preferred_drawing_target": {
+    "drawing": "52-52701",
+    "revision": "F",
+    "title": "Model 133P Orbit Attitude and Maneuver System",
+    "date": "1963-08-09",
+    "lead_source": "McDonnell Gemini Spacecraft Study Final Report Volume II, Report A172, 1963-11-13, reference 7.1-2",
+    "scan_status": "not_located",
+    "authority_status": "bibliographic_lead_only_until_drawing_is_inspected",
+    "decision_eligible": false,
+    "note": "This is a more specific acquisition target than a generic OAMS installation drawing. Do not assume it contains usable TCA dimensions until a readable revision/effectivity-correct copy is inspected."
+  },
+  "independent_flight_case_requirements": {
+    "preferred": "A free-flight single or otherwise isolatable TCA 9/10 translation event with measured angular acceleration/rate change plus applicable mass, CG and inertia state.",
+    "acceptable_alternative": "A dimensioned installation drawing that fixes TCA 9/10 structural position and thrust line independently of THR-SC4-01.",
+    "not_sufficient_by_itself": [
+      "the Gemini-IV TCA 9/10 separation pair, because symmetric-pair disturbance torque is weakly discriminating for the individual vertical arm",
+      "a single attitude-jet anomaly such as Gemini VIII TCA 8, because it can check the attitude-jet geometry but does not directly decide the TCA 9/10 translation arm",
+      "NESC Tables B.4-B.5 alone, because NESC explicitly labels the OAMS locations/vectors as estimates"
+    ]
+  },
+  "gemini_iv_individual_oams_observation": {
+    "source_id": "MR",
+    "locator": "Gemini IV Mission Report Table 5.1-IV, separation event at actual GET 00:06:05",
+    "tca": 14,
+    "burn_s": 1.4,
+    "purpose": "fired prior to spacecraft separation to damp launch-vehicle rates",
+    "initial_rate_deg_s": {"pitch": 0.05, "yaw": 0.37, "roll": 0.45},
+    "final_rate_deg_s": {"pitch": -0.05, "yaw": 0.01, "roll": 0.18},
+    "delta_rate_deg_s": {"pitch": -0.10, "yaw": -0.36, "roll": -0.27},
+    "free_flight": false,
+    "geometry_calibration_eligible": false,
+    "reason_not_calibration_eligible": "The firing occurred before spacecraft separation while damping GLV rates; a pure spacecraft torque/inertia interpretation would silently ignore the coupled pre-separation vehicle state. Preserve it as a sourced observation, not THR-SC4-05's free-flight calibration point."
+  },
+  "runtime_disposition": "Keep current OAMS coordinates explicitly derived/estimated. Do not migrate to NESC B.4/B.5 or claim THR-SC4-01-independent validation until one of the decision-eligible sources is obtained."
+}
