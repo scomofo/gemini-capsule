@@ -243,6 +243,8 @@ Implement and test the reusable families before populating panels:
 
 ### M5A — Visual and audio pass
 
+**Status**: partial, placeholders only. `src/presentation/audio_director.gd` synthesises every sound at runtime from bus events (switch, breaker, rotary and button clicks; thruster thumps on rising edges; separation, chute and splashdown shocks; a Quindar tone on each new CAPCOM line; a continuous rumble layer from retro thrust, ascent g and dynamic pressure), counted rather than played when headless. `src/presentation/cabin_presentation.gd` lights instrument lettering from the instrument bus, tints and lights the windows from the plasma proxy, and flags thruster flicker. Both are presentation-only and tested never to write truth. Sampled foley, CAPCOM audio (PR #8's historical pass scheduler is the source of truth for that), final materials, glass and interior wear remain open and need the asset pipeline (ART_PIPELINE.md).
+
 - Final materials, lighting, glass, labels, interior wear, Earth/space presentation.
 - Switch/breaker/controller audio.
 - Thruster, cabin, launch, re-entry, parachute, splashdown, and CAPCOM audio.

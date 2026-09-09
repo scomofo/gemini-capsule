@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=18 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://src/systems/guidance.gd" id="10_guid"]
 [ext_resource type="Script" path="res://src/systems/recovery.gd" id="11_rec"]
 [ext_resource type="Script" path="res://src/systems/ground_network.gd" id="12_gn"]
+[ext_resource type="Script" path="res://src/presentation/audio_director.gd" id="13_audio"]
+[ext_resource type="Script" path="res://src/presentation/cabin_presentation.gd" id="14_present"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -74,6 +76,15 @@ script = ExtResource("11_rec")
 
 [node name="GroundNetwork" type="Node" parent="Systems"]
 script = ExtResource("12_gn")
+
+[node name="Presentation" type="Node" parent="."]
+
+[node name="AudioDirector" type="Node" parent="Presentation"]
+script = ExtResource("13_audio")
+
+[node name="CabinPresentation" type="Node3D" parent="Presentation"]
+script = ExtResource("14_present")
+cabin_path = NodePath("../../CabinBlockout")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 
