@@ -27,7 +27,8 @@ godot --path .            # runs scenes/main.tscn; uses OpenXR if a runtime is p
 
 Desktop rig: right-click to capture the mouse and look around, WASD/Q/E to
 move the head within the seat volume, `R` recentre, `P` pause, `[` / `]`
-time acceleration.
+time acceleration. Aim the centre `+` at the M1 demo toggle and left-click
+to exercise the first switch → Bus → electrical state → lamp control chain.
 
 ## Tests
 
@@ -41,7 +42,9 @@ godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
 ## Status
 
-Milestone M0 (project skeleton) is in place: OpenXR/desktop rigs, the
-signal bus, simulation clock, unit and frame libraries with tests, CI, and
-the reference library skeleton. Next is M1, the cabin blockout and reach
-test; `godot-xr-tools` will be added then for hand interaction.
+Milestone M0 (project skeleton) is in place. M1 is underway: the branch now
+contains a provisional cabin/reach harness, explicit command-pilot datums,
+and the first desktop-operable switch → Bus → 24 V → lamp vertical slice.
+Crew-station geometry remains deliberately provisional until datum-sheet TBDs
+are replaced with sourced dimensions. Direct XR hand/controller actuation via
+`godot-xr-tools` remains the next M1 interaction gate.
