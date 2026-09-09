@@ -15,6 +15,7 @@ Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 | [docs/VR_INTERACTION.md](docs/VR_INTERACTION.md) | OpenXR input, switch manipulation, comfort |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and acceptance criteria |
+| [docs/M1_ACCEPTANCE.md](docs/M1_ACCEPTANCE.md) | M1 inspection checklist (desktop and VR) |
 
 ## Running
 
