@@ -1,0 +1,88 @@
+{
+  "id": "GEMINI-ENTRY-AERO-TRANSCRIPTION",
+  "purpose": "Stage source-backed Gemini entry aerodynamic observations before any numeric curve points are allowed into runtime. This file intentionally contains no figure-derived coefficient points yet.",
+  "status": "guardrails_only_pending_manual_figure_transcription",
+  "runtime_eligible": false,
+  "source_observations": [
+    {
+      "source_id": "AGARD-GEMINI-1968",
+      "locator": "§1.0 Introduction, report p. 8-2",
+      "provenance": "prose",
+      "claim": "Gemini wind-tunnel study Mach-number coverage",
+      "mach_range": [7.0, 20.0]
+    },
+    {
+      "source_id": "AGARD-GEMINI-1968",
+      "locator": "§5.0 discussion of Fig. 17, report p. 8-13",
+      "provenance": "prose",
+      "claim": "The correlated Gemini normal-force/center-of-pressure data show a sudden rearward pressure-center shift as Re2d increases across the stated interval.",
+      "re2d_shift_bracket": [2400.0, 5400.0]
+    },
+    {
+      "source_id": "AGARD-GEMINI-1968",
+      "locator": "§6.2 discussion of Figs. 23-25, report pp. 8-13 and 8-18",
+      "provenance": "prose",
+      "claim": "GT2 and GT4 give some indication that the pressure-center shift exists; Langley Mach 6.89 data independently agree well with GT3 flight data.",
+      "langley_check_mach": 6.89,
+      "missions_indicating_cp_shift": ["GT2", "GT4"]
+    },
+    {
+      "source_id": "AGARD-GEMINI-1968",
+      "locator": "§6.2 discussion following Fig. 25, report p. 8-18",
+      "provenance": "prose",
+      "claim": "Flight trim-angle comparisons are explicitly discussed at two normal-shock Reynolds-number regimes.",
+      "re2d_comparison_values": [2000.0, 65000.0]
+    },
+    {
+      "source_id": "AGARD-GEMINI-1968",
+      "locator": "§6.2 discussion of Fig. 24, report p. 8-13",
+      "provenance": "prose",
+      "claim": "Gemini flight and Tunnel F lift-to-drag data are described as being in excellent agreement.",
+      "numeric_points_transcribed": false
+    },
+    {
+      "source_id": "NASA-TMX-58100",
+      "locator": "Summary",
+      "provenance": "prose",
+      "claim": "Flight-generated Gemini lift-to-drag ratios are consistently lower than anticipated from wind-tunnel data; reported angle-of-attack accuracy is approximately plus/minus 1 degree.",
+      "angle_of_attack_accuracy_deg": 1.0,
+      "numeric_points_transcribed": false
+    },
+    {
+      "source_id": "NASA-TN-D-3334",
+      "locator": "Summary",
+      "provenance": "prose",
+      "claim": "Pitch/yaw aerodynamic damping measurements cover Mach 0.50 through 4.63.",
+      "mach_range": [0.50, 4.63],
+      "numeric_points_transcribed": false
+    }
+  ],
+  "manual_transcription_policy": {
+    "required_raw_point_fields": [
+      "source_id",
+      "figure",
+      "page",
+      "series",
+      "mach",
+      "angle_of_attack_deg",
+      "lift_to_drag"
+    ],
+    "optional_raw_point_fields": [
+      "re2d",
+      "normal_force_coefficient",
+      "axial_force_coefficient",
+      "center_of_pressure",
+      "pitch_damping",
+      "yaw_damping"
+    ],
+    "accepted_provenance": ["manual_visual_transcription", "published_table"],
+    "rejected_provenance": ["figure_ocr", "curve_fit_without_raw_points", "secondary_unsourced_estimate"],
+    "rule": "A runtime table may only be generated from raw_points after each numeric row has an exact source/page/figure/series locator and a human-checked visual transcription. OCR may help navigation but is not numeric evidence."
+  },
+  "raw_points": [],
+  "runtime_gate": {
+    "minimum_raw_points": 1,
+    "requires_runtime_eligible_true": true,
+    "current_disposition": "Do not modify assets/data/spacecraft/aero.json from this fixture yet."
+  }
+}
