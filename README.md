@@ -48,6 +48,9 @@ the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
 
 ## Status
 
+The roadmap in `docs/ROADMAP.md` is split into gated slices (M1A/B/C,
+M2A–D, …); each slice carries a status line.
+
 - M0 (project skeleton): done. OpenXR/desktop rigs, signal bus, simulation
   clock, unit and frame libraries, CI, reference library skeleton.
 - M1 (cabin blockout and reach test): code complete. The cabin is
