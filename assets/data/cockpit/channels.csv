@@ -57,4 +57,12 @@ guid.rate.roll,float,deg/s,dynamics,Body roll rate
 guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
+comms.pass.in_window,bool,-,comms,Historical mission-audio pass exists at current GET
+comms.cue.active,bool,-,comms,Historical cue is eligible through the powered UHF path
+comms.cue.id,string,-,comms,Current historical cue identifier
+comms.cue.offset_s,float,s,comms,Offset into current cue derived from GET
+comms.cue.asset_ready,bool,-,comms,Local provenance-checked audio asset exists
+comms.cue.source_ref,string,-,comms,Reference source identifier for current cue
+comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current cue
+comms.cue.transcript_page,int,page,comms,Physical transcript page associated with current cue
 player.rig,string,-,main,Active rig: xr / desktop
