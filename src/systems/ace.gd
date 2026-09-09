@@ -20,7 +20,11 @@ enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, HORIZ_SCAN, PLAT
 
 @export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
 @export var rate_deadband_deg_s: float = 0.2
-@export var reentry_rate_deadband_deg_s: float = 0.5
+## [estimated] Wider than the orbital deadband: a body trimmed at ~10 deg and
+## rolled at the Gemini IV 6.5 deg/s shows a steady ~1.1 deg/s coning
+## component on the pitch/yaw gyros; a narrower deadband makes the ACE fight
+## the aerodynamic trim moment it cannot overcome and empties the RCS.
+@export var reentry_rate_deadband_deg_s: float = 2.0
 ## Once firing, keep firing until the error is inside this fraction of the deadband.
 @export var hysteresis: float = 0.25
 @export var detent: float = 0.10
