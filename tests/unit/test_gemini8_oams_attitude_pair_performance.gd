@@ -29,4 +29,5 @@ func test_gemini8_table_is_independent_but_does_not_resolve_tca9_10_arm() -> voi
 	assert_true(use["calibration_requirements"].size() >= 3)
 
 	var decision := _json(DECISION)
-	assert_false(bool(decision["decision_gate"]["resolved"]), "TCA 9/10 translation-arm choice must remain unresolved")
+	assert_eq(decision["decision_status"], "blocked_pending_independent_geometry_or_translation_flight_case")
+	assert_false(bool(decision["preferred_drawing_target"]["decision_eligible"]), "bibliographic drawing lead alone must not resolve the TCA 9/10 arm")
