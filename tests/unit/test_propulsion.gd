@@ -13,7 +13,7 @@ func before_each() -> void:
 	SimClock.reset()
 	dyn = Dynamics.new()
 	add_child_autofree(dyn)
-	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
+	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
 	ace = ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)

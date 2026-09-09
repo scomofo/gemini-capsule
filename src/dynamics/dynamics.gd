@@ -23,6 +23,10 @@ var propellant: Dictionary = {"OAMS": 190.0, "RCS_A": 15.0, "RCS_B": 15.0}
 var mass: float = 3574.0
 var cg: Vector3 = Vector3.ZERO
 var level: Dictionary = {}       # thruster id -> 0..1 thrust fraction
+## True while a script (the ascent profile) sets the state each tick; the
+## propagator does not integrate.
+var driven: bool = false
+var accel_g: float = 0.0
 
 var last_torque: Vector3 = Vector3.ZERO
 var last_force_body: Vector3 = Vector3.ZERO
@@ -99,7 +103,60 @@ func roll_deg() -> float:
 	return rad_to_deg(e.x)
 
 
+## Overwrite the truth state (scripted phases, checkpoint restore).
+func set_state_eci(r_eci: Vec3d, v_eci: Vec3d, q_eci_from_body: Quaternion, omega_body: Vector3 = Vector3.ZERO) -> void:
+	orbit.r = r_eci
+	orbit.v = v_eci
+	attitude.q = q_eci_from_body.normalized()
+	attitude.omega = omega_body
+
+
+func snapshot() -> Dictionary:
+	var lv := {}
+	for id in level:
+		if level[id] > 0.0:
+			lv[id] = level[id]
+	return {
+		"r_eci": [orbit.r.x, orbit.r.y, orbit.r.z],
+		"v_eci": [orbit.v.x, orbit.v.y, orbit.v.z],
+		"q": [attitude.q.x, attitude.q.y, attitude.q.z, attitude.q.w],
+		"omega_body": [attitude.omega.x, attitude.omega.y, attitude.omega.z],
+		"config": config,
+		"propellant": propellant.duplicate(),
+		"level": lv,
+		"driven": driven,
+		"use_j2": orbit.use_j2,
+	}
+
+
+func restore(d: Dictionary) -> void:
+	var r: Array = d["r_eci"]
+	var v: Array = d["v_eci"]
+	var q: Array = d["q"]
+	var w: Array = d["omega_body"]
+	orbit.r = Vec3d.new(float(r[0]), float(r[1]), float(r[2]))
+	orbit.v = Vec3d.new(float(v[0]), float(v[1]), float(v[2]))
+	orbit.use_j2 = bool(d.get("use_j2", true))
+	attitude.q = Quaternion(float(q[0]), float(q[1]), float(q[2]), float(q[3])).normalized()
+	attitude.omega = Vector3(float(w[0]), float(w[1]), float(w[2]))
+	for sys in d["propellant"]:
+		propellant[sys] = float(d["propellant"][sys])
+	for id in level:
+		level[id] = float(d["level"].get(id, 0.0))
+	driven = bool(d.get("driven", false))
+	set_configuration(d["config"])
+	_publish()
+
+
+## True once a state has been set (mission start or restore); the
+## propagator never integrates an unset state.
+func has_state() -> bool:
+	return orbit.r.length() > 1.0
+
+
 func tick(dt: float) -> void:
+	if not has_state():
+		return
 	var cfg: String = Bus.get_value("seq.config", config)
 	if cfg != config and mass_props.has_configuration(cfg):
 		set_configuration(cfg)
@@ -131,9 +188,10 @@ func tick(dt: float) -> void:
 		update_mass()
 	last_torque = t_body
 	last_force_body = f_body
-	attitude.step(dt, t_body)
-	var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
-	orbit.step(dt, a_eci)
+	if not driven:
+		attitude.step(dt, t_body)
+		var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
+		orbit.step(dt, a_eci)
 	_publish()
 
 
@@ -142,6 +200,7 @@ func _publish() -> void:
 	Bus.set_value("dyn.speed_mps", orbit.v.length())
 	Bus.set_value("dyn.mass_kg", mass)
 	Bus.set_value("dyn.cg_x_m", cg.x)
+	Bus.set_value("dyn.accel_g", accel_g)
 	var geo := Frames.ecef_to_geodetic(Frames.eci_to_ecef(orbit.r.to_v3(), SimClock.julian_date()))
 	Bus.set_value("dyn.lat_deg", rad_to_deg(geo["lat"]))
 	Bus.set_value("dyn.lon_deg", rad_to_deg(geo["lon"]))

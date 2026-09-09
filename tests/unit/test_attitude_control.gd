@@ -55,7 +55,7 @@ func test_attitude_free_rotation_keeps_unit_quaternion() -> void:
 func _make_vehicle() -> Array:
 	var dyn := Dynamics.new()
 	add_child_autofree(dyn)
-	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
+	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
 	var ace := ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)
@@ -140,7 +140,7 @@ func test_rcs_select_uses_rcs_thrusters() -> void:
 func test_lvlh_alignment_puts_nose_along_track_and_feet_at_nadir() -> void:
 	var dyn := Dynamics.new()
 	add_child_autofree(dyn)
-	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(dyn)
+	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
 	var b := dyn.attitude.eci_from_body()
 	var vhat := dyn.orbit.v.to_v3().normalized()
 	var nadir := -dyn.orbit.r.to_v3().normalized()

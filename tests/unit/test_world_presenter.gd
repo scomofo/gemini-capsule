@@ -15,7 +15,7 @@ func before_each() -> void:
 	_dyn = Dynamics.new()
 	_dyn.name = "Dynamics"
 	add_child_autofree(_dyn)
-	Mission.load_file("res://assets/data/missions/gemini_4.json").start_in_orbit(_dyn)
+	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(_dyn)
 	_world = WORLD.instantiate()
 	add_child_autofree(_world)
 	_world.dynamics_path = _dyn.get_path()

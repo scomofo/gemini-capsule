@@ -1,0 +1,125 @@
+{
+  "name": "Gemini IV",
+  "spacecraft": 4,
+  "liftoff_utc": "1965-06-03T15:15:59Z",
+  "liftoff_jd": 2438915.136099537,
+  "insertion": {
+    "get_s": 356.0,
+    "perigee_km": 162.0,
+    "apogee_km": 282.0,
+    "inclination_deg": 32.53,
+    "raan_deg": 120.0,
+    "argp_deg": 200.0,
+    "true_anomaly_deg": 0.0,
+    "_note": "Perigee/apogee/inclination from the mission report; RAAN/argp/nu are [derived] from the ascent profile at insertion when the mission is started from the pad, and [estimated] here for a direct orbit start."
+  },
+  "propellant": {
+    "OAMS": 190.0,
+    "RCS_A": 15.0,
+    "RCS_B": 15.0,
+    "_note": "[estimated] loaded masses; tank capacities in mass_properties.json"
+  },
+  "configuration": "orbit",
+  "id": "gemini_4",
+  "data_version": 2,
+  "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
+  "phases": {
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): preconditions, one-shot events, configuration. Timings tagged: retro/entry values are placeholders until M4C/M4D source them.",
+    "prelaunch": {
+      "next": "launch",
+      "on": {
+        "event": "liftoff"
+      },
+      "config": "launch"
+    },
+    "launch": {
+      "next": "insertion",
+      "on": {
+        "get_s": 338.0
+      },
+      "config": "launch",
+      "one_shot": [
+        "beco",
+        "seco"
+      ],
+      "events": {
+        "beco": 156.0,
+        "seco": 338.0
+      }
+    },
+    "insertion": {
+      "next": "orbit_coast",
+      "on": {
+        "after_s": 20.0
+      },
+      "config": "orbit",
+      "one_shot": [
+        "sep_booster"
+      ]
+    },
+    "orbit_coast": {
+      "next": "retro_prep",
+      "on": {
+        "control": "ctl.seq.retro_arm",
+        "equals": 1
+      },
+      "config": "orbit"
+    },
+    "retro_prep": {
+      "next": "retrofire",
+      "on": {
+        "control": "ctl.seq.retro_fire",
+        "equals": 1
+      },
+      "config": "retro",
+      "one_shot": [
+        "sep_equip"
+      ]
+    },
+    "retrofire": {
+      "next": "reentry",
+      "on": {
+        "after_s": 45.0
+      },
+      "config": "retro",
+      "one_shot": [
+        "retro_1",
+        "retro_2",
+        "retro_3",
+        "retro_4",
+        "sep_retro"
+      ],
+      "events": {
+        "retro_1": 0.0,
+        "retro_2": 5.5,
+        "retro_3": 11.0,
+        "retro_4": 16.5,
+        "sep_retro": 45.0
+      }
+    },
+    "reentry": {
+      "next": "chute_descent",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 15240.0
+      },
+      "config": "reentry"
+    },
+    "chute_descent": {
+      "next": "splashdown",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 0.0
+      },
+      "config": "reentry",
+      "one_shot": [
+        "drogue",
+        "main"
+      ]
+    },
+    "splashdown": {
+      "next": "",
+      "config": "reentry"
+    }
+  }
+}

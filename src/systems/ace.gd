@@ -113,3 +113,21 @@ func tick(dt: float) -> void:
 			on = true
 			_pulse_timer[id] -= dt
 		Bus.set_value("prop.thruster.%s.cmd" % id, on)
+
+
+func snapshot() -> Dictionary:
+	var timers := {}
+	for id in _pulse_timer:
+		if _pulse_timer[id] > 0.0:
+			timers[id] = _pulse_timer[id]
+	return {"pulse_armed": _pulse_armed.duplicate(), "firing": _firing.duplicate(), "pulse_timer": timers}
+
+
+func restore(d: Dictionary) -> void:
+	for k in d["pulse_armed"]:
+		_pulse_armed[k] = bool(d["pulse_armed"][k])
+	for k in d["firing"]:
+		_firing[k] = int(d["firing"][k])
+	_pulse_timer.clear()
+	for k in d["pulse_timer"]:
+		_pulse_timer[k] = float(d["pulse_timer"][k])

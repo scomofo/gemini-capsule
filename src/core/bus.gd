@@ -59,3 +59,9 @@ func channels() -> PackedStringArray:
 func reset() -> void:
 	_values.clear()
 	_subscribers.clear()
+
+
+## Forget values only; subscribers stay bound and receive the republished
+## state after a checkpoint restore.
+func reset_values_only() -> void:
+	_values.clear()

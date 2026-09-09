@@ -32,29 +32,42 @@ var paused: bool = false:
 		paused = value
 		paused_changed.emit(paused)
 
+## When true the engine frame loop does not advance the clock; only
+## advance() and frame() do. Tests set this so wall time never leaks in.
+var manual: bool = false
+
 var _accumulator: float = 0.0
 var _tickers: Array[Callable] = []
 var _rate_index: int = 0
 
 
 func _process(delta: float) -> void:
+	if manual:
+		return
+	frame(delta)
+
+
+## One render frame of wall time: advance rate * delta, bounded by the step cap.
+func frame(delta: float) -> void:
 	if paused:
 		return
-	advance(delta * rate)
+	advance(delta * rate, MAX_STEPS_PER_FRAME)
 
 
 ## Advance simulation time by [param sim_seconds], running fixed steps.
-## Public so tests and the mission scripter can step deterministically.
-func advance(sim_seconds: float) -> void:
+## Public so tests and the mission scripter can step deterministically; the
+## render path passes [param max_steps] to bound a frame, programmatic
+## advances run every step.
+func advance(sim_seconds: float, max_steps: int = -1) -> void:
 	_accumulator += sim_seconds
 	var steps := 0
 	# Small epsilon so that e.g. advance(1.0) yields exactly 50 steps despite
 	# float rounding in the repeated subtraction.
-	while _accumulator >= FIXED_DT - 1e-9 and steps < MAX_STEPS_PER_FRAME:
+	while _accumulator >= FIXED_DT - 1e-9 and (max_steps < 0 or steps < max_steps):
 		_step()
 		_accumulator -= FIXED_DT
 		steps += 1
-	if steps >= MAX_STEPS_PER_FRAME:
+	if max_steps >= 0 and steps >= max_steps and _accumulator >= FIXED_DT:
 		push_warning("SimClock: dropped %.2f s of simulation time" % _accumulator)
 		_accumulator = 0.0
 
@@ -107,3 +120,17 @@ func reset(start_get: float = 0.0) -> void:
 	rate = 1.0
 	paused = false
 	_tickers.clear()
+	# manual is deliberately left alone: it is a harness setting, not state.
+
+
+func snapshot() -> Dictionary:
+	return {"get_s": get_seconds, "liftoff_jd": liftoff_jd, "rate": rate, "paused": paused}
+
+
+func restore(d: Dictionary) -> void:
+	get_seconds = float(d["get_s"])
+	liftoff_jd = float(d["liftoff_jd"])
+	rate = float(d.get("rate", 1.0))
+	_rate_index = maxi(RATES.find(rate), 0)
+	paused = bool(d.get("paused", false))
+	_accumulator = 0.0

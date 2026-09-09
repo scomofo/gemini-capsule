@@ -6,7 +6,7 @@ extends Node3D
 const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
-const MISSION_PATH := "res://assets/data/missions/gemini_4.json"
+const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 
 @onready var _cabin: Node3D = $CabinBlockout
 @onready var _player_anchor: Node3D = $PlayerAnchor

@@ -58,3 +58,16 @@ guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
 player.rig,string,-,main,Active rig: xr / desktop
+mission.phase,string,-,sequencer,Current mission phase
+mission.phase_get_s,float,s,sequencer,GET at entry to the current phase
+mission.event.*,bool,-,sequencer,Latched one-shot mission event
+ctl.seq.retro_arm,int,position,control,RETRO ROCKET ARM
+ctl.seq.retro_fire,int,position,control,RETRO FIRE
+ctl.timer.start,bool,-,control,EVENT TIMER start
+ctl.timer.stop,bool,-,control,EVENT TIMER stop
+ctl.timer.reset,bool,-,control,EVENT TIMER reset
+ctl.timer.count_down,int,position,control,EVENT TIMER direction 0 up / 1 down
+ctl.timer.preset_s,float,s,control,EVENT TIMER preset
+time.event_timer_s,float,s,event_timer,EVENT TIMER value
+time.event_timer_running,bool,-,event_timer,EVENT TIMER running
+dyn.accel_g,float,g,dynamics,Sensed axial acceleration (scripted ascent)
