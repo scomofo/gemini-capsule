@@ -66,6 +66,7 @@ Main
 ├── Dynamics                (truth: pos/vel ECI, quaternion, rates; not Node3D truth)
 ├── Systems                 (electrical, propulsion, ECS, guidance, comms)
 ├── Mission                 (phase state machine, scripted events, CAPCOM)
+├── HistoricalComms         (archived pass/exchange schedule derived from GET)
 └── Player                  (XRRig or DesktopRig; child of Cabin at design eye point)
 ```
 

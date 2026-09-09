@@ -34,12 +34,24 @@ func _ready() -> void:
 		load_cues(DEFAULT_CUES_PATH)
 	if lines.is_empty():
 		load_lines(DEFAULT_LINES_PATH)
-	SimClock.add_ticker(tick)
+	SimClock.add_ticker(tick, SimClock.Stage.DEPENDENT)
 	_publish(evaluate_at(SimClock.get_seconds, _radio_powered()))
 
 
 func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
+
+
+## Snapshot contract (ARCHITECTURE.md §11): the scheduler holds no truth,
+## everything is derived from GET and radio power, so a checkpoint carries
+## nothing and a restore only re-arms the edge detection.
+func snapshot() -> Dictionary:
+	return {}
+
+
+func restore(_d: Dictionary) -> void:
+	_window_id = ""
+	_audible = false
 
 
 func load_cues(path: String) -> void:

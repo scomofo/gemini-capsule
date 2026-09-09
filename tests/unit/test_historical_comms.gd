@@ -196,3 +196,38 @@ func test_tick_publishes_pass_and_line_metadata_to_bus() -> void:
 	assert_eq(Bus.get_value("comms.line.event"), "reentry_milestone_times")
 	assert_eq(Bus.get_value("comms.line.alignment"), "line_aligned")
 	comms.free()
+
+
+# --- runtime wiring: the scheduler is a SimRuntime system ---
+
+func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
+	var host := Node.new()
+	add_child_autofree(host)
+	var rt := SimRuntime.build(host, "res://assets/data/missions/gemini_4/mission.json", false)
+	assert_true(rt.systems.has("historical_comms"))
+	rt.sequencer.start("orbit_coast")
+	SimClock.get_seconds = START_GET + 30.0
+	for i in range(1, 4):
+		Bus.set_value("ctl.elec.adapter_batt_%d" % i, 1)
+	Bus.set_value("ctl.comms.uhf.on", 1)
+	SimClock.advance(0.1)
+	assert_true(Bus.get_value("comms.pass.in_window"), "File 28 pass at GET 097:00:39")
+	assert_true(Bus.get_value("comms.cue.active"), "audible through the powered UHF")
+	assert_eq(Bus.get_value("comms.cue.id"), "GT4_CRO_28")
+	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.1, 0.05)
+	# Derived state survives a checkpoint round trip: nothing is stored, and
+	# the restored runtime republishes the same cue at the same offset.
+	var snap := rt.snapshot()
+	assert_eq(snap["systems"]["historical_comms"], {})
+	var host2 := Node.new()
+	add_child_autofree(host2)
+	var rt2 := SimRuntime.build(host2, "res://assets/data/missions/gemini_4/mission.json", false)
+	rt2.restore(snap)
+	SimClock.advance(0.02)
+	assert_eq(Bus.get_value("comms.cue.id"), "GT4_CRO_28")
+	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.12, 0.05)
+	# Pulling the UHF breaker mutes the pass without erasing it.
+	Bus.set_value("ctl.elec.cb.uhf", false)
+	SimClock.advance(0.1)
+	assert_true(Bus.get_value("comms.pass.in_window"))
+	assert_false(Bus.get_value("comms.cue.active"))

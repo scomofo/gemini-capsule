@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://src/systems/guidance.gd" id="10_guid"]
 [ext_resource type="Script" path="res://src/systems/recovery.gd" id="11_rec"]
 [ext_resource type="Script" path="res://src/systems/ground_network.gd" id="12_gn"]
+[ext_resource type="Script" path="res://src/systems/comms.gd" id="18_hcomms"]
 [ext_resource type="Script" path="res://src/presentation/audio_director.gd" id="13_audio"]
 [ext_resource type="Script" path="res://src/presentation/cabin_presentation.gd" id="14_present"]
 [ext_resource type="Script" path="res://src/presentation/comfort.gd" id="15_comfort"]
@@ -79,6 +80,9 @@ script = ExtResource("11_rec")
 
 [node name="GroundNetwork" type="Node" parent="Systems"]
 script = ExtResource("12_gn")
+
+[node name="HistoricalComms" type="Node" parent="Systems"]
+script = ExtResource("18_hcomms")
 
 [node name="Presentation" type="Node" parent="."]
 
