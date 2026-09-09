@@ -8,6 +8,8 @@ const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
+const COMFORT := preload("res://src/presentation/comfort.gd")
+const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).
@@ -37,6 +39,11 @@ func _ready() -> void:
 		print("Main: no OpenXR runtime, using desktop rig")
 	_player_anchor.add_child(_rig)
 	Bus.set_value("player.rig", "xr" if _xr_interface else "desktop")
+	# Comfort aids ride with the camera so the vignette stays on screen.
+	var cam: Node3D = _rig.get_node("XRCamera3D") if _xr_interface else _rig.get_node("Camera3D")
+	var comfort := COMFORT.new()
+	comfort.name = "Comfort"
+	cam.add_child(comfort)
 	var hci := HAND_CONTROLLER_INPUT.new()
 	hci.name = "HandControllerInput"
 	if _xr_interface:
@@ -65,6 +72,15 @@ func _populate_panels() -> void:
 			_controls[id] = made[id]
 
 
+var _checklist_index := -1
+
+
+## C cycles through the mission procedures as a checklist prompt on the HUD.
+func _next_checklist() -> void:
+	_checklist_index = (_checklist_index + 1) % PROCEDURES.size()
+	$Presentation/ChecklistAssist.load("res://assets/data/missions/gemini_4/procedures/%s.json" % PROCEDURES[_checklist_index])
+
+
 func _try_start_xr() -> Node3D:
 	_xr_interface = XRServer.find_interface("OpenXR")
 	if _xr_interface == null or not _xr_interface.initialize():
@@ -88,7 +104,10 @@ func _process(_delta: float) -> void:
 		Bus.get_value("dyn.lat_deg", 0.0), Bus.get_value("dyn.lon_deg", 0.0),
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),
 		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0),
-		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom]
+		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom] \
+		+ ("\nCHECKLIST %s %d/%d: %s" % [Bus.get_value("present.checklist.id", ""), Bus.get_value("present.checklist.step", 0),
+			Bus.get_value("present.checklist.total", 0), Bus.get_value("present.checklist.text", "")] if Bus.get_value("present.checklist.id", "") != "" else "") \
+		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -102,6 +121,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rig.recenter()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_C:
+				_next_checklist()
+			KEY_V:
+				var c := get_viewport().get_camera_3d().get_node_or_null("Comfort")
+				if c:
+					c.vignette_enabled = not c.vignette_enabled
+			KEY_H:
+				var c := get_viewport().get_camera_3d().get_node_or_null("Comfort")
+				if c:
+					c.horizon_aid = not c.horizon_aid
 			KEY_T:
 				_sequencer.inject_event("liftoff")
 			KEY_F5:

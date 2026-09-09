@@ -251,6 +251,8 @@ Implement and test the reusable families before populating panels:
 
 ### M5B — Comfort and learning
 
+**Status**: partial. `src/presentation/comfort.gd` (rides on the camera, never moves it): window vignette from body rate and re-entry dynamic pressure, optional stabilised-horizon ring aligned to LVLH, authentic mode that disables every aid (`V` / `H` keys on desktop). Interactive controls lock above 10× time acceleration (`SimClock.INTERACTIVE_MAX_RATE`, `sys.controls_locked`, tested). `src/mission/checklist_assist.gd` follows any procedure JSON as the crew works it and publishes the next control id and prompt (`C` cycles the mission procedures on the HUD); the control highlight in the cabin and the wrist/palm menu, seated-height calibration UI and tutorials remain open (need the XR UI pass).
+
 - Wrist/palm menu.
 - Recenter and seated-height calibration.
 - Window vignette and optional stabilised-horizon aid.

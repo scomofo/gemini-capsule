@@ -15,6 +15,9 @@ signal paused_changed(paused: bool)
 const FIXED_DT: float = 0.02
 ## Allowed time-acceleration rates.
 const RATES: Array[float] = [1.0, 10.0, 100.0, 1000.0]
+## Above this rate interactive controls are locked (VR_INTERACTION.md,
+## MISSION_PROCEDURE_TESTING.md §11); mission automation still runs.
+const INTERACTIVE_MAX_RATE: float = 10.0
 ## Cap on steps per render frame to avoid a spiral of death.
 const MAX_STEPS_PER_FRAME: int = 2000
 
@@ -27,6 +30,11 @@ var rate: float = 1.0:
 	set(value):
 		rate = value
 		rate_changed.emit(rate)
+		Bus.set_value("sys.controls_locked", rate > INTERACTIVE_MAX_RATE)
+
+
+func controls_locked() -> bool:
+	return rate > INTERACTIVE_MAX_RATE
 var paused: bool = false:
 	set(value):
 		paused = value

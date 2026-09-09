@@ -117,3 +117,13 @@ audio.rumble_gain,float,0..1,presentation,Continuous rumble layer gain
 present.backlight,bool,-,presentation,Instrument lettering lit
 present.plasma,float,-,presentation,Window plasma glow intensity
 present.thruster_flicker,bool,-,presentation,Any thruster firing (window flicker)
+sys.controls_locked,bool,-,clock,Interactive controls locked above the interactive time-acceleration limit
+present.comfort.vignette,float,0..1,presentation,Window vignette amount
+present.comfort.horizon,bool,-,presentation,Stabilised horizon aid shown
+present.comfort.authentic,bool,-,presentation,Authentic mode (all aids off)
+present.checklist.id,string,-,presentation,Procedure being followed
+present.checklist.step,int,-,presentation,Next step number (1-based)
+present.checklist.total,int,-,presentation,Steps in the procedure
+present.checklist.next_control,string,-,presentation,Cockpit id of the control to operate next
+present.checklist.text,string,-,presentation,Checklist prompt text
+present.checklist.done,bool,-,presentation,Procedure complete
