@@ -112,6 +112,15 @@ func restore(d: Dictionary) -> void:
 		if controls.has(id):
 			for prop in d["controls"][id]:
 				controls[id].set(prop, d["controls"][id][prop])
+	# Phase 2 (ARCHITECTURE.md §11.4): republish a complete Bus state without
+	# advancing time, so nothing reads defaults between a restore and the
+	# next step. A system either publishes explicitly or ticks with dt = 0.
+	for k in systems:
+		var sys_node: Node = systems[k]
+		if sys_node.has_method("publish_state"):
+			sys_node.publish_state()
+		else:
+			sys_node.tick(0.0)
 	SimClock.paused = was_paused
 
 

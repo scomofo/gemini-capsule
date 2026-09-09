@@ -86,6 +86,7 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	while Bus.get_value("mission.phase") != "splashdown" and SimClock.get_seconds - t0 < 2500.0:
 		SimClock.advance(1.0)
 	assert_eq(Bus.get_value("mission.phase"), "splashdown")
+	SimClock.advance(0.02)   # recovery latches the splashdown GET the step after the phase flips
 	var lat_a: float = Bus.get_value("dyn.lat_deg")
 	var lon_a: float = Bus.get_value("dyn.lon_deg")
 	var get_a: float = Bus.get_value("recovery.splashdown_get_s")
@@ -102,6 +103,7 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	t0 = SimClock.get_seconds
 	while Bus.get_value("mission.phase") != "splashdown" and SimClock.get_seconds - t0 < 2500.0:
 		SimClock.advance(1.0)
+	SimClock.advance(0.02)
 	assert_almost_eq(Bus.get_value("dyn.lat_deg"), lat_a, 1e-3)
 	assert_almost_eq(Bus.get_value("dyn.lon_deg"), lon_a, 1e-3)
 	assert_almost_eq(Bus.get_value("recovery.splashdown_get_s"), get_a, 0.05)

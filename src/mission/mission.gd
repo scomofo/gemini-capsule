@@ -65,8 +65,8 @@ func start_on_pad(dyn: Node, hold_s: float = 10.0) -> void:
 
 
 func _load_propellant(dyn: Node) -> void:
-	for sys in ["OAMS", "RCS_A", "RCS_B"]:
-		dyn.propellant[sys] = float(data["propellant"][sys])
+	for sys in ["OAMS", "RCS_A", "RCS_B", "RETRO"]:
+		dyn.propellant[sys] = float(data["propellant"].get(sys, 0.0))
 
 
 func insertion_get() -> float:

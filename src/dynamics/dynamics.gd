@@ -20,7 +20,7 @@ var table: ThrusterTable
 var mass_props: MassProperties
 var aero: Aero
 var config: String = "orbit"
-var propellant: Dictionary = {"OAMS": 190.0, "RCS_A": 15.0, "RCS_B": 15.0}
+var propellant: Dictionary = {"OAMS": 190.0, "RCS_A": 15.0, "RCS_B": 15.0, "RETRO": 108.0}
 var mass: float = 3574.0
 var cg: Vector3 = Vector3.ZERO
 ## Jets that never fire (fault injection, e.g. the Gemini IV TCA 9 failure).
@@ -211,12 +211,17 @@ func tick(dt: float) -> void:
 			burned = true
 		Bus.set_value("prop.thruster.%s.on" % id, lv > 0.5)
 		Bus.set_value("prop.thruster.%s.level" % id, lv)
-	if burned:
-		update_mass()
 	# External body forces (retro rockets) published by other systems.
 	var ext = Bus.get_value("retro.force_body", null)
 	if ext is Vector3 and system_available("RETRO"):
 		f_body += ext
+		# Solid propellant leaves the vehicle as the motors burn.
+		var mdot := float(Bus.get_value("retro.mass_flow_kg_s", 0.0))
+		if mdot > 0.0 and propellant.has("RETRO"):
+			propellant["RETRO"] = maxf(propellant["RETRO"] - mdot * dt, 0.0)
+			burned = true
+	if burned:
+		update_mass()
 	last_torque = t_body
 	last_force_body = f_body
 	if not driven and not landed:
@@ -249,6 +254,8 @@ func coast_ok() -> bool:
 	if driven or landed:
 		return false
 	if float(Bus.get_value("retro.thrust_n", 0.0)) > 0.0:
+		return false
+	if bool(Bus.get_value("ace.autonomous", false)):
 		return false
 	if config == "reentry" and orbit.altitude() < float(aero.cfg["atmosphere_top_m"]):
 		return false

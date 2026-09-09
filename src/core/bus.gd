@@ -7,6 +7,10 @@
 extends Node
 
 ## Emitted for every change. Prefer subscribe() for a single channel.
+## Incremented whenever a command channel (ctl.*) changes value. SimClock
+## uses it to keep the step after any new command at the fine step length.
+var command_epoch: int = 0
+
 signal value_changed(channel: String, value: Variant)
 
 var _values: Dictionary = {}
@@ -18,6 +22,8 @@ func set_value(channel: String, value: Variant) -> void:
 	if _values.has(channel) and _values[channel] == value:
 		return
 	_values[channel] = value
+	if channel.begins_with("ctl."):
+		command_epoch += 1
 	value_changed.emit(channel, value)
 	if _subscribers.has(channel):
 		for cb: Callable in _subscribers[channel]:

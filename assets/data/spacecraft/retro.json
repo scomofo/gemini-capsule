@@ -1,13 +1,39 @@
 {
-  "_note": "Retrograde section: four solid retro rockets. Gemini IV ignition order/timing is mission-specific data in mission.json and is now sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). The motor thrust and 5.5 s burn duration here remain [estimated] at ~2,500 lbf / ~5.5 s pending a motor-performance source. Force acts on the vehicle along body +X because the spacecraft is blunt-end-forward for retrofire.",
+  "_note": "Retrograde section: four solid retro rockets fired in sequence (FAM \u00a710). Gemini IV ignition order/timing is mission-specific data in mission.json and is sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). The motor thrust and 5.5 s burn duration here remain [estimated] at ~2,500 lbf / ~5.5 s pending a motor-performance source, as does the Isp below. Force acts on the vehicle along body +X (toward the nose) because the spacecraft flies blunt-end-forward for retrofire.",
   "motors": [
-    {"id": "retro_1", "thrust_n": 11120.0, "burn_s": 5.5},
-    {"id": "retro_2", "thrust_n": 11120.0, "burn_s": 5.5},
-    {"id": "retro_3", "thrust_n": 11120.0, "burn_s": 5.5},
-    {"id": "retro_4", "thrust_n": 11120.0, "burn_s": 5.5}
+    {
+      "id": "retro_1",
+      "thrust_n": 11120.0,
+      "burn_s": 5.5
+    },
+    {
+      "id": "retro_2",
+      "thrust_n": 11120.0,
+      "burn_s": 5.5
+    },
+    {
+      "id": "retro_3",
+      "thrust_n": 11120.0,
+      "burn_s": 5.5
+    },
+    {
+      "id": "retro_4",
+      "thrust_n": 11120.0,
+      "burn_s": 5.5
+    }
   ],
-  "direction_body": [1.0, 0.0, 0.0],
-  "retro_attitude": {"yaw_deg": 180.0, "pitch_deg": -16.0, "_note": "[estimated] blunt end forward, pitched so the heat shield leads slightly nose-high; confirm sign against FAM §10"},
+  "direction_body": [
+    1.0,
+    0.0,
+    0.0
+  ],
+  "retro_attitude": {
+    "yaw_deg": 180.0,
+    "pitch_deg": -16.0,
+    "_note": "[estimated] blunt end forward, pitched so the heat shield leads slightly nose-high; confirm sign against FAM \u00a710"
+  },
   "retro_att_tolerance_deg": 5.0,
-  "entry_interface_alt_m": 121920.0
+  "entry_interface_alt_m": 121920.0,
+  "isp_s": 230.0,
+  "_isp_note": "[estimated] solid-motor specific impulse; with 4 x 11,120 N x 5.5 s this is ~108 kg of propellant (mass_properties.json tank RETRO), consumed by Dynamics through retro.mass_flow_kg_s"
 }
