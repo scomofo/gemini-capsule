@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/cabin/cabin_blockout.gd" id="1_cabin"]
+[ext_resource type="Script" path="res://scenes/cabin/reach_validation.gd" id="2_reach"]
 
 [node name="CabinBlockout" type="Node3D"]
 script = ExtResource("1_cabin")
@@ -14,3 +15,6 @@ script = ExtResource("1_cabin")
 [node name="CommandPilotSeatAnchor" type="Marker3D" parent="Datums"]
 
 [node name="CommandPilotDesignEye" type="Marker3D" parent="Datums"]
+
+[node name="ReachValidation" type="Node3D" parent="."]
+script = ExtResource("2_reach")
