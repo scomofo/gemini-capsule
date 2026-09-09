@@ -1,5 +1,6 @@
 id,start_get_s,duration_s,source_ref,source_file,transcript_ref,transcript_page,alignment_confidence,event,asset_path
 # Historical mission-audio cue index. No audio binaries are stored here.
 # alignment_confidence: pass_aligned / line_aligned / sample_aligned.
+# File 28 is intentionally pass_aligned until exact GT04-TEC spoken boundaries are verified.
 # asset_path stays empty until a provenance-checked local audio asset is ingested.
 GT4_CRO_28,349209,237,CRO-GT04,28_GT4_097-00-09.mp3,GT04-TEC,366,pass_aligned,pre_reentry_times,
