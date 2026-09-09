@@ -1,0 +1,44 @@
+{
+  "id": "GEMINI-OAMS-TRANSLATION-FIRE-MAP",
+  "purpose": "Map the Gemini mission-report Aft/Forward/Left/Right/Down/Up firing labels to historical OAMS TCA identities without inferring them from the current runtime geometry.",
+  "source": {
+    "source_id": "NASA-CR-115313",
+    "title": "Gemini Experiment S026",
+    "document_id": "19720007192",
+    "date": "1971-11",
+    "locator": "Table VII, GEMINI THRUSTERS",
+    "provenance": "published NASA contractor report numeric/identity table"
+  },
+  "report_label_semantics": "The labels describe the historical TCA firing direction used in Gemini documentation. They identify the TCA(s); they are not a replacement for the force-on-spacecraft vectors in assets/data/spacecraft/thrusters.csv.",
+  "report_label_to_tca": {
+    "Aft": [9, 10],
+    "Forward": [11, 12],
+    "Left": [13],
+    "Right": [14],
+    "Down": [15],
+    "Up": [16]
+  },
+  "source_rows": [
+    {"tca": [9, 10], "location_raw": "top y, bottom y", "fires": "Aft"},
+    {"tca": [11, 12], "location_raw": "left x, right x", "fires": "Forward"},
+    {"tca": [13], "location_raw": "LH", "fires": "Left"},
+    {"tca": [14], "location_raw": "RH", "fires": "Right"},
+    {"tca": [15], "location_raw": "bottom", "fires": "Down"},
+    {"tca": [16], "location_raw": "top", "fires": "Up"}
+  ],
+  "gemini_iv_stationkeeping": {
+    "ledger": "reference/gemini4_stationkeeping_maneuvers.csv",
+    "mapping_status": "resolved",
+    "labels_present": ["Aft", "Forward", "Right", "Up"],
+    "historical_tca_groups": {
+      "Aft": [9, 10],
+      "Forward": [11, 12],
+      "Right": [14],
+      "Up": [16]
+    },
+    "attitude_source": "Gemini IV Mission Report Table 4-IV also publishes pitch/yaw/roll gimbal angles for 66 of the 71 maneuver rows; the first five rows show dashes.",
+    "attitude_transform_status": "pending",
+    "attitude_transform_gate": "Preserve the Mission Report gimbal triplets as source observables first. Do not treat them as ordinary body Euler angles until the Gemini inertial-platform gimbal sequence, reference frame and alignment convention are explicitly implemented and tested.",
+    "runtime_scenario_eligible": false
+  }
+}
