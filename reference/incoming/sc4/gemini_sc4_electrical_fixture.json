@@ -1,0 +1,71 @@
+{
+  "schema": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "Gemini IV SC-4 Electrical Control & Breaker Matrix",
+    "description": "Historical engineering fixture for SC-4 electrical switches, bus lamps, circuit breakers, and power routing.",
+    "type": "object",
+    "properties": {
+      "spacecraft_id": {"type": "string"},
+      "mission": {"type": "string"},
+      "revision": {"type": "string"},
+      "components": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "string"},
+            "name": {"type": "string"},
+            "type": {"type": "string", "enum": ["Switch", "Circuit Breaker", "Indicator Lamp", "Contactor"]},
+            "panel": {"type": "string"},
+            "coordinates_in": {
+              "type": "object",
+              "properties": {"Xa": {"type": "number"}, "Ya": {"type": "number"}, "Za": {"type": "number"}},
+              "required": ["Xa", "Ya", "Za"]
+            },
+            "bus_mapping": {"type": "string"},
+            "rating_amps": {"type": ["number", "null"]},
+            "launch_position": {"type": "string"},
+            "trace_status": {"type": "string"},
+            "notes": {"type": "string"}
+          },
+          "required": ["id", "name", "type", "panel", "coordinates_in", "bus_mapping", "launch_position", "trace_status"]
+        }
+      }
+    }
+  },
+  "spacecraft_id": "SC-4",
+  "mission": "Gemini IV",
+  "revision": "1965-06-03-FLIGHT-VALIDATED",
+  "components": [
+    {"id":"SW-01","name":"BAT 1 MAIN SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":135.2,"Ya":-4.5,"Za":18.2},"bus_mapping":"Main Bus A / Bat 1","rating_amps":null,"launch_position":"CLOSED","trace_status":"Historical","notes":"Connects Main Adapter Battery 1 (45 Ah) to Main Bus A."},
+    {"id":"SW-02","name":"BAT 2 MAIN SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":135.2,"Ya":-2.5,"Za":18.2},"bus_mapping":"Main Bus A / Bat 2","rating_amps":null,"launch_position":"CLOSED","trace_status":"Historical","notes":"Connects Main Adapter Battery 2 (45 Ah) to Main Bus A."},
+    {"id":"SW-03","name":"BAT 3 MAIN SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":135.2,"Ya":2.5,"Za":18.2},"bus_mapping":"Main Bus B / Bat 3","rating_amps":null,"launch_position":"CLOSED","trace_status":"Historical","notes":"Connects Main Adapter Battery 3 (45 Ah) to Main Bus B."},
+    {"id":"SW-04","name":"BAT 4 MAIN SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":135.2,"Ya":4.5,"Za":18.2},"bus_mapping":"Main Bus B / Bat 4","rating_amps":null,"launch_position":"CLOSED","trace_status":"Historical","notes":"Connects Main Adapter Battery 4 (45 Ah) to Main Bus B."},
+    {"id":"SW-05","name":"REENTRY BAT A SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":136.1,"Ya":-6.0,"Za":16.5},"bus_mapping":"Reentry Bus A / Bat Re-A","rating_amps":null,"launch_position":"OFF","trace_status":"Historical","notes":"Arms Standby Reentry Battery A (15 Ah) prior to equipment adapter separation."},
+    {"id":"SW-06","name":"REENTRY BAT B SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":136.1,"Ya":6.0,"Za":16.5},"bus_mapping":"Reentry Bus B / Bat Re-B","rating_amps":null,"launch_position":"OFF","trace_status":"Historical","notes":"Arms Standby Reentry Battery B (15 Ah) prior to equipment adapter separation."},
+    {"id":"IND-01","name":"BUS LAMP A","type":"Indicator Lamp","panel":"M1C","coordinates_in":{"Xa":132.8,"Ya":-8.2,"Za":22.1},"bus_mapping":"Main Bus A Sensor","rating_amps":null,"launch_position":"OFF (NORM)","trace_status":"Historical","notes":"Red warning indicator; illuminates on Main Bus A potential <23.5V DC."},
+    {"id":"IND-02","name":"BUS LAMP B","type":"Indicator Lamp","panel":"M1C","coordinates_in":{"Xa":132.8,"Ya":8.2,"Za":22.1},"bus_mapping":"Main Bus B Sensor","rating_amps":null,"launch_position":"OFF (NORM)","trace_status":"Historical","notes":"Red warning indicator; illuminates on Main Bus B potential <23.5V DC."},
+    {"id":"SW-07","name":"BUS CROSS TIE SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":137.0,"Ya":0.0,"Za":19.5},"bus_mapping":"Main Bus A / Main Bus B","rating_amps":null,"launch_position":"OPEN","trace_status":"Historical","notes":"Emergency interconnect between Main Bus A and Main Bus B."},
+    {"id":"CNT-01","name":"MAIN PWR CONTACTOR","type":"Contactor","panel":"M1C Backplane","coordinates_in":{"Xa":138.5,"Ya":0.0,"Za":12.0},"bus_mapping":"Adapter Main Battery Bus","rating_amps":150.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Heavy power distribution relay rated for 150A continuous load."},
+    {"id":"SW-08","name":"BUS A VOLT SENS SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":134.0,"Ya":-7.5,"Za":20.2},"bus_mapping":"Main Bus A / PCM Telemetry","rating_amps":null,"launch_position":"NORM","trace_status":"Historical","notes":"Routes Main Bus A voltage to cabin readout panel and PCM telemetry Ch.12."},
+    {"id":"SW-09","name":"BUS B VOLT SENS SWITCH","type":"Switch","panel":"M1C","coordinates_in":{"Xa":134.0,"Ya":7.5,"Za":20.2},"bus_mapping":"Main Bus B / PCM Telemetry","rating_amps":null,"launch_position":"NORM","trace_status":"Historical","notes":"Routes Main Bus B voltage to cabin readout panel and PCM telemetry Ch.13."},
+    {"id":"CB-01","name":"OAMS LOGIC CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":14.2,"Za":11.5},"bus_mapping":"Main Bus A","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Provides power to Orbit Attitude and Maneuvering System control electronics."},
+    {"id":"CB-02","name":"RCS PWR A CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":15.5,"Za":11.5},"bus_mapping":"Main Bus A / RCS Ring A","rating_amps":15.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Direct power line to Reentry Control System Ring A solenoid valves."},
+    {"id":"CB-03","name":"RCS PWR B CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":16.8,"Za":11.5},"bus_mapping":"Main Bus B / RCS Ring B","rating_amps":15.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Direct power line to Reentry Control System Ring B solenoid valves."},
+    {"id":"CB-04","name":"ATT SENSORS CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":18.1,"Za":11.5},"bus_mapping":"Main Bus A","rating_amps":5.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Feeds rate gyro package and Inertial Guidance System attitude sensors."},
+    {"id":"CB-05","name":"ECS CABIN FAN CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":14.2,"Za":9.0},"bus_mapping":"Main Bus B","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Powers Cabin Atmosphere Air Recirculation Fan motor."},
+    {"id":"CB-06","name":"O2 CONTROL CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":15.5,"Za":9.0},"bus_mapping":"Essential Bus","rating_amps":5.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Primary oxygen delivery solenoid valves and pressure regulation instrumentation."},
+    {"id":"CB-07","name":"BAT CHARGE TIE CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":16.8,"Za":9.0},"bus_mapping":"Main Bus A / B","rating_amps":20.0,"launch_position":"OPEN","trace_status":"Historical","notes":"Ground power umbilical connection breaker for pre-launch battery charging."},
+    {"id":"CB-08","name":"BUS A TIE CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":18.1,"Za":9.0},"bus_mapping":"Main Bus A","rating_amps":50.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Main distribution feeder isolation breaker for Main Bus A."},
+    {"id":"CB-09","name":"BUS B TIE CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":19.4,"Za":9.0},"bus_mapping":"Main Bus B","rating_amps":50.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Main distribution feeder isolation breaker for Main Bus B."},
+    {"id":"CB-10","name":"BUS LAMP PWR CB","type":"Circuit Breaker","panel":"M3C Row C","coordinates_in":{"Xa":143.0,"Ya":14.2,"Za":6.5},"bus_mapping":"Essential Bus","rating_amps":2.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Low-voltage fault indicator logic power supply."},
+    {"id":"CB-11","name":"CABIN LIGHTS CB","type":"Circuit Breaker","panel":"M3C Row C","coordinates_in":{"Xa":143.0,"Ya":15.5,"Za":6.5},"bus_mapping":"Main Bus A","rating_amps":5.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Panel floodlights, utility lights, and backlight displays."},
+    {"id":"CB-12","name":"TM XMITTER 1 CB","type":"Circuit Breaker","panel":"M3C Row C","coordinates_in":{"Xa":143.0,"Ya":16.8,"Za":6.5},"bus_mapping":"Main Bus A","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Primary VHF Telemetry Transmitter 1 (230.4 MHz)."},
+    {"id":"CB-13","name":"TM XMITTER 2 CB","type":"Circuit Breaker","panel":"M3C Row C","coordinates_in":{"Xa":143.0,"Ya":18.1,"Za":6.5},"bus_mapping":"Main Bus B","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Secondary VHF Telemetry Transmitter 2 (246.3 MHz)."},
+    {"id":"CB-14","name":"SUIT FAN 1 CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":19.4,"Za":11.5},"bus_mapping":"Main Bus A","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Primary suits ventilation loop recirculation blower."},
+    {"id":"CB-15","name":"SUIT FAN 2 CB","type":"Circuit Breaker","panel":"M3C Row A","coordinates_in":{"Xa":139.5,"Ya":20.7,"Za":11.5},"bus_mapping":"Main Bus B","rating_amps":10.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Secondary suit ventilation loop recirculation blower."},
+    {"id":"CB-16","name":"COOLANT PUMP 1 CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":20.7,"Za":9.0},"bus_mapping":"Main Bus A","rating_amps":15.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Primary coolant loop liquid pump assembly."},
+    {"id":"CB-17","name":"COOLANT PUMP 2 CB","type":"Circuit Breaker","panel":"M3C Row B","coordinates_in":{"Xa":141.2,"Ya":22.0,"Za":9.0},"bus_mapping":"Main Bus B","rating_amps":15.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Secondary coolant loop liquid pump assembly."},
+    {"id":"CB-18","name":"SQUIB BUS TIE CB","type":"Circuit Breaker","panel":"M3C Row C","coordinates_in":{"Xa":143.0,"Ya":19.4,"Za":6.5},"bus_mapping":"Pyrotechnic Bus","rating_amps":30.0,"launch_position":"CLOSED","trace_status":"Historical","notes":"Master arm feeder circuit for pyrotechnic separation charges."}
+  ]
+}
