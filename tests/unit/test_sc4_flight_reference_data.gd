@@ -46,7 +46,11 @@ func test_gemini_iv_rcs_table_5_1_viii_is_transcribed_as_reference_data() -> voi
 	]
 	for i in range(expected.size()):
 		assert_eq(table[i]["ring"], expected[i][0])
-		assert_eq(Array(table[i]["tca"]), expected[i][1])
+		# JSON numbers parse as floats; compare TCA numbers as ints.
+		var tcas: Array = []
+		for t in table[i]["tca"]:
+			tcas.append(int(t))
+		assert_eq(tcas, expected[i][1])
 		var got: Array = table[i]["expected_deg_s2"]
 		var want: Array = expected[i][2]
 		for axis in range(3):
