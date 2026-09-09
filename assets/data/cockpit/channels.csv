@@ -57,6 +57,20 @@ guid.rate.roll,float,deg/s,dynamics,Body roll rate
 guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
+comms.pass.in_window,bool,-,comms,Historical mission-audio pass exists at current GET
+comms.cue.active,bool,-,comms,Historical cue is eligible through the powered UHF path
+comms.cue.id,string,-,comms,Current historical cue identifier
+comms.cue.offset_s,float,s,comms,Offset into current cue derived from GET
+comms.cue.asset_ready,bool,-,comms,Local provenance-checked audio asset exists
+comms.cue.source_ref,string,-,comms,Reference source identifier for current cue
+comms.cue.source_file,string,-,comms,Archive source filename for current cue
+comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current cue
+comms.cue.transcript_page,int,page,comms,Physical transcript page associated with current cue
+comms.cue.alignment,string,-,comms,Alignment confidence pass_aligned line_aligned or sample_aligned
+comms.cue.event,string,-,comms,Semantic event tag for current historical cue
+comms.line.id,string,-,comms,Current transcript-aligned exchange identifier within a historical pass
+comms.line.event,string,-,comms,Semantic event tag for current transcript-aligned exchange
+comms.line.alignment,string,-,comms,Alignment confidence for current exchange line_aligned or sample_aligned
 player.rig,string,-,main,Active rig: xr / desktop
 mission.phase,string,-,sequencer,Current mission phase
 mission.phase_get_s,float,s,sequencer,GET at entry to the current phase

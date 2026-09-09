@@ -1,0 +1,12 @@
+id,parent_pass_id,start_get_s,end_get_s,clip_offset_s,transcript_ref,transcript_page,alignment_confidence,event,summary
+# Selected exchanges aligned to exact GET entries in GT04-TEC OCR/transcript.
+# Boundaries are exchange-level rather than sample-level; audio waveform verification remains a later gate.
+GT4_CRO_23_CONFIG,GT4_CRO_23,275660,275677,10,GT04-TEC,308,line_aligned,computer_power_configuration,CAPCOM directs computer and AC power configuration and crew confirms
+GT4_CRO_23_MODE_STATUS,GT4_CRO_23,275677,275711,27,GT04-TEC,308,line_aligned,computer_powerdown_anomaly,CAPCOM queries prior mode and crew reports unexpected computer behavior
+GT4_CRO_23_FAILURE_REPORT,GT4_CRO_23,275822,275842,172,GT04-TEC,308,line_aligned,computer_malfunction_report,Crew reports ineffective OFF action and malfunction indication during AC power change
+GT4_CRO_26_TRACKING_CONFIG,GT4_CRO_26,337991,338012,17,GT04-TEC,345,line_aligned,reentry_tracking_configuration,CAPCOM directs continuous reentry beacon and reentry antenna configuration
+GT4_CRO_26_REV62_MAP,GT4_CRO_26,338012,338047,38,GT04-TEC,345,line_aligned,rev62_map_update,CAPCOM transmits the Revolution 62 map update and crew reads it back
+GT4_CRO_28_CHECKLIST,GT4_CRO_28,349209,349212,0,GT04-TEC,366,line_aligned,pre_retro_checklist_complete,Crew reports the pre-retro checklist complete
+GT4_CRO_28_REENTRY_TIMES,GT4_CRO_28,349239,349285,30,GT04-TEC,366,line_aligned,reentry_milestone_times,CAPCOM transmits planned blackout chute and splashdown milestone times
+GT4_CRO_28_ENTRY_PARAMS,GT4_CRO_28,349290,349337,81,GT04-TEC,366,line_aligned,reentry_target_parameters,Event timer setup and entry timing parameters are coordinated
+GT4_CRO_28_THRUSTER_CHECK,GT4_CRO_28,349340,349357,131,GT04-TEC,366,line_aligned,preretro_thruster_check,CAPCOM verifies aft-firing thrusters 9 and 10 have been checked
