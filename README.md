@@ -63,6 +63,10 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4E (Gemini IV procedure coverage): code complete at structural
+  fidelity. Pad-to-splashdown scenario through the procedures, checkpoint
+  fixtures per ladder step with resume, ground-station coverage and a
+  CAPCOM script.
 - M4D (re-entry, chutes, splashdown): code complete. Standard atmosphere,
   bank-steered lift with static stability, RE-ENT BANK selector, blackout
   and plasma proxies, drogue/main/landing attitude, splashdown; row 4

@@ -80,6 +80,11 @@
    "value": "ON"
   },
   {
+   "action": "set_control",
+   "target": "UhfSel",
+   "value": "T-R"
+  },
+  {
    "expect": "channel",
    "target": "ace.active",
    "is_true": true,

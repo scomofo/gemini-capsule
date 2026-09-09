@@ -49,6 +49,11 @@
   },
   {
    "action": "set_control",
+   "target": "UhfSel",
+   "value": "T-R"
+  },
+  {
+   "action": "set_control",
    "target": "AceSource",
    "value": "RCS"
   },

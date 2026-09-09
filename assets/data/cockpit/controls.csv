@@ -59,3 +59,4 @@ GLoad,LeftConsole,gauge,ACCEL G,100,-40,0,dyn.accel_g,min_value=-2;max_value=12;
 SepOamsLine,Pedestal,pushbutton,SEP OAMS LINE,-100,-120,0,ctl.seq.sep_oams,,L_SEP_OAMS,FAM §10,D,all,placeholder
 SepElec,Pedestal,pushbutton,SEP ELECT,-40,-120,0,ctl.seq.sep_elec,,L_SEP_ELEC,FAM §10,D,all,placeholder
 SepAdapt,Pedestal,pushbutton,SEP ADAPT,20,-120,0,ctl.seq.sep_adapt,,L_SEP_ADAPT,FAM §10,D,all,placeholder
+UhfSel,LeftConsole,rotary,UHF,-160,-40,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM §11,D,all,placeholder

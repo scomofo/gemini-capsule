@@ -104,3 +104,10 @@ guid.bank_roll_sign,float,-,dynamics,+1 nose along the airflow / -1 blunt end fo
 ctl.seq.sep_oams,bool,-,control,SEP OAMS LINE button
 ctl.seq.sep_elec,bool,-,control,SEP ELECT button
 ctl.seq.sep_adapt,bool,-,control,SEP ADAPT (equipment section) button
+comms.station,string,-,comms,Ground station in view (id) or empty
+comms.in_coverage,bool,-,comms,A station is above the elevation mask
+comms.capcom.text,string,-,comms,Last CAPCOM call delivered
+comms.capcom.who,string,-,comms,Speaker of the last call
+comms.capcom.get_s,float,s,comms,GET of the last call
+comms.calls_delivered,int,-,comms,Number of script calls delivered so far
+dyn.pos_ecef,vector3,m,dynamics,Vehicle position in ECEF

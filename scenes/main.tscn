@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=16 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://src/systems/retro.gd" id="9_retro"]
 [ext_resource type="Script" path="res://src/systems/guidance.gd" id="10_guid"]
 [ext_resource type="Script" path="res://src/systems/recovery.gd" id="11_rec"]
+[ext_resource type="Script" path="res://src/systems/comms.gd" id="12_comms"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -70,6 +71,9 @@ script = ExtResource("9_retro")
 
 [node name="Recovery" type="Node" parent="Systems"]
 script = ExtResource("11_rec")
+
+[node name="Comms" type="Node" parent="Systems"]
+script = ExtResource("12_comms")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

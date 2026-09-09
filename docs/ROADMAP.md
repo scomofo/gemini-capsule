@@ -225,6 +225,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4E — Gemini 4 procedure coverage
 
+**Status**: implemented at `structural` fidelity. `tests/scenarios/test_full_mission.gd` flies Gemini IV from the pad to splashdown through the JSON procedures and the real controls (GET 41:18 with immediate retrofire), writes versioned checkpoint fixtures at orbit coast, retro prep and entry interface (`assets/data/missions/gemini_4/checkpoints/`, provenance `simulation_checkpoint`), and proves a fresh runtime resumed from the entry-interface checkpoint reaches the same splashdown point and time. `comms.gd` computes ground-station coverage geometrically (station list `[described]`, 5° mask `[estimated]`) and delivers a GET/event-keyed CAPCOM script once per line, only in coverage, outside blackout and with the UHF on; the script lines are `synthetic` placeholders for the transcript (TRANS). Historical timing coverage is zero until sources carry locators; the real Gemini IV retrofire GET (97:27:29) is only used by the AUTO retro path.
+
 - Encode mission/checklist procedures as automated scenario tests where practical.
 - CAPCOM/script timing hooks exist even if final audio is not yet polished.
 - Full mission can resume from checkpoints and run under time acceleration.
@@ -232,6 +234,8 @@ Implement and test the reusable families before populating panels:
 **Accept**: a complete Gemini 4 mission can be flown from pad to splashdown; all automated mission procedure tests pass.
 
 **M4 exit gate**: one historically coherent mission is fully playable end-to-end before polish or variant missions become the priority.
+
+**M4 status**: the machinery is complete and software-validated end to end (PHYSICS rows 1–8); "historically coherent" is not yet claimed: ascent, retro, aero, chute, mass, electrical inventory and all procedure timings are estimates or placeholders awaiting the reference library.
 
 ---
 
