@@ -85,6 +85,26 @@ func tick(_dt: float) -> void:
 	Bus.set_value("comms.calls_delivered", delivered.size())
 
 
+## Restore phase 2: coverage and the last delivered call, without
+## delivering anything (delivery stays on the tick so replay is exact).
+func publish_state() -> void:
+	var station := station_in_view()
+	Bus.set_value("comms.station", station)
+	Bus.set_value("comms.in_coverage", station != "")
+	var last := -1
+	var last_t := -1.0
+	for i in delivered:
+		if float(delivered[i]) >= last_t:
+			last_t = float(delivered[i])
+			last = int(i)
+	if last >= 0:
+		var c: Dictionary = cfg["calls"][last]
+		Bus.set_value("comms.capcom.text", c["text"])
+		Bus.set_value("comms.capcom.who", c.get("who", "CAPCOM"))
+		Bus.set_value("comms.capcom.get_s", last_t)
+	Bus.set_value("comms.calls_delivered", delivered.size())
+
+
 func snapshot() -> Dictionary:
 	var d := {}
 	for i in delivered:

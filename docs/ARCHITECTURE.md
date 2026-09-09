@@ -437,7 +437,10 @@ No subsystem may tick between partial truth restores. Implementation:
 `SimRuntime.restore()` finishes phase 2 by calling `publish_state()` on every
 system that defines it, otherwise `tick(0.0)`, before unpausing; a `tick`
 with zero dt must publish without changing truth (no charge drawn, no timer
-advanced). Presentation therefore never sees defaults between a restore and
+advanced), and a system whose tick has any other side effect (the ACE arms
+pulse timers, the ground network delivers calls, guidance consumes the
+START COMP edge) must define `publish_state()` instead, or replay after a
+restore diverges from the uninterrupted run. Presentation therefore never sees defaults between a restore and
 the next step.
 
 ### 11.5 Determinism gate

@@ -151,6 +151,24 @@ func tick(dt: float) -> void:
 		Bus.set_value("prop.thruster.%s.cmd" % id, on)
 
 
+## Restore phase 2: republish the ACE outputs from the restored state
+## without evaluating the control law (a zero-dt tick would arm pulse
+## timers the reference run never had and break deterministic replay).
+func publish_state() -> void:
+	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
+	if Bus.get_value("recovery.hang_deg", null) != null:
+		powered = false
+	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
+	if mode == Mode.HORIZ_SCAN:
+		powered = false
+	Bus.set_value("ace.active", powered)
+	Bus.set_value("ace.systems", ",".join(active_systems(mode)))
+	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
+	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
+	for id in table.thrusters:
+		Bus.set_value("prop.thruster.%s.cmd" % id, _pulse_timer.get(id, 0.0) > 0.0)
+
+
 func snapshot() -> Dictionary:
 	var timers := {}
 	for id in _pulse_timer:
