@@ -1,6 +1,31 @@
 id,start_get_s,duration_s,source_ref,source_file,transcript_ref,transcript_page,alignment_confidence,event,asset_path
 # Historical mission-audio cue index. No audio binaries are stored here.
+# Only passes with explicit published GET and transcript-page alignment are scheduled.
 # alignment_confidence: pass_aligned / line_aligned / sample_aligned.
-# File 28 is intentionally pass_aligned until exact GT04-TEC spoken boundaries are verified.
 # asset_path stays empty until a provenance-checked local audio asset is ingested.
+GT4_CRO_01,2621,505,CRO-GT04,,GT04-TEC,6,pass_aligned,early_orbit,
+GT4_CRO_02,8662,362,CRO-GT04,,GT04-TEC,20,pass_aligned,eva_prep,
+GT4_CRO_03,14254,227,CRO-GT04,,GT04-TEC,33,pass_aligned,eva_go,
+GT4_NET_03A,15781,2021,CRO-GT04-NET,,GT04-TEC,40,pass_aligned,eva,
+GT4_CRO_04,19910,414,CRO-GT04,,GT04-TEC,33,pass_aligned,post_eva,
+GT4_CRO_05,71488,235,CRO-GT04,,GT04-TEC,114,pass_aligned,sleep_schedule,
+GT4_CRO_06,77004,560,CRO-GT04,,GT04-TEC,116,pass_aligned,aeromed,
+GT4_CRO_07,82671,363,CRO-GT04,,GT04-TEC,123,pass_aligned,photography,
+GT4_CRO_08,105300,219,CRO-GT04,,GT04-TEC,154,pass_aligned,comms,
+GT4_CRO_09,156720,381,CRO-GT04,,GT04-TEC,198,pass_aligned,visual_observation,
+GT4_CRO_10,162258,129,CRO-GT04,,GT04-TEC,201,pass_aligned,status,
+GT4_CRO_11,167898,146,CRO-GT04,,GT04-TEC,206,pass_aligned,systems,
+GT4_CRO_13,179183,435,CRO-GT04,,GT04-TEC,231,pass_aligned,landmark_updates,
+GT4_CRO_14,184808,450,CRO-GT04,,GT04-TEC,236,pass_aligned,flight_updates,
+GT4_CRO_16,190662,98,CRO-GT04,,GT04-TEC,247,pass_aligned,biomed,
+GT4_CRO_17,241825,381,CRO-GT04,,GT04-TEC,274,pass_aligned,experiments,
+GT4_CRO_18,247374,271,CRO-GT04,,GT04-TEC,281,pass_aligned,visual_observation,
+GT4_CRO_19,253016,370,CRO-GT04,,GT04-TEC,287,pass_aligned,medical,
+GT4_CRO_20,258660,189,CRO-GT04,,GT04-TEC,291,pass_aligned,sleep_status,
+GT4_CRO_21,264302,133,CRO-GT04,,GT04-TEC,298,pass_aligned,crew_banter,
+GT4_CRO_22,269883,469,CRO-GT04,,GT04-TEC,301,pass_aligned,flight_updates,
+GT4_CRO_23,275650,244,CRO-GT04,,GT04-TEC,308,pass_aligned,computer_reentry,
+GT4_CRO_24,326809,276,CRO-GT04,,GT04-TEC,341,pass_aligned,visual_observation,
+GT4_CRO_25,332351,414,CRO-GT04,,GT04-TEC,343,pass_aligned,medical,
+GT4_CRO_26,337974,141,CRO-GT04,,GT04-TEC,345,pass_aligned,reentry_setup,
 GT4_CRO_28,349209,237,CRO-GT04,28_GT4_097-00-09.mp3,GT04-TEC,366,pass_aligned,pre_reentry_times,
