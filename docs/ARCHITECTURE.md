@@ -442,6 +442,17 @@ A change that breaks deterministic replay must either fix the divergence or
 explicitly document why the new stochastic behavior is intentional and how it
 is seeded/replayed.
 
+### 11.6 Implementation
+
+`SimRuntime` (`src/core/sim_runtime.gd`) owns the set of truth owners for a
+running mission (`SimClock`, `MissionSequencer`, `Dynamics`, the systems,
+and the data-driven control nodes) and implements `snapshot()` /
+`restore()` across them with the two-phase order above; checkpoints are
+JSON (`save_checkpoint` / `load_checkpoint`, F5 / F9 in the main scene).
+`MissionSequencer` (`src/mission/mission_sequencer.gd`) runs the phase
+table in `mission.json`; `ProcedureRunner` (`src/mission/procedure_runner.gd`)
+executes JSON procedures against a runtime.
+
 ## 12. Architecture PR gates
 
 A PR that introduces or materially changes a subsystem should answer:

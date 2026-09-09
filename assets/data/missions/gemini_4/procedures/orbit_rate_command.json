@@ -1,0 +1,22 @@
+{
+  "id": "G4-ORBIT-ACE-RATECMD-001",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [{"id": "FAM", "locator": "TODO: SEDR 300 §6 attitude control modes"}],
+  "_note": "Scenario B of the ladder: power and select RATE CMD, command a pitch rate, verify the rate and the FDAI source channel. Rate magnitudes are estimated (ACE level L1).",
+  "start": "orbit_coast",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt2", "value": "ON"},
+    {"action": "set_control", "target": "AcePower", "value": "ON"},
+    {"action": "set_control", "target": "AttControl", "value": "RATE CMD"},
+    {"expect": "channel", "target": "ace.active", "is_true": true, "within_s": 0.1},
+    {"action": "set_hand_controller", "pitch": 0.1, "for_s": 20.0},
+    {"expect": "channel", "target": "guid.rate.pitch", "between": [0.7, 1.05]},
+    {"action": "advance_time", "seconds": 15.0},
+    {"expect": "channel", "target": "guid.rate.pitch", "between": [-0.1, 0.1]},
+    {"expect": "channel", "target": "prop.oams.qty_kg", "lt": 190.0}
+  ]
+}

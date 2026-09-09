@@ -193,6 +193,8 @@ Implement and test the reusable families before populating panels:
 
 ### M4B — Mission sequencing and scripted launch
 
+**Status**: implemented; software-validated for PHYSICS rows 6, 7 and 8; procedures pass at `structural` (launch) and `functional` (power-up, rate command). `MissionSequencer` runs the phase table in `mission.json` as transactions with latched one-shot events; `ascent.json` is a time-tagged Titan II GLV profile (`[estimated]` shape, final row `[derived]` to the documented insertion orbit) that drives `Dynamics` until SECO, when the propagator takes over continuously. `EventTimer` system. Every truth owner has `snapshot()/restore()`; `SimRuntime` writes and reads JSON checkpoints with two-phase restore, and a scenario test proves deterministic replay and that one-shot events never duplicate across a restore. `ProcedureRunner` executes JSON procedures (MISSION_PROCEDURE_TESTING.md schema: `set_control`, `press_control`, `pull_breaker`, `push_breaker`, `set_hand_controller`, `advance_time`, `wait_until`, `inject_mission_event`, `load_checkpoint`) through the real data-driven controls; four Gemini IV procedures ship and run in CI. Retro/entry phase timings in the table are placeholders for M4C/M4D.
+
 - Mission state machine.
 - Scripted Titan II ascent from time-tagged reference data.
 - Event timer and mission phase transitions.

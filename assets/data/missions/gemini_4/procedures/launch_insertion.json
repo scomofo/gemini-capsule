@@ -1,0 +1,25 @@
+{
+  "id": "G4-LAUNCH-INSERTION-001",
+  "mission": "gemini_4",
+  "phase": "prelaunch",
+  "fidelity": "structural",
+  "sources": [{"id": "TITAN", "locator": "TODO: Titan II GLV nominal trajectory"}, {"id": "MR", "locator": "TODO: Gemini IV mission report insertion state"}],
+  "_note": "Scripted ascent from the pad through BECO, SECO and booster separation into orbit coast. The profile shape is estimated; only the insertion orbit is tied to the documented values.",
+  "start": "prelaunch",
+  "preconditions": [{"expect": "phase", "equals": "prelaunch"}],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt2", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt3", "value": "ON"},
+    {"action": "advance_time", "seconds": 5.0},
+    {"action": "inject_mission_event", "event": "liftoff"},
+    {"expect": "phase", "equals": "launch"},
+    {"action": "wait_until", "target": "mission.event.beco", "is_true": true, "timeout_s": 200.0},
+    {"expect": "channel", "target": "dyn.alt_m", "between": [50000.0, 80000.0]},
+    {"action": "wait_until", "expect": "phase", "equals": "insertion", "timeout_s": 400.0},
+    {"expect": "channel", "target": "dyn.alt_m", "between": [155000.0, 170000.0]},
+    {"expect": "channel", "target": "dyn.speed_mps", "between": [7700.0, 7900.0]},
+    {"action": "wait_until", "expect": "phase", "equals": "orbit_coast", "timeout_s": 60.0},
+    {"expect": "channel", "target": "mission.event.sep_booster", "is_true": true}
+  ]
+}

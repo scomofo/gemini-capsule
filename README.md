@@ -45,7 +45,9 @@ switch up or down. In VR, push a fingertip through a switch lever.
 Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
 keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
 in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
-the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly.
+the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly. `F5` saves a
+checkpoint, `F9` restores it. Set `start_phase` on the Main node to
+`prelaunch` to begin on the pad and press `T` for liftoff.
 
 ## Status
 
@@ -61,6 +63,10 @@ M2A–D, …); each slice carries a status line.
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
   against photographs.
+- M4B (mission sequencing and scripted launch): code complete. Phase
+  state machine, scripted Titan II ascent with insertion handoff, event
+  timer, JSON checkpoints with deterministic replay, data-driven
+  procedure runner with four Gemini IV procedures in CI.
 - M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off,
   propellant and tank pressure, mass/CG/inertia by configuration, five ACE
   modes including RE-ENT bank hold, RCS ring selection.

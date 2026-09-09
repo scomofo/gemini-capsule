@@ -7,12 +7,21 @@ const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
+const CHECKPOINT_PATH := "user://checkpoint.json"
+
+## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
+## press T for liftoff).
+@export var start_phase: String = "orbit_coast"
 
 @onready var _cabin: Node3D = $CabinBlockout
 @onready var _player_anchor: Node3D = $PlayerAnchor
 @onready var _hud: Label = $Hud/Label
 @onready var _cabin_light: OmniLight3D = $CabinLight
 @onready var _dynamics: Dynamics = $Dynamics
+@onready var _sequencer: MissionSequencer = $MissionSequencer
+
+var _runtime: SimRuntime
+var _controls: Dictionary = {}
 
 var _xr_interface: XRInterface
 var _rig: Node3D
@@ -34,7 +43,12 @@ func _ready() -> void:
 		hci.left_hand_path = _rig.get_node("LeftHand").get_path()
 		hci.right_hand_path = _rig.get_node("RightHand").get_path()
 	add_child(hci)
-	Mission.load_file(MISSION_PATH).start_in_orbit(_dynamics)
+	var mission := Mission.load_file(MISSION_PATH)
+	_sequencer.mission = mission
+	_sequencer.dynamics = _dynamics
+	_runtime = SimRuntime.from_nodes(mission, _dynamics, _sequencer,
+		{"electrical": $Systems/Electrical, "ace": $Systems/ACE, "event_timer": $Systems/EventTimer}, _controls)
+	_sequencer.start(start_phase)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
 
 
@@ -44,7 +58,10 @@ func _populate_panels() -> void:
 	if not layout.validate(_cabin.datum):
 		for e in layout.errors:
 			push_error("controls.csv: " + e)
-	layout.build(_cabin)
+	var made := layout.build(_cabin)
+	for id in made:
+		if made[id] is ControlBase:
+			_controls[id] = made[id]
 
 
 func _try_start_xr() -> Node3D:
@@ -60,13 +77,15 @@ func _try_start_xr() -> Node3D:
 
 
 func _process(_delta: float) -> void:
-	_hud.text = "GET %s   rate %sx%s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg" % [
+	_hud.text = "GET %s   rate %sx%s   %s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg   %.1f g   [T liftoff  F5 save  F9 load]" % [
 		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else "",
+		Bus.get_value("mission.phase", "?").to_upper(),
 		Bus.get_value("elec.bus.main.volts", 0.0),
 		Units.m_to_nmi(Bus.get_value("dyn.alt_m", 0.0)), Units.m_to_ft(Bus.get_value("dyn.speed_mps", 0.0)),
 		Bus.get_value("dyn.lat_deg", 0.0), Bus.get_value("dyn.lon_deg", 0.0),
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),
-		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0)]
+		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0),
+		Bus.get_value("dyn.accel_g", 0.0)]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -78,3 +97,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		SimClock.slower()
 	elif event.is_action_pressed("recenter") and _rig.has_method("recenter"):
 		_rig.recenter()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_T:
+				_sequencer.inject_event("liftoff")
+			KEY_F5:
+				_runtime.save_checkpoint(CHECKPOINT_PATH)
+				print("Main: checkpoint saved to ", CHECKPOINT_PATH)
+			KEY_F9:
+				if FileAccess.file_exists(CHECKPOINT_PATH):
+					_runtime.load_checkpoint(CHECKPOINT_PATH)
+					print("Main: checkpoint restored")

@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=12 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://src/systems/ace.gd" id="4_ace"]
 [ext_resource type="Script" path="res://src/dynamics/dynamics.gd" id="5_dyn"]
 [ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="6_world"]
+[ext_resource type="Script" path="res://src/mission/mission_sequencer.gd" id="7_seq"]
+[ext_resource type="Script" path="res://src/systems/event_timer.gd" id="8_timer"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -31,6 +33,9 @@ environment = SubResource("env")
 [node name="Dynamics" type="Node" parent="."]
 script = ExtResource("5_dyn")
 
+[node name="MissionSequencer" type="Node" parent="."]
+script = ExtResource("7_seq")
+
 [node name="World" parent="." instance=ExtResource("6_world")]
 dynamics_path = NodePath("../Dynamics")
 
@@ -50,6 +55,9 @@ script = ExtResource("3_elec")
 
 [node name="ACE" type="Node" parent="Systems"]
 script = ExtResource("4_ace")
+
+[node name="EventTimer" type="Node" parent="Systems"]
+script = ExtResource("8_timer")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 

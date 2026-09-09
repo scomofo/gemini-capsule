@@ -46,6 +46,17 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	return rt
 
 
+## Wrap truth owners that already exist in a scene (main.tscn).
+static func from_nodes(mission: Mission, dynamics: Dynamics, sequencer: MissionSequencer, systems: Dictionary, controls: Dictionary = {}) -> SimRuntime:
+	var rt := SimRuntime.new()
+	rt.mission = mission
+	rt.dynamics = dynamics
+	rt.sequencer = sequencer
+	rt.systems = systems
+	rt.controls = controls
+	return rt
+
+
 func snapshot() -> Dictionary:
 	var sys := {}
 	for k in systems:

@@ -198,9 +198,9 @@ Validation tests must report inputs, step size, expected result, measured result
 | 3 | Retrofire delta-V / entry interface | Sourced retro event produces entry-interface timing within +/-30 s of mission reference | retro thrust/timing, mass, mission trajectory | M4 target |
 | 4 | Re-entry footprint | Lift-up/lift-down spread consistent with sourced Gemini capability/reference cases | aerodynamic model and entry state | M4 target |
 | 5 | Rate command | Commanded rate achieved and maintained within sourced ACE tolerance | sourced thruster/mass/ACE parameters for historical claim | software-validated at ACE level L1: `tests/unit/test_attitude_control.gd` and `test_propulsion.gd`, 1°/s command settles at 0.98°/s (deadband 0.2°/s, hysteresis 0.25) with estimated thruster geometry and mass; historical fidelity gated on sourced data |
-| 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | not implemented (M4B) |
-| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | not implemented |
-| 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | not implemented (snapshot/restore planned with M4B checkpoints) |
+| 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | software-validated: `tests/scenarios/test_launch_and_checkpoint.gd`; scripted state at SECO gives 162.0 × 281.5 km, i 32.57° (profile shape `[estimated]`); first propagated step continuous in position and speed to 1e-3 |
+| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | software-validated: rate only changes steps per frame, 600 s coast identical to 1e-3 m at 1× and 1000×; a 1 s coast step agrees with the 0.02 s step to < 1 m over 600 s (tolerance available for a future coarser coast policy) |
+| 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | software-validated: JSON checkpoint at T1, run to T2, fresh runtime restored from the JSON and run to T2 agrees in position, velocity, attitude, rates, propellant and battery charge to 1e-6 relative |
 
 ### Status vocabulary
 
