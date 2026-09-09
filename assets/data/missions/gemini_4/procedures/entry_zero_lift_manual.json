@@ -194,9 +194,10 @@
   },
   {
    "action": "wait_until",
-   "expect": "phase",
-   "equals": "chute_descent",
-   "timeout_s": 900.0
+   "target": "mission.event.drogue",
+   "is_true": true,
+   "timeout_s": 900.0,
+   "_note": "latched event: with CHUTE SEQ AUTO the drogue can already be out by the time the roll is nulled"
   },
   {
    "action": "wait_until",
