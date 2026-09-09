@@ -141,7 +141,7 @@
    "action": "set_control",
    "target": "AttControl",
    "value": "RE-ENT RATE CMD",
-   "_note": "coast to 400,000 ft in the re-entry rate-command mode with the hand controller centred (rate damping only). Holding PLATFORM on the RCS rings with the light re-entry module drives the ACE rate loop into a two-ring pulse chatter (each 20 ms pulse plus tail-off changes the rate by more than the 0.2 deg/s PLATFORM deadband) that can empty both rings before entry (THRUSTER_VALIDATION.md 8). The crew mode for this segment is not sourced; RE-ENT RATE CMD is the mode the Mission Report records for the entry itself."
+   "_note": "coast to 400,000 ft in the re-entry rate-command mode with the hand controller centred (rate damping only), the RCS-conserving choice; the crew mode for this segment is not sourced, RE-ENT RATE CMD is the mode the Mission Report records for the entry itself. (A PLATFORM hold on both RCS rings also works since the ACE's sub-step valve timing removed the pulse chatter, THRUSTER_VALIDATION.md 8.)"
   },
   {
    "action": "wait_until",

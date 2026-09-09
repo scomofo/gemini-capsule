@@ -84,6 +84,25 @@ func test_ramp_up_and_tail_off() -> void:
 	assert_false(Bus.get_value("prop.thruster.oams_5.on"))
 
 
+func test_minimum_impulse_command_delivers_the_sourced_impulse() -> void:
+	# A 10 ms valve command (duty 0.5 of one 20 ms step) integrates, through
+	# the ramp-up and the derived tail-off, to the sourced 0.25 lbf·s.
+	_no_ace()
+	var t := _thruster("oams_5")
+	Bus.set_value("prop.thruster.oams_5.cmd", true)
+	Bus.set_value("prop.thruster.oams_5.duty", t["min_impulse"] / SimClock.FIXED_DT)
+	var impulse := 0.0
+	SimClock.advance(SimClock.FIXED_DT)
+	impulse += dyn.level["oams_5"] * t["thrust"] * SimClock.FIXED_DT
+	Bus.set_value("prop.thruster.oams_5.cmd", false)
+	Bus.set_value("prop.thruster.oams_5.duty", 0.0)
+	for _i in range(15):
+		SimClock.advance(SimClock.FIXED_DT)
+		impulse += dyn.level["oams_5"] * t["thrust"] * SimClock.FIXED_DT
+	gut.p("minimum impulse delivered: %.3f lbf·s (sourced %.2f)" % [Units.n_to_lbf(impulse), Units.n_to_lbf(t["min_impulse_ns"])])
+	assert_almost_eq(impulse / t["min_impulse_ns"], 1.0, 0.15)
+
+
 func test_propellant_use_matches_mass_flow() -> void:
 	_no_ace()
 	var t := _thruster("oams_5")
@@ -136,12 +155,12 @@ func test_pulse_mode_minimum_impulse_bit() -> void:
 	var tq: Vector3 = dyn.table.group_torque("roll+", "OAMS", dyn.cg)
 	var t_min: float = _thruster("oams_3")["min_impulse"]
 	# The sourced 0.25 lbf·s minimum impulse is a 10 ms valve time, below the
-	# 20 ms simulation step: pulse mode delivers at least one step (PHYSICS.md
-	# §3.2), and ramp/tail-off alter it further. Compare against the one-step pulse.
-	var t_pulse := maxf(t_min, SimClock.FIXED_DT)
-	var ideal := rad_to_deg(tq.x * t_pulse / dyn.attitude.inertia.x)
+	# 20 ms step: the ACE publishes the valve-open fraction of the step and
+	# Dynamics integrates it (PHYSICS.md §3.2), with the tail-off constant
+	# derived so that this command delivers the sourced impulse.
+	var ideal := rad_to_deg(tq.x * t_min / dyn.attitude.inertia.x)
 	assert_gt(rate, 0.0)
-	assert_between(rate / ideal, 0.6, 1.6)
+	assert_almost_eq(rate / ideal, 1.0, 0.15, "minimum impulse bit delivered within 15 %")
 	SimClock.advance(1.0)
 	assert_almost_eq(Bus.get_value("guid.rate.roll"), rate, 1e-9, "no re-fire while held")
 
