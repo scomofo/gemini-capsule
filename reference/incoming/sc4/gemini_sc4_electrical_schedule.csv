@@ -1,0 +1,31 @@
+Component ID,Name,Type,Panel,Station Xa (in),Buttock Ya (in),Waterline Za (in),Bus / Electrical Line,Rating (Amps),Launch State,Trace Status,Engineering Notes
+SW-01,BAT 1 MAIN SWITCH,Switch,M1C,135.2,-4.5,18.2,Main Bus A / Bat 1,N/A,CLOSED,Historical,Connects Main Adapter Battery 1 (45 Ah) to Main Bus A.
+SW-02,BAT 2 MAIN SWITCH,Switch,M1C,135.2,-2.5,18.2,Main Bus A / Bat 2,N/A,CLOSED,Historical,Connects Main Adapter Battery 2 (45 Ah) to Main Bus A.
+SW-03,BAT 3 MAIN SWITCH,Switch,M1C,135.2,2.5,18.2,Main Bus B / Bat 3,N/A,CLOSED,Historical,Connects Main Adapter Battery 3 (45 Ah) to Main Bus B.
+SW-04,BAT 4 MAIN SWITCH,Switch,M1C,135.2,4.5,18.2,Main Bus B / Bat 4,N/A,CLOSED,Historical,Connects Main Adapter Battery 4 (45 Ah) to Main Bus B.
+SW-05,REENTRY BAT A SWITCH,Switch,M1C,136.1,-6.0,16.5,Reentry Bus A / Bat Re-A,N/A,OFF,Historical,Arms Standby Reentry Battery A (15 Ah) prior to equipment adapter separation.
+SW-06,REENTRY BAT B SWITCH,Switch,M1C,136.1,6.0,16.5,Reentry Bus B / Bat Re-B,N/A,OFF,Historical,Arms Standby Reentry Battery B (15 Ah) prior to equipment adapter separation.
+IND-01,BUS LAMP A,Indicator Lamp,M1C,132.8,-8.2,22.1,Main Bus A Sensor,N/A,OFF (NORM),Historical,Red warning indicator; illuminates on Main Bus A potential <23.5V DC.
+IND-02,BUS LAMP B,Indicator Lamp,M1C,132.8,8.2,22.1,Main Bus B Sensor,N/A,OFF (NORM),Historical,Red warning indicator; illuminates on Main Bus B potential <23.5V DC.
+SW-07,BUS CROSS TIE SWITCH,Switch,M1C,137.0,0.0,19.5,Main Bus A / Main Bus B,N/A,OPEN,Historical,Emergency interconnect between Main Bus A and Main Bus B.
+CNT-01,MAIN PWR CONTACTOR,Contactor,M1C Backplane,138.5,0.0,12.0,Adapter Main Battery Bus,150.0,CLOSED,Historical,Heavy power distribution relay rated for 150A continuous load.
+SW-08,BUS A VOLT SENS SWITCH,Switch,M1C,134.0,-7.5,20.2,Main Bus A / PCM Telemetry,N/A,NORM,Historical,Routes Main Bus A voltage to cabin readout panel and PCM telemetry Ch.12.
+SW-09,BUS B VOLT SENS SWITCH,Switch,M1C,134.0,7.5,20.2,Main Bus B / PCM Telemetry,N/A,NORM,Historical,Routes Main Bus B voltage to cabin readout panel and PCM telemetry Ch.13.
+CB-01,OAMS LOGIC CB,Circuit Breaker,M3C Row A,139.5,14.2,11.5,Main Bus A,10.0,CLOSED,Historical,Provides power to Orbit Attitude and Maneuvering System control electronics.
+CB-02,RCS PWR A CB,Circuit Breaker,M3C Row A,139.5,15.5,11.5,Main Bus A / RCS Ring A,15.0,CLOSED,Historical,Direct power line to Reentry Control System Ring A solenoid valves.
+CB-03,RCS PWR B CB,Circuit Breaker,M3C Row A,139.5,16.8,11.5,Main Bus B / RCS Ring B,15.0,CLOSED,Historical,Direct power line to Reentry Control System Ring B solenoid valves.
+CB-04,ATT SENSORS CB,Circuit Breaker,M3C Row A,139.5,18.1,11.5,Main Bus A,5.0,CLOSED,Historical,Feeds rate gyro package and Inertial Guidance System attitude sensors.
+CB-05,ECS CABIN FAN CB,Circuit Breaker,M3C Row B,141.2,14.2,9.0,Main Bus B,10.0,CLOSED,Historical,Powers Cabin Atmosphere Air Recirculation Fan motor.
+CB-06,O2 CONTROL CB,Circuit Breaker,M3C Row B,141.2,15.5,9.0,Essential Bus,5.0,CLOSED,Historical,Primary oxygen delivery solenoid valves and pressure regulation instrumentation.
+CB-07,BAT CHARGE TIE CB,Circuit Breaker,M3C Row B,141.2,16.8,9.0,Main Bus A / B,20.0,OPEN,Historical,Ground power umbilical connection breaker for pre-launch battery charging.
+CB-08,BUS A TIE CB,Circuit Breaker,M3C Row B,141.2,18.1,9.0,Main Bus A,50.0,CLOSED,Historical,Main distribution feeder isolation breaker for Main Bus A.
+CB-09,BUS B TIE CB,Circuit Breaker,M3C Row B,141.2,19.4,9.0,Main Bus B,50.0,CLOSED,Historical,Main distribution feeder isolation breaker for Main Bus B.
+CB-10,BUS LAMP PWR CB,Circuit Breaker,M3C Row C,143.0,14.2,6.5,Essential Bus,2.0,CLOSED,Historical,Low-voltage fault indicator logic power supply.
+CB-11,CABIN LIGHTS CB,Circuit Breaker,M3C Row C,143.0,15.5,6.5,Main Bus A,5.0,CLOSED,Historical,"Panel floodlights, utility lights, and backlight displays."
+CB-12,TM XMITTER 1 CB,Circuit Breaker,M3C Row C,143.0,16.8,6.5,Main Bus A,10.0,CLOSED,Historical,Primary VHF Telemetry Transmitter 1 (230.4 MHz).
+CB-13,TM XMITTER 2 CB,Circuit Breaker,M3C Row C,143.0,18.1,6.5,Main Bus B,10.0,CLOSED,Historical,Secondary VHF Telemetry Transmitter 2 (246.3 MHz).
+CB-14,SUIT FAN 1 CB,Circuit Breaker,M3C Row A,139.5,19.4,11.5,Main Bus A,10.0,CLOSED,Historical,Primary suits ventilation loop recirculation blower.
+CB-15,SUIT FAN 2 CB,Circuit Breaker,M3C Row A,139.5,20.7,11.5,Main Bus B,10.0,CLOSED,Historical,Secondary suit ventilation loop recirculation blower.
+CB-16,COOLANT PUMP 1 CB,Circuit Breaker,M3C Row B,141.2,20.7,9.0,Main Bus A,15.0,CLOSED,Historical,Primary coolant loop liquid pump assembly.
+CB-17,COOLANT PUMP 2 CB,Circuit Breaker,M3C Row B,141.2,22.0,9.0,Main Bus B,15.0,CLOSED,Historical,Secondary coolant loop liquid pump assembly.
+CB-18,SQUIB BUS TIE CB,Circuit Breaker,M3C Row C,143.0,19.4,6.5,Pyrotechnic Bus,30.0,CLOSED,Historical,Master arm feeder circuit for pyrotechnic separation charges.
