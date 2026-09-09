@@ -7,6 +7,12 @@ func _assert_v3_near(actual: Vector3, expected: Vector3, tolerance: float, label
 	assert_almost_eq(actual.z, expected.z, tolerance, label + " z")
 
 
+func _assert_basis_near(actual: Basis, expected: Basis, tolerance: float, label: String) -> void:
+	_assert_v3_near(actual.x, expected.x, tolerance, label + " basis x")
+	_assert_v3_near(actual.y, expected.y, tolerance, label + " basis y")
+	_assert_v3_near(actual.z, expected.z, tolerance, label + " basis z")
+
+
 func _finite_difference_body_rate(
 		pitch: float,
 		yaw: float,
@@ -36,15 +42,30 @@ func test_caged_zero_gimbals_are_body_axis_identity() -> void:
 
 
 func test_positive_reported_angles_match_gemini_body_signs() -> void:
-	# +pitch is nose-up: body +X rotates toward body -Z about +Y.
 	var pitch := GeminiPlatformKinematics.body_basis_in_platform_deg(90.0, 0.0, 0.0)
 	_assert_v3_near(pitch.x, Vector3(0, 0, -1), 1e-5, "+pitch nose direction")
-	# +yaw is nose-right: body +X rotates toward body +Y about +Z.
 	var yaw := GeminiPlatformKinematics.body_basis_in_platform_deg(0.0, 90.0, 0.0)
 	_assert_v3_near(yaw.x, Vector3(0, 1, 0), 1e-5, "+yaw nose direction")
-	# +roll is right roll: body +Y rotates toward body +Z about +X.
 	var roll := GeminiPlatformKinematics.body_basis_in_platform_deg(0.0, 0.0, 90.0)
 	_assert_v3_near(roll.y, Vector3(0, 0, 1), 1e-5, "+roll starboard axis")
+
+
+func test_bef_cage_equivalent_triplets_are_same_retrograde_heads_down_orientation() -> void:
+	var canonical := GeminiPlatformKinematics.bef_body_basis_in_platform()
+	var alternate := GeminiPlatformKinematics.body_basis_in_platform_deg(180.0, 0.0, 180.0)
+	_assert_basis_near(canonical, alternate, 1e-5, "BEF equivalent cage triplets")
+	_assert_v3_near(canonical.x, Vector3.LEFT, 1e-5, "BEF nose retrograde")
+	_assert_v3_near(canonical.y, Vector3.DOWN, 1e-5, "BEF starboard reversed")
+	_assert_v3_near(canonical.z, Vector3.BACK, 1e-5, "BEF crew-down remains nadir")
+
+
+func test_gemini4_orbit_rate_reference_uses_reported_246_4_deg_hr_pitch_down_bias() -> void:
+	var anchor := Basis.IDENTITY
+	var at_alignment := GeminiPlatformKinematics.gemini4_orbit_rate_reference_basis_in_eci(anchor, 1200.0)
+	_assert_basis_near(at_alignment, anchor, 1e-6, "alignment epoch reference")
+	var after_hour := GeminiPlatformKinematics.gemini4_orbit_rate_reference_basis_in_eci(anchor, 4800.0)
+	var expected := Basis(Vector3(0, 1, 0), deg_to_rad(-246.4))
+	_assert_basis_near(after_hour, expected, 1e-5, "one hour orbit-rate bias")
 
 
 func test_y_z_x_rotation_product_reproduces_ibm_gemini_body_rate_equations() -> void:
@@ -65,7 +86,7 @@ func test_body_rate_and_reported_gimbal_rate_jacobians_round_trip() -> void:
 	var pitch := deg_to_rad(12.0)
 	var yaw := deg_to_rad(23.0)
 	var roll := deg_to_rad(-31.0)
-	var source_rates := Vector3(0.13, -0.09, 0.21) # pitch, yaw, outer roll rates
+	var source_rates := Vector3(0.13, -0.09, 0.21)
 	var body_rates := GeminiPlatformKinematics.body_rates_from_reported_gimbal_rates(
 		pitch, yaw, roll, source_rates.x, source_rates.y, source_rates.z)
 	var recovered := GeminiPlatformKinematics.reported_gimbal_rates_from_body_rates(yaw, roll, body_rates)
@@ -79,3 +100,13 @@ func test_reference_frame_composition_is_explicit() -> void:
 	_assert_v3_near(actual.x, (reference * local).x, 1e-6, "reference composition x")
 	_assert_v3_near(actual.y, (reference * local).y, 1e-6, "reference composition y")
 	_assert_v3_near(actual.z, (reference * local).z, 1e-6, "reference composition z")
+
+
+func test_stationkeeping_convenience_composes_orbit_rate_reference_then_reported_triplet() -> void:
+	var anchor := Basis(Vector3.BACK, deg_to_rad(21.0))
+	var get_s := 1295.344
+	var reference := GeminiPlatformKinematics.gemini4_orbit_rate_reference_basis_in_eci(anchor, get_s)
+	var expected := reference * GeminiPlatformKinematics.body_basis_in_platform_deg(255.852, 18.684, 151.236)
+	var actual := GeminiPlatformKinematics.gemini4_stationkeeping_body_basis_in_eci(
+		anchor, get_s, 255.852, 18.684, 151.236)
+	_assert_basis_near(actual, expected, 1e-6, "first post-alignment Table 4-IV attitude")
