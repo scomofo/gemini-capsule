@@ -13,18 +13,28 @@ NASA is treated the same but is noted as such.
 
 | ID | Title | Use |
 |---|---|---|
-| FAM | *Project Gemini Familiarization Manual*, McDonnell SEDR 300, Vol. 1 (Spacecraft) and Vol. 2 (Launch Vehicle/Systems), 1965–66 | Systems descriptions, panel layouts, thruster locations, ECS, electrical schematics. The single most important source. |
+| FAM | *Project Gemini Familiarization Manual*, McDonnell SEDR 300, Vol. 1 (Spacecraft) and Vol. 2 (Launch Vehicle/Systems), 1965–66 | Systems descriptions, panel layouts, thruster locations, ECS, electrical schematics, ACE control-law scaling. The single most important source. |
 | FAM-PANEL | SEDR 300 Section on Displays and Controls, including panel drawings for spacecraft 3 through 12 (panels changed between missions) | Exact switch/gauge placement per spacecraft number |
 | GSFC-NEWS | NASA Gemini mission press kits (Gemini 3–12) | Mass, orbit parameters, mission timeline, crew |
 | MR | NASA Gemini Mission Reports (MSC-G-R-65-xx series) | Post-flight trajectory data, ΔV, re-entry timeline, anomalies |
 | GT4-FP | *Final GT-4 Flight Plan*, May 19, 1965 | Mission-specific crew procedures, normal power-down configuration, planned activities and consumables. Treat as planned procedure/configuration, not post-flight evidence. |
 | NESC-B | NASA/TM-20220013375 / NESC-IB-22-05 Appendix B, *Gemini Spacecraft Data* | Modern-frame Gemini thruster geometry, force vectors and command maps. RCS locations/directions trace to a Gemini propulsion specification and are described as accurate; OAMS location/vector tables are NESC engineering estimates rather than drawing-grade installation truth. |
+| NASA-TMX-58100 | NASA-TM-X-58100 / MSC-07467, *Summary Analysis of the Gemini Entry Aerodynamics* (1972) | Post-program flight-derived Gemini entry L/D and angle-of-attack analysis; primary source family for replacing interim entry-aero constants. |
+| NASA-TN-D-3334 | NASA TN D-3334, *Aerodynamic damping and oscillatory stability in pitch and yaw of Gemini configurations at Mach numbers from 0.50 to 4.63* (1966) | Gemini re-entry dynamic-stability and damping coefficients versus Mach. |
 | TRANS | Gemini air-to-ground voice transcripts | CAPCOM scripting, event timing |
 | ORBIT-MECH | *Gemini Spacecraft Flight Dynamics* / Mission Planning documents, Gemini Program Mission Reports (trajectory sections) | Orbital elements, retrofire attitude, re-entry guidance |
 | SEDR-DWG | McDonnell inboard profile and structural drawings (as reproduced in SEDR 300, NASA technical reports, and the Smithsonian collection) | Master dimensions, station numbers |
 | SP-4002 | NASA SP-4002 *Project Gemini Technology and Operations: A Chronology* | Configuration changes by spacecraft number |
 | SP-4203 | NASA SP-4203 *On the Shoulders of Titans* | Programme history, context |
 | CREW-MAN | Gemini Crew Operations / Flight Crew Procedures and Checklists (per mission) | Checklist order for procedure tests |
+
+## Engineering / artifact cross-check sources
+
+| ID | Title | Use |
+|---|---|---|
+| NASM-TE385 | Smithsonian/NASM Gemini TE-385 / TE-M-385 retro motor artifact records A19720503000 and A19731447000 | Motor designation and preserved-hardware performance description: 2,580 lbf thrust, 5.4–5.7 s burn range. |
+| AGARD-GEMINI-1968 | *Reynolds and Mach number simulation of Apollo and Gemini re-entry and comparison with flight* (NTRS 19690000862) | Mach/Reynolds-dependent Gemini wind-tunnel/flight comparison; center-of-pressure and L/D behavior. |
+| AIAA-67-165 | *Free-flight measurements of aerodynamic viscous effects on lifting re-entry bodies* | Gemini/Apollo shock-tunnel free-flight lift, drag, L/D and angle-of-attack viscous effects. |
 
 ## Secondary sources
 
@@ -37,6 +47,7 @@ NASA is treated the same but is noted as such.
 | SPACEMODELS | Modeller reference compilations and cutaways (e.g. the Gemini cutaway by John Gardiner / Space Modelers) | Cross-check only, not authoritative |
 | SEAT | Weber ejection seat documentation, Gemini seat and egress kit descriptions | Seat geometry, harness, D-ring positions |
 | TITAN | Titan II GLV Familiarization / Martin Marietta reports | Launch profile for the scripted ascent |
+| SRM-REVIEW-2021 | *Solid rocket propulsion technology for de-orbiting spacecraft* (2021), Table 1 | Secondary cross-check for TE-385 total impulse, nominal thrust, mass and Isp; do not use alone to promote historical runtime values. |
 
 ## Mission audio and transcript archives
 
@@ -80,8 +91,7 @@ Create `reference/datum_sheet.md` with, at minimum:
 - Adapter section: equipment and retrograde section lengths, retro rocket
   locations and OAMS thruster locations and thrust directions.
 - Mass properties: launch mass, mass at retrofire, re-entry module mass at
-  entry interface; CG offset used to generate re-entry lift (Gemini flew
-  with a deliberate CG offset for L/D ≈ 0.2).
+  entry interface; CG offset used to generate re-entry lift.
 
 Each value gets a source ID and a confidence tag: `[measured]`,
 `[drawing]`, `[derived]`, `[estimated]`.
