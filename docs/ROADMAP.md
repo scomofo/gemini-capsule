@@ -1,64 +1,293 @@
 # Roadmap and Milestones
 
-Durations assume one developer plus one artist working part-time; scale
-accordingly. Each milestone has an acceptance test.
+Durations assume one developer plus one artist working part-time; scale accordingly. Each milestone is split into small, reviewable slices with a concrete exit gate. The project should not start a later slice merely because the preceding code exists: the validation gate must pass first.
 
-## M0 — Project skeleton (2 weeks)
-- Godot project with OpenXR running on at least one headset and the
-  desktop fallback.
-- `Bus`, `SimClock`, `Units`, frames library with unit tests.
+## Roadmap rules
+
+- **Retire risk early.** Geometry/reach, interaction, numerical stability, and performance get dedicated gates before large content expansion.
+- **Keep truth separate from presentation.** Orbital/system state must remain independent from rendering, visual scale, and XR transforms.
+- **No silent placeholders.** Estimated geometry or physics values remain visibly tagged until their datum/reference rows are sourced.
+- **Desktop parity first.** Every control/system path must be testable without a headset; XR adds another interaction surface, not a separate gameplay path.
+- **Automate every repeatable acceptance check.** Manual gates are reserved for ergonomics, historical visual alignment, comfort, audio, and hardware-specific XR behaviour.
+- **Prefer vertical slices over subsystem breadth.** One complete control/system/instrument path is more valuable than many disconnected stubs.
+
+## M0 — Project skeleton (2 weeks) — COMPLETE
+
+- Godot project with OpenXR plus desktop fallback.
+- `Bus`, `SimClock`, `Units`, and frames library with unit tests.
 - CI running GUT headless.
 - Reference library structure and datum sheet started.
-**Accept**: a test suite passes in CI; a user can stand/sit in an empty
-box with hands visible.
 
-## M1 — Cabin blockout and reach test (4 weeks)
-- Primitive cabin from the inboard profile; seats, windows, hatches,
-  panel planes at correct angles.
-- Player seated at the command pilot design eye point.
-- One control chain: toggle switch → electrical bus → lamp.
-**Accept**: a person in VR can touch every panel plane that the real
-command pilot could; window edges align with photos taken from the seat.
+**Accept**: tests pass in CI; OpenXR can start when available and desktop fallback runs without it.
 
-## M2 — Orbital dynamics (4 weeks)
-- Propagator with J2, Earth rendering with floating origin, star sky,
-  Sun/Moon, Gemini 4 reference orbit loaded from a mission file.
-- Attitude dynamics with the thruster table, Direct and Rate Command
-  modes via the hand controller, FDAI displaying attitude.
-**Accept**: PHYSICS.md validation tests 1, 2, and 5 pass; the Earth's
-limb and terminator through the window match the mission photo S65-30431
-timing within reason.
+---
 
-## M3 — Full panel geometry and control library (8 weeks)
-- All control and instrument prefabs implemented and unit tested.
-- All panels generated from `controls.csv` with lettering.
-- Circuit breaker panels and electrical system complete.
-**Accept**: overlay QA passes at < 1 cm for all confidence-A panels; every
-row in COCKPIT_SPEC.md exists as a node with the correct bus binding.
+## M1 — Cabin, reach, and first functional circuit (4 weeks) — IN PROGRESS
 
-## M4 — Systems and mission phases (8 weeks)
-- OAMS/RCS propellant, ECS, sequencing, retro, re-entry aerodynamics,
-  parachutes, splashdown.
-- Scripted launch.
-- Mission state machine and Gemini 4 checklists as procedure tests.
-**Accept**: a full Gemini 4 mission from pad to splashdown can be flown
-end-to-end with time acceleration; retrofire and re-entry meet PHYSICS.md
-tests 3 and 4; all procedure tests pass.
+### M1A — Cabin datum and reach harness
 
-## M5 — Polish and comfort (4 weeks)
-- Final materials, lighting, audio, CAPCOM.
-- Comfort options, wrist menu, checklist assist, tutorials.
-- Performance to budget on PC VR.
-**Accept**: 90 Hz sustained on a mid-range PC VR GPU; external tester
-comfort survey; **v1.0 release**.
+- Parameterized primitive cabin, seats, windows, and primary panel planes.
+- Explicit command-pilot seat anchor and design-eye datum.
+- Player rig anchored to the cabin datum, never vice versa.
+- Provisional reach-volume visualization.
+- Desktop and VR inspection checklist.
 
-## v1.5
-- Fault injection and emergency procedures; abort modes with ejection.
-- Standalone Quest build.
-- Gemini 3 and Gemini 7 variants (panel and mission differences).
+**Accept**:
+- structural tests pass;
+- command-pilot design eye is explicit and repeatable;
+- all primary panel planes can be inspected from the seat;
+- all still-estimated dimensions remain clearly identified as provisional.
 
-## v2.0
-- Gemini 6/7 rendezvous: radar, target vehicle, closing manoeuvres.
-- Agena docking (Gemini 8, 10–12).
-- EVA from the right hatch with tether.
-- Two-crew multiplayer.
+### M1B — First switch → bus → lamp vertical slice
+
+- Reusable two-position toggle control.
+- Desktop centre-ray interaction.
+- Toggle publishes only through `Bus`.
+- Minimal electrical derivation creates a powered/unpowered lamp state.
+- Lamp subscribes through the bus and reflects state visually.
+- Unit/integration tests cover the full control chain.
+- Add OpenXR hand/controller actuation using `godot-xr-tools` plus the constrained switch adapter described in `VR_INTERACTION.md`.
+
+**Accept**:
+- desktop click toggles the switch and lamp end-to-end;
+- the same control object can be actuated in XR without direct system references;
+- no state change occurs merely from hover/intersection;
+- automated control-chain tests pass.
+
+### M1C — Historical cabin calibration
+
+- Replace TBD crew-station datum rows with sourced dimensions.
+- Correct seat-back angle, panel distance/tilt/toe-in, window opening, and cabin width.
+- Add seat-view camera presets matching known reference-photo viewpoints.
+- Add simple overlay/screenshot capture workflow for geometry QA.
+
+**Accept**:
+- every M1 geometry value used by the scene is traceable to `datum_sheet.md`;
+- a seated VR user can reach every real command-pilot panel plane without impossible body motion;
+- window and major panel edges align with seat-view reference imagery within the confidence of the source.
+
+**M1 exit gate**: geometry/reach harness, XR/desktop interaction, and one real control circuit all pass before orbital work becomes the primary implementation focus.
+
+---
+
+## M2 — Orbital and attitude dynamics (4–6 weeks)
+
+### M2A — Two-body propagator and truth-state API
+
+- Float64 orbital state independent of Godot scene coordinates.
+- RK4 fixed-step propagation.
+- ECI/ECEF/LVLH conversion exercised through existing frame utilities.
+- Mission-state loader for Gemini 4 insertion state.
+
+**Accept**: PHYSICS test 1 passes: two-body one-orbit position error < 10 m versus analytic Kepler propagation.
+
+### M2B — J2, mission time, and Earth-fixed geometry
+
+- J2 perturbation.
+- Earth rotation/GMST from mission UTC.
+- Ground-track conversion.
+- Time acceleration remains deterministic and bounded by integration policy.
+
+**Accept**: PHYSICS test 2 passes: three-day nodal regression is within 2% of the analytic Gemini-4 target; accelerated and real-time propagation agree within the documented numerical tolerance.
+
+### M2C — Floating-origin world presenter
+
+- Earth presenter consumes truth state without mutating it.
+- Floating-origin or scaled-far-world rendering kept outside dynamics.
+- Stars, Sun, Moon, and lighting geometry added.
+- Window-view validation camera added.
+
+**Accept**:
+- no orbital calculation consumes scaled/render-space coordinates;
+- long coast produces no visible jitter in the cabin;
+- Earth limb/terminator from the Gemini 4 seat view is plausibly aligned with reference imagery at a documented mission time.
+
+### M2D — Attitude dynamics, ACE vertical slice, and FDAI
+
+- Quaternion attitude truth state and body rates.
+- First sourced thruster table subset sufficient for one-axis testing.
+- Direct and Rate Command control modes.
+- FDAI consumes attitude state through bus/presenter bindings.
+
+**Accept**: PHYSICS test 5 passes: commanded 1°/s pitch reaches and holds the target within documented deadband using the expected thruster count.
+
+**M2 exit gate**: PHYSICS tests 1, 2, and 5 pass; orbit/attitude truth is demonstrably independent from rendering; FDAI follows the same truth state used by the propagator.
+
+---
+
+## M3 — Full cockpit geometry and control library (8–10 weeks)
+
+### M3A — Control prefab library
+
+Implement and test the reusable families before populating panels:
+- toggle, guarded toggle, lever-lock and momentary switch;
+- rotary selector;
+- pushbutton;
+- circuit breaker;
+- indicator/lamp;
+- analogue gauge/needle binding;
+- numeric/flag display binding.
+
+**Accept**: each control family has desktop interaction, XR interaction where applicable, bus binding, deterministic state, and automated tests.
+
+### M3B — Data-driven panel generation
+
+- Introduce authoritative `controls.csv` generated from/traceable to `COCKPIT_SPEC.md`.
+- Generate control placement and lettering from data rather than hand placement.
+- Add schema validation for duplicate IDs, invalid bus channels, impossible coordinates, and unknown control types.
+
+**Accept**: every generated control can round-trip from source row → scene node → bus binding; malformed rows fail validation in CI.
+
+### M3C — Historical panel geometry QA
+
+- Replace blockout planes with sourced panel geometry.
+- Add orthographic overlay tooling against dimensioned drawings.
+- Track confidence A/B/C per panel and measurement.
+
+**Accept**: confidence-A panel overlay error is < 1 cm; no hand-tuned control placement exists where a sourced coordinate is available.
+
+### M3D — Electrical system and breaker network
+
+- Replace the M1 demo electrical model with Gemini bus topology.
+- Implement breakers, bus feeds, selected loads, undervoltage/off states, and instrument dependencies.
+- Write checklist-derived procedure tests for power-up/power-down.
+
+**Accept**: every applicable `COCKPIT_SPEC.md` row exists as a bound node; representative electrical procedures pass without scene-to-scene hard references.
+
+**M3 exit gate**: cockpit is structurally complete, data-driven, and electrically functional enough that subsequent spacecraft systems can bind into stable controls instead of temporary UI.
+
+---
+
+## M4 — Spacecraft systems and full Gemini 4 mission (8–12 weeks)
+
+### M4A — OAMS/RCS propulsion and ACE modes
+
+- Complete sourced thruster table.
+- Propellant bookkeeping, minimum impulse behaviour, ramp/tail-off.
+- Direct, Pulse, Rate Command, and re-entry rate modes.
+- Mass/CG updates tied to configuration and propellant state.
+
+**Accept**: attitude-control regression suite covers each ACE mode; propellant use and achieved body rates remain within documented tolerances.
+
+### M4B — Mission sequencing and scripted launch
+
+- Mission state machine.
+- Scripted Titan II ascent from time-tagged reference data.
+- Event timer and mission phase transitions.
+- Mission checkpoints/snapshots for rapid testing.
+
+**Accept**: launch-to-insertion runs deterministically and hands off to the orbital propagator at the documented insertion state.
+
+### M4C — Retrofire and entry interface
+
+- Retro sequencing and retro ΔV.
+- Adapter/retro-section configuration changes.
+- Entry-interface detection and atmospheric handoff.
+
+**Accept**: PHYSICS test 3 passes: documented retro ΔV produces entry interface within ±30 s of the mission-report timeline.
+
+### M4D — Re-entry, guidance, parachutes, splashdown
+
+- Rotating atmosphere, drag/lift, bank steering.
+- Re-entry RCS modes.
+- Drogue, pilot, main, two-point suspension, splashdown state.
+- Heating/plasma and comm-blackout presentation driven from physical proxies.
+
+**Accept**: PHYSICS test 4 passes: lift-up versus lift-down footprint span is consistent with Gemini's documented control authority; parachute sequence reaches splashdown without state discontinuities.
+
+### M4E — Gemini 4 procedure coverage
+
+- Encode mission/checklist procedures as automated scenario tests where practical.
+- CAPCOM/script timing hooks exist even if final audio is not yet polished.
+- Full mission can resume from checkpoints and run under time acceleration.
+
+**Accept**: a complete Gemini 4 mission can be flown from pad to splashdown; all automated mission procedure tests pass.
+
+**M4 exit gate**: one historically coherent mission is fully playable end-to-end before polish or variant missions become the priority.
+
+---
+
+## M5 — Polish, comfort, performance, and v1.0 (4–6 weeks)
+
+### M5A — Visual and audio pass
+
+- Final materials, lighting, glass, labels, interior wear, Earth/space presentation.
+- Switch/breaker/controller audio.
+- Thruster, cabin, launch, re-entry, parachute, splashdown, and CAPCOM audio.
+
+### M5B — Comfort and learning
+
+- Wrist/palm menu.
+- Recenter and seated-height calibration.
+- Window vignette and optional stabilised-horizon aid.
+- Checklist assist and tutorials.
+- Authentic mode that disables assists.
+
+### M5C — Performance and soak testing
+
+- Frame-time instrumentation.
+- Draw-call/triangle/texture budgets enforced against `ART_PIPELINE.md`.
+- Long-duration accelerated mission soak test for leaks/state drift.
+- Save/resume checkpoint validation.
+
+**Accept**:
+- sustained 90 Hz on the chosen mid-range PC VR baseline in representative heavy scenes;
+- no critical frame-time spikes during switch interaction, Earth rendering, re-entry, or parachute deployment;
+- external tester comfort/interaction pass completed;
+- release checklist green.
+
+**M5 exit gate: v1.0 release.**
+
+---
+
+## v1.5 — Reliability, accessibility, and mission variants
+
+- Fault injection and emergency procedures.
+- Abort modes and ejection sequence.
+- Standalone Quest 3 performance/build target.
+- Gemini 3 and Gemini 7 variants through data/config differences rather than forks.
+- Expanded accessibility: remappable desktop controls, seated reach assists, captions/transcripts for CAPCOM.
+- Scenario browser for launch, orbit, retrofire, re-entry, and emergency training starts.
+
+**Gate**: variants reuse core systems without mission-specific code branching where data can express the difference.
+
+---
+
+## v2.0 — Rendezvous, docking, EVA, multiplayer
+
+### v2.0A — Gemini 6/7 rendezvous
+- target vehicle/orbit state;
+- radar and relative-motion displays;
+- closing-rate and terminal-phase manoeuvres;
+- rendezvous training scenarios.
+
+### v2.0B — Agena docking
+- Gemini 8/10–12 mission variants;
+- docking target dynamics and docking mechanism;
+- coupled-vehicle attitude/orbit state.
+
+### v2.0C — EVA
+- right-hatch EVA path;
+- tether dynamics and handholds;
+- external spacecraft interaction.
+
+### v2.0D — Two-crew multiplayer
+- authoritative simulation state separated from local XR presentation;
+- command-pilot/pilot role ownership;
+- synchronized control events and mission state;
+- latency-safe interaction rules.
+
+**Gate**: rendezvous/docking physics and two-crew synchronization must remain deterministic enough to replay a recorded control-event stream and obtain the same simulation outcome within documented tolerances.
+
+---
+
+## Continuous validation tracks
+
+These run across milestones rather than waiting for the end:
+
+1. **Reference debt** — every `[estimated]` value has an owner/source target and is removed as evidence becomes available.
+2. **Regression** — CI runs unit, integration, data-schema, and deterministic simulation tests.
+3. **VR hardware** — one repeatable headset acceptance pass covers recentering, reach, controller/hand actuation, haptics, and comfort.
+4. **Performance** — representative cabin/orbit/re-entry benchmark scenes are profiled from M2 onward, not only in M5.
+5. **Historical QA** — geometry screenshots, instrument readings, and mission timings are compared against cited references and retained as review artifacts where practical.
+6. **Save/replay readiness** — simulation truth should be serializable/checkpointable from M2 onward so long missions and later multiplayer do not require architectural rewrites.
