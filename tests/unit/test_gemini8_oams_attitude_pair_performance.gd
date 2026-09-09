@@ -8,15 +8,22 @@ func _json(path: String) -> Dictionary:
 	assert_not_null(f, "open " + path)
 	return JSON.parse_string(f.get_as_text())
 
+## JSON numbers parse as floats; compare TCA lists as ints.
+func _tcas(v: Array) -> Array:
+	var out := []
+	for x in v:
+		out.append(int(x))
+	return out
+
 func test_gemini8_oams_attitude_pair_flight_values_are_preserved() -> void:
 	var d := _json(G8)
 	assert_eq(d["units"]["angular_acceleration"], "deg/s^2")
 	var rows: Array = d["oams_pairs"]
 	assert_eq(rows.size(), 4)
-	assert_eq(rows[0]["tca"], [1, 2])
+	assert_eq(_tcas(rows[0]["tca"]), [1, 2])
 	assert_almost_eq(float(rows[0]["flight_thrust_lbf"]), 43.0, 1e-9)
 	assert_almost_eq(float(rows[0]["flight_angular_accel_deg_s2"]), 3.5, 1e-9)
-	assert_eq(rows[3]["tca"], [7, 8])
+	assert_eq(_tcas(rows[3]["tca"]), [7, 8])
 	assert_almost_eq(float(rows[3]["flight_thrust_lbf"]), 43.0, 1e-9)
 	assert_almost_eq(float(rows[3]["flight_angular_accel_deg_s2"]), 3.6, 1e-9)
 

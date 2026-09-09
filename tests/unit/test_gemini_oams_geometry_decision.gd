@@ -53,5 +53,5 @@ func test_runtime_oams_geometry_is_not_silently_promoted_to_nesc() -> void:
 	assert_not_null(f, "open runtime thrusters")
 	var text := f.get_as_text()
 	assert_true(text.contains("OAMS: the attitude-jet station and TCA 9/10 vertical arm are [derived]"))
-	assert_true(text.contains("NESC Tables B.4-B.5"))
+	assert_true(text.contains("Tables B.4-B.5"), "header cites the NESC OAMS tables (the comment wraps between NESC and Tables)")
 	assert_true(text.contains("disagree"))
