@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=11 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://src/systems/ace.gd" id="4_ace"]
 [ext_resource type="Script" path="res://src/dynamics/dynamics.gd" id="5_dyn"]
 [ext_resource type="PackedScene" path="res://scenes/world/world.tscn" id="6_world"]
+[ext_resource type="Script" path="res://src/systems/comms.gd" id="7_comms"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
 sky_top_color = Color(0.02, 0.02, 0.05, 1)
@@ -50,6 +51,9 @@ script = ExtResource("3_elec")
 
 [node name="ACE" type="Node" parent="Systems"]
 script = ExtResource("4_ace")
+
+[node name="Comms" type="Node" parent="Systems"]
+script = ExtResource("7_comms")
 
 [node name="PlayerAnchor" type="Node3D" parent="."]
 
