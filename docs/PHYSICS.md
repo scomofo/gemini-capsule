@@ -1,156 +1,251 @@
 # Flight Dynamics Model
 
+This document defines the simulation's dynamics contract. It separates four things that must not be conflated:
+
+1. **Model definition** — equations, state, frames, integration, and system boundaries.
+2. **Reference parameters** — physical constants and Gemini-specific values, each traceable to a source.
+3. **Validation targets** — independent tests with explicit tolerances.
+4. **Implementation status** — what the current code demonstrably passes.
+
+A passing test does not upgrade an estimated input into historical fact. Parameter confidence follows `docs/REFERENCE_POLICY.md` and `reference/datum_sheet.md`.
+
 ## 1. Frames and conventions
 
 | Frame | Definition | Use |
 |---|---|---|
 | ECI | Earth-centred inertial, J2000 equator/equinox | Propagation state |
 | ECEF | Earth-fixed, rotates with Earth (GMST from mission date) | Ground track, station coverage, Earth rendering |
-| LVLH | Local vertical / local horizontal: +Z toward nadir, +X along velocity, +Y completes right-hand | Orbital attitude reference, "blunt end forward" retro attitude |
-| Body | Gemini spacecraft axes: +X out the nose (small end, the crew's line of sight), +Z the crew's "down" (away from the hatches), +Y toward the pilot's seat | Thruster geometry, hand controller |
+| LVLH | Local vertical / local horizontal: +Z toward nadir, +X along velocity, +Y completes right-hand | Orbital attitude reference, retro attitude |
+| Body | Gemini spacecraft axes: +X out the nose, +Z crew-down, +Y toward the pilot seat | Thruster geometry, hand controller |
+| Godot presentation | −Z forward, +Y up | Rendering only; never used as dynamics truth |
 
-**Note on Gemini body axes**: the Gemini documentation defines +X along
-the longitudinal axis toward the nose; pitch about Y, yaw about Z, roll
-about X. Confirm the sign convention against FAM §7 before writing the
-thruster table and record it in the datum sheet. All code uses this
-convention; the presenter converts to Godot's −Z-forward, +Y-up.
+**Gemini body-axis gate:** confirm signs and handedness against the applicable Familiarization Manual material before sourced thruster geometry is accepted. Record the resolved convention and locator in the datum sheet. Code and data that depend on a provisional convention must remain tagged accordingly.
 
-Attitude is stored as a unit quaternion `q_body_from_eci`. Rates are body
-rates `ω_body` in rad/s.
+Attitude truth is stored as a unit quaternion `q_body_from_eci`. Angular rate truth is `omega_body` in rad/s.
 
-## 2. State and integration
+### Frame-boundary rule
 
-State vector (all float64 — GDScript `float` is 64-bit; `Vector3` is
-32-bit unless the engine is compiled with `precision=double`, so the
-propagator uses its own `PackedFloat64Array` / plain floats, or lives in a
-GDExtension):
+No dynamics API accepts an unqualified `Vector3` whose frame is ambiguous. Public parameters and bus channels include the frame in the name where ambiguity is possible (`pos_eci`, `vel_ecef`, `force_body`, etc.). Presentation code performs the final conversion into Godot coordinates.
 
-```
+## 2. State and numerical representation
+
+State vector:
+
+```text
 r_eci  (3)   position, m
 v_eci  (3)   velocity, m/s
-q      (4)   attitude
-ω      (3)   body rates
-m      (1)   total mass
-m_oams, m_rcs_a, m_rcs_b   propellant masses
+q      (4)   attitude quaternion
+omega  (3)   body rates, rad/s
+m      (1)   total mass, kg
+m_oams, m_rcs_a, m_rcs_b   propellant masses, kg
 ```
 
-Integrator: RK4 at a fixed sub-step (0.02 s during thrusting and re-entry;
-up to 1 s during coast under time acceleration, with error checking). RK4
-is sufficient for a 3-day mission at this fidelity; switch to RKF45 with
-step control if drift versus the reference ephemeris exceeds 1 km.
+GDScript `float` is 64-bit, but Godot `Vector3` storage may not be. Orbital truth therefore uses a double-precision representation (`Vec3d`, packed float64 values, or equivalent). Conversion to `Vector3` occurs only at the presentation boundary.
+
+### Fixed-step contract
+
+- `SimClock` owns simulation time.
+- Dynamics integrates fixed simulation steps independent of render rate.
+- Render interpolation must never feed back into truth state.
+- Time acceleration may increase coast-step size only within validated bounds.
+- Thrusting, attitude transients, retrofire, and re-entry use the smaller validated step.
+
+Baseline integrator: RK4. Current intended sub-step guidance is approximately 0.02 s during thrusting/re-entry and up to 1 s during coast, but these are **implementation parameters**, not historical data. Change them only with convergence tests.
+
+### Numerical acceptance
+
+Every integrator or step-size change must run the validation matrix at two step sizes. A result that changes materially when the step is halved is not converged enough to claim validation.
 
 ## 3. Forces and torques
 
 ### 3.1 Gravity
+
 Point mass plus J2:
+
+```text
+a = -mu r / |r|^3 + a_J2(r)
+mu = 3.986004418e14 m^3/s^2
+J2 = 1.08263e-3
+R_e = 6378137 m
 ```
-a = -μ r / |r|³ + a_J2(r)
-μ = 3.986004418e14 m³/s²,  J2 = 1.08263e-3,  R_e = 6378137 m
-```
-J2 matters: it produces the nodal regression (~−6°/day at 32.5°) that a
-3-day ground track visibly depends on.
+
+Earth constants are environmental reference data and should cite the chosen geodetic source in `REFERENCE_SOURCES.md`.
+
+J2 is required for multi-day Gemini ground-track fidelity. The implementation must allow J2 to be disabled so the two-body solution can be validated independently.
 
 ### 3.2 Thrusters
-A table (`assets/data/spacecraft/thrusters.csv`) with, per thruster:
-`id, system (OAMS/RCS_A/RCS_B), position_body (m), direction_body (unit),
-thrust (N), isp (s), min_impulse_bit (N·s)`. Force and torque:
-```
-F = Σ thrust_i · dir_i · on_i
-τ = Σ (pos_i − cg) × (thrust_i · dir_i · on_i)
-```
-Thruster on/off comes from the attitude control electronics (see §5).
-Propellant is decremented as `ṁ = F / (Isp · g0)`.
 
-Rate-command mode uses on-off thrusting with a deadband; the "pulse" mode
-fires a fixed minimum-impulse bit per controller deflection. Model the
-thruster with a ramp-up/tail-off of ~20 ms so that pulses feel and sound
-right.
+Thruster data lives in `assets/data/spacecraft/thrusters.csv` or its successor data format. Per thruster:
+
+```text
+id
+system (OAMS/RCS_A/RCS_B)
+position_body (m)
+direction_body (unit vector)
+thrust (N)
+isp (s)
+minimum impulse / valve timing fields
+source locator
+confidence
+```
+
+Force and torque:
+
+```text
+F = sum(thrust_i * dir_i * on_i)
+tau = sum((pos_i - cg) x (thrust_i * dir_i * on_i))
+```
+
+Propellant depletion:
+
+```text
+mdot = F / (Isp * g0)
+```
+
+**Critical rule:** estimated thruster positions may exercise software, but they cannot satisfy historical attitude-response acceptance. Tests that depend only on symmetry or algebra may run with estimates; tests claiming Gemini response require sourced geometry/thrust data.
+
+Rate-command mode uses on/off thrusting with a deadband. Pulse mode fires a minimum impulse per qualified controller deflection. Valve rise/tail-off may be approximated until sourced transient data is available, but the approximation must be tagged.
 
 ### 3.3 Mass properties
-Mass, CG, and inertia tensor per configuration: launch, orbit (with
-adapter), after equipment-section jettison, after retro-section jettison
-(re-entry module only). Linear interpolation of CG with propellant mass
-is adequate. Values from GSFC-NEWS / MR; inertia tensor estimated from
-geometry if not published — tag `[estimated]`.
+
+Mass, centre of gravity, and inertia are configuration-dependent:
+
+- launch,
+- orbital with adapter,
+- after equipment-section separation,
+- after retro-section separation / re-entry module.
+
+Published mass and CG data outrank geometry-derived estimates. Inertia may be estimated from geometry only while tagged `[estimated]`. A derived inertia tensor may validate software stability but cannot be used to claim historically accurate rate response.
 
 ### 3.4 Aerodynamics (re-entry)
-Below ~120 km altitude, apply drag and lift on the re-entry module:
-```
-q_dyn = ½ ρ(h) |v_rel|²
-F_drag = −q_dyn · S · C_D · v̂_rel
-F_lift = q_dyn · S · C_L · l̂           (l̂ ⟂ v̂, in the plane set by roll angle)
-```
-- `S` = reference area = π (heat-shield radius)², heat-shield diameter
-  2.29 m (90 in).
-- Hypersonic C_D ≈ 1.3–1.4 for the blunt body, L/D ≈ 0.2 from the
-  offset CG, with a trim angle of attack of ~15–20°. Take a
-  Mach-dependent table from MR re-entry analysis if available; otherwise
-  constant hypersonic values above Mach 5 and a linear blend below.
-- Lift direction is controlled by **rolling the spacecraft** with the RCS;
-  bank angle rotates l̂ about v̂. This is the mechanism the crew used to
-  steer to the landing point, following the onboard computer's roll
-  commands (the "re-entry" mode). v1.0 implements full-lift-up,
-  full-lift-down, and a roll-to-computed-bank mode using a simple
-  downrange/crossrange error controller as a stand-in for the actual
-  guidance law.
-- Density ρ(h) from ATM tables interpolated in log space.
-- Atmosphere rotates with Earth: `v_rel = v_eci − ω_earth × r_eci`.
 
-Heating: not modelled dynamically; a plasma glow effect and comm blackout
-are triggered on q_dyn thresholds and a stagnation-heating proxy
-(`ρ^0.5 · v³`).
+Below the selected entry-atmosphere threshold, apply drag and lift:
+
+```text
+q_dyn = 0.5 * rho(h) * |v_rel|^2
+F_drag = -q_dyn * S * C_D * vhat_rel
+F_lift = q_dyn * S * C_L * lhat
+```
+
+where atmosphere rotation is included:
+
+```text
+v_rel = v_eci - omega_earth x r_eci
+```
+
+Reference area is based on the heat-shield diameter. Aerodynamic coefficients, L/D, trim angle and atmosphere model must carry source/confidence metadata. If Mach-dependent Gemini data is unavailable, an interim simplified model is allowed but must be visibly marked as such in code and acceptance results.
+
+Lift direction is controlled through bank/roll. v1.0 may use a simplified bank-command law while the exact Gemini guidance law remains out of scope, but the UI and documentation must not describe the stand-in as the historical onboard law.
+
+Heating is not a coupled thermal model in v1.0. Plasma glow and communications blackout may use a documented proxy, with thresholds treated as presentation/system parameters unless sourced.
 
 ### 3.5 Parachutes
-Event-driven: drogue at 50,000 ft, pilot chute at 10,600 ft pulls the
-rendezvous and recovery section, main at ~9,800 ft, two-point suspension
-transition. Each phase applies a drag force with an inflation ramp
-(1–3 s). Splashdown when altitude reaches sea level; then the state
-machine stops the propagator.
+
+Parachute phases are event-driven and include drogue, pilot/main deployment, inflation ramp, suspension transition, and splashdown termination. Deployment altitudes/timings must be mission/configuration data rather than constants embedded in scene scripts.
 
 ### 3.6 Launch
-The Titan II ascent is **scripted**, not simulated: a time-tagged table of
-altitude, velocity, flight-path angle, and acceleration from TITAN / MR
-sources drives the state until orbital insertion (~5 min 40 s), where the
-propagator takes over with the published insertion vector. The cabin
-shakes and the g-load is presented, and the crew can monitor and can
-initiate abort modes (ejection below ~15,000 ft, retro abort above), but
-cannot fly the booster.
 
-## 4. Environment
-- Earth rotation: GMST from Julian date of the mission launch.
-- Sun direction: low-precision solar ephemeris (Astronomical Almanac
-  formula, ~0.01° accuracy) — sufficient for lighting and horizon sensor
-  behaviour.
-- Ground stations: table of Gemini network stations with lat/lon and
-  minimum elevation; coverage windows computed geometrically for comms.
+Titan II ascent is scripted, not six-DOF simulated. A time-tagged reference profile drives altitude, velocity, flight-path angle and acceleration until orbital insertion. The propagator takes over at a defined insertion state.
+
+The handoff must be testable: the first propagated state after insertion must be continuous with the scripted state within explicit tolerances.
+
+## 4. Environment and ephemeris
+
+- Earth rotation: GMST or equivalent from mission epoch.
+- Sun direction: validated low-precision ephemeris adequate for lighting/horizon-sensor use.
+- Moon: same accuracy philosophy unless a mission-specific visual comparison needs more.
+- Ground stations: geodetic coordinates plus minimum elevation, with coverage computed geometrically.
+
+Environment calculations publish truth in documented frames. Rendering scale is a presentation concern only.
 
 ## 5. Attitude control electronics (ACE)
-Implements the Gemini modes:
+
+Target modes:
 
 | Mode | Behaviour |
 |---|---|
-| Direct | Controller deflection fires thrusters directly, full thrust while deflected |
-| Pulse | One minimum impulse per deflection past the detent |
-| Rate Command | Controller sets a rate command; deadband controller fires thrusters to match, using gyro rates |
-| Re-entry Rate Command | Rate command with wider deadband, RCS only |
-| Re-entry | Automatic roll to computer bank command; pitch/yaw rate damped |
-| Horizon Scan | Pitch and roll held to horizon sensors; yaw manual |
-| Platform | Attitude hold to IMU reference (orbit rate, LVLH) |
+| Direct | Controller deflection commands thrusters directly |
+| Pulse | One qualified minimum impulse per deflection event |
+| Rate Command | Controller maps to target body rate; feedback loop controls thrusters |
+| Re-entry Rate Command | RCS-only rate command with re-entry characteristics |
+| Re-entry | Automatic roll/bank command with pitch/yaw damping |
+| Horizon Scan | Horizon-referenced pitch/roll behaviour, yaw manual |
+| Platform | IMU/reference-platform attitude hold |
 
-The logic reads `ctl.hand_controller.*`, `ctl.ace.mode`, `guid.imu.*`,
-and `guid.horizon.*` channels, and writes `prop.thruster.<id>.cmd`.
+The logic reads bus channels such as `ctl.hand_controller.*`, `ctl.ace.mode`, `guid.imu.*`, and `guid.horizon.*`, and publishes thruster commands. The exact channel catalog is authoritative, not this prose example.
 
-## 6. Validation targets
+### ACE fidelity ladder
 
-| # | Test | Pass criterion | Status |
-|---|---|---|---|
-| 1 | Two-body orbit, no J2, 1 orbit | Position error < 10 m vs analytic Kepler solution | passes (`tests/unit/test_orbit.gd`, error < 1 mm at 1 s steps) |
-| 2 | J2 nodal regression, 3 days at Gemini 4 orbit | Within 2% of the analytic secular rate (≈ −7.45°/day at 32.5°, a ≈ 6600 km) | passes (0.6% at 10 s steps) |
-| 3 | Retrofire ΔV | Documented retro ΔV (≈ 90–100 m/s) yields entry interface within ±30 s of MR timeline | M4 |
-| 4 | Re-entry footprint | Full-lift-up vs full-lift-down landing points differ by an amount consistent with Gemini's ~500 nmi downrange control capability | M4 |
-| 5 | Rate command | Commanded 1°/s pitch reached and held within deadband using documented thruster count | passes (`tests/unit/test_attitude_control.gd`) |
+- **L0 — logic only:** correct mode transitions and command routing.
+- **L1 — response shape:** stable, sensible response with estimated mass/thruster data.
+- **L2 — sourced response:** uses sourced thruster geometry, thrust and mass properties.
+- **L3 — historical response:** rate/deadband/transient behaviour matches documented Gemini evidence within defined tolerance.
 
-Note on the deadband: the current rate-command loop stops firing once the
-error is inside the deadband, so a 1°/s command settles at ~0.8°/s. The
-real ACE used a proportional-plus-deadband scheme; refine once the FAM
-§6 description of the rate gyro loop is in the reference library.
+A PR must state which level it achieves.
+
+## 6. Validation matrix
+
+Validation tests must report inputs, step size, expected result, measured result, tolerance, and parameter-confidence prerequisites. Do not replace acceptance criteria with a bare `passes` label.
+
+| # | Test | Pass criterion | Historical prerequisites | Current evidence |
+|---|---|---|---|---|
+| 1 | Two-body orbit, no J2, 1 orbit | Position error < 10 m vs independent analytic Kepler solution | none beyond standard constants | automated test exists; current implementation reports sub-metre margin |
+| 2 | J2 nodal regression, 3 days near Gemini 4 orbit | Within 2% of independent secular-rate calculation | orbit definition; Earth constants | automated test exists |
+| 3 | Retrofire delta-V / entry interface | Sourced retro event produces entry-interface timing within +/-30 s of mission reference | retro thrust/timing, mass, mission trajectory | M4 target |
+| 4 | Re-entry footprint | Lift-up/lift-down spread consistent with sourced Gemini capability/reference cases | aerodynamic model and entry state | M4 target |
+| 5 | Rate command | Commanded rate achieved and maintained within sourced ACE tolerance | sourced thruster/mass/ACE parameters for historical claim | automated software-response test exists; historical fidelity still gated |
+| 6 | Insertion handoff | Scripted launch -> orbit transition continuous within defined position/velocity tolerance | sourced insertion state/profile | required before M4 launch acceptance |
+| 7 | Time-acceleration invariance | Coast result at accelerated stepping stays within agreed error of 1x reference | validated coast step policy | required before long-mission acceptance |
+| 8 | Deterministic replay | Same initial state + inputs + fixed-step settings reproduce truth state within deterministic tolerance | serialized state contract | required before save/replay milestone gate |
+
+### Status vocabulary
+
+Use only these terms in PRs and docs:
+
+- **not implemented** — no executable path.
+- **implemented, unvalidated** — code exists; target not independently checked.
+- **software-validated** — numerical/logic target passes, but historical inputs may still be estimated.
+- **historically validated** — required inputs are sourced and the result meets the historical acceptance tolerance.
+- **hardware-validated** — where applicable, behaviour was also confirmed on target VR hardware.
+
+## 7. Parameter and placeholder discipline
+
+Every mission/vehicle parameter that can materially affect a validation result must be classifiable as:
+
+- `sourced` — primary/approved source with locator;
+- `derived` — reproducible calculation from sourced values;
+- `estimated` — intentional placeholder;
+- `tuned` — selected to match a target; must never be disguised as sourced.
+
+`tuned` values require special scrutiny: document what was tuned, against which reference, and whether the tuning compromises independent validation.
+
+Hard-coded estimated historical values in dynamics scripts are prohibited. Put them in mission/spacecraft data with confidence metadata.
+
+## 8. Determinism, save state and replay
+
+From M2 onward, truth state must be serializable without serializing the render tree. Minimum checkpoint payload:
+
+- mission identifier and version,
+- GET / simulation epoch,
+- orbital state,
+- attitude/rates,
+- masses/propellant,
+- system states that affect future truth,
+- deterministic event/sequence state,
+- simulation settings that affect integration.
+
+A restored checkpoint must not depend on the player's current head pose or presentation transforms.
+
+## 9. PR acceptance checklist for dynamics changes
+
+A dynamics PR is not complete until it states:
+
+- which model section changed;
+- which parameters changed and their confidence/source locators;
+- which validation rows are affected;
+- test step sizes and tolerances;
+- whether results are software-validated or historically validated;
+- whether serialization/replay compatibility changed;
+- whether presentation-only code was kept out of truth calculations.
+
+When a change improves a test result by altering both the model and the expected reference, reviewers must verify that the reference remains independent.
