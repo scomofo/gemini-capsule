@@ -345,6 +345,14 @@ pad-to-splashdown test.
 - verify drogue/pilot/main/landing-attitude sequence;
 - end in splashdown state.
 
+Two procedures cover this rung and must stay distinct: `entry_chutes.json`
+exercises the nominal lifting **capability** (RE-ENT mode, bank command),
+while `entry_zero_lift_manual.json` reproduces the Gemini IV **flown**
+procedure (manual zero-lift rolling entry in RE-ENT RATE CMD after the
+onboard computer could not be used, `mission.json` `reentry_flown`). A
+historical Gemini IV acceptance run uses the flown procedure; the nominal
+one may not be silently substituted.
+
 ### Scenario F — full Gemini IV
 
 Only after A–E are independently green, run scripted launch/insertion through

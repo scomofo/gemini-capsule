@@ -31,7 +31,7 @@ These can be used in documentation, acceptance criteria and tests without waitin
 - Main-parachute deployment weight: **4,415.30 lb** (~2,002.75 kg).
 - Actual Gemini IV re-entry vertical CG offset: **1.56 in** (39.624 mm), versus intended 1.46 in.
 - Reported trim angle during maximum heating: about **10°**.
-- Gemini IV historical re-entry procedure: manual / zero-lift after the onboard computer could not be used for re-entry.
+- Gemini IV historical re-entry procedure: manual / zero-lift after the onboard computer could not be used for re-entry (now `procedures/entry_zero_lift_manual.json` and `mission.json` `reentry_flown`; roll rate still `[estimated]`).
 - SC-4 physical electrical source inventory: **4 main + 3 squib + 6 adapter batteries**, with the capacities documented in `SC4_ELECTRICAL_EVIDENCE.md`.
 - Gemini liquid-propulsion thrust families: OAMS 25/85/100 lbf; RCS 25 lbf, with the detailed family counts in `THRUSTER_VALIDATION.md`.
 - Gemini IV technical transcript identity (`GT04_TEC`) and PAO transcript identity (`GT04_PAO`) are source-resolved for cue alignment.
