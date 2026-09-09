@@ -18,7 +18,7 @@
     "RCS_A": 15.0,
     "RCS_B": 15.0,
     "_note": "[estimated] loaded masses; tank capacities in mass_properties.json",
-    "RETRO": 108.0
+    "RETRO": 113.0
   },
   "configuration": "orbit",
   "id": "gemini_4",

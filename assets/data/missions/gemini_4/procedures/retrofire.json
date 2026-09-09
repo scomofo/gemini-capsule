@@ -13,7 +13,7 @@
    "locator": "TODO: Gemini IV mission report retrofire and entry timeline"
   }
  ],
- "_note": "Scenario D of the ladder: manual RETRO FIRE from the armed, aligned state; four motors in sequence, delta-v of the documented order, retro-section jettison, coast to entry interface. Motor data estimated, so this is functional, not timing/dynamic.",
+ "_note": "Scenario D of the ladder: manual RETRO FIRE from the armed, aligned state; four motors in sequence, delta-v consistent with the sourced TE-385 total impulse, retro-section jettison, coast to entry interface. Motor data estimated, so this is functional, not timing/dynamic.",
  "start": "orbit_coast",
  "preconditions": [
   {
@@ -127,9 +127,10 @@
    "expect": "channel",
    "target": "retro.delta_v_mps",
    "between": [
-    85.0,
-    105.0
-   ]
+    100.0,
+    112.0
+   ],
+   "_note": "Four sourced TE-385 motors (2,580 lbf x 5.55 s, retro.json) at the MR retrograde mass give ~106 m/s; band is +-5 % of the NASM total-impulse cross-check over the mean burn mass (test_retrofire.gd). The earlier 85-105 band came from an unlocated ~97 m/s figure."
   },
   {
    "action": "wait_until",

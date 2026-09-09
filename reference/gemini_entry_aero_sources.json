@@ -1,0 +1,51 @@
+{
+  "id": "GEMINI-ENTRY-AERO-SOURCES",
+  "purpose": "Replace interim fitted/constant Gemini re-entry aerodynamic coefficients with Mach/Reynolds/flight-data tables without pretending a secondary estimate is flight truth.",
+  "sources": [
+    {
+      "id": "NASA-TMX-58100",
+      "title": "Summary Analysis of the Gemini Entry Aerodynamics",
+      "document_id": "19730014059",
+      "report": "NASA-TM-X-58100 / MSC-07467",
+      "date": "1972-11",
+      "use": "Primary post-program flight-derived Gemini entry aerodynamics summary; flight-generated L/D and angle of attack compared with wind-tunnel data for multiple Gemini missions.",
+      "priority": 1
+    },
+    {
+      "id": "AGARD-GEMINI-1968",
+      "title": "Reynolds and Mach number simulation of Apollo and Gemini re-entry and comparison with flight",
+      "document_id": "19690000862",
+      "date": "1968-05",
+      "use": "Mach/Reynolds-dependent Gemini wind-tunnel/flight comparison; center-of-pressure movement and L/D versus angle-of-attack source family.",
+      "priority": 2
+    },
+    {
+      "id": "NASA-TN-D-3334",
+      "title": "Aerodynamic damping and oscillatory stability in pitch and yaw of Gemini configurations at Mach numbers from 0.50 to 4.63",
+      "document_id": "19660009816",
+      "date": "1966-03",
+      "use": "Dynamic-stability/damping data for Gemini re-entry configuration from Mach 0.50 to 4.63.",
+      "priority": 3
+    },
+    {
+      "id": "AIAA-67-165",
+      "title": "Free-flight measurements of aerodynamic viscous effects on lifting re-entry bodies",
+      "document_id": "19670056089 / 19670039778",
+      "date": "1967",
+      "use": "Shock-tunnel free-flight measurements of Gemini/Apollo lift, drag, L/D and angle-of-attack viscous effects.",
+      "priority": 4
+    }
+  ],
+  "known_conclusions": [
+    "Gemini flight-derived L/D values were generally lower than preflight tunnel expectations.",
+    "Center of pressure and trim behavior vary with Mach and Reynolds number; one constant pressure-center station is an interim model.",
+    "The current 7.7 g Gemini-IV-like peak is an outcome check, not sufficient evidence for the underlying coefficient values."
+  ],
+  "required_extraction": {
+    "minimum_table_axes": ["Mach", "angle_of_attack_deg", "L_over_D"],
+    "preferred_additional_fields": ["normal_force_coefficient", "axial_force_coefficient", "center_of_pressure", "pitch_damping", "yaw_damping", "Reynolds_number"],
+    "interpolation": "Document interpolation/extrapolation policy and preserve the raw published points separately from runtime interpolation tables.",
+    "validation": "Use Gemini IV Mission Report trim/trajectory observables and other Gemini flight cases as checks that were not used to fit every coefficient."
+  },
+  "runtime_disposition": "Do not replace current aero coefficients from this manifest alone. Extract numeric tables/curves from the primary reports first, retaining source page/figure locators per row."
+}
