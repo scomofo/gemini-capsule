@@ -1,9 +1,9 @@
 ## Historical mission communications scheduler.
 ##
-## This system schedules archived mission-audio cues against Ground Elapsed
-## Time without treating audio as simulation truth. Tracking/network coverage,
-## electrical power and radio controls remain independent inputs; audio assets
-## may be added later without changing the scheduling contract.
+## Schedules archived mission-audio cues against Ground Elapsed Time without
+## treating recordings as simulation truth. Network coverage, electrical power
+## and radio controls remain independent inputs; source audio can be ingested
+## later without changing this scheduling contract.
 ##
 ## Reads:  elec.load.uhf.powered
 ## Writes: comms.pass.in_window, comms.cue.active, comms.cue.id,
