@@ -6,6 +6,7 @@ extends Node3D
 @export var design_eye_height: float = 1.05
 @export var look_sensitivity: float = 0.002
 @export var move_speed: float = 0.5
+@export var interact_distance: float = 2.0
 ## Half-extent of the box the head may move within, metres.
 @export var head_travel: Vector3 = Vector3(0.3, 0.2, 0.3)
 
@@ -31,6 +32,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
 		_captured = not _captured
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _captured else Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_interact_at_view_centre()
 	elif event is InputEventMouseMotion and _captured:
 		_yaw -= event.relative.x * look_sensitivity
 		_pitch = clampf(_pitch - event.relative.y * look_sensitivity, -PI / 2.0, PI / 2.0)
@@ -38,6 +41,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and _captured:
 		_captured = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _interact_at_view_centre() -> void:
+	var origin := _camera.global_position
+	var direction := -_camera.global_transform.basis.z.normalized()
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * interact_distance)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return
+	var collider: Object = hit.get("collider")
+	if collider != null and collider.has_method("interact"):
+		collider.call("interact")
 
 
 func _process(delta: float) -> void:
