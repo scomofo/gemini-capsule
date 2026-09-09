@@ -87,7 +87,8 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
 	assert_true(Bus.get_value("mission.event.sep_retro"))
 	assert_eq(rt.dynamics.config, "reentry")
-	assert_lt(rt.dynamics.mass, m_retro - 400.0)
+	# MR §3.3: retrograde 5,432 lb -> re-entry 4,726 lb, a ~320 kg retro section.
+	assert_almost_eq(m_retro - rt.dynamics.mass, 320.0, 15.0, "retro section gone")
 	assert_false(rt.dynamics.system_available("RETRO"))
 
 
