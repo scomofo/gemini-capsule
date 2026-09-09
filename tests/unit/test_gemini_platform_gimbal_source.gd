@@ -34,11 +34,25 @@ func test_cage_and_bef_reference_relationships_are_source_locked() -> void:
 	assert_almost_eq(float(c["spacecraft_vs_local_horizontal_at_alignment_start_deg"]["roll"]), 1.8, 1e-9)
 	assert_almost_eq(float(c["alignment_duration_s"]), 389.0, 1e-9)
 
-func test_stationkeeping_attitude_transform_remains_explicitly_gated() -> void:
+func test_positive_signs_and_nondefault_y_z_x_transform_are_source_locked() -> void:
+	var d := _json(GIMBAL_FIXTURE)
+	var signs: Dictionary = d["body_sign_convention"]
+	assert_eq(signs["positive_pitch"], "up")
+	assert_eq(signs["positive_yaw"], "right")
+	assert_eq(signs["positive_roll"], "right")
+	var t: Dictionary = d["reported_triplet_transform"]
+	assert_eq(t["body_basis_in_platform"], "R_y(theta) * R_z(psi) * R_x(phi)")
+	assert_true(bool(t["not_godot_default_euler"]))
+	assert_true(str(t["source_body_rate_equations"]["p_roll"]).contains("sin(psi)"))
+	assert_true(str(t["source_body_rate_equations"]["q_pitch"]).contains("cos(psi)"))
+	assert_true(str(t["source_body_rate_equations"]["r_yaw"]).contains("cos(psi)"))
+
+func test_reported_triplet_transform_is_promoted_but_eci_reference_is_still_gated() -> void:
 	var d := _json(GIMBAL_FIXTURE)
 	assert_eq(int(d["gemini_iv_stationkeeping"]["ledger_rows"]), 71)
 	assert_eq(int(d["gemini_iv_stationkeeping"]["rows_with_numeric_gimbal_triplets"]), 66)
-	assert_false(bool(d["runtime_gate"]["body_attitude_transform_eligible"]))
-	assert_true(str(d["runtime_gate"]["do_not"]).contains("ordinary Euler angles"))
-	assert_true(d["runtime_gate"]["resolved"].size() >= 4)
+	assert_true(bool(d["runtime_gate"]["reported_triplet_to_body_basis_eligible"]))
+	assert_false(bool(d["runtime_gate"]["stationkeeping_eci_attitude_eligible"]))
+	assert_true(str(d["runtime_gate"]["do_not"]).contains("generic Euler-angle"))
+	assert_true(d["runtime_gate"]["resolved"].size() >= 7)
 	assert_eq(d["runtime_gate"]["missing_source_or_validation"].size(), 2)
