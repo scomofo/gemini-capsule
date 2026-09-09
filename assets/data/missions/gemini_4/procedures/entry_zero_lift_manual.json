@@ -6,14 +6,14 @@
  "sources": [
   {
    "id": "MR",
-   "locator": "TODO: Gemini IV Mission Report MSC-G-R-65-3 \u00a75.1/\u00a76 re-entry (manual zero-lift; computer unusable)"
+   "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3, §5.1.4 and §5.1.8: actual retrofire 97:40:00.7; full lift to 97:42:52.5 / ~400,000 ft; -6.5 deg/s roll established; rolling zero-lift to ~100,000 ft, then full lift until drogue"
   },
   {
    "id": "CREW-MAN",
-   "locator": "TODO: Gemini IV re-entry checklist, manual re-entry procedure"
+   "locator": "TODO: Gemini IV re-entry checklist, exact crew switch/hand-controller sequence"
   }
  ],
- "_note": "The Gemini IV FLOWN re-entry, as distinct from the nominal lifting capability in entry_chutes.json: the onboard computer could not be used for re-entry, so the crew flew a zero-lift entry by rolling the spacecraft continuously in RE-ENT RATE CMD with automatic chute sequencing. Retro prelude as in entry_chutes.json. The roll rate and the exact crew sequence are not yet sourced (mission.json 'reentry_flown'), so this is structural, not historical.",
+ "_note": "The Gemini IV FLOWN re-entry, distinct from the nominal lifting capability in entry_chutes.json. The computer could not be used for closed-loop re-entry. After retrofire the crew held full lift to about 400,000 ft, established a negative 6.5 deg/s roll, rolled for effective zero lift to about 100,000 ft, then returned to full lift until drogue deployment. The measured flight timing/rate is sourced; exact cockpit action mapping remains structural.",
  "start": "orbit_coast",
  "preconditions": [
   {
@@ -130,7 +130,8 @@
    "action": "wait_until",
    "expect": "phase",
    "equals": "reentry",
-   "timeout_s": 1500.0
+   "timeout_s": 1500.0,
+   "_note": "entry_interface phase begins at 400,000 ft; MR says Gemini IV held full lift until approximately this point before establishing the roll"
   },
   {
    "action": "set_control",
@@ -144,40 +145,24 @@
   },
   {
    "action": "set_hand_controller",
-   "roll": 1.0,
-   "_note": "full deflection commands the maximum re-entry roll rate (ACE max_rate_deg_s.x = 15 deg/s [estimated]); held through the heating pulse so the lift vector averages to zero"
+   "roll": -0.4333333333,
+   "_note": "L1 linear controller mapping: -0.4333 × 15 deg/s maximum approximates the flight-measured -6.5 deg/s established roll; this input mapping is not itself historical"
   },
   {
    "action": "wait_until",
-   "target": "dyn.accel_g",
-   "gt": 1.0,
-   "timeout_s": 900.0
-  },
-  {
-   "expect": "channel",
    "target": "guid.rate.roll",
    "between": [
-    12.0,
-    18.0
-   ]
-  },
-  {
-   "action": "advance_time",
-   "seconds": 60.0
-  },
-  {
-   "expect": "channel",
-   "target": "guid.rate.roll",
-   "between": [
-    12.0,
-    18.0
-   ]
+    -7.5,
+    -5.5
+   ],
+   "timeout_s": 120.0
   },
   {
    "action": "wait_until",
-   "target": "dyn.accel_g",
-   "lt": 1.0,
-   "timeout_s": 900.0
+   "target": "dyn.alt_m",
+   "lt": 30480.0,
+   "timeout_s": 900.0,
+   "_note": "100,000 ft: MR end of the rolling zero-lift segment"
   },
   {
    "action": "set_hand_controller",
@@ -190,14 +175,24 @@
     -1.0,
     1.0
    ],
-   "timeout_s": 60.0
+   "timeout_s": 120.0
+  },
+  {
+   "action": "set_control",
+   "target": "BankMode",
+   "value": "LIFT UP",
+   "_note": "development stand-in for the flight report's return to full lift below 100,000 ft"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RE-ENT"
   },
   {
    "action": "wait_until",
    "target": "mission.event.drogue",
    "is_true": true,
-   "timeout_s": 900.0,
-   "_note": "latched event: with CHUTE SEQ AUTO the drogue can already be out by the time the roll is nulled"
+   "timeout_s": 900.0
   },
   {
    "action": "wait_until",
@@ -218,5 +213,5 @@
    "within_s": 2.0
   }
  ],
- "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710)."
+ "_fidelity_note": "structural: measured SC-4 timing and established roll rate are now sourced, but exact crew-control mapping, RCS failure evolution and aerodynamic model remain below historical validation."
 }
