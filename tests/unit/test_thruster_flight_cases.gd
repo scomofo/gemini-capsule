@@ -103,24 +103,34 @@ func test_thr_sc4_02_rcs_operational_check_rows() -> void:
 
 
 func test_thr_sc4_02_table_5_1_viii_all_three_axes() -> void:
-	# MR Table 5.1-VIII rows against the model with the fitted re-entry
-	# inertias (mass_properties.json inertia_provenance). Fit rows are
-	# calibration regressions; the A+B row is the independent check.
+	# MR Table 5.1-VIII rows (adapter-attached orbit configuration) against
+	# the model with the orbit inertias fitted to them (mass_properties.json
+	# inertia_provenance). Fit rows are calibration regressions; the A+B row
+	# is the independent check. Every axis is compared, none hidden.
 	var c := _case("THR-SC4-02")
 	assert_eq(c["model_status"], "inertia_fitted_geometry_estimated")
+	assert_eq(c["condition"], "orbit")
 	var st := _state(c)
-	var table: Array = c["report_table"]
-	for mr in c["model_rows"]:
-		var report: Dictionary = table[int(mr["report_row"])]
-		var want: Array = report["expected_deg_s2"]   # [pitch, roll, yaw]
-		var tol: Array = mr["tolerance_deg_s2"]
-		var ids := _ids(mr["fire"], mr["failed"])
+	var tol := float(c["expect"]["report_tolerance_deg_s2"])
+	var roles: Dictionary = c["fit"]["roles"]
+	var rows: Array = c["report_table_rows"]
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var ids := []
+		for sys in row["systems"]:
+			ids.append_array(_table.group_in_system(row["command"], sys))
+		ids = _ids(ids, row.get("failed", []))
 		var a := _accel_deg_s2(ids, st)
 		var got := [a.y, a.x, a.z]
+		var want: Array = row["expected_deg_s2"]
+		var role: String = roles[str(i)]
 		gut.p("THR-SC4-02 %s TCA %s [%s]: model pitch %.2f roll %.2f yaw %.2f vs report %.2f %.2f %.2f deg/s²" % [
-			report["ring"], str(report["tca"]), mr["role"], got[0], got[1], got[2], want[0], want[1], want[2]])
-		for i in range(3):
-			assert_almost_eq(float(got[i]), float(want[i]), float(tol[i]), "%s %s TCA %s axis %d (%s)" % [c["id"], report["ring"], str(report["tca"]), i, mr["role"]])
+			row["ring"], str(row["tca"]), role, got[0], got[1], got[2], want[0], want[1], want[2]])
+		for ax in range(3):
+			var t := tol
+			if role == "fit_roll" and ax == 1:
+				t = 0.15
+			assert_almost_eq(float(got[ax]), float(want[ax]), t, "%s TCA %s axis %d (%s)" % [row["ring"], str(row["tca"]), ax, role])
 	# The single-jet row is half the pair and the rings add nearly linearly.
 	var single := _accel_deg_s2(_ids(["rcsb_6"], ["rcsb_5"]), st).y
 	var pair := _accel_deg_s2(_ids("pitch-@RCS_B", []), st).y
