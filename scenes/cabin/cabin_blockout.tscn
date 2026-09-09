@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://cgemini0cabinblk"]
+
+[ext_resource type="Script" path="res://scenes/cabin/cabin_blockout.gd" id="1_cabin"]
+
+[node name="CabinBlockout" type="Node3D"]
+script = ExtResource("1_cabin")

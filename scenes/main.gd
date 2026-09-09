@@ -5,21 +5,57 @@ extends Node3D
 
 const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
+const TOGGLE := preload("res://scenes/controls/toggle_switch.tscn")
+const LAMP := preload("res://scenes/instruments/lamp.tscn")
 
+@onready var _cabin: Node3D = $CabinBlockout
 @onready var _player_anchor: Node3D = $PlayerAnchor
 @onready var _hud: Label = $Hud/Label
+@onready var _cabin_light: OmniLight3D = $CabinLight
 
 var _xr_interface: XRInterface
 var _rig: Node3D
 
 
 func _ready() -> void:
+	# Player sits at the command pilot design eye point from the datum.
+	_player_anchor.position = _cabin.datum.eye_point_cmd
+	_populate_panels()
 	_rig = _try_start_xr()
 	if _rig == null:
 		_rig = DESKTOP_RIG.instantiate()
 		print("Main: no OpenXR runtime, using desktop rig")
 	_player_anchor.add_child(_rig)
 	Bus.set_value("player.rig", "xr" if _xr_interface else "desktop")
+	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
+
+
+## First controls, placed on the left switch panel. This hand placement is
+## temporary: M3 generates every control from assets/data/cockpit/controls.csv.
+func _populate_panels() -> void:
+	var panel: Node3D = _cabin.panel_node("LeftSwitchPanel")
+	var rows := [
+		["MainBattA", "ctl.elec.main_batt_a", "MAIN BATT A", "elec.ind.main_bus_a"],
+		["MainBattB", "ctl.elec.main_batt_b", "MAIN BATT B", "elec.ind.main_bus_b"],
+		["BusTie", "ctl.elec.bus_tie", "BUS TIE", ""],
+		["CabinLights", "ctl.elec.cabin_lights", "CABIN LIGHTS", "elec.cabin_lights.on"],
+	]
+	var y := 0.10
+	for r in rows:
+		var sw := TOGGLE.instantiate()
+		sw.name = r[0]
+		sw.channel = r[1]
+		sw.label = r[2]
+		sw.position = Vector3(-0.04, y, 0.0)
+		panel.add_child(sw)
+		if r[3] != "":
+			var lamp := LAMP.instantiate()
+			lamp.name = r[0] + "Lamp"
+			lamp.channel = r[3]
+			lamp.label = r[2]
+			lamp.position = Vector3(0.04, y, 0.0)
+			panel.add_child(lamp)
+		y -= 0.06
 
 
 func _try_start_xr() -> Node3D:
@@ -35,8 +71,9 @@ func _try_start_xr() -> Node3D:
 
 
 func _process(_delta: float) -> void:
-	_hud.text = "GET %s   rate %sx%s" % [
-		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else ""]
+	_hud.text = "GET %s   rate %sx%s   bus A %.1f V" % [
+		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else "",
+		Bus.get_value("elec.main_bus_a.volts", 0.0)]
 
 
 func _unhandled_input(event: InputEvent) -> void:

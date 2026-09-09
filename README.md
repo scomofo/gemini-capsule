@@ -39,9 +39,17 @@ godot --headless --path . --import
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 ```
 
+Left click actuates the control under the cursor; mouse wheel pushes a
+switch up or down. In VR, push a fingertip through a switch lever.
+
 ## Status
 
-Milestone M0 (project skeleton) is in place: OpenXR/desktop rigs, the
-signal bus, simulation clock, unit and frame libraries with tests, CI, and
-the reference library skeleton. Next is M1, the cabin blockout and reach
-test; `godot-xr-tools` will be added then for hand interaction.
+- M0 (project skeleton): done. OpenXR/desktop rigs, signal bus, simulation
+  clock, unit and frame libraries, CI, reference library skeleton.
+- M1 (cabin blockout and reach test): in progress. The cabin is generated
+  from `src/cabin/cabin_datum.gd` (all values currently estimates); the
+  reach test runs in CI; the first control chain (MAIN BATT switch →
+  electrical system → bus lamp, CABIN LIGHTS → cabin light) works with
+  fingertip touch in VR and click on desktop. Remaining: replace datum
+  estimates with drawing values and verify window alignment against
+  photographs.

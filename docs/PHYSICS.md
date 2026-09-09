@@ -7,7 +7,7 @@
 | ECI | Earth-centred inertial, J2000 equator/equinox | Propagation state |
 | ECEF | Earth-fixed, rotates with Earth (GMST from mission date) | Ground track, station coverage, Earth rendering |
 | LVLH | Local vertical / local horizontal: +Z toward nadir, +X along velocity, +Y completes right-hand | Orbital attitude reference, "blunt end forward" retro attitude |
-| Body | Gemini spacecraft axes: +X out the nose (small end), +Z through the crew's feet toward the heat shield... | Thruster geometry, hand controller |
+| Body | Gemini spacecraft axes: +X out the nose (small end, the crew's line of sight), +Z the crew's "down" (away from the hatches), +Y toward the pilot's seat | Thruster geometry, hand controller |
 
 **Note on Gemini body axes**: the Gemini documentation defines +X along
 the longitudinal axis toward the nose; pitch about Y, yaw about Z, roll
