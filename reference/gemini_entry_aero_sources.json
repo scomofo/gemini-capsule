@@ -12,12 +12,23 @@
       "priority": 1
     },
     {
+      "id": "AEDC-TR-66-178",
+      "title": "Comparison of Data from the Gemini Flights and AEDC-VKF Wind Tunnels",
+      "author": "B. J. Griffith",
+      "report": "AEDC-TR-66-178",
+      "date": "1966-10",
+      "journal_version": "Comparison of Aerodynamic Data from the Gemini Flights and AEDC-VKF Wind Tunnels, Journal of Spacecraft and Rockets 4(7), 919-924, July 1967; AIAA 67-166; DOI 10.2514/3.28988",
+      "use": "Detailed Gemini-specific flight/wind-tunnel comparison identified by the 1968 AGARD paper itself as its Ref. 2 and the more detailed documentation of the Gemini results. Locate a readable report/journal scan before coefficient transcription.",
+      "priority": 2,
+      "access_status": "metadata_and_cross_reference_verified_scan_pending"
+    },
+    {
       "id": "AGARD-GEMINI-1968",
       "title": "Reynolds and Mach number simulation of Apollo and Gemini re-entry and comparison with flight",
       "document_id": "19690000862",
       "date": "1968-05",
-      "use": "Mach/Reynolds-dependent Gemini wind-tunnel/flight comparison; center-of-pressure movement and L/D versus angle-of-attack source family.",
-      "priority": 2
+      "use": "Mach/Reynolds-dependent Gemini wind-tunnel/flight comparison; center-of-pressure movement and L/D versus angle-of-attack source family. Its bibliography points to AEDC-TR-66-178 / Griffith 1967 for the detailed Gemini data.",
+      "priority": 3
     },
     {
       "id": "NASA-TN-D-3334",
@@ -25,7 +36,7 @@
       "document_id": "19660009816",
       "date": "1966-03",
       "use": "Dynamic-stability/damping data for Gemini re-entry configuration from Mach 0.50 to 4.63.",
-      "priority": 3
+      "priority": 4
     },
     {
       "id": "AIAA-67-165",
@@ -33,7 +44,18 @@
       "document_id": "19670056089 / 19670039778",
       "date": "1967",
       "use": "Shock-tunnel free-flight measurements of Gemini/Apollo lift, drag, L/D and angle-of-attack viscous effects.",
-      "priority": 4
+      "priority": 5
+    },
+    {
+      "id": "AEROSPACE-TOR-0150-3107-15-8",
+      "title": "The Hypersonic Aerodynamic Characteristics of the Gemini Re-Entry Module Based on a Statistical Analysis of Wind Tunnel Test Data",
+      "author": "B. M. Pershing",
+      "report": "Aerospace Report TOR-0150(3107-15)-8",
+      "date": "1968-06",
+      "dtic": "AD856691",
+      "use": "Potential independent statistical synthesis of Gemini wind-tunnel aerodynamics; use as a cross-check or table source only after the report itself is obtained and inspected.",
+      "priority": 6,
+      "access_status": "bibliographic_reference_verified_report_pending"
     }
   ],
   "known_conclusions": [
@@ -49,5 +71,5 @@
     "transcription_fixture": "reference/gemini_entry_aero_transcription.json",
     "numeric_acceptance_rule": "Only human-checked visual transcriptions or published numeric tables may populate raw coefficient points; figure OCR is navigation aid only."
   },
-  "runtime_disposition": "Do not replace current aero coefficients from this manifest alone. Extract numeric tables/curves from the primary reports first, retaining source page/figure locators per row and satisfying the transcription fixture gate."
+  "runtime_disposition": "Do not replace current aero coefficients from this manifest alone. Prefer the detailed Gemini-specific AEDC-TR-66-178 / Griffith 1967 data when a readable scan is obtained, then extract numeric tables/curves with source page/figure locators per row and satisfy the transcription fixture gate."
 }
