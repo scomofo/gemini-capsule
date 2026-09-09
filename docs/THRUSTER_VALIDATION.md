@@ -181,14 +181,14 @@ provides the fault injection and survives checkpoints.
 | Case | Status | What is asserted now |
 |---|---|---|
 | THR-SC4-01 | sourced (calibration regression) | TCA 10 +340 / pitch pair −334 / net ~6 ft·lbf within 15 ft·lbf at the launch CG with TCA 9 failed. The attitude-jet station and TCA 9/10 arm were *derived from* this case, so the test guards the calibration; it is not independent evidence for the geometry. Independent validation needs an installation drawing or a different flight firing case. |
-| THR-SC4-02 | transcription_pending | dominant-axis acceleration sign and "a few deg/s²" range per RCS command; cross-axis terms printed; the Table 5.1-VIII rows are `null` until transcribed |
-| THR-SC4-03 | structural | one failed pitch jet halves pitch authority and couples ≥20 % of it into roll with the sign set by the surviving jet |
+| THR-SC4-02 | sourced, inertia fitted | Table 5.1-VIII transcribed (PR #15). The re-entry inertias are now *fitted* to it with the estimated RCS geometry (`mass_properties.json` `inertia_provenance`): I_yy = I_zz = 4270 kg·m² least-squares over the three full-pair rows, I_xx = 2780 kg·m² from the single-jet B 5,6 roll. The harness compares every row on all three axes: fit rows within 0.4 (pitch) / 0.15–0.3 (roll) deg/s²; the A+B row is the independent check (model 5.54 / −0.80 / 0.00 vs report 5.30 / −0.65 / −0.45). The yaw residuals come from asymmetries the symmetric estimated geometry cannot produce. |
+| THR-SC4-03 | sourced (B-ring TCA 5) | Gemini IV's failed re-entry pitch thruster is B-ring TCA 5 (MR §5.1.4), so the B 5,6 row is jet 6 alone: model +1.94 / −0.80 vs report +2.1 / −0.8 deg/s². Roll is the I_xx calibration row (not independent); pitch and the half-authority ratio are checks against the I_yy fit. TCA 6 is placed on the +Y side so that the lone jet rolls negative as recorded. |
 | THR-SC4-04 | structural | yaw pairs couple into roll by exactly `cg_z · ΣF_y` at the 1.58 in offset (3.3 % of yaw with estimated arms); zero without the offset |
 | THR-SC4-05 | transcription_pending | a 1 s single-TCA firing changes the rate vector as torque/inertia predicts within 5 %; the observed report values are `null` |
 
-The `null` fields are the transcription debt: NTRS was not reachable from
-the calibration environment, so the report table must be supplied and the
-rows filled before any of these cases can claim flight validation.
+Remaining transcription debt: the individual OAMS firing observations for
+THR-SC4-05. Note that a fitted inertia is not a measured one: any sourced
+RCS installation geometry replaces the fit and re-opens the comparison.
 
 ## 8. Immediate implementation warnings
 

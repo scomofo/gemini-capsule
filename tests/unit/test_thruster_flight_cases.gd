@@ -91,38 +91,73 @@ func test_thr_sc4_02_rcs_operational_check_rows() -> void:
 	var lo := float(c["expect"]["dominant_deg_s2_range"][0])
 	var hi := float(c["expect"]["dominant_deg_s2_range"][1])
 	var axis_of := {"pitch": 1, "roll": 0, "yaw": 2}
+	# Structural probes of the command groups (intact rings).
 	for row in c["rows"]:
 		var cmd: String = row["command"]
 		var ids := _table.group_in_system(cmd, row["system"])
 		var a := _accel_deg_s2(ids, st)
 		var ax: int = axis_of[cmd.substr(0, cmd.length() - 1)]
 		var sgn := 1.0 if cmd.ends_with("+") else -1.0
-		gut.p("THR-SC4-02 %s %s: pitch %.2f roll %.2f yaw %.2f deg/s²" % [row["system"], cmd, a.y, a.x, a.z])
 		assert_between(absf(a[ax]), lo, hi, "%s %s dominant-axis acceleration" % [row["system"], cmd])
 		assert_gt(a[ax] * sgn, 0.0, "%s %s sign" % [row["system"], cmd])
-		if row["expected_deg_s2"] != null:
-			var e: Array = row["expected_deg_s2"]
-			assert_almost_eq(a.y, float(e[0]), 0.5, cmd + " pitch vs report")
-			assert_almost_eq(a.x, float(e[1]), 0.5, cmd + " roll vs report")
-			assert_almost_eq(a.z, float(e[2]), 0.5, cmd + " yaw vs report")
+
+
+func test_thr_sc4_02_table_5_1_viii_all_three_axes() -> void:
+	# MR Table 5.1-VIII rows (adapter-attached orbit configuration) against
+	# the model with the orbit inertias fitted to them (mass_properties.json
+	# inertia_provenance). Fit rows are calibration regressions; the A+B row
+	# is the independent check. Every axis is compared, none hidden.
+	var c := _case("THR-SC4-02")
+	assert_eq(c["model_status"], "inertia_fitted_geometry_estimated")
+	assert_eq(c["condition"], "orbit")
+	var st := _state(c)
+	var tol := float(c["expect"]["report_tolerance_deg_s2"])
+	var roles: Dictionary = c["fit"]["roles"]
+	var rows: Array = c["report_table_rows"]
+	for i in range(rows.size()):
+		var row: Dictionary = rows[i]
+		var ids := []
+		for sys in row["systems"]:
+			ids.append_array(_table.group_in_system(row["command"], sys))
+		ids = _ids(ids, row.get("failed", []))
+		var a := _accel_deg_s2(ids, st)
+		var got := [a.y, a.x, a.z]
+		var want: Array = row["expected_deg_s2"]
+		var role: String = roles[str(i)]
+		gut.p("THR-SC4-02 %s TCA %s [%s]: model pitch %.2f roll %.2f yaw %.2f vs report %.2f %.2f %.2f deg/s²" % [
+			row["ring"], str(row["tca"]), role, got[0], got[1], got[2], want[0], want[1], want[2]])
+		for ax in range(3):
+			var t := tol
+			if role == "fit_roll" and ax == 1:
+				t = 0.15
+			assert_almost_eq(float(got[ax]), float(want[ax]), t, "%s TCA %s axis %d (%s)" % [row["ring"], str(row["tca"]), ax, role])
+	# The single-jet row is half the pair and the rings add nearly linearly.
+	var single := _accel_deg_s2(_ids(["rcsb_6"], ["rcsb_5"]), st).y
+	var pair := _accel_deg_s2(_ids("pitch-@RCS_B", []), st).y
+	assert_almost_eq(single / absf(pair), 0.5, 0.05, "one of two identical jets")
 
 
 func test_thr_sc4_03_failed_pitch_jet_couples_into_roll() -> void:
+	# Gemini IV: B-ring TCA 5 failed (MR 5.1.4), so a pitch-up command on
+	# ring B is jet 6 alone. Table 5.1-VIII gives +2.1 pitch, -0.8 roll.
 	var c := _case("THR-SC4-03")
+	assert_eq(c["status"], "sourced")
+	assert_eq(c["failed"], ["rcsb_5"])
 	var st := _state(c)
 	var intact := _accel_deg_s2(_ids(c["fire"]["pitch_up"], []), st)
 	var degraded := _accel_deg_s2(_ids(c["fire"]["pitch_up"], c["failed"]), st)
 	gut.p("THR-SC4-03: intact pitch %.2f roll %.3f; with %s failed pitch %.2f roll %.3f deg/s²" % [
 		intact.y, intact.x, c["failed"][0], degraded.y, degraded.x])
+	var want: Array = c["expect"]["report_deg_s2"]
+	var tol: Array = c["expect"]["tolerance_deg_s2"]
+	assert_almost_eq(degraded.y, float(want[0]), float(tol[0]), "pitch with TCA 5 failed (check against the I_yy fit)")
+	assert_almost_eq(degraded.x, float(want[1]), float(tol[1]), "coupled roll (I_xx calibration regression)")
+	assert_almost_eq(degraded.z, float(want[2]), float(tol[2]), "yaw")
 	var ratio := absf(degraded.x) / absf(degraded.y)
 	assert_gt(ratio, float(c["expect"]["min_coupling_ratio"]), "substantial roll from the surviving jet")
 	assert_lt(absf(intact.x) / absf(intact.y), 0.05, "the intact pair is nearly pure pitch")
 	var r: Array = c["expect"]["authority_ratio_vs_intact"]
 	assert_between(degraded.y / intact.y, float(r[0]), float(r[1]), "roughly half the pitch authority")
-	# Sign: the surviving jet's lateral offset sets the roll direction.
-	var survivor: Array = _ids(c["fire"]["pitch_up"], c["failed"])
-	var expected_sign := signf(_table.torque(survivor[0], st["cg"]).x)
-	assert_eq(signf(degraded.x), expected_sign)
 
 
 func test_thr_sc4_04_yaw_to_roll_coupling_from_cg_offset() -> void:

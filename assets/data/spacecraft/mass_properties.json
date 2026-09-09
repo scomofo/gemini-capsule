@@ -29,9 +29,9 @@
         }
       },
       "inertia": [
-        2000.0,
-        8000.0,
-        8000.0
+        3050.0,
+        6860.0,
+        6860.0
       ],
       "systems": [
         "OAMS",
@@ -39,7 +39,13 @@
         "RCS_B",
         "RETRO"
       ],
-      "_note": "spacecraft only; the booster is not modelled as mass"
+      "_note": "spacecraft only; the booster is not modelled as mass",
+      "inertia_provenance": {
+        "source": "MR",
+        "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-VIII p. 5-59 (RCS system test at GET 96:35:40, adapter attached)",
+        "status": "derived",
+        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the ESTIMATED RCS station (4.65 / 4.75 m) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the ESTIMATED 0.35 m lateral offset. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Any sourced RCS geometry replaces this fit."
+      }
     },
     "orbit": {
       "reference": {
@@ -58,9 +64,9 @@
         }
       },
       "inertia": [
-        2000.0,
-        8000.0,
-        8000.0
+        3050.0,
+        6860.0,
+        6860.0
       ],
       "systems": [
         "OAMS",
@@ -68,7 +74,13 @@
         "RCS_B",
         "RETRO"
       ],
-      "_note": "same structure as launch; the report gives no separate insertion row"
+      "_note": "same structure as launch; the report gives no separate insertion row",
+      "inertia_provenance": {
+        "source": "MR",
+        "locator": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-VIII p. 5-59 (RCS system test at GET 96:35:40, adapter attached)",
+        "status": "derived",
+        "_note": "Fitted, not measured: I_yy = I_zz is the least-squares value reproducing the three full-pair rows (A 5,6 +3.9, A 1,2 -3.6, B 1,2 -3.7 deg/s^2) with the ESTIMATED RCS station (4.65 / 4.75 m) and 25 lbf jets about the launch-gross CG; I_xx reproduces the -0.8 deg/s^2 roll of the single-jet B 5,6 row (TCA 5B failed) with the ESTIMATED 0.35 m lateral offset. The launch row shares the orbit values. The A+B 5,6 row is the independent check (thruster_flight_cases.json THR-SC4-02). Any sourced RCS geometry replaces this fit."
+      }
     },
     "retro": {
       "reference": {
@@ -119,7 +131,8 @@
         "RCS_A",
         "RCS_B"
       ],
-      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body (Aero); the trimmed body lifts toward its heavy side, so lift is along body +Z"
+      "_note": "the CG offset toward the crew's feet (+Z) is what trims the blunt body (Aero); the trimmed body lifts toward its heavy side, so lift is along body +Z",
+      "_inertia_note": "[estimated]: the RCS system test (Table 5.1-VIII) was flown with the adapter attached, so it constrains the orbit inertias, not the re-entry module's"
     }
   },
   "tanks": {
