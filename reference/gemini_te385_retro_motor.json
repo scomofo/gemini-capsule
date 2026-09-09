@@ -1,0 +1,44 @@
+{
+  "id": "GEMINI-TE385",
+  "system": "Gemini retrograde rocket motor",
+  "designations": ["TE-385", "TE-M-385", "5.4-KS-2580"],
+  "manufacturer": "Thiokol Chemical Corporation",
+  "sources": [
+    {
+      "id": "NASM-TE385",
+      "locator": "Smithsonian/NASM A19720503000 and A19731447000",
+      "authority": "museum artifact record from McDonnell-donated Gemini retro motors"
+    },
+    {
+      "id": "GEMINI-PRESS",
+      "locator": "NASA Gemini programme press material, NTRS 19650003030 p.18",
+      "authority": "contemporary NASA programme description"
+    },
+    {
+      "id": "SRM-REVIEW-2021",
+      "locator": "Chinese Journal of Aeronautics, Solid rocket propulsion technology for de-orbiting spacecraft, Table 1",
+      "authority": "secondary engineering compilation; use as cross-check, not sole authority"
+    }
+  ],
+  "performance": {
+    "nominal_thrust_lbf": 2580.0,
+    "nominal_thrust_n_crosscheck": 11500.0,
+    "burn_duration_s_range": [5.4, 5.7],
+    "total_impulse_ns_crosscheck": 63160.0,
+    "specific_impulse_s_crosscheck": 211.0,
+    "loaded_motor_mass_kg_crosscheck": 31.0,
+    "empty_motor_mass_kg_crosscheck": 6.0,
+    "propellant_mass_kg_crosscheck": 25.0
+  },
+  "programme_description": {
+    "approx_thrust_lbf": 2500.0,
+    "approx_burn_s": 5.5,
+    "ripple_interval_s": 5.5
+  },
+  "runtime_disposition": {
+    "thrust": "source-resolved to 2580 lbf nominal artifact specification",
+    "burn_time": "source-resolved as 5.4-5.7 s range; a single runtime nominal must be marked derived unless flight-specific burn traces are found",
+    "isp_and_propellant_mass": "engineering cross-check available from secondary compilation; do not upgrade to primary-source historical status from this fixture alone",
+    "mission_ignition_order": "mission-specific; Gemini IV order/times remain governed by Mission Report Table 5.1-X"
+  }
+}
