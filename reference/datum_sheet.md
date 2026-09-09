@@ -54,7 +54,7 @@ reference conditions in their original units.
 | Intended preflight CG offset | 37.084 mm (1.46 in) | MR §5.1 | [derived] |
 | Trim angle of attack during maximum heating | ~10° | MR §5.1 | [measured] |
 
-Reported spacecraft CG coordinates from MR §3.3 (legacy axes, inches; used
+Reported spacecraft CG coordinates from MR §3.3 (legacy axes, inches, with the weight-and-balance lateral X read port-positive per GEMINI_COORDINATE_MAPPING.md; used
 at runtime through `GeminiFrame`):
 
 | Condition | X (in) | Y (in) | Z (in) |
