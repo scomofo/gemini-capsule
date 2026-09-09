@@ -63,6 +63,9 @@ comms.cue.id,string,-,comms,Current historical cue identifier
 comms.cue.offset_s,float,s,comms,Offset into current cue derived from GET
 comms.cue.asset_ready,bool,-,comms,Local provenance-checked audio asset exists
 comms.cue.source_ref,string,-,comms,Reference source identifier for current cue
+comms.cue.source_file,string,-,comms,Archive source filename for current cue
 comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current cue
 comms.cue.transcript_page,int,page,comms,Physical transcript page associated with current cue
+comms.cue.alignment,string,-,comms,Alignment confidence pass_aligned line_aligned or sample_aligned
+comms.cue.event,string,-,comms,Semantic event tag for current historical cue
 player.rig,string,-,main,Active rig: xr / desktop
