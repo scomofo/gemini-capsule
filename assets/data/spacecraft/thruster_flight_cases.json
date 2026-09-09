@@ -1,9 +1,9 @@
 {
- "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md §4). Each case names the vehicle condition (mass_properties.json configuration at its reference propellant load), the jets fired (ids or ACE group@system), any failed jets, and expectations. 'status' is sourced (report figures asserted), structural (the report describes the effect qualitatively; the harness asserts sign/order and prints the values for later comparison) or transcription_pending (some report observations remain untranscribed). Angular accelerations use the [estimated] inertias, so magnitudes are software-validated only.",
+ "_note": "Gemini IV flight-derived thruster regression cases (docs/THRUSTER_VALIDATION.md §4). Each case names the vehicle condition, jets fired, failed jets and expectations. Source observations are kept distinct from structural diagnostics. Angular accelerations still depend on [estimated] inertias, so a source-data mismatch is a calibration finding rather than permission to widen the historical value.",
  "_provenance": {
   "source": "MR",
   "locator": "Gemini IV Mission Report MSC-G-R-65-3 §5.1; Table 5.1-VIII p. 5-59 RCS operational check; NTRS 19670095754",
-  "transcription": "Table 5.1-VIII RCS angular accelerations transcribed 2026-09-09. Individual OAMS firing observations for THR-SC4-05 remain pending."
+  "transcription": "Table 5.1-VIII RCS angular accelerations transcribed 2026-09-09. The report states the Ring-B TCA 5/6 result established that TCA 5B was not operating. Individual OAMS firing observations for THR-SC4-05 remain pending."
  },
  "cases": [
   {
@@ -26,10 +26,17 @@
   },
   {
    "id": "THR-SC4-02",
-   "title": "RCS operational check: per-command angular accelerations (Table 5.1-VIII)",
+   "title": "RCS operational check: angular accelerations (Mission Report Table 5.1-VIII)",
    "status": "transcription_pending",
-   "_status_note": "The four pitch-command rows and the combined A+B pitch-up row are now sourced from Table 5.1-VIII. Separate yaw/roll command rows remain structural diagnostics because Table 5.1-VIII does not list them separately.",
+   "_status_note": "Table 5.1-VIII itself is fully transcribed below. The overall case remains transcription_pending because additional yaw/roll command diagnostics in rows[] are not report rows and some RCS geometry/inertia inputs remain estimated.",
    "condition": "reentry",
+   "report_table_rows": [
+    {"ring": "B", "tca": [5, 6], "command": "pitch+", "systems": ["RCS_B"], "failed": ["rcsb_5"], "expected_deg_s2": [2.1, -0.8, 0.02]},
+    {"ring": "A", "tca": [5, 6], "command": "pitch+", "systems": ["RCS_A"], "failed": [], "expected_deg_s2": [3.9, 0.13, 0.0]},
+    {"ring": "B", "tca": [1, 2], "command": "pitch-", "systems": ["RCS_B"], "failed": [], "expected_deg_s2": [-3.7, -0.16, 0.03]},
+    {"ring": "A", "tca": [1, 2], "command": "pitch-", "systems": ["RCS_A"], "failed": [], "expected_deg_s2": [-3.6, -0.18, 0.0]},
+    {"ring": "A+B", "tca": [5, 6], "command": "pitch+", "systems": ["RCS_A", "RCS_B"], "failed": ["rcsb_5"], "expected_deg_s2": [5.3, -0.65, -0.45]}
+   ],
    "rows": [
     {"command": "pitch+", "system": "RCS_A", "expected_deg_s2": [3.9, 0.13, 0.0]},
     {"command": "pitch-", "system": "RCS_A", "expected_deg_s2": [-3.6, -0.18, 0.0]},
@@ -37,19 +44,14 @@
     {"command": "yaw-", "system": "RCS_A", "expected_deg_s2": null},
     {"command": "roll+", "system": "RCS_A", "expected_deg_s2": null},
     {"command": "roll-", "system": "RCS_A", "expected_deg_s2": null},
-    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": [2.1, -0.8, 0.02]},
+    {"command": "pitch+", "system": "RCS_B", "expected_deg_s2": null, "_note": "Table row is a failed-TCA condition; see report_table_rows rather than comparing to a nominal healthy pair here."},
     {"command": "pitch-", "system": "RCS_B", "expected_deg_s2": [-3.7, -0.16, 0.03]},
     {"command": "roll+", "system": "RCS_B", "expected_deg_s2": null}
    ],
-   "combined_table_row": {
-    "rings": "A+B",
-    "tca": "5,6",
-    "expected_deg_s2": [5.3, -0.65, -0.45],
-    "_note": "Direct transcription of the final Table 5.1-VIII row; not yet represented as one test-harness command because the harness selects one RCS ring at a time."
-   },
    "expect": {
     "dominant_deg_s2_range": [0.5, 10.0],
-    "_note": "For rows with expected_deg_s2, array order is [pitch, roll, yaw] and values are sourced from MR Table 5.1-VIII p. 5-59. Other command rows remain structural diagnostics."
+    "report_tolerance_deg_s2": 0.5,
+    "_note": "expected_deg_s2 array order is [pitch, roll, yaw]. report_table_rows are direct MR p. 5-59 observations; rows[] also carries structural command diagnostics."
    }
   },
   {
@@ -63,7 +65,7 @@
     "coupled_axis": "roll",
     "min_coupling_ratio": 0.2,
     "authority_ratio_vs_intact": [0.4, 0.6],
-    "_note": "the report calls the unwanted roll 'substantial'; the failed TCA identity is [described] and the coupling magnitude is pending further flight-history reconciliation"
+    "_note": "structural fault fixture retained separately from the sourced TCA-5B failure in Table 5.1-VIII"
    }
   },
   {
@@ -76,7 +78,7 @@
     "coupled_axis": "roll",
     "analytic": "2 * cg_z * F_y",
     "min_coupling_ratio": 0.01,
-    "_note": "with the 1.58 in (+Z) CG offset the yaw pair's roll torques no longer cancel; sign follows 2*cg_z*F_y; flight magnitude is discussed in MR pp. 5-23–5-25"
+    "_note": "with the 1.58 in (+Z) CG offset the yaw pair's roll torques no longer cancel; flight magnitude is discussed in MR pp. 5-23–5-25"
    }
   },
   {
@@ -89,7 +91,7 @@
    "expect": {
     "rate_change_matches_analytic_within": 0.05,
     "observed_deg_s": null,
-    "_note": "a one-second-class single-TCA firing; the report's observed pitch/roll/yaw rate changes are pending transcription"
+    "_note": "individual OAMS flight-firing values remain pending; Mission Report Table 4-IV / §5.1.5 should supply a better sourced event"
    }
   }
  ]
