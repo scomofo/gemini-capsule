@@ -2,6 +2,9 @@
 ## press). Publishes bool. Optional integral lamp lit from lamp_channel.
 extends ControlBase
 
+## Emitted on every press (after the value and bus update).
+signal activated
+
 @export var latching: bool = false
 @export var lamp_channel: String = ""
 @export var lamp_colour: Color = Color(1.0, 0.85, 0.3)
@@ -44,6 +47,7 @@ func press() -> void:
 	_cap.position.z = _cap_rest_z - 0.003
 	value = (not value) if latching else true
 	_publish()
+	activated.emit()
 
 
 func release() -> void:

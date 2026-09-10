@@ -38,6 +38,7 @@ respond immediately.
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
+| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist |
 
 ## Work the checklist
 

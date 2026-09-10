@@ -72,6 +72,7 @@ powered (`mission.json` `orbit_start_controls`); set `start_phase` to
 | R | Recenter the head on the design eye point |
 | C | Cycle the mission checklists on the HUD |
 | V, H | Window vignette; stabilised horizon aid |
+| M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist) |
 | F5, F9 | Save / load a checkpoint |
 
 The HUD shows GET, rate, phase, main bus volts, altitude, speed, lat/lon,
