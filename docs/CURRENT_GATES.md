@@ -1,0 +1,18 @@
+# Current product gates (2026-09-09)
+
+M4 physics is deep enough to pause as the *product* path. Do not open a
+new dynamics slice until these gates have a recorded pass:
+
+1. **Headset acceptance** — tick every row in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md)
+   on Quest Link or SteamVR. Desktop-only XR code is not a shippable
+   interaction path.
+2. **M1C cabin calibration** — graduate crew-station rows off `[estimated]`
+   and align a seat-view screenshot against photographs.
+3. **README screenshot** — `tools/screenshot.tscn` already writes seat
+   views; check one PNG into `docs/images/` and embed it in the README.
+
+Station-keeping residuals and source fixtures stay on the *validation*
+track. They do not substitute for the gates above.
+
+Paste this section at the top of [ROADMAP.md](ROADMAP.md) when that file
+is next edited for a milestone status line.
