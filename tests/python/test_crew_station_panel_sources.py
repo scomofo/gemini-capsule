@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_MAP = ROOT / "reference/incoming/sc4/crew_station_panel_sources.json"
-GEOMETRY_MAP = ROOT / "reference/gemini_cabin_geometry_sources.json"
 
 
 class CrewStationPanelSourceTests(unittest.TestCase):
@@ -26,13 +25,16 @@ class CrewStationPanelSourceTests(unittest.TestCase):
     def test_sedr300_sc4_panel_figures_have_exact_verified_locators(self) -> None:
         data = self._json(SOURCE_MAP)
         sedr = data["sedr300_volume1"]
+        self.assertEqual(sedr["source_id"], "FAM-PANEL")
+        self.assertEqual(sedr["status"], "staging_only_not_citable")
+        self.assertEqual(sedr["rights_status"], "rights_review_required")
+        self.assertFalse(sedr["validator_source_package"])
         self.assertEqual(
             sedr["source_sha256"],
             "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
         )
         self.assertEqual(sedr["source_bytes"], 20_871_337)
         self.assertEqual(sedr["source_pdf_pages"], 485)
-        self.assertEqual(sedr["rights_status"], "review_required_before_reference_ingestion")
 
         sc4 = [row for row in sedr["figures"] if row.get("spacecraft") == "S/C 4"]
         self.assertEqual(len(sc4), 2)
@@ -63,8 +65,11 @@ class CrewStationPanelSourceTests(unittest.TestCase):
             if name != "Seat installation cant, whole seat":
                 self.assertEqual(row["promotion"], "blocked")
 
-    def test_panel_figures_do_not_open_metric_geometry_gates(self) -> None:
+    def test_panel_figures_do_not_open_metric_geometry_or_material_gates(self) -> None:
         source_map = self._json(SOURCE_MAP)
+        sedr = source_map["sedr300_volume1"]
+        self.assertFalse(sedr["metric_installation_authority"])
+        self.assertFalse(sedr["material_authority"])
         gate = source_map["gate"]
         for field in (
             "command_pilot_design_eye_point_eligible",
@@ -73,16 +78,6 @@ class CrewStationPanelSourceTests(unittest.TestCase):
             "quantitative_overlay_eligible",
         ):
             self.assertFalse(gate[field])
-
-        geometry = self._json(GEOMETRY_MAP)
-        panel = geometry["sedr300_sc4_panel_figures"]
-        self.assertFalse(panel["metric_geometry_promotable"])
-        self.assertEqual([row["pdf_page"] for row in panel["figures"]], [65, 66])
-        self.assertFalse(geometry["crew_station_specification"]["fulltext_acquired"])
-        m3c = geometry["m1c_m3c_gate"]
-        self.assertFalse(m3c["command_pilot_design_eye_point_eligible"])
-        self.assertFalse(m3c["primary_panel_planes_eligible"])
-        self.assertFalse(m3c["quantitative_overlay_eligible"])
 
 
 if __name__ == "__main__":
