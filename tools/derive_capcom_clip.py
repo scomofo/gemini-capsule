@@ -145,7 +145,8 @@ def _ffmpeg_command(
     return [
         ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-n",
         "-i", str(source), "-ss", f"{start_offset_s:.6f}", "-t", f"{duration_s:.6f}",
-        "-map", "0:a:0", "-vn", "-c:a", "libvorbis", "-q:a", "6", str(destination),
+        "-map", "0:a:0", "-vn", "-c:a", "libvorbis", "-q:a", "6",
+        "-f", "ogg", str(destination),
     ]
 
 
