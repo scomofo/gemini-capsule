@@ -6,11 +6,28 @@
 ##
 ## Reads:  ctl.* changes (switch clicks), prop.thruster.*.on (thruster
 ##         thumps), retro.thrust_n, dyn.accel_g, aero.q_dyn_pa,
-##         mission.event.*, comms.capcom.text, recovery.*, dyn.landed
-## Writes: audio.events (Dictionary of counters), audio.last
+##         mission.event.*, comms.capcom.text, recovery.*, dyn.landed,
+##         elec.load.suit_fan.powered
+## Writes: audio.events (Dictionary of counters), audio.last,
+##         audio.rumble_gain, audio.fan_gain, audio.breath_gain
 extends Node
 
 const SAMPLE_RATE := 22050.0
+
+## Every mission event id has a sound or is listed as deliberately silent
+## (test_presentation.gd checks mission.json against these two tables).
+const EVENT_SOUNDS := {
+	"liftoff": "shock", "beco": "shock", "seco": "shock",
+	"sep_booster": "shock", "sep_equip": "shock", "sep_elec": "shock", "sep_retro": "shock",
+	"sep_oams_line": "shock",
+	"retro_1": "retro", "retro_2": "retro", "retro_3": "retro", "retro_4": "retro",
+	"drogue": "shock", "pilot_chute": "shock", "main": "shock",
+	"splashdown": "splash",
+}
+## Events with no structural transient of their own.
+const SILENT_EVENTS := ["landing_att"]
+## Breathing layer: audible above this g (VR_INTERACTION.md §4).
+const BREATH_G := 3.5
 
 var counts: Dictionary = {}
 var last: String = ""
@@ -20,6 +37,9 @@ var _last_capcom: String = ""
 var _players: Dictionary = {}   # name -> AudioStreamPlayer
 var _rumble: AudioStreamPlayer
 var _rumble_gain: float = 0.0
+var _fan: AudioStreamPlayer
+var _breath: AudioStreamPlayer
+var _phase_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 ## Off in headless tests: no stream playback, only counters.
 var enabled: bool = true
@@ -37,13 +57,20 @@ func _ready() -> void:
 	_rumble = AudioStreamPlayer.new()
 	_rumble.name = "Rumble"
 	add_child(_rumble)
+	_fan = AudioStreamPlayer.new()
+	_fan.name = "Fan"
+	add_child(_fan)
+	_breath = AudioStreamPlayer.new()
+	_breath.name = "Breath"
+	add_child(_breath)
 	if enabled:
-		var gen := AudioStreamGenerator.new()
-		gen.mix_rate = SAMPLE_RATE
-		gen.buffer_length = 0.2
-		_rumble.stream = gen
-		_rumble.volume_db = -80.0
-		_rumble.play()
+		for p in [_rumble, _fan, _breath]:
+			var gen := AudioStreamGenerator.new()
+			gen.mix_rate = SAMPLE_RATE
+			gen.buffer_length = 0.2
+			p.stream = gen
+			p.volume_db = -80.0
+			p.play()
 
 
 func _count(kind: String) -> void:
@@ -78,10 +105,8 @@ func _on_bus(channel: String, value: Variant) -> void:
 	elif channel.begins_with("mission.event.") and bool(value) and not _events_seen.has(channel):
 		_events_seen[channel] = true
 		var id := channel.trim_prefix("mission.event.")
-		if id in ["drogue", "main", "pilot_chute", "sep_booster", "sep_equip", "sep_retro", "beco", "seco", "liftoff"]:
-			_play("shock")
-		elif id == "splashdown":
-			_play("splash")
+		if EVENT_SOUNDS.has(id):
+			_play(EVENT_SOUNDS[id])
 	elif channel == "comms.capcom.text" and str(value) != _last_capcom and str(value) != "":
 		_last_capcom = str(value)
 		_play("quindar")
@@ -107,14 +132,32 @@ func _process(_delta: float) -> void:
 		gain = maxf(gain, clampf(q / 20000.0, 0.0, 1.0))
 	_rumble_gain = gain
 	Bus.set_value("audio.rumble_gain", gain)
-	if enabled and _rumble.stream is AudioStreamGenerator:
-		_rumble.volume_db = linear_to_db(maxf(gain, 0.0001))
-		var pb := _rumble.get_stream_playback() as AudioStreamGeneratorPlayback
-		if pb:
-			var n := pb.get_frames_available()
-			for _i in range(n):
-				var s := (_rng.randf() * 2.0 - 1.0) * 0.5
-				pb.push_frame(Vector2(s, s))
+	# Suit-fan hum whenever that load is on the bus (the cabin's sound in
+	# orbit); breathing effort above BREATH_G in launch and entry.
+	var fan_gain := 0.35 if bool(Bus.get_value("elec.load.suit_fan.powered", false)) else 0.0
+	var breath_gain := clampf((g - BREATH_G) / 3.0, 0.0, 1.0) if phase in ["launch", "entry", "reentry"] else 0.0
+	Bus.set_value("audio.fan_gain", fan_gain)
+	Bus.set_value("audio.breath_gain", breath_gain)
+	if not enabled:
+		return
+	_fill(_rumble, gain, func(_t): return (_rng.randf() * 2.0 - 1.0) * 0.5)
+	_fill(_fan, fan_gain, func(t): return 0.5 * sin(TAU * 118.0 * t) + 0.25 * sin(TAU * 236.0 * t) + (_rng.randf() * 2.0 - 1.0) * 0.15)
+	_fill(_breath, breath_gain, func(t): return (_rng.randf() * 2.0 - 1.0) * 0.6 * (0.5 + 0.5 * sin(TAU * 0.4 * t)))
+
+
+## Push a generator layer's frames from [param f](t) at [param gain].
+func _fill(p: AudioStreamPlayer, gain: float, f: Callable) -> void:
+	if not p.stream is AudioStreamGenerator:
+		return
+	p.volume_db = linear_to_db(maxf(gain, 0.0001))
+	var pb := p.get_stream_playback() as AudioStreamGeneratorPlayback
+	if pb == null:
+		return
+	var n := pb.get_frames_available()
+	for _i in range(n):
+		_phase_t += 1.0 / SAMPLE_RATE
+		var s: float = f.call(_phase_t)
+		pb.push_frame(Vector2(s, s))
 
 
 func _play(kind: String) -> void:

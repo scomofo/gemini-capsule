@@ -262,9 +262,14 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
 	l.text = r["label"]
-	l.pixel_size = letter_height / 32.0
-	l.font_size = 32
-	l.modulate = Color(0.95, 0.95, 0.95)
+	# Rendered at 64 px per letter height so the glyphs stay crisp at
+	# headset resolution (ART_PIPELINE §10), with a dark outline for
+	# contrast against the plate.
+	l.pixel_size = letter_height / 64.0
+	l.font_size = 64
+	l.outline_size = 10
+	l.outline_modulate = Color(0.02, 0.02, 0.02)
+	l.modulate = CabinMaterials.lettering_colour()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var below := 0.024 if r["type"] in ["gauge", "fdai"] else 0.018
 	if r["type"] == "fdai":
