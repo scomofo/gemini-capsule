@@ -38,6 +38,7 @@ func test_source_attitude_waypoints_fly_through_rate_cmd_without_truth_resets() 
 	# the coarse-coast threshold keeps every programmatic advance at FIXED_DT.
 	SimClock.rate = 10.0
 	var samples: Array[Dictionary] = []
+	var tca16_authority: Dictionary = {}
 	for i in range(3):
 		var checkpoint: Dictionary = harness.source["checkpoints"][i]
 		var requested_get := float(checkpoint["get_s"])
@@ -49,6 +50,29 @@ func test_source_attitude_waypoints_fly_through_rate_cmd_without_truth_resets() 
 		samples.append({"source": checkpoint, "sim": sample, "residual": residual})
 		_assert_diagnostic_sample(checkpoint, sample)
 		gut.p("WAYPOINT RATE-CMD | " + _diagnostic_line(checkpoint, sample, residual))
+
+		# GT4-SK-RM-002 is 0.087 s after GT4-SK-008 starts its 3.45 s Up
+		# translation. Under the current runtime geometry, Up is single TCA 16.
+		# Capture the instantaneous torque budget to explain the row-009 attitude
+		# miss without silently treating estimated geometry as flight truth.
+		if i == 1:
+			var t16: Dictionary = dyn.table.thrusters["oams_16"]
+			var translation_pitch_nm := dyn.table.torque("oams_16", dyn.cg).y
+			var opposing_pitch_nm := dyn.table.group_torque("pitch-", "OAMS", dyn.cg).y
+			tca16_authority = {
+				"translation_pitch_nm": translation_pitch_nm,
+				"opposing_pitch_nm": opposing_pitch_nm,
+				"ratio": absf(translation_pitch_nm) / maxf(absf(opposing_pitch_nm), 1e-9),
+				"geometry_status": String(t16["status"]),
+				"cg_x_m": dyn.cg.x,
+			}
+			gut.p("TCA16 MODEL AUTHORITY | status %s | cg_x %.3f m | TCA16 pitch %+.1f N m | full opposing pitch pair %+.1f N m | ratio %.3f" % [
+				tca16_authority["geometry_status"],
+				tca16_authority["cg_x_m"],
+				translation_pitch_nm,
+				opposing_pitch_nm,
+				tca16_authority["ratio"],
+			])
 
 	assert_eq(samples.size(), 3)
 	assert_true(guidance.alignment_anchor_set, "00:20:00 platform/LVLH alignment anchor captured from free dynamics")
@@ -65,11 +89,25 @@ func test_source_attitude_waypoints_fly_through_rate_cmd_without_truth_resets() 
 	gut.p("WAYPOINT PRE-BURN ERRORS | " + " | ".join(errors))
 	gut.p("WAYPOINT MAX PRE-BURN ERROR | %.2f deg" % guidance.max_recorded_waypoint_error_deg())
 
+	# This is a current-model debt guard, not a flight requirement. It prevents
+	# a later interpretation from blaming the source waypoint while TCA16 still
+	# has estimated geometry and exceeds the modeled opposing pitch authority.
+	assert_eq(String(tca16_authority["geometry_status"]), "estimated")
+	assert_gt(float(tca16_authority["ratio"]), 1.0,
+		"current estimated TCA16 moment exceeds modeled RATE-CMD pitch correction authority")
+
 	# Controller-integrity bound only, not a historical fit threshold. The ACE
 	# full-scale vector is about 20.6 deg/s if all axes saturate simultaneously.
 	var last_rate: Array = samples[2]["sim"]["body_rate_deg_s"]
 	assert_lt(Vector3(float(last_rate[0]), float(last_rate[1]), float(last_rate[2])).length(), 25.0,
 		"live waypoint flight remains inside modeled RATE CMD authority")
+
+	# With the attitude trajectory restored, the pre-TCA16 radial residual is
+	# nearly stationary rather than exploding. Keep it diagnostic: no historical
+	# fit tolerance is introduced by this comparison.
+	var rr1 := float(samples[0]["residual"]["range_rate_residual_mps"]) / Gemini4StationkeepingFreeDynamics.FT_TO_M
+	var rr2 := float(samples[1]["residual"]["range_rate_residual_mps"]) / Gemini4StationkeepingFreeDynamics.FT_TO_M
+	gut.p("PRE-TCA16 RESIDUAL STABILITY | %.2f -> %.2f ft/s (delta %+.2f)" % [rr1, rr2, rr2 - rr1])
 
 	guidance.unbind()
 	harness.unbind()
