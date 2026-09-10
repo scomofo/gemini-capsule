@@ -43,6 +43,35 @@ jobs:
       - name: Run unit tests
         run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
+  m3c-panel-qa:
+    # Fast end-to-end calibration gate for the overlay/report tooling. Keep it
+    # independent of the long-running full GUT suite so geometry-tool failures
+    # surface immediately while source acquisition continues.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
+
       - name: Exercise M3C synthetic panel overlay harness
         run: |
           mkdir -p build/m3c-qa
@@ -66,6 +95,13 @@ jobs:
               actual = float(report["edge_offsets_mm"][edge]["mean_mm"])
               assert abs(actual - expected_mm) < 0.001, (edge, actual, expected_mm)
           PY
+
+      - name: Upload M3C calibration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3c-panel-qa-synthetic
+          path: build/m3c-qa/*
+          retention-days: 30
 
   screenshots:
     runs-on: ubuntu-latest
@@ -119,8 +155,8 @@ jobs:
   quest-export:
     # Compile/link/package gate only. Headset runtime acceptance remains a
     # physical Quest 3 check; this job catches preset/plugin/Gradle drift.
+    # Run in parallel with the full GUT suite so Android failures surface fast.
     runs-on: ubuntu-latest
-    needs: test
     steps:
       - uses: actions/checkout@v4
         with:
