@@ -89,3 +89,17 @@ func test_body_to_godot_axes() -> void:
 func test_godot_body_round_trip() -> void:
 	var v := Vector3(0.3, -0.7, 1.9)
 	assert_almost_eq(Frames.godot_to_body(Frames.body_to_godot(v)).distance_to(v), 0.0, 1e-7)
+
+
+func test_lvlh_basis_stays_orthonormal_without_an_along_track_velocity() -> void:
+	# Zero or radial velocity (a landed module) has no orbit normal; the
+	# frame falls back to east as along-track instead of collapsing.
+	var r := Vector3(4000.0e3, -3000.0e3, 3500.0e3)
+	for v in [Vector3.ZERO, r.normalized() * 5.0]:
+		var b := Frames.lvlh_basis_in_eci(r, v)
+		assert_almost_eq(b.x.length(), 1.0, 1e-5)
+		assert_almost_eq(b.y.length(), 1.0, 1e-5)
+		assert_almost_eq(b.determinant(), 1.0, 1e-5)
+		assert_almost_eq(b.z.dot(-r.normalized()), 1.0, 1e-5, "nadir kept")
+		var east := Vector3(0, 0, 1).cross(r.normalized()).normalized()
+		assert_almost_eq(b.x.dot(east), 1.0, 1e-5, "along-track is east")

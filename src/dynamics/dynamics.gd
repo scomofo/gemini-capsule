@@ -256,6 +256,12 @@ func tick(dt: float) -> void:
 		update_mass()
 	last_torque = t_body
 	last_force_body = f_body
+	if landed:
+		# On the water the module is Earth-fixed: the ECI position turns with
+		# the planet and the velocity is the co-rotation, so latitude and
+		# longitude hold and the LVLH frame (needed for guid.att.lvlh) stays
+		# well defined instead of degenerating on a zero velocity.
+		_rotate_with_earth(dt)
 	if not driven and not landed:
 		var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
 		# Aerodynamics on the re-entry module, plus parachutes.
@@ -274,8 +280,23 @@ func tick(dt: float) -> void:
 		if orbit.altitude() <= 0.0:
 			landed = true
 			orbit.r = orbit.r.normalized().mul(Orbit.RE)
-			orbit.v = Vec3d.new()
+			orbit.v = _corotation_velocity(orbit.r)
 	_publish()
+
+
+## ECI velocity of a point fixed to the rotating Earth (omega x r).
+static func _corotation_velocity(r: Vec3d) -> Vec3d:
+	var w := Frames.EARTH_ROTATION_RATE
+	return Vec3d.new(-w * r.y, w * r.x, 0.0)
+
+
+## Advance an Earth-fixed position by one step of planetary rotation.
+func _rotate_with_earth(dt: float) -> void:
+	var ang := Frames.EARTH_ROTATION_RATE * dt
+	var c := cos(ang)
+	var s := sin(ang)
+	orbit.r = Vec3d.new(c * orbit.r.x - s * orbit.r.y, s * orbit.r.x + c * orbit.r.y, orbit.r.z)
+	orbit.v = _corotation_velocity(orbit.r)
 
 
 ## True when a coarse coast step is safe: propagator active, no thrust of

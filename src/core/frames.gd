@@ -79,7 +79,15 @@ static func ecef_to_geodetic(r_ecef: Vector3) -> Dictionary:
 ## LVLH vector by it gives the ECI vector.
 static func lvlh_basis_in_eci(r_eci: Vector3, v_eci: Vector3) -> Basis:
 	var z := -r_eci.normalized()                 # nadir
-	var y := z.cross(v_eci).normalized()         # -orbit normal
+	var y := z.cross(v_eci)                      # -orbit normal
+	if y.length_squared() < 1e-12:
+		# No along-track direction (zero or radial velocity): take east, the
+		# direction the ground moves, so the frame stays orthonormal instead
+		# of collapsing to a basis that cannot be cast to a rotation.
+		y = z.cross(Vector3(0, 0, 1).cross(r_eci.normalized()))
+		if y.length_squared() < 1e-12:
+			y = Vector3(0, 1, 0)   # over a pole: any horizontal axis
+	y = y.normalized()
 	var x := y.cross(z).normalized()             # along-track
 	return Basis(x, y, z)
 

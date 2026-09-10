@@ -120,6 +120,17 @@ func test_reentry_lift_up_to_splashdown() -> void:
 	assert_gt(_gc_km(ei_lat, ei_lon, rep["lat"], rep["lon"]), 500.0)
 	SimClock.advance(5.0)
 	assert_almost_eq(Bus.get_value("dyn.alt_m"), 0.0, 1.0)
+	# On the water the module is Earth-fixed: the ground point holds while the
+	# ECI state co-rotates, and the LVLH attitude stays a valid rotation
+	# (a zero ECI velocity used to degenerate the LVLH basis every step).
+	var lat0: float = Bus.get_value("dyn.lat_deg")
+	var lon0: float = Bus.get_value("dyn.lon_deg")
+	SimClock.advance(600.0)
+	assert_almost_eq(Bus.get_value("dyn.lat_deg"), lat0, 1e-4, "latitude holds on the water")
+	assert_almost_eq(Bus.get_value("dyn.lon_deg"), lon0, 1e-4, "longitude holds on the water (Earth-fixed, not inertially frozen)")
+	var q: Quaternion = Bus.get_value("guid.att.lvlh")
+	assert_almost_eq(q.length(), 1.0, 1e-6, "LVLH attitude is a unit quaternion after splashdown")
+	assert_almost_eq(Bus.get_value("dyn.speed_mps"), Frames.EARTH_ROTATION_RATE * Orbit.RE * cos(deg_to_rad(lat0)), 2.0, "co-rotation speed")
 
 
 ## Fly the Gemini IV flown entry (mission.json 'reentry_flown'). The mission

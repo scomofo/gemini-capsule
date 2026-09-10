@@ -49,6 +49,7 @@ func test_stationkeeping_runtime_remains_gated_on_gimbal_kinematics() -> void:
 	var sk: Dictionary = src["gemini_iv_stationkeeping"]
 	assert_eq(sk["mapping_status"], "resolved")
 	assert_eq(sk["attitude_transform_status"], "resolved_for_post_alignment_rows")
-	assert_false(bool(sk["runtime_scenario_eligible"]))
-	assert_true(str(sk["attitude_transform_gate"]).contains("Do not treat"))
+	assert_true(bool(sk["source_replay_plan_eligible"]))
+	assert_false(bool(sk["free_dynamics_historical_validation_eligible"]), "free-dynamics validation still gated")
+	assert_true(str(sk["validation_gate"]).contains("without re-imposing"))
 	assert_true(str(sk["attitude_source"]).contains("66 of the 71"))
