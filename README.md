@@ -30,6 +30,34 @@ Desktop rig: right-click to capture the mouse and look around, WASD/Q/E to
 move the head within the seat volume, `R` recentre, `P` pause, `[` / `]`
 time acceleration.
 
+
+## Running it on the desktop (no headset)
+
+The desktop rig is the primary path and is what CI exercises; a headset
+only adds another input surface. Open the project in Godot 4.4.1 and
+press Play, or run `godot4 --path .`. Without an OpenXR runtime the
+console prints "no OpenXR runtime, using desktop rig" and the mission
+starts in orbit coast at the command pilot's eye point with the spacecraft
+powered (`mission.json` `orbit_start_controls`); set `start_phase` to
+`prelaunch` on the Main node to start on the pad.
+
+| Input | Action |
+|---|---|
+| Right mouse button | Capture / release mouse look; WASD moves the head inside a small box around the seat |
+| Left click / mouse wheel | Actuate the control under the cursor (cycle / up / down) |
+| I K, J L, U O | Attitude hand controller: pitch, yaw, roll |
+| T | Liftoff (pad start) |
+| P, [ ] | Pause; time rate slower / faster |
+| R | Recenter the head on the design eye point |
+| C | Cycle the mission checklists on the HUD |
+| V, H | Window vignette; stabilised horizon aid |
+| F5, F9 | Save / load a checkpoint |
+
+The HUD shows GET, rate, phase, main bus volts, altitude, speed, lat/lon,
+body rates, ACE state, OAMS quantity and g-load. The cabin is still a
+blockout with primitive panels and procedural Earth, stars and sun;
+materials, sampled audio and the final geometry are M5 asset-pipeline items.
+
 ## Tests
 
 Unit tests use [GUT](https://github.com/bitwes/Gut) (vendored under

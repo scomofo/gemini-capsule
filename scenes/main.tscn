@@ -32,7 +32,7 @@ sky_material = SubResource("sky_mat")
 background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
-ambient_light_energy = 0.08
+ambient_light_energy = 0.3
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
