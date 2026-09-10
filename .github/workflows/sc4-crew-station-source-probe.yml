@@ -84,12 +84,12 @@ jobs:
                   'rights_status': 'review_required_before_repository_ingestion',
               },
               'expected_figures_from_indexed_source': [
-                  {'figure': 'Figure 3-1', 'caption': 'Cabin Equipment (Typical)', 'printed_page': '3-2'},
-                  {'figure': 'Figure 3-5', 'sheet': 1, 'spacecraft': 'S/C 3', 'printed_page': '3-21'},
-                  {'figure': 'Figure 3-5', 'sheet': 2, 'spacecraft': 'S/C 3', 'printed_page': '3-22'},
-                  {'figure': 'Figure 3-5', 'sheet': 3, 'spacecraft': 'S/C 4', 'printed_page': '3-23'},
-                  {'figure': 'Figure 3-5', 'sheet': 4, 'spacecraft': 'S/C 4', 'printed_page': '3-24'},
-                  {'figure': 'Figure 3-5', 'sheet': 5, 'spacecraft': 'S/C 7', 'printed_page': '3-25'},
+                  {'figure': 'Figure 3-1', 'caption': 'Cabin Equipment (Typical)', 'printed_page': '3-2', 'pdf_page': 44},
+                  {'figure': 'Figure 3-5', 'sheet': 1, 'spacecraft': 'S/C 3', 'printed_page': '3-21', 'expected_pdf_page': 63},
+                  {'figure': 'Figure 3-5', 'sheet': 2, 'spacecraft': 'S/C 3', 'printed_page': '3-22', 'expected_pdf_page': 64},
+                  {'figure': 'Figure 3-5', 'sheet': 3, 'spacecraft': 'S/C 4', 'printed_page': '3-23', 'expected_pdf_page': 65},
+                  {'figure': 'Figure 3-5', 'sheet': 4, 'spacecraft': 'S/C 4', 'printed_page': '3-24', 'expected_pdf_page': 66},
+                  {'figure': 'Figure 3-5', 'sheet': 5, 'spacecraft': 'S/C 7', 'printed_page': '3-25', 'expected_pdf_page': 67},
               ],
               'text_layer_candidates': candidates,
               'decision_boundary': (
@@ -102,9 +102,20 @@ jobs:
           print(out.read_text(encoding='utf-8'))
           PY
 
-      - name: Upload source probe report
+      - name: Render only crew-station figure pages
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/sc4-panel-pages
+          # Printed Section III page 3-2 is PDF page 44, establishing a +42-page offset.
+          # Render the expected Figure 3-5 sequence plus one neighbor on each side.
+          pdftoppm -png -r 150 -f 63 -l 67 /tmp/GeminiManualVol1.pdf /tmp/sc4-panel-pages/sedr300 >/dev/null
+          ls -lh /tmp/sc4-panel-pages
+
+      - name: Upload source probe report and rendered verification pages
         uses: actions/upload-artifact@v4
         with:
           name: sc4-crew-station-source-probe
-          path: /tmp/sc4-crew-station-source-probe.json
+          path: |
+            /tmp/sc4-crew-station-source-probe.json
+            /tmp/sc4-panel-pages/*.png
           retention-days: 30
