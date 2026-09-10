@@ -19,6 +19,13 @@ master when an explicit reel/MET window is mapped. They are much larger and
 still require transcript/listening alignment before a runtime derivative is
 made.
 
+The cue schema deliberately separates those roles:
+
+- `source_ref` / `source_file`: published timing/alignment locator;
+- `audio_source_ref` / `audio_source_file`: provenance of the bytes played;
+- `derivation_manifest`: exact transform when the two sources differ;
+- `asset_path`: runtime resource, empty until promotion succeeds.
+
 ## Inspect a plan without network traffic
 
 ```bash
@@ -32,6 +39,10 @@ python3 tools/acquire_capcom_audio.py \
 For File 28 the map resolves the curated pass to
 `28_GT4_097-00-09.mp3` and the public-domain NASA/JSC master to `1330.flac`,
 whose published MET window is `096:56-100:14`.
+
+That window is a **locator, not a clip offset**. Do not subtract its rounded
+start from 097:00:09 and silently promote the resulting estimate. The exact
+source offset requires listening/transcript alignment.
 
 ## Curated-pass workflow
 
@@ -54,7 +65,16 @@ python3 tools/acquire_capcom_audio.py \
   --ingest --licence "<reviewed rights statement>"
 ```
 
-The licence argument is intentionally mandatory for curated ingestion.
+A reviewed curated pass can then use the exact-copy promoter:
+
+```bash
+python3 tools/promote_capcom_audio.py \
+  GT4_CRO_28 reference/CRO-GT04/28_GT4_097-00-09.mp3
+```
+
+The promoter requires its bytes to be the cue's timing-source file, verifies
+the `SOURCE.txt` hash, copies without transcoding, and records the audio-byte
+provenance separately without rewriting the timing locator.
 
 ## NASA/JSC master workflow
 
@@ -65,22 +85,48 @@ python3 tools/acquire_capcom_audio.py \
   --cue GT4_CRO_28 --source nasa-master --ingest
 ```
 
-The tool records the Internet Archive/NASA public-domain status through the
-normal `ingest_reference.py` checksum manifest. Do not immediately point a
-runtime cue at a whole reel. First verify transcript anchors, determine the
-precise source offset/drift, and derive the runtime clip according to
-`AUDIO_ARCHIVE_AND_SYNC.md`.
+The acquisition tool records the Internet Archive/NASA public-domain status
+through the normal `ingest_reference.py` checksum manifest. Do **not** point a
+runtime cue at a whole reel and do not use `promote_capcom_audio.py` on a JSC
+master whose cue timing came from Carnarvon.
 
-Mapped master windows currently exist only where the Internet Archive item
-publishes a containing MET range that can be tied to an accepted cue. Missing
-master mappings are explicit acquisition debt, not permission to guess a reel.
+First listen and verify a transcript anchor. Then derive the runtime clip with
+the reviewed offset explicitly supplied:
+
+```bash
+python3 tools/derive_capcom_clip.py \
+  GT4_CRO_28 reference/JSC-AUDIO-GT04/1330.flac \
+  --start-offset-s <verified-seconds> \
+  --alignment pass_aligned \
+  --anchor-note "<what was matched, including transcript locator>"
+```
+
+`derive_capcom_clip.py` refuses an empty anchor, a negative offset, a master not
+explicitly mapped to that cue, or source bytes that disagree with `SOURCE.txt`.
+It derives an OGG without time stretching and writes
+`art/audio/provenance/<cue>.json` containing:
+
+- the unchanged Carnarvon timing locator;
+- the NASA/JSC source file, URL and SHA-256;
+- the published reel MET window;
+- explicit source offset and cue duration;
+- alignment level and human-reviewed anchor note;
+- exact ffmpeg transform with `time_stretch=false`;
+- runtime path and output SHA-256.
+
+The M5A validator reconciles that sidecar against both source and runtime bytes.
+A changed master, output, duration, path, or provenance field fails validation.
 
 ## Promotion boundary
 
-`source_file` in `audio_cues.csv` is historical locator metadata and may be
-filled before download. `asset_path` is different: it stays empty until local
-runtime bytes have passed provenance checks and `promote_capcom_audio.py` has
-promoted that exact cue.
+Source discovery is progress, but it is not runtime fidelity. A row with no
+`asset_path` may not carry audio-source or derivation provenance. A promoted row
+must be one of two auditable forms:
 
-That distinction is the M5A honesty gate: source discovery is progress, but it
-is not runtime fidelity.
+1. **direct** — audio bytes are the timing-source bytes and runtime SHA-256 is
+   identical to the ingested source;
+2. **derived** — a separate archival master is allowed only with a complete
+   derivation manifest whose hashes and transform validate.
+
+This preserves the useful Carnarvon pass timing even when a NASA/JSC vault reel
+is chosen as the distributable archival source.
