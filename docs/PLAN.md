@@ -1,7 +1,7 @@
 # Gemini Capsule VR Simulation — Project Plan
 
 Goal: a physically and visually accurate, interactive VR simulation of the
-NASA Project Gemini spacecraft (1965–1966), built in **Godot 4.x** using the
+NASA Project Gemini spacecraft (1965–1966), built in **Godot 4.4.1** using the
 **OpenXR** runtime, targeting PC VR first (Quest via Link / SteamVR) with a
 later standalone Quest build.
 
@@ -29,6 +29,7 @@ This document is the master plan. Supporting documents:
 | [docs/PHYSICS.md](PHYSICS.md) | Flight-dynamics model and numerical approach |
 | [docs/COCKPIT_SPEC.md](COCKPIT_SPEC.md) | Panel-by-panel list of controls and displays to model |
 | [docs/VR_INTERACTION.md](VR_INTERACTION.md) | Hand tracking, grabbing, switch manipulation, comfort |
+| [docs/VR_ACCEPTANCE.md](VR_ACCEPTANCE.md) | Headset pass/fail checklist (not CI) |
 | [docs/ART_PIPELINE.md](ART_PIPELINE.md) | Modelling, texturing, and import conventions |
 | [docs/ROADMAP.md](ROADMAP.md) | Milestones and acceptance criteria |
 
@@ -80,10 +81,13 @@ This document is the master plan. Supporting documents:
 - **The simulation runs without VR** (desktop fallback with mouse look and
   click) so that systems work can be tested in CI and by contributors
   without headsets.
-- **Godot version**: 4.3 or later stable (4.4+ preferred for improved
-  OpenXR hand tracking and Jolt physics). GDScript for gameplay and UI;
-  C# or a GDExtension (C++/Rust) only for the numerical propagator if
-  profiling shows GDScript is too slow.
+- **Godot version**: **4.4.1** official/standard build. That is the
+  version CI downloads (`GODOT_VERSION` in `.github/workflows/ci.yml`)
+  and the feature tag in `project.godot` is `4.4`. Do not open the
+  project in 4.3. Bump only when README, `project.godot`, and CI move
+  together. GDScript for gameplay and UI; C# or a GDExtension (C++/Rust)
+  only for the numerical propagator if profiling shows GDScript is too
+  slow.
 
 ## 3. Work breakdown
 
@@ -117,7 +121,7 @@ fixed-step loop decoupled from render frame rate.
 ### Track E — VR interaction and comfort
 OpenXR setup, hand/controller input, grab and switch manipulation,
 seated-play calibration, comfort settings, desktop fallback.
-→ VR_INTERACTION.md
+→ VR_INTERACTION.md, VR_ACCEPTANCE.md
 
 ### Track F — World and environment
 Earth (day/night, clouds, atmosphere), star catalogue, Sun/Moon, launch
@@ -167,8 +171,9 @@ Minimum viable team: one Godot developer, one 3D artist, one researcher /
 systems author. The tracks are designed so a single person can also work
 them sequentially.
 
-- Godot 4.x, Blender 4.x, Git LFS for binary assets.
-- GUT (Godot Unit Test) for GDScript tests; run headless in CI.
+- Godot **4.4.1**, Blender 4.x, Git LFS for binary assets.
+- GUT (Godot Unit Test) for GDScript tests; run headless in CI. The runner
+  is vendored under `addons/gut/` — ignore that tree when reading the sim.
 - A `tools/` directory with Python scripts for CSV → scene generation,
   drawing overlay comparison, and orbit reference checks.
 
