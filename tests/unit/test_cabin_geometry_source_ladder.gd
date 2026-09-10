@@ -26,6 +26,7 @@ func test_early_inboard_profile_remains_configuration_limited() -> void:
 
 func test_milestone_disposition_separates_datum_from_effectivity() -> void:
 	var status: Dictionary = _json()["milestone_disposition"]
+	assert_true(str(status["M1C_seat_installation_orientation"]).begins_with("implemented_from_SEDR300"))
 	assert_true(str(status["M1C_structural_envelope"]).begins_with("partially_unblocked"))
 	assert_true(str(status["M1C_design_eye_and_reach"]).begins_with("blocked"))
 	assert_true(str(status["M3C_panel_geometry"]).begins_with("blocked"))
