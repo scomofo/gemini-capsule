@@ -17,8 +17,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install correlation dependency
-        run: python3 -m pip install --disable-pip-version-check -q numpy scipy
+      - name: Install probe dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg
+          python3 -m pip install --disable-pip-version-check -q numpy scipy
 
       - name: Download alignment sources to runner scratch
         run: |
