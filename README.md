@@ -84,10 +84,14 @@ M2A–D, …); each slice carries a status line.
 - M4B (mission sequencing and scripted launch): code complete. Phase
   state machine, scripted Titan II ascent with insertion handoff, event
   timer, JSON checkpoints with deterministic replay, data-driven
-  procedure runner with four Gemini IV procedures in CI.
-- M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off,
-  propellant and tank pressure, mass/CG/inertia by configuration, five ACE
-  modes including RE-ENT bank hold, RCS ring selection.
+  procedure runner with the Gemini IV procedures in CI (nominal and the
+  flown zero-lift entry).
+- M4A (propulsion and ACE modes): code complete. Thruster ramp/tail-off
+  with sub-step valve timing, propellant and tank pressure, mass/CG/inertia
+  by configuration, the seven ATT CONTROL detents (DIRECT, PULSE, RATE CMD,
+  RE-ENT RATE CMD, RE-ENT bank hold, PLATFORM; HORIZ SCAN has no control
+  law), RCS ring selection. RCS geometry, masses/CG and the retro motors
+  are source-backed; see ROADMAP.md for what is still estimated.
 - M3D (electrical network): code complete. Data-driven Gemini bus
   topology with batteries, bus tie, breakers, loads, voltage sag, meter
   selector, and checklist procedure tests.
