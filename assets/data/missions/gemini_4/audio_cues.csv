@@ -32,4 +32,4 @@ GT4_CRO_23,275650,244,CRO-GT04,23_GT4_076-34-10.mp3,GT04-TEC,308,pass_aligned,co
 GT4_CRO_24,326809,276,CRO-GT04,24_GT4_090-46-49.mp3,GT04-TEC,341,pass_aligned,visual_observation,,,,
 GT4_CRO_25,332351,414,CRO-GT04,25_GT4_092-19-11_Aust_Surgeon.mp3,GT04-TEC,343,pass_aligned,medical,,,,
 GT4_CRO_26,337974,141,CRO-GT04,26_GT4_093-52-54.mp3,GT04-TEC,345,pass_aligned,reentry_setup,,,,
-GT4_CRO_28,349209,237,CRO-GT04,28_GT4_097-00-09.mp3,GT04-TEC,366,pass_aligned,pre_reentry_times,,,,
+GT4_CRO_28,349209,237,CRO-GT04,28_GT4_097-00-09.mp3,GT04-TEC,366,pass_aligned,pre_reentry_times,JSC-AUDIO-GT04,1330.flac,art/audio/provenance/GT4_CRO_28.json,res://assets/audio/comms/gemini_4/GT4_CRO_28.ogg

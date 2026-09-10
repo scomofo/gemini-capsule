@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: JSC-AUDIO-GT04
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset GT4-JSC-1330]
+Asset ID: GT4-JSC-1330
+Source URL: https://archive.org/download/Gemini4/1330.flac
+Retrieved UTC: 2026-09-10T17:19:09Z
+Licence: Public Domain Mark 1.0; Internet Archive item Gemini4 attributed to NASA
+Original filename: 1330.flac
+Stored filename: 1330.flac
+Content type: audio/flac
+Bytes: 1764034937
+SHA-256: 390b8c3ce595abf87eebc2b33c3b41fd2a36bb99e6735657f5180e53337043ae
+SHA-512: fb91094eea8a797a6432dd6675a2ebce8e2270e0d23e190cdf9892205e7aaa7d98184fc148a159c0f82e64c4f98473ad318c493146dab9abfe46385c23c3febf
+Notes: Gemini IV audio acquisition role=nasa-master; cue=GT4_CRO_28; published master MET window=096:56-100:14
