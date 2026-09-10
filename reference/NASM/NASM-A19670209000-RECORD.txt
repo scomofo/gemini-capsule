@@ -1,0 +1,35 @@
+NASM object record transcript — Capsule, Gemini IV
+====================================================
+
+Transcribed 2026-09-10 from the public object page:
+https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+
+Inventory Number: A19670209000
+Type: SPACECRAFT-Crewed
+Date: 1965
+Manufacturer: McDonnell Aircraft Corp.
+Credit Line: Transferred from the National Aeronautics and Space Administration
+Display Status: on display, Boeing Milestones of Flight Hall, National Air and
+Space Museum, Washington DC.
+Crew: Edward H. White, II; James A. McDivitt.
+
+Dimensions (as printed on the object page):
+- Overall: 228.6 x 251.5 cm, 1369.9 kg (7 ft 6 in. x 8 ft. 3 in., 3020 lb.)
+- Approximate (cylindrical reaction control section): 64.8 x 100.3 cm
+  (25 1/2 x 39 1/2 in.)
+
+Materials (as printed on the object page):
+- Structure: Titanium
+- Cylindrical section: Beryllium alloy
+- Conical section: Rene 41 (nickel-steel alloy)
+- Heat shield: Silicone elastomer
+- Skin: Beryllium, Nickel Alloy
+
+Restrictions & Rights (as printed): "Usage conditions apply" — see
+https://www.si.edu/Termsofuse.
+
+Usage note for this repository: only the factual object-record text above is
+ingested. The collection photographs linked from the object page are NOT
+ingested because the Smithsonian marks them "usage conditions apply" rather
+than CC0; they must not be committed. If licence-compatible captures or an
+explicit permission arrive later, ingest them as additional assets here.

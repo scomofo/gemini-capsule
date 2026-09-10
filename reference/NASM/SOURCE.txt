@@ -1,0 +1,98 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: NASM
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset NASM-A19670209000-RECORD]
+Asset ID: NASM-A19670209000-RECORD
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-10
+Licence: Object-record facts transcribed; Smithsonian marks media 'usage conditions apply' (si.edu/Termsofuse); no photographs ingested
+Original filename: A19670209000_object_record.txt
+Stored filename: NASM-A19670209000-RECORD.txt
+Content type: text/plain
+Bytes: 1491
+SHA-256: 818edacf30fa639a6d245eaaa474eebdcfffd1c6641fef619e32d329a077b587
+SHA-512: c12453a0257e714644ebb0bc4567386730b0106707def24ec43e179d793afb5e357fab4efb8478fa934330098c90d198626509107643fd379dd2372859ef0ac1
+Notes: Gemini IV capsule object record: measured overall dimensions, mass and curatorial materials list
+
+[asset NASM-A19670209000-PANO]
+Asset ID: NASM-A19670209000-PANO
+Source URL: https://airandspace.si.edu/multimedia-gallery/panorama/gemini-ivjpg (tiles from /sites/default/files/images/panoramas/files/360/interior/A19670209000_1/)
+Retrieved UTC: 2026-09-10
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: A19670209000_1_pano.jpg
+Stored filename: NASM-A19670209000-PANO.jpg
+Content type: image/jpeg
+Bytes: 1665543
+SHA-256: f3805440b62601e2fbfc47846f1bc6e4f51126c0f7a5f2b1ad0eebd8d890fe57
+SHA-512: a260c36ef61c33e7ea18d918cecc9318ea5b4fae4c0da327f85734233a02540f8a34fd4bedec995b9958a99c11f3303668df28585c5150fcc60b95ee86c2b8c1
+Notes: 360-degree interior panorama of flown Gemini IV cabin, 64 tiles stitched to 3400x3400; tile config A19670209000_1_out.xml recorded in package notes
+
+[asset NASM-A19670209000-PANO-CONFIG]
+Asset ID: NASM-A19670209000-PANO-CONFIG
+Source URL: https://airandspace.si.edu/sites/default/files/images/panoramas/files/360/interior/A19670209000_1/A19670209000_1_out.xml
+Retrieved UTC: 2026-09-10
+Licence: Smithsonian Institution, 'usage conditions apply'; reference use only
+Original filename: A19670209000_1_out.xml
+Stored filename: NASM-A19670209000-PANO-CONFIG.xml
+Content type: text/xml
+Bytes: 1436
+SHA-256: 528ac9506cac0f2fe18e79d56267e5f14f2f92a8465ee898992836571b619d14
+SHA-512: c1cf19f2eb61ec455373ac6b5761de7f0512a8a64afd8ecdfacaca74de5aa42b61496f4c03ce4895956c2bbc59d7c9cf7e910e09a20dae98726ef4e57c9aeb29
+Notes: panorama tile configuration (3400 px input, 425 px tiles) used to stitch NASM-A19670209000-PANO
+
+[asset NASM2022-02299]
+Asset ID: NASM2022-02299
+Source URL: https://ids.si.edu/ids/deliveryService?id=NASM-NASM2022-02299-000001&max=4000
+Retrieved UTC: 2026-09-10
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: NASM-NASM2022-02299-000001.jpg
+Stored filename: NASM2022-02299.jpg
+Content type: image/jpeg
+Bytes: 1766569
+SHA-256: f05e7696c1cfc8c030fc5e06ca02e296e79fe890cb4c8ea23eddcbfe187874db
+SHA-512: 69913d20c377e2c085a55ad398497f12969f0b150c4450dd184c58dd498457cbce51322134b1880ee4888bd94fa79ff7fef16b7f9d40ae8513f8d174ca0ac8ce
+Notes: Gemini IV side view, hatch open, seats visible; 4000 px delivery
+
+[asset NASM2022-02298]
+Asset ID: NASM2022-02298
+Source URL: https://ids.si.edu/ids/deliveryService?id=NASM-NASM2022-02298-000001&max=4000
+Retrieved UTC: 2026-09-10
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: NASM-NASM2022-02298-000001.jpg
+Stored filename: NASM2022-02298.jpg
+Content type: image/jpeg
+Bytes: 1688938
+SHA-256: 3ce000828b1350450530a0e30c8180ba115e57e82a6ecad6438187408d1611fb
+SHA-512: 0ecab734480250e821e3a01dde6be788051316df96cd43072b8116cbc17094f606101adefd3891435459d0b698efa7bdd0e531618596b88f764a0f52579cd489
+Notes: Gemini IV side view, hatch open, control panel visible; 4000 px delivery
+
+[asset NASM2022-02293]
+Asset ID: NASM2022-02293
+Source URL: https://ids.si.edu/ids/deliveryService?id=NASM-NASM2022-02293-000001&max=4000
+Retrieved UTC: 2026-09-10
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: NASM-NASM2022-02293-000001.jpg
+Stored filename: NASM2022-02293.jpg
+Content type: image/jpeg
+Bytes: 1668699
+SHA-256: d8c9161a714b73b97d1db080e9472ce024231a25b5e55517a255ac4df85fa78f
+SHA-512: e8eaf013fe7e53e0b353dcd7bfbe0fe6ee69e2b349abcd46f8634c4f0d0e618dcb29e1a80b0a3e2afe038c688fb5002b07af33eb7d8033483e75847b465b9f22
+Notes: Gemini IV overhead interior close-up: both seats, harness webbing, hand controller, hatch seal; 4000 px delivery
+
+[asset NASM-A19670209000-ADDENDUM-20260910]
+Asset ID: NASM-A19670209000-ADDENDUM-20260910
+Source URL: https://www.si.edu/Termsofuse
+Retrieved UTC: 2026-09-10
+Licence: project-internal licence decision record
+Original filename: NASM_addendum.txt
+Stored filename: NASM-A19670209000-ADDENDUM-20260910.txt
+Content type: text/plain
+Bytes: 924
+SHA-256: 27d18c619dd3fe1a5a538e95bdcac14c1dc9f38269729f432a798e6444831d2c
+SHA-512: f81f8324176df2c8287f93143687853fa75ab79f765d4145919909667aa1a731769edefa81defac9659e418810d9336340e1a7e34ea5ecb39d18d7ebc3f96296
+Notes: records the private-hobby-use decision for the ingested Smithsonian imagery
+

@@ -14,32 +14,115 @@ placeholder to be replaced.
 | Item | Value | Source | Confidence |
 |---|---|---|---|
 | Re-entry module length (nose to heat shield) | 3.35 m (132 in) | GSFC-NEWS | [drawing] |
-| Heat shield diameter | 2.286 m (90 in) | FAM | [drawing] |
+| Heat shield diameter | 2.286 m (90 in) | FAM; corroborated 52-00103 Rev B sheet 1 (90.00 DIA at Z103.44) | [drawing] |
 | Spacecraft overall length with adapter | 5.79 m (228 in) | GSFC-NEWS | [drawing] |
-| Adapter max diameter | 3.05 m (120 in) | GSFC-NEWS | [drawing] |
+| Adapter max diameter | 3.05 m (120 in) | GSFC-NEWS; corroborated 52-00103 Rev B sheet 1 (120.00 DIA) | [drawing] |
 | Cabin pressure vessel, max internal width | TBD | SEDR-DWG | [estimated] |
-| Body origin (simulator) = legacy Gemini structural origin, 13.44 in aft of the LV/spacecraft mating plane; axes legacy +Z → body +X (nose), +X → +Y (starboard), +Y → −Z (crew-down) | `GeminiFrame` | NESC-IB-22-05 App. B | [drawing] |
+| Body origin (simulator) = legacy Gemini structural origin, 13.44 in aft of the LV/spacecraft mating plane; axes legacy +Z → body +X (nose), +X → +Y (starboard), +Y → −Z (crew-down) | `GeminiFrame` | NESC-IB-22-05 App. B; convention corroborated by 52-00103 Rev B, which prints Z13.44 at the booster-separation end of the adapter | [drawing] |
+| Re-entry module overall, museum object (post-flight configuration, R&R section absent) | 228.6 × 251.5 cm (90 × 99 in), 1369.9 kg (3020 lb) | NASM A19670209000 object record | [measured] |
+| RCS (cylindrical) section, museum object, approx. | 64.8 × 100.3 cm (25½ × 39½ in) | NASM A19670209000 object record | [measured] |
+| Material identity, museum object | structure: titanium; cylindrical section: beryllium alloy; conical section: Rene 41; heat shield: silicone elastomer; skin: beryllium, nickel alloy | NASM A19670209000 object record | [measured] |
+
+The NASM width (228.6 cm = 90.00 in) independently matches the 52-00103
+Rev B heat-shield base diameter; the 251.5 cm height is the displayed
+post-flight module (the R&R section was jettisoned before recovery), so it
+is not comparable to the in-flight 135.53 in envelope. The materials list
+supersedes the "bare aluminium" assumption previously attached to the M5A
+PBR set of that name (see `assets/data/art/m5a_asset_manifest.json`,
+`PBR_BARE_ALUMINUM` notes).
+
+### 52-00103 Rev B transcription (gross envelope)
+
+Transcribed 2026-09-10 from the ingested scan
+(`reference/incoming/sc4/cabin/52-00103_rev_b.pdf`, sha256
+`c4a64318…f760`; row-level transcription:
+`reference/incoming/sc4/cabin_geometry_transcription_template.csv`).
+The sheet is an external arrangement: every value below is on the outer
+mould line; it carries no interior/crew-station dimensions. Units are
+inches in the legacy McDonnell Z-station convention (stations decrease
+from nose to tail; Y0.00 is the spacecraft centreline), consistent with
+the body-origin row above. Confidence `[drawing]` = printed on the
+sheet; `[derived]` = station arithmetic.
+
+| Item | Value | Confidence |
+|---|---|---|
+| Nose tip station | Z238.97 | [drawing] |
+| Rendezvous radar ground plane station (flag E) | Z238.780 | [drawing] |
+| R&R section stations (upper-view ladder) | Z233.97 / Z201.47 / Z173.97 | [drawing] |
+| R&R / recovery section separation line station | Z191.97 | [drawing] |
+| Heat shield base station (also retro-section aft end) | Z103.44 | [drawing] |
+| Heat shield detail stations | Z102.147 / Z101.975 | [drawing] |
+| Adapter aft station (line of booster separation) | Z13.44 | [drawing] |
+| Segment lengths, Z233.97→Z201.47→Z173.97→Z103.44 | 32.50 / 27.50 / 70.53 in | [drawing] |
+| Launch adapter length, Z103.44→Z13.44 | 90.00 in | [drawing] |
+| Abort stabilization and retro section length (fwd of Z103.44; fwd end derived Z68.44) | 35.00 in | [drawing] |
+| Booster-separation detail at Z13.44 | 1.94 in | [drawing] |
+| R&R section diameters | 38.66 / 30.685 DIA | [drawing] |
+| Heat shield base diameter at Z103.44 (repeated 90.00 DIA REF) | 90.00 in | [drawing] |
+| Adapter forward diameter at Z103.44 (repeated 88.30 DIA REF) | 88.30 in | [drawing] |
+| Adapter max (aft) diameter | 120.00 in | [drawing] |
+| Heat shield edge diameter at the detail stations | 89.898 in | [drawing] |
+| R&R/recovery side-profile radius (144 R. REF) | 144.0 in | [drawing] |
+| R&R conical taper half-angle | 7° | [drawing] |
+| Heat shield cone half-angle | 2° | [drawing] |
+| Heat shield base wider than adjoining adapter (90.00 − 88.30) | 1.70 in | [derived] |
+| R&R section length (Z238.97 − Z191.97) | 47.00 in | [derived] |
+| Re-entry module envelope, nose to heat shield base (Z238.97 − Z103.44) | 135.53 in | [derived] |
+| Spacecraft overall length, nose to adapter aft (Z238.97 − Z13.44) | 225.53 in | [derived] |
+
+The 1.70 in heat-shield/adapter step verifies on the drawing itself the
+observation previously held only from the archive index
+(`cabin_geometry_intake.json`, `known_index_observation`).
+
+### 52-00005 (1962 baseline) station cross-checks
+
+Transcribed 2026-09-10 from the six ingested zone photographs
+(`reference/incoming/sc4/cabin/52-00005/IMG_4781–4791.jpeg`; hashes in
+`cabin_geometry_intake.json`). The sheet shows paraglider, landing-gear
+and unused docking provisions: it is an early baseline, **not** SC-4
+as-flown authority, and none of the values below may promote runtime
+geometry without effectivity reconciliation.
+
+| Item | Value | Confidence |
+|---|---|---|
+| Crew-station axis datum markers | X0.00 / Y0.00 (left profile view looks outboard from the X-X plane) | [drawing] |
+| Nose station | Z239.00 (cf. Rev B Z238.97; Δ 0.03 in) | [drawing] |
+| Outer mould line station near heat shield base (“OUTER M.L. @ Z 104.50”) | Z104.50 (cf. Rev B Z103.44; Δ 1.06 in, definition/drift unresolved) | [drawing] |
+| Abort & retrograde separation joint (shaped charge) station | Z66.74 (cf. Rev B retro fwd end derived Z68.44) | [drawing] |
+| RCS fit printed label | “REACTION CONTROL SYSTEM ROCKET (16 25# EACH)” — early configuration, superseded (NESC App. B governs runtime RCS) | [drawing] |
+| Re-entry module envelope, baseline (Z239.00 − Z104.50) | 134.50 in | [derived] |
+
+No numeric seat, design-eye, hatch, window or panel dimensions are
+legible in any photographed zone at the available reproduction; the
+crew-station rows below therefore remain `[estimated]`/`TBD`.
+
+### Recorded envelope conflicts (unresolved)
+
+- Re-entry module length: GSFC-NEWS 132 in vs 135.53 in from 52-00103
+  Rev B station arithmetic (1962 baseline arithmetic: 134.50 in). Both
+  values are kept; resolution needs the drawn feature definitions (what
+  the 132 in spans) or an SC-4-effective dimensioned source.
+- Spacecraft overall length with adapter: GSFC-NEWS 228 in vs 225.53 in
+  from 52-00103 Rev B station arithmetic (Z238.97 − Z13.44).
 
 ## Crew station
 
 | Item | Value | Source | Confidence |
 |---|---|---|---|
-| Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG; Report 8635 fulltext still required | [estimated] |
-| Seat back angle | TBD | SEAT; Report 8635 fulltext still required | [estimated] |
+| Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG | [estimated] |
+| Seat back angle | TBD | SEAT | [estimated] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
-| Distance eye point to centre panel plane | TBD | SEDR-DWG; Report 8635 fulltext still required | [estimated] |
-| Centre panel tilt from vertical | TBD | FAM-PANEL Fig. 3-5 sheet 3/5 (S/C 4), p. 3-23 for panel identity/layout; dimensioned installation source still required | [estimated] |
-| Left/right panel tilt and toe-in | TBD | FAM-PANEL Fig. 3-5 sheets 3-4/5 (S/C 4), pp. 3-23–3-24 for panel identity/layout; dimensioned installation source still required | [estimated] |
-| Hatch window, clear opening | TBD | SEDR-DWG; Report 8635 fulltext if dimensioned | [estimated] |
+| Distance eye point to centre panel plane | TBD | SEDR-DWG | [estimated] |
+| Centre panel tilt from vertical | TBD | FAM-PANEL | [estimated] |
+| Left/right panel tilt and toe-in | TBD | FAM-PANEL | [estimated] |
+| Hatch window, clear opening | TBD | SEDR-DWG | [estimated] |
 
-The SC-4-specific panel artwork is now pinned to SEDR 300 Volume I Figure 3-5:
-PDF page 65 / printed p. 3-23 is sheet 3 of 5 for S/C 4, and PDF page 66 /
-printed p. 3-24 is sheet 4 of 5 for S/C 4. Those sheets establish panel
-configuration, identity and control topology, not metric installation geometry;
-therefore no crew-station confidence tag is upgraded by this source pass. The
-source fingerprint, staged figure-page paths, Report 8635 search state, and
-row-by-row support boundary are recorded in
-`reference/incoming/sc4/crew_station_panel_sources.json`.
+Note (2026-09-10): 52-00103 Rev B is an external arrangement and the six
+photographed 52-00005 zones carry no legible numeric crew-station
+dimensions, so none of the rows in this section could be graduated from
+those two sources. The next leads are McDonnell Report 8635 (Revised
+April 1964) and the SEDR 300 crew-station/panel figures; see
+`reference/incoming/sc4/cabin_geometry_intake.json`.
 
 Placeholder used in code until filled: `design_eye_height = 1.05 m` above
 the cabin floor anchor (`scenes/player/*.gd`).

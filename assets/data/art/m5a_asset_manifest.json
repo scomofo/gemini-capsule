@@ -8,13 +8,13 @@
   "capcom_index": "assets/data/missions/gemini_4/audio_cues.csv",
   "assets": [
     {
-      "id": "PBR_CABIN_PAINTED_METAL", "kind": "pbr_set", "state": "blocked_source",
+      "id": "PBR_CABIN_PAINTED_METAL", "kind": "pbr_set", "state": "ready_for_authoring",
       "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
       "measurement_record": "art/materials/cabin_painted_metal/MEASUREMENT.json",
       "provenance_path": "art/materials/cabin_painted_metal/PROVENANCE.json",
       "master_maps": {"base_color": "art/materials/cabin_painted_metal/base_color.png", "roughness": "art/materials/cabin_painted_metal/roughness.png", "normal": "art/materials/cabin_painted_metal/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/cabin_painted_metal/base_color.png", "roughness": "assets/textures/materials/cabin_painted_metal/roughness.png", "normal": "assets/textures/materials/cabin_painted_metal/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "Source packages materialized 2026-09-10: NASA-IMG holds the Gemini IV cabin photo set (S65-29642/29650/30548 + optionals) for appearance constraints; NASM holds the A19670209000 object record (material identity), the stitched interior panorama and three 2022 stills (licence-restricted, reference only). runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples; no numeric PBR values declared."
     },
     {
       "id": "PBR_PANEL_FACE", "kind": "pbr_set", "state": "blocked_source",
@@ -23,7 +23,7 @@
       "provenance_path": "art/materials/panel_face/PROVENANCE.json",
       "master_maps": {"base_color": "art/materials/panel_face/base_color.png", "roughness": "art/materials/panel_face/roughness.png", "normal": "art/materials/panel_face/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/panel_face/base_color.png", "roughness": "assets/textures/materials/panel_face/roughness.png", "normal": "assets/textures/materials/panel_face/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "No numeric PBR values are declared until the measurement record exists. NASA-IMG materialized 2026-09-10; FAM-PANEL (SEDR 300 displays-and-controls section) SOURCE.txt still missing."
     },
     {
       "id": "PBR_BARE_ALUMINUM", "kind": "pbr_set", "state": "blocked_source",
@@ -32,16 +32,16 @@
       "provenance_path": "art/materials/bare_aluminum/PROVENANCE.json",
       "master_maps": {"base_color": "art/materials/bare_aluminum/base_color.png", "roughness": "art/materials/bare_aluminum/roughness.png", "normal": "art/materials/bare_aluminum/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/bare_aluminum/base_color.png", "roughness": "assets/textures/materials/bare_aluminum/roughness.png", "normal": "assets/textures/materials/bare_aluminum/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "Material identity conflict found 2026-09-10: the NASM A19670209000 object record lists the skin as beryllium/nickel alloy and the conical section as Rene 41, not aluminium — rescope or rename this set before authoring. No numeric PBR values are declared until the measurement record exists."
     },
     {
-      "id": "PBR_WINDOW_GLASS", "kind": "pbr_set", "state": "blocked_source",
+      "id": "PBR_WINDOW_GLASS", "kind": "pbr_set", "state": "ready_for_authoring",
       "source_ids": ["SEDR-DWG", "NASA-IMG"], "measurement_required": true,
       "measurement_record": "art/materials/window_glass/MEASUREMENT.json",
       "provenance_path": "art/materials/window_glass/PROVENANCE.json",
-      "master_maps": {"base_color": "art/materials/window_glass/base_color.png", "roughness": "art/materials/window_glass/roughness.png", "normal": "art/materials/window_glass/normal.png"},
+      "master_maps": {"base_color": "art/materials/window_glass/base_color.png", "roughness": "art/materials/window_glass/normal.png", "normal": "art/materials/window_glass/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/window_glass/base_color.png", "roughness": "assets/textures/materials/window_glass/roughness.png", "normal": "assets/textures/materials/window_glass/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "Source packages materialized 2026-09-10: SEDR-DWG holds the ingested McDonnell drawings (52-00103 Rev B scan + 52-00005 zone photos), NASA-IMG the Gemini IV photo set. runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples; no numeric PBR values declared."
     },
     {
       "id": "PBR_SEAT_COVERING", "kind": "pbr_set", "state": "blocked_source",
@@ -50,7 +50,7 @@
       "provenance_path": "art/materials/seat_covering/PROVENANCE.json",
       "master_maps": {"base_color": "art/materials/seat_covering/base_color.png", "roughness": "art/materials/seat_covering/roughness.png", "normal": "art/materials/seat_covering/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/seat_covering/base_color.png", "roughness": "assets/textures/materials/seat_covering/roughness.png", "normal": "assets/textures/materials/seat_covering/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "No numeric PBR values are declared until the measurement record exists. NASA-IMG materialized 2026-09-10 and NASM holds seat/harness close-ups, but SEAT (Weber ejection-seat documentation) SOURCE.txt is still missing and gates promotion."
     },
     {
       "id": "PBR_RESTRAINT_WEBBING", "kind": "pbr_set", "state": "blocked_source",
@@ -59,7 +59,7 @@
       "provenance_path": "art/materials/restraint_webbing/PROVENANCE.json",
       "master_maps": {"base_color": "art/materials/restraint_webbing/base_color.png", "roughness": "art/materials/restraint_webbing/roughness.png", "normal": "art/materials/restraint_webbing/normal.png"},
       "runtime_maps": {"base_color": "assets/textures/materials/restraint_webbing/base_color.png", "roughness": "assets/textures/materials/restraint_webbing/roughness.png", "normal": "assets/textures/materials/restraint_webbing/normal.png"},
-      "notes": "No numeric PBR values are declared until the measurement record exists."
+      "notes": "No numeric PBR values are declared until the measurement record exists. NASA-IMG materialized 2026-09-10 and NASM holds webbing close-ups, but SEAT (Weber ejection-seat documentation) SOURCE.txt is still missing and gates promotion."
     },
     {"id": "GEO_REENTRY_MODULE", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEDR-DWG"], "blend_path": "art/reentry_module.blend", "glb_path": "assets/models/reentry_module.glb", "provenance_path": "art/provenance/reentry_module.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
     {"id": "GEO_ADAPTER", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEDR-DWG"], "blend_path": "art/adapter.blend", "glb_path": "assets/models/adapter.glb", "provenance_path": "art/provenance/adapter.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},

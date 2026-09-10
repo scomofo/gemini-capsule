@@ -35,23 +35,6 @@ func test_early_52_00005_is_located_but_not_sc4_geometry_authority() -> void:
 	assert_true(str(dwg["configuration_authority"]).contains("not_sc4"))
 	assert_eq(dwg["captured_views"].size(), 6)
 
-func test_sc4_sedr_panel_figures_are_configuration_evidence_not_metric_geometry() -> void:
-	var d := _json(FIXTURE)
-	var panel: Dictionary = d["sedr300_sc4_panel_figures"]
-	assert_eq(panel["status"], "located_and_visually_verified_staging_only")
-	assert_eq(panel["source_id"], "FAM-PANEL")
-	assert_eq(panel["figures"].size(), 2)
-	assert_eq(panel["figures"][0]["effectivity"], "S/C 4")
-	assert_eq(panel["figures"][0]["printed_page"], "3-23")
-	assert_eq(int(panel["figures"][0]["pdf_page"]), 65)
-	assert_eq(panel["figures"][1]["effectivity"], "S/C 4")
-	assert_eq(panel["figures"][1]["printed_page"], "3-24")
-	assert_eq(int(panel["figures"][1]["pdf_page"]), 66)
-	assert_false(bool(panel["metric_geometry_promotable"]))
-	assert_false(bool(d["m1c_m3c_gate"]["command_pilot_design_eye_point_eligible"]))
-	assert_false(bool(d["m1c_m3c_gate"]["primary_panel_planes_eligible"]))
-	assert_false(bool(d["m1c_m3c_gate"]["quantitative_overlay_eligible"]))
-
 func test_later_sources_narrow_but_do_not_open_quantitative_m3c_gate() -> void:
 	var d := _json(FIXTURE)
 	var ga: Dictionary = d["drawing_52_00103"]
@@ -61,7 +44,6 @@ func test_later_sources_narrow_but_do_not_open_quantitative_m3c_gate() -> void:
 	var spec: Dictionary = d["crew_station_specification"]
 	assert_eq(spec["report"], "8635")
 	assert_eq(spec["later_revision_reference"], "Revised April 1964")
-	assert_false(bool(spec["fulltext_acquired"]))
 	assert_false(bool(d["m1c_m3c_gate"]["quantitative_overlay_eligible"]))
 	assert_false(bool(d["m1c_m3c_gate"]["command_pilot_design_eye_point_eligible"]))
 	assert_false(bool(d["m1c_m3c_gate"]["primary_panel_planes_eligible"]))

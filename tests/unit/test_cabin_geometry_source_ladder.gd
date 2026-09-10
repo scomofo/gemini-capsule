@@ -26,7 +26,8 @@ func test_early_inboard_profile_remains_configuration_limited() -> void:
 
 func test_milestone_disposition_separates_datum_from_effectivity() -> void:
 	var status: Dictionary = _json()["milestone_disposition"]
-	assert_true(str(status["M1C_structural_envelope"]).begins_with("partially_unblocked"))
+	assert_true(str(status["M1C_structural_envelope"]).begins_with("graduated"),
+		"envelope slice graduated by the 2026-09-10 transcription")
 	assert_true(str(status["M1C_design_eye_and_reach"]).begins_with("blocked"))
 	assert_true(str(status["M3C_panel_geometry"]).begins_with("blocked"))
 	assert_true(str(status["rule"]).contains("Configuration authority remains independent of datum authority"))
