@@ -44,6 +44,9 @@ func test_source_endpoint_impulses_build_reported_initial_relative_speed_without
 	assert_false(bool(low["meta"]["historical_checkpoint_fit"]))
 	assert_eq(low["meta"]["preapplied_burn_rows"], ["GT4-SK-001"])
 	assert_eq(String(low["meta"]["stage_ii_direction"]), "collinear_opposite_spacecraft_separation_axis_derived_hypothesis")
+	var reconstruction: Dictionary = low["state"].source["reconstruction_model"]
+	assert_eq(reconstruction["spacecraft_impulse_time_model_status"], "derived_approximation")
+	assert_true(str(reconstruction["spacecraft_impulse_time_note"]).contains("does not claim a time-resolved reconstruction"))
 
 	# Cross-check only: the source-constrained 4.1 ft/s spacecraft increment from
 	# the common stage-II insertion orbit should land near the separately reported
