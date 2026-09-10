@@ -32,6 +32,13 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
 @export var reach: float = 0.85               ## straight arm plus lean, m
 @export var seat_back_angle_deg: float = 12.0 ## seat back from the Z axis
+## Whole-seat installation cant, SEDR 300 Vol. I §III Crew Seating p. 3-3
+## (sourced, see datum_sheet.md): the seat's spine axis (foot-to-head, the
+## ejection rail direction) leans 12 deg outboard and 8 deg toward the nose.
+## Applied about the seat reference point, which is still the estimated eye
+## point until the seat structural reference is sourced.
+@export var seat_outboard_cant_deg: float = 12.0
+@export var seat_forward_cant_deg: float = 8.0
 @export var seat_pan: Vector3 = Vector3(0.48, 0.10, 0.50)      ## w, thickness, depth
 @export var seat_pan_centre: Vector3 = Vector3(0.0, -0.45, 0.10) ## relative to eye
 @export var seat_back: Vector3 = Vector3(0.48, 0.75, 0.08)
@@ -74,6 +81,17 @@ static func panel_transform(p: Dictionary) -> Transform3D:
 	var basis := Basis(Vector3.UP, deg_to_rad(p["toe_deg"])) \
 		* Basis(Vector3.RIGHT, deg_to_rad(p["tilt_deg"]))
 	return Transform3D(basis, p["centre"])
+
+
+## Installation basis of a whole seat. [param side] is -1 for the command
+## pilot (left, outboard is -X) and +1 for the pilot. Seat local +Y is the
+## spine axis; outboard cant rotates it about the cabin Z axis so the head
+## moves outboard, forward cant rotates it about X so the head moves toward
+## the nose (-Z).
+func seat_installation_basis(side: float) -> Basis:
+	var outboard := Basis(Vector3.BACK, -side * deg_to_rad(seat_outboard_cant_deg))
+	var forward := Basis(Vector3.RIGHT, -deg_to_rad(seat_forward_cant_deg))
+	return outboard * forward
 
 
 func shoulder_cmd() -> Vector3:

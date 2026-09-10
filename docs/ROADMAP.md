@@ -60,7 +60,18 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ### M1C — Historical cabin calibration
 
-**Status**: not started; blocked on Track A reference sourcing. Seat-view camera presets and screenshot capture exist (`tools/screenshot.tscn`).
+**Status**: started, source-blocked for dimensions. Done: the SEDR 300
+Vol. I seat installation cant (12° outboard, 8° forward, §III p. 3-3) is
+applied to both seat nodes through `CabinDatum.seat_installation_basis()`
+and is the first crew-station row tagged `[drawing]`; the traceability
+gate is automated (`tests/unit/test_cabin_datum_traceability.gd` fails when
+a `CabinDatum` field has no tagged row in `datum_sheet.md`); the screenshot
+tool adds three reference-photo viewpoints (S65-29642, S65-29650,
+S65-30548) for qualitative side-by-side QA. Blocked: every other row stays
+`[estimated]` until dimensions are transcribed from 52-00005 / 52-00103 or
+Report 8635 (`GEOMETRY_SOURCE_MANIFEST.md` §10); the photo overlay needs
+the original-resolution images ingested, which the sandbox network policy
+does not allow.
 
 - Replace TBD crew-station datum rows with sourced dimensions.
 - Correct seat-back angle, panel distance/tilt/toe-in, window opening, and cabin width.

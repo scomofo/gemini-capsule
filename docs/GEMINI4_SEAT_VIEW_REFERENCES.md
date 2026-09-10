@@ -128,6 +128,16 @@ These are not cabin seat views, but they are valuable for:
 
 NASA Gemini IV gallery: https://www.nasa.gov/gallery/gemini-iv/
 
+## Rendered counterparts
+
+`tools/screenshot.tscn` writes, besides the seat views, one render per
+canonical photo from an estimated camera pose: `ref_s65_29642_hatch_down`,
+`ref_s65_29650_fisheye_aft` (120° vertical FOV, still a rectilinear
+projection, so compare framing only) and `ref_s65_30548_across`. The poses
+in `tools/screenshot.gd` are guesses at where the photographer stood and
+exist for side-by-side qualitative review; replace them with solved
+cameras before any dimensional claim.
+
 ## Validation protocol
 
 For every photo used in M1C/M3C QA, record:
