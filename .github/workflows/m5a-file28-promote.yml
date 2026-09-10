@@ -41,6 +41,15 @@ jobs:
             --source nasa-master \
             --ingest
           rm -rf reference/incoming/audio/JSC-AUDIO-GT04
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path('reference/JSC-AUDIO-GT04/SOURCE.txt')
+          manifest.write_text(
+              manifest.read_text(encoding='utf-8').rstrip('\n') + '\n',
+              encoding='utf-8',
+              newline='\n',
+          )
+          PY
 
       - name: Derive reviewed File 28 runtime clip
         run: |
