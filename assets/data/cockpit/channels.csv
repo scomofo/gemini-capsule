@@ -83,6 +83,7 @@ comms.cue.active,bool,-,comms,Historical cue is eligible through the powered UHF
 comms.cue.id,string,-,comms,Current historical cue identifier
 comms.cue.offset_s,float,s,comms,Offset into current cue derived from GET
 comms.cue.asset_ready,bool,-,comms,Local provenance-checked audio asset exists
+comms.cue.asset_path,string,-,comms,Runtime resource path for the provenance-checked historical cue
 comms.cue.source_ref,string,-,comms,Reference source identifier for current cue
 comms.cue.source_file,string,-,comms,Archive source filename for current cue
 comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current cue
