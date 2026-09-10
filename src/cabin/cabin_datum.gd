@@ -28,7 +28,9 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 # --- crew stations (command pilot, left seat; pilot is mirrored in X) ---
 @export var seat_spacing: float = 0.84        ## seat centreline to centreline, m
 @export var eye_point_cmd: Vector3 = Vector3(-0.42, 0.20, 0.0)
-## Shoulder pivot used for the reach test, relative to the eye point.
+## Shoulder pivot used for the reach test. The offset is still [estimated], but
+## it is seat-local: once the whole seat is canted, the shoulder must move with
+## the seated body rather than remain frozen in the cabin frame.
 @export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
 @export var reach: float = 0.85               ## straight arm plus lean, m
 @export var seat_back_angle_deg: float = 12.0 ## seat back from the Z axis
@@ -95,7 +97,7 @@ func seat_installation_basis(side: float) -> Basis:
 
 
 func shoulder_cmd() -> Vector3:
-	return eye_point_cmd + shoulder_offset
+	return eye_point_cmd + seat_installation_basis(-1.0) * shoulder_offset
 
 
 ## Closest point on a panel plate (treated as a rectangle) to [param point].

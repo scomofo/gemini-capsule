@@ -22,6 +22,14 @@ func test_all_named_nodes_exist() -> void:
 		assert_not_null(_cabin.panel_node(p["name"]), p["name"])
 
 
+func test_reach_shoulder_follows_command_seat_local_frame() -> void:
+	var expected := _datum.eye_point_cmd + _datum.seat_installation_basis(-1.0) * _datum.shoulder_offset
+	assert_almost_eq(_datum.shoulder_cmd().distance_to(expected), 0.0, 1e-6)
+	# The estimated anthropometric length is unchanged; this is a frame fix,
+	# not a new measurement or a reach-radius tune.
+	assert_almost_eq(_datum.shoulder_cmd().distance_to(_datum.eye_point_cmd), _datum.shoulder_offset.length(), 1e-6)
+
+
 func test_panels_face_the_crew() -> void:
 	for p in _datum.panels:
 		var xf := CabinDatum.panel_transform(p)
