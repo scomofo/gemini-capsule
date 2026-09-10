@@ -9,7 +9,7 @@
 class_name PanelGeometryQA
 extends RefCounted
 
-const EDGE_NAMES := PackedStringArray(["left", "right", "bottom", "top"])
+const EDGE_NAMES = ["left", "right", "bottom", "top"]
 const EPSILON := 1.0e-8
 
 
