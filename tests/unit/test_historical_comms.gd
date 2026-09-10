@@ -143,8 +143,10 @@ func test_late_radio_power_uses_get_derived_clip_offset() -> void:
 	var comms := _scheduler()
 	var state := comms.evaluate_at(START_GET + 83.25, true)
 	assert_almost_eq(state["offset_s"], 83.25, 1e-9)
-	# No binary has been ingested yet; scheduling still works without one.
-	assert_false(state["asset_ready"])
+	# GT4_CRO_28 is the first promoted cue (assets/audio/comms/gemini_4,
+	# via Git LFS), so the scheduler now reports its recording as ready.
+	assert_eq(state["asset_path"], "res://assets/audio/comms/gemini_4/GT4_CRO_28.ogg")
+	assert_true(state["asset_ready"], "first promoted CAPCOM cue resolves to its runtime asset")
 	comms.free()
 
 

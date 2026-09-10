@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import struct
 import sys
@@ -22,9 +23,19 @@ STATE_RANK = {"blocked_source": 0, "ready_for_authoring": 1, "authoring": 2, "ru
 AUDIO_STATES = VALID_STATES | {"synthetic_allowed"}
 VALID_KINDS = {"pbr_set", "soft_goods", "sampled_audio_library", "capcom_collection", "blender_geometry"}
 PBR_MAPS = {"base_color", "roughness", "normal"}
+CAPCOM_PROVENANCE_COLUMNS = {
+    "source_ref",
+    "source_file",
+    "audio_source_ref",
+    "audio_source_file",
+    "derivation_manifest",
+    "asset_path",
+}
+
 
 class AssetValidationError(ValueError):
     pass
+
 
 def _repo_path(root: Path, value: str) -> Path:
     if not value:
@@ -34,6 +45,7 @@ def _repo_path(root: Path, value: str) -> Path:
     if path.is_absolute() or ".." in path.parts:
         raise AssetValidationError(f"asset path must be repo-relative: {value!r}")
     return root / path
+
 
 def _load_json(path: Path) -> dict:
     try:
@@ -45,6 +57,7 @@ def _load_json(path: Path) -> dict:
     if not isinstance(data, dict):
         raise AssetValidationError(f"JSON root must be an object: {path}")
     return data
+
 
 def _registered_source_ids(root: Path) -> set[str]:
     path = root / "docs/REFERENCE_SOURCES.md"
@@ -58,6 +71,7 @@ def _registered_source_ids(root: Path) -> set[str]:
         if cells and cells[0] not in {"ID", "---"} and cells[0]:
             ids.add(cells[0])
     return ids
+
 
 def _check_sources(root: Path, asset: dict, registered: set[str], errors: list[str]) -> None:
     aid = asset["id"]
@@ -73,6 +87,7 @@ def _check_sources(root: Path, asset: dict, registered: set[str], errors: list[s
             if not (root / "reference" / source_id / "SOURCE.txt").is_file():
                 errors.append(f"{aid}: state={asset['state']} requires materialized reference/{source_id}/SOURCE.txt")
 
+
 def _require_file(root: Path, aid: str, label: str, value: str, errors: list[str]) -> Path | None:
     try:
         path = _repo_path(root, value)
@@ -84,6 +99,7 @@ def _require_file(root: Path, aid: str, label: str, value: str, errors: list[str
         return None
     return path
 
+
 def _png_size(path: Path) -> tuple[int, int]:
     with path.open("rb") as stream:
         header = stream.read(24)
@@ -93,6 +109,7 @@ def _png_size(path: Path) -> tuple[int, int]:
     if width <= 0 or height <= 0:
         raise AssetValidationError(f"invalid PNG dimensions: {path}")
     return width, height
+
 
 def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
     aid, state = asset["id"], asset["state"]
@@ -135,6 +152,7 @@ def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
     if len(sizes) > 1:
         errors.append(f"{aid}: all delivered PBR maps must share one pixel size, got {sorted(sizes)}")
 
+
 def _validate_glb(path: Path) -> None:
     with path.open("rb") as stream:
         head = stream.read(12)
@@ -145,6 +163,7 @@ def _validate_glb(path: Path) -> None:
         raise AssetValidationError(f"not glTF 2.0 GLB: {path}")
     if length != path.stat().st_size:
         raise AssetValidationError(f"GLB length header disagrees with file size: {path}")
+
 
 def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
     aid, state = asset["id"], asset["state"]
@@ -169,6 +188,7 @@ def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
             except AssetValidationError as exc:
                 errors.append(f"{aid}: {exc}")
 
+
 def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors: list[str]) -> None:
     aid, state = asset["id"], asset["state"]
     owner = asset.get("owner_geometry_id", "")
@@ -187,6 +207,7 @@ def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors
             if dep in by_id and STATE_RANK[by_id[dep]["state"]] < STATE_RANK["runtime_ready"]:
                 errors.append(f"{aid}: runtime_ready requires material {dep} to be runtime_ready")
         _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
+
 
 def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> dict:
     rel = str(manifest.get("required_audio_registry", ""))
@@ -239,25 +260,135 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
             errors.append(f"audio {key}: runtime asset_path must live under res://assets/audio/")
     return registry
 
-def _source_manifest_contains(root: Path, source_ref: str, stored_filename: str) -> bool:
-    manifest = root / "reference" / source_ref / "SOURCE.txt"
-    return manifest.is_file() and f"Stored filename: {stored_filename}" in manifest.read_text(encoding="utf-8")
 
-def _read_cue_rows(path: Path) -> list[dict[str, str]]:
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _source_manifest_block(root: Path, source_ref: str, stored_filename: str) -> dict[str, str] | None:
+    manifest = root / "reference" / source_ref / "SOURCE.txt"
+    if not manifest.is_file():
+        return None
+    blocks: list[dict[str, str]] = []
+    current: dict[str, str] = {}
+    for line in manifest.read_text(encoding="utf-8").splitlines():
+        if line.startswith("[asset ") and line.endswith("]"):
+            if current:
+                blocks.append(current)
+            current = {"block": line}
+        elif ": " in line and current:
+            key, value = line.split(": ", 1)
+            current[key] = value
+    if current:
+        blocks.append(current)
+    matches = [block for block in blocks if block.get("Stored filename") == stored_filename]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _read_cue_rows(path: Path) -> tuple[list[str], list[dict[str, str]]]:
     rows: list[dict[str, str]] = []
     with path.open(newline="", encoding="utf-8") as stream:
         reader = csv.reader(stream)
         try:
-            header = next(reader)
+            header = [cell.strip() for cell in next(reader)]
         except StopIteration:
-            return rows
+            return [], rows
         for raw in reader:
             if not raw or raw[0].strip().startswith("#"):
                 continue
             if len(raw) < len(header):
                 raw.extend([""] * (len(header) - len(raw)))
-            rows.append({header[i].strip(): raw[i].strip() for i in range(len(header))})
-    return rows
+            rows.append({header[i]: raw[i].strip() for i in range(len(header))})
+    return header, rows
+
+
+def _validate_derived_capcom(
+    root: Path,
+    aid: str,
+    row: dict[str, str],
+    source_hash: str,
+    runtime_hash: str,
+    errors: list[str],
+) -> None:
+    cue = row.get("id", "")
+    manifest_path = row.get("derivation_manifest", "")
+    try:
+        manifest_abs = _repo_path(root, manifest_path)
+    except AssetValidationError as exc:
+        errors.append(f"{aid}/{cue}: derivation_manifest: {exc}")
+        return
+    if not manifest_path or not manifest_abs.is_file():
+        errors.append(f"{aid}/{cue}: derivation manifest missing: {manifest_path!r}")
+        return
+    try:
+        manifest = _load_json(manifest_abs)
+    except AssetValidationError as exc:
+        errors.append(f"{aid}/{cue}: {exc}")
+        return
+    if manifest.get("schema") != 1:
+        errors.append(f"{aid}/{cue}: derivation manifest schema must be 1")
+    if manifest.get("cue_id") != cue:
+        errors.append(f"{aid}/{cue}: derivation manifest cue_id must match")
+
+    locator = manifest.get("alignment_locator", {})
+    if not isinstance(locator, dict):
+        errors.append(f"{aid}/{cue}: derivation alignment_locator must be an object")
+    else:
+        if locator.get("source_ref") != row.get("source_ref"):
+            errors.append(f"{aid}/{cue}: derivation timing source_ref disagrees with cue")
+        if locator.get("source_file") != row.get("source_file"):
+            errors.append(f"{aid}/{cue}: derivation timing source_file disagrees with cue")
+        if locator.get("cue_alignment") != row.get("alignment_confidence"):
+            errors.append(f"{aid}/{cue}: derivation cue alignment disagrees with cue")
+
+    source = manifest.get("runtime_audio_source", {})
+    if not isinstance(source, dict):
+        errors.append(f"{aid}/{cue}: derivation runtime_audio_source must be an object")
+    else:
+        if source.get("source_ref") != row.get("audio_source_ref"):
+            errors.append(f"{aid}/{cue}: derivation audio source_ref disagrees with cue")
+        if source.get("source_file") != row.get("audio_source_file"):
+            errors.append(f"{aid}/{cue}: derivation audio source_file disagrees with cue")
+        if str(source.get("sha256", "")).lower() != source_hash.lower():
+            errors.append(f"{aid}/{cue}: derivation source SHA-256 disagrees with reference bytes")
+
+    derivation = manifest.get("derivation", {})
+    if not isinstance(derivation, dict):
+        errors.append(f"{aid}/{cue}: derivation block must be an object")
+    else:
+        try:
+            start_offset = float(derivation.get("start_offset_s", -1.0))
+            duration = float(derivation.get("duration_s", -1.0))
+            cue_duration = float(row.get("duration_s", -1.0))
+        except (TypeError, ValueError):
+            start_offset, duration, cue_duration = -1.0, -1.0, -1.0
+        if start_offset < 0.0:
+            errors.append(f"{aid}/{cue}: derivation requires non-negative start_offset_s")
+        if duration <= 0.0 or abs(duration - cue_duration) > 1e-6:
+            errors.append(f"{aid}/{cue}: derivation duration must match cue duration")
+        if not str(derivation.get("anchor_note", "")).strip():
+            errors.append(f"{aid}/{cue}: derivation requires a non-empty anchor_note")
+        if derivation.get("alignment") not in {"pass_aligned", "line_aligned", "sample_aligned"}:
+            errors.append(f"{aid}/{cue}: derivation alignment is invalid")
+        if derivation.get("time_stretch") is not False:
+            errors.append(f"{aid}/{cue}: CAPCOM derivation must explicitly record time_stretch=false")
+        command = derivation.get("ffmpeg", [])
+        if not isinstance(command, list) or not command or any("atempo" in str(arg) for arg in command):
+            errors.append(f"{aid}/{cue}: derivation must record a no-time-stretch ffmpeg transform")
+
+    output = manifest.get("output", {})
+    if not isinstance(output, dict):
+        errors.append(f"{aid}/{cue}: derivation output must be an object")
+    else:
+        if output.get("asset_path") != row.get("asset_path"):
+            errors.append(f"{aid}/{cue}: derivation output asset_path disagrees with cue")
+        if str(output.get("sha256", "")).lower() != runtime_hash.lower():
+            errors.append(f"{aid}/{cue}: derivation output SHA-256 disagrees with runtime bytes")
+
 
 def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, int]:
     aid = asset["id"]
@@ -265,32 +396,74 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
     if not cue_path.is_file():
         errors.append(f"{aid}: cue_index missing: {cue_path}")
         return {"total": 0, "ready": 0}
-    rows = _read_cue_rows(cue_path)
+    header, rows = _read_cue_rows(cue_path)
+    missing_columns = CAPCOM_PROVENANCE_COLUMNS - set(header)
+    if missing_columns:
+        errors.append(f"{aid}: cue index missing provenance columns {sorted(missing_columns)}")
     ids = [row.get("id", "") for row in rows]
     if len(ids) != len(set(ids)):
         errors.append(f"{aid}: cue ids must be unique")
     runtime_root = str(asset.get("runtime_root", "")).rstrip("/") + "/"
     ready = 0
     for row in rows:
-        cue, source_ref, source_file, asset_path = row.get("id", ""), row.get("source_ref", ""), row.get("source_file", ""), row.get("asset_path", "")
+        cue = row.get("id", "")
+        timing_ref = row.get("source_ref", "")
+        timing_file = row.get("source_file", "")
+        audio_ref = row.get("audio_source_ref", "")
+        audio_file = row.get("audio_source_file", "")
+        derivation_manifest = row.get("derivation_manifest", "")
+        asset_path = row.get("asset_path", "")
+        if not timing_ref or not timing_file:
+            errors.append(f"{aid}/{cue}: scheduled cue requires timing source_ref and source_file")
         if not asset_path:
+            if audio_ref or audio_file or derivation_manifest:
+                errors.append(f"{aid}/{cue}: audio provenance may not be populated before asset_path")
             continue
+
         ready += 1
         normalized = asset_path[6:] if asset_path.startswith("res://") else asset_path
         if not normalized.startswith(runtime_root):
             errors.append(f"{aid}/{cue}: asset_path must live under {runtime_root}")
-        if not _repo_path(root, asset_path).is_file():
+        runtime_abs = _repo_path(root, asset_path)
+        if not runtime_abs.is_file():
             errors.append(f"{aid}/{cue}: runtime asset missing: {asset_path}")
-        if not source_ref or not source_file:
-            errors.append(f"{aid}/{cue}: promoted cue requires source_ref and source_file")
+            runtime_hash = ""
+        else:
+            runtime_hash = _sha256_file(runtime_abs)
+
+        if not audio_ref or not audio_file:
+            errors.append(f"{aid}/{cue}: promoted cue requires audio_source_ref and audio_source_file")
             continue
-        if not (root / "reference" / source_ref / source_file).is_file():
-            errors.append(f"{aid}/{cue}: source bytes missing: reference/{source_ref}/{source_file}")
-        if not _source_manifest_contains(root, source_ref, source_file):
-            errors.append(f"{aid}/{cue}: SOURCE.txt does not record {source_file}")
+        source_abs = root / "reference" / audio_ref / audio_file
+        if not source_abs.is_file():
+            errors.append(f"{aid}/{cue}: source bytes missing: reference/{audio_ref}/{audio_file}")
+            continue
+        block = _source_manifest_block(root, audio_ref, audio_file)
+        if block is None:
+            errors.append(f"{aid}/{cue}: SOURCE.txt must record exactly one {audio_file} asset block")
+            continue
+        recorded_hash = block.get("SHA-256", "")
+        source_hash = _sha256_file(source_abs)
+        if not recorded_hash or recorded_hash.lower() != source_hash.lower():
+            errors.append(f"{aid}/{cue}: source bytes do not match SOURCE.txt SHA-256")
+            continue
+
+        if derivation_manifest:
+            if runtime_hash:
+                _validate_derived_capcom(root, aid, row, source_hash, runtime_hash, errors)
+        else:
+            if audio_ref != timing_ref or audio_file != timing_file:
+                errors.append(
+                    f"{aid}/{cue}: direct promotion must use the timing locator bytes; "
+                    "different archival masters require a derivation manifest"
+                )
+            if runtime_hash and runtime_hash != source_hash:
+                errors.append(f"{aid}/{cue}: direct runtime copy SHA-256 must equal source SHA-256")
+
     if asset["state"] in {"runtime_ready", "release_ready"} and ready != len(rows):
         errors.append(f"{aid}: state={asset['state']} requires all {len(rows)} cues, only {ready} ready")
     return {"total": len(rows), "ready": ready}
+
 
 def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tuple[list[str], dict]:
     root = Path(root)
@@ -337,9 +510,25 @@ def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tup
     state_counts = Counter(a.get("state", "?") for a in assets if isinstance(a, dict))
     kind_counts = Counter(a.get("kind", "?") for a in assets if isinstance(a, dict))
     audio_rows = audio.get("assets", {}) if isinstance(audio, dict) else {}
-    audio_ready = sum(1 for row in audio_rows.values() if isinstance(row, dict) and row.get("state") in {"runtime_ready", "release_ready", "synthetic_allowed"})
-    report = {"schema": 1, "manifest": str(manifest_path), "assets": len(assets), "states": dict(sorted(state_counts.items())), "kinds": dict(sorted(kind_counts.items())), "audio_registry_total": len(audio_rows), "audio_runtime_or_intentional_ready": audio_ready, "capcom_total": capcom["total"], "capcom_ready": capcom["ready"], "errors": len(errors)}
+    audio_ready = sum(
+        1
+        for row in audio_rows.values()
+        if isinstance(row, dict) and row.get("state") in {"runtime_ready", "release_ready", "synthetic_allowed"}
+    )
+    report = {
+        "schema": 1,
+        "manifest": str(manifest_path),
+        "assets": len(assets),
+        "states": dict(sorted(state_counts.items())),
+        "kinds": dict(sorted(kind_counts.items())),
+        "audio_registry_total": len(audio_rows),
+        "audio_runtime_or_intentional_ready": audio_ready,
+        "capcom_total": capcom["total"],
+        "capcom_ready": capcom["ready"],
+        "errors": len(errors),
+    }
     return errors, report
+
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
@@ -355,10 +544,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         if report:
-            print(f"M5A asset pipeline: {report['assets']} targets; audio {report['audio_runtime_or_intentional_ready']}/{report['audio_registry_total']} ready/intentional; CAPCOM {report['capcom_ready']}/{report['capcom_total']} ingested")
+            print(
+                f"M5A asset pipeline: {report['assets']} targets; "
+                f"audio {report['audio_runtime_or_intentional_ready']}/{report['audio_registry_total']} "
+                f"ready/intentional; CAPCOM {report['capcom_ready']}/{report['capcom_total']} ingested"
+            )
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errors else 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

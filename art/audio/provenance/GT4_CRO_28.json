@@ -1,0 +1,52 @@
+{
+  "alignment_locator": {
+    "cue_alignment": "pass_aligned",
+    "source_file": "28_GT4_097-00-09.mp3",
+    "source_ref": "CRO-GT04"
+  },
+  "created_utc": "2026-09-10T17:19:18Z",
+  "cue_id": "GT4_CRO_28",
+  "derivation": {
+    "alignment": "pass_aligned",
+    "anchor_note": "Human listening review 2026-09-10: Carnarvon File 28 and the reel 1330 candidate excerpt audibly align at 296.35 s; accepted at pass-level only, with no line/sample-level claim.",
+    "duration_s": 237.0,
+    "ffmpeg": [
+      "ffmpeg",
+      "-nostdin",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-n",
+      "-i",
+      "reference/JSC-AUDIO-GT04/1330.flac",
+      "-ss",
+      "296.350000",
+      "-t",
+      "237.000000",
+      "-map",
+      "0:a:0",
+      "-vn",
+      "-c:a",
+      "libvorbis",
+      "-q:a",
+      "6",
+      "-f",
+      "ogg",
+      "assets/audio/comms/gemini_4/GT4_CRO_28.ogg"
+    ],
+    "start_offset_s": 296.35,
+    "time_stretch": false
+  },
+  "output": {
+    "asset_path": "res://assets/audio/comms/gemini_4/GT4_CRO_28.ogg",
+    "sha256": "63281158c9dc6ddf2debef55d0d87f6b3382869b1c91a8e1ecc7de59525ef433"
+  },
+  "runtime_audio_source": {
+    "published_met_window": "096:56-100:14",
+    "sha256": "390b8c3ce595abf87eebc2b33c3b41fd2a36bb99e6735657f5180e53337043ae",
+    "source_file": "1330.flac",
+    "source_ref": "JSC-AUDIO-GT04",
+    "source_url": "https://archive.org/download/Gemini4/1330.flac"
+  },
+  "schema": 1
+}
