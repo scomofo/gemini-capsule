@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "source_id": "SYNTHETIC-M3C-CALIBRATION-001",
+  "source_status": "synthetic",
+  "panel": "LeftInstrumentPanel",
+  "tolerance_mm": 10.0,
+  "camera": {
+    "vertical_fov_deg": 68.0,
+    "viewport_px": [1600, 900],
+    "rotation_deg": [0.0, 0.0, 0.0]
+  },
+  "drawing_edges_mm": {
+    "left": [[-192.0, -204.0], [-192.0, 209.0]],
+    "right": [[187.0, -204.0], [187.0, 209.0]],
+    "bottom": [[-192.0, -204.0], [187.0, -204.0]],
+    "top": [[-192.0, 209.0], [187.0, 209.0]]
+  },
+  "expected_calibration_offsets_mm": {
+    "left": -12.0,
+    "right": 7.0,
+    "bottom": -4.0,
+    "top": 9.0
+  },
+  "note": "Synthetic perspective/calibration fixture only. It is intentionally ineligible for M3C acceptance."
+}

@@ -6,10 +6,53 @@ on:
 
 env:
   GODOT_VERSION: 4.4.1
+  # v5 requires Godot 4.6+. Keep the newest v4 line while this project is
+  # pinned to Godot 4.4.1.
+  OPENXR_VENDORS_VERSION: 4.3.1-stable
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Run reference provenance tests
+        run: python3 -m unittest discover -s tests/python -p 'test_*.py'
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Run unit tests
+        run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+
+  m3c-panel-qa:
+    # Fast end-to-end calibration gate for the overlay/report tooling. Keep it
+    # independent of the long-running full GUT suite so geometry-tool failures
+    # surface immediately while source acquisition continues.
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,8 +77,36 @@ jobs:
       - name: Import project
         run: ~/godot/godot --headless --path . --import
 
-      - name: Run unit tests
-        run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+      - name: Exercise M3C synthetic panel overlay harness
+        run: |
+          mkdir -p build/m3c-qa
+          timeout 30s ~/godot/godot --headless --path . tools/panel_geometry_qa.tscn -- \
+            tests/fixtures/panel_geometry_synthetic.json \
+            build/m3c-qa/report.json \
+            build/m3c-qa/overlay.svg
+          test -s build/m3c-qa/report.json
+          test -s build/m3c-qa/overlay.svg
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("build/m3c-qa/report.json").read_text())
+          assert report["source_status"] == "synthetic", report
+          assert report["status"] == "CALIBRATION_ONLY", report
+          assert report["m3c_acceptance_eligible"] is False, report
+          assert abs(float(report["max_abs_mm"]) - 12.0) < 0.001, report
+          expected = {"left": -12.0, "right": 7.0, "bottom": -4.0, "top": 9.0}
+          for edge, expected_mm in expected.items():
+              actual = float(report["edge_offsets_mm"][edge]["mean_mm"])
+              assert abs(actual - expected_mm) < 0.001, (edge, actual, expected_mm)
+          PY
+
+      - name: Upload M3C calibration evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: m3c-panel-qa-synthetic
+          path: build/m3c-qa/*
+          retention-days: 30
 
   screenshots:
     runs-on: ubuntu-latest
@@ -85,3 +156,94 @@ jobs:
           name: seat-views
           path: screenshots/*.png
           retention-days: 30
+
+  quest-export:
+    # Compile/link/package gate only. Headset runtime acceptance remains a
+    # physical Quest 3 check; this job catches preset/plugin/Gradle drift.
+    # Run in parallel with the full GUT suite so Android failures surface fast.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Godot 4.4 Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager \
+            "platform-tools" \
+            "build-tools;34.0.0" \
+            "platforms;android-34" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Install matching Godot export templates
+        run: |
+          curl -sSL -o export_templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          rm -rf /tmp/godot-export-templates
+          mkdir -p /tmp/godot-export-templates
+          unzip -q export_templates.tpz -d /tmp/godot-export-templates
+          mkdir -p "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          cp -R /tmp/godot-export-templates/templates/. \
+            "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/"
+
+      - name: Install pinned OpenXR Vendors plugin
+        run: |
+          curl -sSL -o godotopenxrvendorsaddon.zip \
+            "https://github.com/GodotVR/godot_openxr_vendors/releases/download/${OPENXR_VENDORS_VERSION}/godotopenxrvendorsaddon.zip"
+          rm -rf /tmp/godotopenxrvendorsaddon
+          unzip -q godotopenxrvendorsaddon.zip -d /tmp/godotopenxrvendorsaddon
+          test -d /tmp/godotopenxrvendorsaddon/asset/addons/godotopenxrvendors
+          mkdir -p addons
+          mv /tmp/godotopenxrvendorsaddon/asset/addons/godotopenxrvendors addons/godotopenxrvendors
+
+      - name: Ensure Android debug keystore exists
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkeypair -v \
+              -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
+
+      - name: Export Quest 3 debug APK with Gradle template
+        run: |
+          mkdir -p build/android-quest
+          ~/godot/godot --headless --path . \
+            --install-android-build-template \
+            --export-debug "Quest 3 Standalone" build/android-quest/GeminiVR.apk
+          test -f android/build/build.gradle
+          test -s build/android-quest/GeminiVR.apk
+          unzip -tq build/android-quest/GeminiVR.apk >/dev/null
