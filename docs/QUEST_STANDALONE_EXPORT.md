@@ -36,8 +36,7 @@ cmake;3.10.2.4988404
 ndk;23.2.8568313
 ```
 
-Install the Godot Android build template (`Project > Install Android Build
-Template`) and install **Godot OpenXR Vendors 4.3.1-stable** under
+Install **Godot OpenXR Vendors 4.3.1-stable** under
 `addons/godotopenxrvendors`. The v4 plugin line supports Godot 4.4; v5 requires
 Godot 4.6 or newer.
 
@@ -48,14 +47,17 @@ build-time dependencies and are intentionally not committed.
 
 ## Command-line export
 
-With the prerequisites installed:
+With the prerequisites installed, let the export invocation install the
+project-local Gradle template and build the debug APK in one operation:
 
 ```bash
-godot --headless --path . --install-android-build-template
 godot --headless --path . \
+  --install-android-build-template \
   --export-debug "Quest 3 Standalone" build/android-quest/GeminiVR.apk
 ```
 
+This matches Godot's documented CLI contract for
+`--install-android-build-template` and the GodotXR project's Android CI pattern.
 Use the editor/normal signing workflow for a release APK; the CI job only
 builds a debug APK as a compile/link/package gate.
 

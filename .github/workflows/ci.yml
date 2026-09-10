@@ -170,16 +170,15 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
-      - name: Import project and install Gradle build template
-        run: |
-          ~/godot/godot --headless --path . --import
-          ~/godot/godot --headless --path . --install-android-build-template
-          test -f android/build/build.gradle
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
 
-      - name: Export Quest 3 debug APK
+      - name: Export Quest 3 debug APK with Gradle template
         run: |
           mkdir -p build/android-quest
           ~/godot/godot --headless --path . \
+            --install-android-build-template \
             --export-debug "Quest 3 Standalone" build/android-quest/GeminiVR.apk
+          test -f android/build/build.gradle
           test -s build/android-quest/GeminiVR.apk
           unzip -tq build/android-quest/GeminiVR.apk >/dev/null
