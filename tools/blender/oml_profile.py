@@ -12,6 +12,10 @@ Points carry their own confidence: ``drawing`` means the number is printed on
 the sheet, ``derived`` means it follows from printed numbers by station
 arithmetic or a printed angle. Nothing here is estimated.
 
+The numbers themselves live in ``assets/data/art/gemini_oml_profile.json``,
+which the runtime mesh builder (``src/presentation/gemini_exterior.gd``) reads
+too, so the offline build and the in-engine geometry cannot drift apart.
+
 Stations are the legacy McDonnell Z convention in inches, decreasing from
 nose to tail, with Y0.00 the spacecraft centreline. The simulator body origin
 is the legacy origin, so body X in metres is simply ``station_in * 0.0254``
@@ -19,51 +23,44 @@ is the legacy origin, so body X in metres is simply ``station_in * 0.0254``
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 INCH_IN_M = 0.0254
 
-SOURCE_ID = "SEDR-DWG"
-SOURCE_SHEET = "McDonnell 52-00103 Rev B"
-TRANSCRIPTION = "reference/datum_sheet.md#52-00103-rev-b-transcription-gross-envelope"
+_DATA_PATH = _REPO_ROOT / "assets/data/art/gemini_oml_profile.json"
+
+
+def _load() -> dict:
+    with _DATA_PATH.open(encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+_DATA = _load()
+
+SOURCE_ID = _DATA["source_id"]
+SOURCE_SHEET = _DATA["source_sheet"]
+TRANSCRIPTION = _DATA["transcription"]
 
 #: Station (in) of the heat-shield base, the re-entry module / adapter boundary.
-STATION_HEATSHIELD_BASE = 103.44
+STATION_HEATSHIELD_BASE = _DATA["stations"]["heat_shield_base"]
 #: Station (in) of the booster-separation plane at the aft end of the adapter.
-STATION_ADAPTER_AFT = 13.44
-
-# (station_in, diameter_in, confidence, note)
-_REENTRY_MODULE = (
-    (238.97, 0.000, "derived", "nose tip on the centreline at the printed nose station"),
-    (233.97, 30.685, "drawing", "R&R section forward diameter"),
-    (201.47, 38.660, "drawing", "R&R section aft diameter; 7 deg printed taper checks over 32.50 in"),
-    (173.97, 38.660, "drawing", "RCS section is cylindrical; NASM object record gives 39.5 in dia, 25.5 in long"),
-    (103.44, 90.000, "drawing", "heat shield base diameter, 20 deg conical section derived over 70.53 in"),
-    (102.147, 89.898, "drawing", "heat shield edge diameter at the printed detail station"),
-    (100.577, 0.000, "derived", "heat shield apex from the printed 2 deg cone half-angle over the 44.949 in edge radius"),
-)
-
-# The adapter is one 10 deg cone; Z68.44 is the retrograde/equipment section
-# boundary rather than a change of slope, and is carried so the joint can be
-# marked without inventing a diameter for it.
-_ADAPTER = (
-    (103.44, 88.300, "drawing", "adapter forward diameter, 1.70 in inboard of the heat shield base"),
-    (68.440, 100.628, "derived", "retrograde/equipment section boundary, interpolated on the printed cone"),
-    (13.440, 120.000, "drawing", "adapter maximum diameter at the line of booster separation"),
-)
+STATION_ADAPTER_AFT = _DATA["stations"]["adapter_aft"]
 
 PROFILES = {
-    "GEO_REENTRY_MODULE": _REENTRY_MODULE,
-    "GEO_ADAPTER": _ADAPTER,
+    asset_id: tuple(
+        (p["station_in"], p["diameter_in"], p["confidence"], p["note"])
+        for p in body["points"]
+    )
+    for asset_id, body in _DATA["assemblies"].items()
 }
 
 #: Datum markers each assembly must carry, beyond DATUM_ROOT at the body origin.
 DATUM_STATIONS = {
-    "GEO_REENTRY_MODULE": {"DATUM_HEATSHIELD_BASE": STATION_HEATSHIELD_BASE},
-    "GEO_ADAPTER": {
-        "DATUM_ADAPTER_FWD": STATION_HEATSHIELD_BASE,
-        "DATUM_ADAPTER_AFT": STATION_ADAPTER_AFT,
-    },
+    asset_id: dict(body["datum_markers"]) for asset_id, body in _DATA["assemblies"].items()
 }
 
 
@@ -222,7 +219,5 @@ def expected_vertex_count(asset_id: str, segments: int = 64, cap_ends: bool = Tr
 
 
 if __name__ == "__main__":  # pragma: no cover - manual inspection aid
-    import json
-
     for asset in asset_ids():
         print(json.dumps(provenance(asset), indent=2))

@@ -128,12 +128,16 @@ gate already and were sitting at `blocked_source` for no reason. Promoted
 2026-09-10; the validator reports no error against either.
 
 **The outer mould line is now authored, not sketched.**
-`tools/blender/oml_profile.py` carries the full revolved profile of both
-assemblies, every station and diameter transcribed from 52-00103 Rev B, with
+`assets/data/art/gemini_oml_profile.json` carries the full revolved profile of
+both assemblies, every station and diameter transcribed from 52-00103 Rev B, with
 each point labelled `drawing` (printed on the sheet) or `derived` (station
-arithmetic or a printed angle). Nothing in it is estimated. The module has no
-Blender dependency, so `tests/python/test_oml_profile.py` re-derives the
-drawing from the profile: the 7° R&R taper, the 20° conical section closing on
+arithmetic or a printed angle). Nothing in it is estimated.
+
+That file is the single source of truth. `tools/blender/oml_profile.py` reads
+it for the offline build and `src/presentation/gemini_exterior.gd` reads it for
+the runtime mesh, so the exported GLB and the in-engine exterior cannot drift
+apart. Both sides re-derive the drawing independently — 21 Python tests and 9
+GUT tests — rather than asserting a shape someone liked: the 7° R&R taper, the 20° conical section closing on
 the 90.00 in heat-shield base, the 2° shield cone, the 10° adapter cone, the
 1.70 in step, and the 135.53 in envelope. A typo in a station fails there
 rather than in Blender.
@@ -147,6 +151,9 @@ rather than as a change of slope.
 - [x] Model to datum: profile is in body-frame metres, `DATUM_ROOT` at the origin
 - [x] Section datums: `DATUM_HEATSHIELD_BASE`, `DATUM_ADAPTER_FWD`, `DATUM_ADAPTER_AFT`
 - [x] Watertight, outward-wound surface, verified by edge parity and signed volume
+- [x] Visible in-engine now: `GeminiExterior.build_node()` revolves the same
+      profile into an `ArrayMesh` at runtime, so the envelope can be looked at
+      before any Blender assembly exists
 - [ ] Run `blender -b --factory-startup --python tools/blender/build_oml.py -- --asset-id GEO_REENTRY_MODULE` (needs Blender; not available in the agent sandbox)
 - [ ] Export through `tools/blender/export_m5a_glb.py`
 - [ ] ~100k tri budget for the exterior — at the default 96 segments the envelope
