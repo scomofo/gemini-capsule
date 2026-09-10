@@ -35,7 +35,9 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## These orient the whole seat node. They are NOT the seat-back rake below.
 @export var seat_outboard_cant_deg: float = 12.0
 @export var seat_forward_cant_deg: float = 8.0
-## Shoulder pivot used for the reach test, relative to the eye point.
+## [estimated] shoulder pivot in the seat-local frame, relative to the eye.
+## It follows the sourced whole-seat cant so the reach harness stays attached
+## to the seated body rather than silently remaining in the cabin frame.
 @export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
 @export var reach: float = 0.85               ## straight arm plus lean, m
 @export var seat_back_angle_deg: float = 12.0 ## [estimated] back rake within the seat-local frame
@@ -97,7 +99,7 @@ func seat_installation_basis(side: float) -> Basis:
 
 
 func shoulder_cmd() -> Vector3:
-	return eye_point_cmd + shoulder_offset
+	return eye_point_cmd + seat_installation_basis(-1.0) * shoulder_offset
 
 
 ## Closest point on a panel plate (treated as a rectangle) to [param point].
