@@ -184,9 +184,34 @@ jobs:
               summary.write('**Probe only — not promotion eligible. Human listening/transcript verification remains required.**\n')
           PY
 
-      - name: Upload alignment report only
+      - name: Build listening excerpts
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/file28-listening
+          cp /tmp/file28-alignment.json /tmp/file28-listening/file28-alignment.json
+          CANDIDATE="$(python3 -c 'import json; print(json.load(open("/tmp/file28-alignment.json"))["candidate_offset_s"])')"
+          ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -i /tmp/file28.mp3 -t 60 -ac 1 -ar 16000 -c:a libvorbis -q:a 5 \
+            /tmp/file28-listening/file28-reference.ogg
+          ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -i /tmp/1330.ogg -ss "$CANDIDATE" -t 60 -ac 1 -ar 16000 -c:a libvorbis -q:a 5 \
+            /tmp/file28-listening/reel1330-candidate.ogg
+          cat > /tmp/file28-listening/README.txt <<EOF
+          Gemini IV File 28 listening check
+
+          1. Play file28-reference.ogg from 0:00.
+          2. Play reel1330-candidate.ogg from 0:00.
+             Its 0:00 corresponds to ${CANDIDATE} seconds into reel 1330.
+          3. Confirm the spoken content/cadence matches, then verify against GT04-TEC page 366.
+
+          These excerpts are review artifacts only. They are not runtime assets and do not make the cue promotion-eligible.
+          EOF
+          test -s /tmp/file28-listening/file28-reference.ogg
+          test -s /tmp/file28-listening/reel1330-candidate.ogg
+
+      - name: Upload alignment report and listening excerpts
         uses: actions/upload-artifact@v4
         with:
           name: m5a-file28-alignment-probe
-          path: /tmp/file28-alignment.json
+          path: /tmp/file28-listening/
           retention-days: 30
