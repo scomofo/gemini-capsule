@@ -61,7 +61,7 @@ func apply(dyn: Dynamics, harness: Gemini4StationkeepingFreeDynamics,
 	# +body-X in the source-backed runtime map.
 	var lvlh := _lvlh_body_basis(base)
 	var first_event: Dictionary = harness.program.events[0]
-	assert_eq(String(first_event["row_id"]), "GT4-SK-001")
+	assert(String(first_event["row_id"]) == "GT4-SK-001", "first station-keeping event must be GT4-SK-001")
 	var sep_att := harness.program.body_basis_for_event(first_event, lvlh, lvlh, true)
 	assert(bool(sep_att["resolved"]))
 	var sep_basis: Basis = sep_att["basis"]
