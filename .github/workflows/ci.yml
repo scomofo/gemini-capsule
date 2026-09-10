@@ -51,12 +51,20 @@ jobs:
     # Fast end-to-end calibration gate for the overlay/report tooling. Keep it
     # independent of the long-running full GUT suite so geometry-tool failures
     # surface immediately while source acquisition continues.
+    #
+    # Deliberately checks out WITHOUT Git LFS: this gate exercises the
+    # synthetic fixture only, so it must not pay for the reference library's
+    # binaries. Pulling them took 3m09s once the 52-00103/NASM packages
+    # landed, which alone exceeded the job budget and cancelled every run.
+    # Godot's import tolerates the resulting pointer files (they are reference
+    # evidence, not runtime assets). Keep this job synthetic; if it ever needs
+    # real reference bytes, restore lfs and raise the timeout with it.
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
 
       - name: Cache Godot
         id: cache-godot
