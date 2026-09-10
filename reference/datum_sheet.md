@@ -28,8 +28,11 @@ Rev B heat-shield base diameter; the 251.5 cm height is the displayed
 post-flight module (the R&R section was jettisoned before recovery), so it
 is not comparable to the in-flight 135.53 in envelope. The materials list
 supersedes the "bare aluminium" assumption previously attached to the M5A
-PBR set of that name (see `assets/data/art/m5a_asset_manifest.json`,
-`PBR_BARE_ALUMINUM` notes).
+PBR set of that name. That set was rescoped 2026-09-10 into
+`PBR_BERYLLIUM_SHINGLE` (cylindrical section and skin) and
+`PBR_RENE41_CONICAL` (conical section), matching the two distinct exterior
+materials the record names; the spacecraft has no bare-aluminium exterior.
+See `assets/data/art/m5a_asset_manifest.json`.
 
 ### 52-00103 Rev B transcription (gross envelope)
 

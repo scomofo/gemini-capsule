@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Author the three PBR maps of an M5A material set from its measurement.
+
+The measurement decides the values; this decides only the variation around
+them. ``tools/measure_material.py`` writes the mean linear base colour and the
+roughness that were read off the reference, and this tool renders them into
+the ``base_color`` / ``roughness`` / ``normal`` trio the asset validator
+requires, at one shared pixel size, into both the master and runtime paths the
+manifest names.
+
+Everything is deterministic: the same measurement and the same ``--seed``
+produce byte-identical PNGs, so a re-run is a no-op in the diff and a changed
+map means a changed input.
+
+PNG encoding is done here with ``zlib`` alone rather than through an imaging
+library. The maps are flat-plus-noise, the repository has no imaging
+dependency, and adding one to write a handful of bytes would be a poor trade.
+
+  python3 tools/make_material_maps.py --asset-id PBR_CABIN_PAINTED_METAL \
+      --size 1024 --grain 0.06 --relief 0.004
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import struct
+import sys
+import zlib
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = REPO_ROOT / "assets/data/art/m5a_asset_manifest.json"
+
+#: Written into PROVENANCE.json so a map can be traced to the authoring rule
+#: that produced it, not merely to the measurement it used.
+AUTHORING_ID = "flat_measured_plus_value_noise_v1"
+
+VALID_SIZES = (256, 512, 1024, 2048)
+
+
+# --- PNG ---------------------------------------------------------------
+
+def _chunk(tag: bytes, payload: bytes) -> bytes:
+    return (
+        struct.pack(">I", len(payload))
+        + tag
+        + payload
+        + struct.pack(">I", zlib.crc32(tag + payload) & 0xFFFFFFFF)
+    )
+
+
+def encode_png(width: int, height: int, channels: int, pixels: bytes) -> bytes:
+    """Encode 8-bit greyscale (1) or RGB (3) pixel bytes as a PNG."""
+    if channels not in (1, 3):
+        raise ValueError("only 8-bit greyscale and RGB are supported")
+    if len(pixels) != width * height * channels:
+        raise ValueError(
+            "pixel buffer is %d bytes, expected %d" % (len(pixels), width * height * channels)
+        )
+    colour_type = 0 if channels == 1 else 2
+    stride = width * channels
+    # Filter type 0 (None) on every scanline: the images are noise, so the
+    # adaptive filters buy little and cost determinism headaches.
+    raw = bytearray()
+    for y in range(height):
+        raw.append(0)
+        raw += pixels[y * stride:(y + 1) * stride]
+    header = struct.pack(">IIBBBBB", width, height, 8, colour_type, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + _chunk(b"IHDR", header)
+        + _chunk(b"IDAT", zlib.compress(bytes(raw), 9))
+        + _chunk(b"IEND", b"")
+    )
+
+
+# --- colour ------------------------------------------------------------
+
+def linear_to_srgb(channel: float) -> float:
+    """IEC 61966-2-1, the inverse of tools/measure_material.py's transfer."""
+    channel = min(max(channel, 0.0), 1.0)
+    if channel <= 0.0031308:
+        return channel * 12.92
+    return 1.055 * (channel ** (1.0 / 2.4)) - 0.055
+
+
+def quantise(value: float) -> int:
+    return min(255, max(0, int(round(min(max(value, 0.0), 1.0) * 255.0))))
+
+
+# --- noise -------------------------------------------------------------
+
+def _hash01(x: int, y: int, seed: int) -> float:
+    """A deterministic value in [0, 1) for an integer lattice point."""
+    h = (x * 374761393 + y * 668265263 + seed * 2246822519) & 0xFFFFFFFF
+    h = (h ^ (h >> 13)) * 1274126177 & 0xFFFFFFFF
+    return ((h ^ (h >> 16)) & 0xFFFFFFFF) / 4294967296.0
+
+
+def _smooth(t: float) -> float:
+    return t * t * (3.0 - 2.0 * t)
+
+
+def value_noise(x: float, y: float, period: int, seed: int) -> float:
+    """Tiling bilinear value noise in [0, 1); wraps on ``period``."""
+    x0, y0 = math.floor(x), math.floor(y)
+    fx, fy = _smooth(x - x0), _smooth(y - y0)
+    x0, y0 = x0 % period, y0 % period
+    x1, y1 = (x0 + 1) % period, (y0 + 1) % period
+    top = _hash01(x0, y0, seed) * (1 - fx) + _hash01(x1, y0, seed) * fx
+    bottom = _hash01(x0, y1, seed) * (1 - fx) + _hash01(x1, y1, seed) * fx
+    return top * (1 - fy) + bottom * fy
+
+
+def fractal(u: float, v: float, seed: int, octaves: int = 4, base_period: int = 8) -> float:
+    """Sum of octaves in [0, 1), tiling over the unit square."""
+    total = 0.0
+    amplitude = 1.0
+    norm = 0.0
+    period = base_period
+    for octave in range(octaves):
+        total += amplitude * value_noise(u * period, v * period, period, seed + octave * 7919)
+        norm += amplitude
+        amplitude *= 0.5
+        period *= 2
+    return total / norm
+
+
+def height_field(size: int, seed: int, octaves: int = 4) -> list:
+    return [
+        [fractal((x + 0.5) / size, (y + 0.5) / size, seed, octaves) for x in range(size)]
+        for y in range(size)
+    ]
+
+
+# --- maps --------------------------------------------------------------
+
+def base_color_png(size: int, linear_rgb, height, grain: float) -> bytes:
+    """Flat measured colour, modulated by the height field, encoded to sRGB."""
+    pixels = bytearray()
+    for y in range(size):
+        row = height[y]
+        for x in range(size):
+            gain = 1.0 + grain * (row[x] - 0.5) * 2.0
+            for channel in linear_rgb:
+                pixels.append(quantise(linear_to_srgb(channel * gain)))
+    return encode_png(size, size, 3, bytes(pixels))
+
+
+def roughness_png(size: int, roughness: float, height, spread: float) -> bytes:
+    """Roughness is a non-colour channel: written linearly, no sRGB encode."""
+    pixels = bytearray()
+    for y in range(size):
+        row = height[y]
+        for x in range(size):
+            pixels.append(quantise(roughness + spread * (row[x] - 0.5) * 2.0))
+    return encode_png(size, size, 1, bytes(pixels))
+
+
+def normal_png(size: int, height, relief: float) -> bytes:
+    """Tangent-space normal from the height field by central difference.
+
+    OpenGL convention (+Y up), which is what Godot expects. A flat surface
+    encodes to (128, 128, 255).
+    """
+    pixels = bytearray()
+    scale = relief * size
+    for y in range(size):
+        up = height[(y - 1) % size]
+        down = height[(y + 1) % size]
+        row = height[y]
+        for x in range(size):
+            dx = (row[(x + 1) % size] - row[(x - 1) % size]) * 0.5 * scale
+            dy = (down[x] - up[x]) * 0.5 * scale
+            nx, ny, nz = -dx, -dy, 1.0
+            length = math.sqrt(nx * nx + ny * ny + nz * nz)
+            pixels.append(quantise((nx / length) * 0.5 + 0.5))
+            pixels.append(quantise((ny / length) * 0.5 + 0.5))
+            pixels.append(quantise((nz / length) * 0.5 + 0.5))
+    return encode_png(size, size, 3, bytes(pixels))
+
+
+# --- manifest glue -----------------------------------------------------
+
+def asset_row(asset_id: str) -> dict:
+    data = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    rows = [a for a in data["assets"] if a["id"] == asset_id]
+    if not rows:
+        raise SystemExit(f"{asset_id}: not in {MANIFEST.relative_to(REPO_ROOT)}")
+    if rows[0].get("kind") != "pbr_set":
+        raise SystemExit(f"{asset_id}: not a pbr_set")
+    return rows[0]
+
+
+def read_measurement(row: dict) -> dict:
+    path = REPO_ROOT / row["measurement_record"]
+    if not path.is_file():
+        raise SystemExit(
+            f"{row['id']}: no measurement at {row['measurement_record']}; "
+            "run tools/measure_material.py first. The maps take their values "
+            "from the measurement and this tool will not invent them."
+        )
+    record = json.loads(path.read_text(encoding="utf-8"))
+    if record.get("asset_id") != row["id"]:
+        raise SystemExit(f"{row['id']}: measurement asset_id does not match")
+    if "base_color_linear" not in record:
+        raise SystemExit(f"{row['id']}: measurement has no base_color_linear")
+    roughness = record.get("roughness")
+    if not isinstance(roughness, dict) or "value" not in roughness:
+        raise SystemExit(
+            f"{row['id']}: measurement records no roughness. Re-run "
+            "tools/measure_material.py with --roughness and --roughness-method; "
+            "a roughness map cannot be authored from a value nobody stated."
+        )
+    return record
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--asset-id", required=True)
+    parser.add_argument("--size", type=int, default=1024, choices=VALID_SIZES)
+    parser.add_argument("--seed", type=int, default=1965)
+    parser.add_argument("--octaves", type=int, default=4)
+    parser.add_argument(
+        "--grain", type=float, default=0.05,
+        help="albedo variation as a fraction of the measured colour",
+    )
+    parser.add_argument(
+        "--spread", type=float, default=0.06,
+        help="roughness variation about the measured value",
+    )
+    parser.add_argument(
+        "--relief", type=float, default=0.003,
+        help="normal-map relief; 0 writes a flat normal map",
+    )
+    args = parser.parse_args(argv)
+
+    row = asset_row(args.asset_id)
+    record = read_measurement(row)
+    linear_rgb = [float(c) for c in record["base_color_linear"]]
+    if len(linear_rgb) != 3:
+        raise SystemExit(f"{args.asset_id}: base_color_linear must have three channels")
+    roughness = float(record["roughness"]["value"])
+    source = record.get("source", {})
+
+    height = height_field(args.size, args.seed, args.octaves)
+    maps = {
+        "base_color": base_color_png(args.size, linear_rgb, height, args.grain),
+        "roughness": roughness_png(args.size, roughness, height, args.spread),
+        "normal": normal_png(args.size, height, args.relief),
+    }
+
+    written = []
+    for group in ("master_maps", "runtime_maps"):
+        for key, rel in row[group].items():
+            path = REPO_ROOT / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(maps[key])
+            written.append(rel)
+
+    provenance = {
+        "asset_id": args.asset_id,
+        "authoring": AUTHORING_ID,
+        "authored_by": "tools/make_material_maps.py",
+        "measurement_record": row["measurement_record"],
+        "measurement_method": record.get("method"),
+        "roughness_method": record["roughness"].get("method"),
+        "source_id": source.get("source_id"),
+        "source_file": source.get("path"),
+        "source_sha256": source.get("sha256"),
+        "source_licence": source.get("licence"),
+        "restricted_source": bool(source.get("restricted")),
+        "size_px": [args.size, args.size],
+        "seed": args.seed,
+        "octaves": args.octaves,
+        "grain": args.grain,
+        "roughness_spread": args.spread,
+        "relief": args.relief,
+        "base_color_linear": linear_rgb,
+        "roughness": roughness,
+        "colour_space": {
+            "base_color": "sRGB, IEC 61966-2-1",
+            "roughness": "linear, non-colour",
+            "normal": "tangent space, OpenGL +Y",
+        },
+        "maps": written,
+        "note": (
+            "Values come from the measurement; this tool contributes only the "
+            "variation around them. Re-running with the same measurement and "
+            "seed reproduces these files byte for byte."
+        ),
+    }
+    provenance_path = REPO_ROOT / row["provenance_path"]
+    provenance_path.parent.mkdir(parents=True, exist_ok=True)
+    provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")
+
+    for rel in written:
+        print(f"wrote {rel}")
+    print(f"wrote {row['provenance_path']}")
+    if source.get("restricted"):
+        print(
+            "NOTE: authored from restricted reference material. Add "
+            f"{args.asset_id} to the derived-asset table in reference/RESTRICTED.md.",
+            file=sys.stderr,
+        )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

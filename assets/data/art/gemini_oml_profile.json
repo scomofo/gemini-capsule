@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "purpose": "Outer-mould-line profiles of the Gemini IV exterior assemblies, shared by the Blender build (tools/blender/oml_profile.py) and the runtime mesh builder (src/presentation/gemini_exterior.gd) so the two cannot drift.",
+  "source_id": "SEDR-DWG",
+  "source_sheet": "McDonnell 52-00103 Rev B",
+  "transcription": "reference/datum_sheet.md#52-00103-rev-b-transcription-gross-envelope",
+  "units": "legacy McDonnell Z station in inches; diameters in inches",
+  "body_frame": "body X (m) = station (in) * 0.0254; see src/core/gemini_frame.gd",
+  "confidence_values": [
+    "drawing",
+    "derived"
+  ],
+  "stations": {
+    "heat_shield_base": 103.44,
+    "adapter_aft": 13.44
+  },
+  "assemblies": {
+    "GEO_REENTRY_MODULE": {
+      "datum_markers": {
+        "DATUM_HEATSHIELD_BASE": 103.44
+      },
+      "points": [
+        {
+          "station_in": 238.97,
+          "diameter_in": 0.0,
+          "confidence": "derived",
+          "note": "nose tip on the centreline at the printed nose station"
+        },
+        {
+          "station_in": 233.97,
+          "diameter_in": 30.685,
+          "confidence": "drawing",
+          "note": "R&R section forward diameter"
+        },
+        {
+          "station_in": 201.47,
+          "diameter_in": 38.66,
+          "confidence": "drawing",
+          "note": "R&R section aft diameter; 7 deg printed taper checks over 32.50 in"
+        },
+        {
+          "station_in": 173.97,
+          "diameter_in": 38.66,
+          "confidence": "drawing",
+          "note": "RCS section is cylindrical; NASM object record gives 39.5 in dia, 25.5 in long"
+        },
+        {
+          "station_in": 103.44,
+          "diameter_in": 90.0,
+          "confidence": "drawing",
+          "note": "heat shield base diameter, 20 deg conical section derived over 70.53 in"
+        },
+        {
+          "station_in": 102.147,
+          "diameter_in": 89.898,
+          "confidence": "drawing",
+          "note": "heat shield edge diameter at the printed detail station"
+        },
+        {
+          "station_in": 100.577,
+          "diameter_in": 0.0,
+          "confidence": "derived",
+          "note": "heat shield apex from the printed 2 deg cone half-angle over the 44.949 in edge radius"
+        }
+      ]
+    },
+    "GEO_ADAPTER": {
+      "datum_markers": {
+        "DATUM_ADAPTER_FWD": 103.44,
+        "DATUM_ADAPTER_AFT": 13.44
+      },
+      "points": [
+        {
+          "station_in": 103.44,
+          "diameter_in": 88.3,
+          "confidence": "drawing",
+          "note": "adapter forward diameter, 1.70 in inboard of the heat shield base"
+        },
+        {
+          "station_in": 68.44,
+          "diameter_in": 100.628,
+          "confidence": "derived",
+          "note": "retrograde/equipment section boundary, interpolated on the printed cone"
+        },
+        {
+          "station_in": 13.44,
+          "diameter_in": 120.0,
+          "confidence": "drawing",
+          "note": "adapter maximum diameter at the line of booster separation"
+        }
+      ]
+    }
+  }
+}
