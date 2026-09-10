@@ -36,6 +36,19 @@ func test_independent_flight_evidence_rejects_large_thrust_shortfall_as_reconcil
 	assert_true(note.contains("433-447 ft*lbf"))
 	assert_true(note.contains("geometry/CG/thrust-line"))
 
+func test_prime_contractor_summary_locks_maneuver_thrust_line_as_qualitative_constraint_only() -> void:
+	var d := _json(DECISION_PATH)
+	var c: Dictionary = d["maneuver_thrust_line_constraint"]
+	assert_eq(c["source_id"], "NASA-CR-1106")
+	assert_eq(c["ntrs_document_id"], "19680016105")
+	assert_eq(c["locator"], "Orbit Attitude and Maneuver System, A. Thrust Engine Design, p. 139")
+	assert_eq(c["applies_qualitatively_to_runtime_radial_tcas"], [13, 14, 15, 16])
+	assert_true(bool(c["qualitative_geometry_constraint"]))
+	assert_false(bool(c["numeric_geometry_decision_eligible"]))
+	assert_true(str(c["design_statement"]).contains("through the vehicle center of gravity"))
+	assert_true(str(c["why_not_numeric"]).contains("Do not force zero torque"))
+	assert_true(str(d["runtime_disposition"]).contains("force the maneuver-thrust lines through the instantaneous runtime CG"))
+
 func test_preseparation_tca14_observation_is_sourced_but_not_geometry_calibration() -> void:
 	var d := _json(DECISION_PATH)
 	var o: Dictionary = d["gemini_iv_individual_oams_observation"]
