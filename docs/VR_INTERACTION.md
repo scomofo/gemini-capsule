@@ -8,10 +8,16 @@
 - Target 2 (v1.5): standalone Quest 3 via the Godot Android export with
   the Meta OpenXR vendor extension for hand tracking and passthrough
   (used only for a "museum" mode).
-- Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On start,
-  and via a menu, the user's head position is recentred to the design eye
-  point of the command pilot seat. Tracking is seated; the cabin is small
-  and the crew were strapped in.
+- Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On session
+  start, on the runtime's own recenter gesture and on the B/Y button of
+  either controller (menu item to follow with the wrist menu), the user's
+  head position is recentred to the design eye point of the command pilot
+  seat and the heading to the cabin's forward axis. Tracking is seated;
+  the cabin is small and the crew were strapped in.
+- Session: the simulation keeps running when the headset is doffed or the
+  app loses focus (it is a mission clock, not a game loop); `player.xr_focus`
+  tells the presentation layer to hold interactive input. The engine frame
+  cap follows the headset refresh reported at session start.
 
 ## 2. Input
 

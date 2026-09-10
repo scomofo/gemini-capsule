@@ -51,4 +51,5 @@ renderer/rendering_method="forward_plus"
 
 openxr/enabled=true
 openxr/reference_space=1
+openxr/startup_alert=false
 shaders/enabled=true

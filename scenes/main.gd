@@ -57,7 +57,27 @@ func _ready() -> void:
 		{"electrical": $Systems/Electrical, "guidance": $Systems/Guidance, "ace": $Systems/ACE,
 		"retro": $Systems/Retro, "recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork, "historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
 	_sequencer.start(start_phase)
+	if start_phase != "prelaunch":
+		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
+
+
+## A direct orbit start is a powered spacecraft: set the switches the
+## mission data lists (mission.json orbit_start_controls) through the same
+## control objects the crew and the procedure runner use, never the bus.
+func _apply_start_controls(rows: Array) -> void:
+	for row in rows:
+		var c: ControlBase = _controls.get(row["control"], null)
+		if c == null:
+			push_warning("orbit_start_controls: unknown control %s" % row["control"])
+			continue
+		var v = row["value"]
+		if v is String and c.get("labels") != null:
+			v = (c.labels as PackedStringArray).find(v)
+		if CockpitLayout._has_property(c, "position_index"):
+			c.set_position_index(int(v))
+		elif CockpitLayout._has_property(c, "closed"):
+			c.set_closed(bool(v))
 
 
 ## Every control and display comes from assets/data/cockpit/controls.csv.
@@ -89,8 +109,29 @@ func _try_start_xr() -> Node3D:
 	get_viewport().use_xr = true
 	# VR headsets manage their own refresh; don't let the compositor vsync.
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# Session lifecycle: the sim keeps running headset-off (it is a mission,
+	# not a game loop), so focus loss only pauses the interactive controls.
+	_xr_interface.session_begun.connect(_on_xr_session_begun)
+	_xr_interface.session_stopping.connect(_on_xr_session_stopping)
+	_xr_interface.session_focussed.connect(func(): Bus.set_value("player.xr_focus", true))
+	_xr_interface.session_visible.connect(func(): Bus.set_value("player.xr_focus", false))
 	print("Main: OpenXR initialised")
 	return XR_RIG.instantiate()
+
+
+func _on_xr_session_begun() -> void:
+	# Match the engine's frame pacing to the headset's refresh when known.
+	var rate: float = _xr_interface.get_display_refresh_rate() if _xr_interface.has_method("get_display_refresh_rate") else 0.0
+	if rate > 0.0:
+		Engine.max_fps = int(round(rate))
+		Bus.set_value("player.xr_refresh_hz", rate)
+	Bus.set_value("player.xr_session", true)
+	print("Main: OpenXR session begun (%s Hz)" % (str(rate) if rate > 0.0 else "runtime default"))
+
+
+func _on_xr_session_stopping() -> void:
+	Bus.set_value("player.xr_session", false)
+	Bus.set_value("player.xr_focus", false)
 
 
 func _process(_delta: float) -> void:

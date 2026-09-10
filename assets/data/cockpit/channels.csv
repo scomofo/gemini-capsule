@@ -93,6 +93,10 @@ comms.line.id,string,-,comms,Current transcript-aligned exchange identifier with
 comms.line.event,string,-,comms,Semantic event tag for current transcript-aligned exchange
 comms.line.alignment,string,-,comms,Alignment confidence for current exchange line_aligned or sample_aligned
 player.rig,string,-,main,Active rig: xr / desktop
+player.xr_session,bool,-,presentation,OpenXR session running (false on the desktop rig)
+player.xr_focus,bool,-,presentation,OpenXR session has input focus (headset on and app in front)
+player.xr_refresh_hz,float,Hz,presentation,Headset display refresh reported by the runtime
+player.recenter_count,int,-,presentation,Number of seated recenters performed by the XR rig
 mission.phase,string,-,sequencer,Current mission phase
 mission.phase_get_s,float,s,sequencer,GET at entry to the current phase
 mission.event.*,bool,-,sequencer,Latched one-shot mission event
