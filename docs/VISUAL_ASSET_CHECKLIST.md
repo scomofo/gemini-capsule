@@ -1,12 +1,12 @@
 # Visual asset checklist (M5A)
 
-A working list for producing the 16 visual targets in
+A working list for producing the 17 visual targets in
 `assets/data/art/m5a_asset_manifest.json`. Audio targets are tracked in the
 same manifest but are not listed here.
 
-Nothing is `runtime_ready` today. Three material sets can be started now,
-two geometry targets can be promoted immediately, and everything else waits
-on one of three documents or one scoping decision.
+Nothing is `runtime_ready` today. Five material sets and two geometry targets
+are unblocked and can be started now; the other ten wait on one of three
+missing documents.
 
 Run `python3 tools/validate_asset_pipeline.py` after every manifest edit. It
 is the gate, not this file.
@@ -45,7 +45,7 @@ value was obtained, and `samples` should carry the readings it came from.
 | **FAM** | **missing** | cabin structure, props |
 
 Acquiring those three documents is the single highest-leverage action on this
-list: they gate 9 of the 16 targets.
+list: they gate 10 of the 17 visual targets.
 
 **Rights note.** NASM material may be used fully inside this private project,
 including authoring textures and geometry from the panorama. Anything authored
@@ -77,26 +77,27 @@ can go `runtime_ready`; no numeric PBR value is declared anywhere yet.
 - [ ] Keep it cheap: no refraction that destabilises VR frame time
 - [ ] Replace the fresnel-rim placeholder once delivered
 
-### Promote two geometry targets
-Both cite only SEDR-DWG, which is ingested, so they already satisfy the
-promotion gate and are sitting at `blocked_source` for no reason.
+### GEO_REENTRY_MODULE and GEO_ADAPTER
+Both cite only SEDR-DWG, which is ingested, so both satisfied the promotion
+gate already and were sitting at `blocked_source` for no reason. Promoted
+2026-09-10; the validator reports no error against either.
 
-- [ ] `GEO_REENTRY_MODULE` → `ready_for_authoring`
-- [ ] `GEO_ADAPTER` → `ready_for_authoring`
+- [ ] Model to datum: `DATUM_ROOT` Empty, metric units at scale 1.0, transforms applied
+- [ ] Export through `tools/blender/export_m5a_glb.py`
+- [ ] ~100k tri budget for the exterior
+- [ ] Overlay-validate against the 52-00103 envelope transcription
 
-Checked: with both promoted the validator reports no error against either
-target, so this is a one-line edit each, not hidden work.
+### PBR_BERYLLIUM_SHINGLE and PBR_RENE41_CONICAL
+Rescoped 2026-09-10 from `PBR_BARE_ALUMINUM`, which was named for a material
+the spacecraft does not use. The museum record lists the cylindrical section
+and skin as beryllium and nickel alloy, and the conical section as Rene 41, so
+they are two exterior materials and are tracked separately. Both cite the
+ingested photo and museum packages, so both are unblocked.
 
-## Blocked on one decision
-
-### PBR_BARE_ALUMINUM
-The museum object record lists the skin as beryllium and nickel alloy and the
-conical section as Rene 41. The set is named for a material the spacecraft
-does not use.
-
-- [ ] Decide: rescope to the real skin material, split into two sets, or drop it
-- [ ] Rename the target and its paths to match
-- [ ] Then treat it as a normal material set
+- [ ] `PBR_BERYLLIUM_SHINGLE` → the six steps, under `art/materials/beryllium_shingle/`
+- [ ] `PBR_RENE41_CONICAL` → the six steps, under `art/materials/rene41_conical/`
+- [ ] Expect them to read differently: shingled beryllium against a smoother
+      nickel-steel cone, both weathered by re-entry in the recovered article
 
 ## Blocked on acquiring SEAT
 
@@ -135,6 +136,18 @@ SEDR 300 familiarization manual.
 - [ ] Acquire and ingest
 - [ ] `GEO_CABIN_STRUCTURE` → ~150k tri budget
 - [ ] `GEO_PROPS` → also cites the photo set
+
+## Observed gap, not yet a target
+
+The museum record names four exterior and structural materials: beryllium
+alloy on the cylindrical section, Rene 41 on the cone, titanium structure, and
+a **silicone-elastomer heat shield**. The first two are now tracked. The heat
+shield is a large, visually distinctive surface with no material target at
+all, and it is the one surface a player sees on the recovered article and
+during re-entry.
+
+- [ ] Decide whether the heat shield needs its own PBR set, or is carried by
+      the re-entry visual effects already in `cabin_presentation.gd`
 
 ## Budgets and validation
 
