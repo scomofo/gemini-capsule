@@ -1,9 +1,24 @@
-# GodotVR — Gemini Capsule VR Simulation
+# Gemini Capsule — NASA Project Gemini VR Simulation
 
 A precise, interactive VR simulation of the NASA Project Gemini spacecraft
-built with Godot 4 and OpenXR.
+built with Godot **4.4.1** and OpenXR.
+
+The GitHub repository is still named `GodotVR` (it collides with the
+[GodotVR](https://github.com/GodotVR) org). Intended name: **`gemini-capsule`**.
+GitHub Settings → General → Repository name. Old URLs redirect.
+
+![Seat view — add docs/images/forward.png from tools/screenshot.tscn](docs/images/forward.png)
+
+> No screenshot is checked in yet. From a machine with a display:
+> `godot --path . tools/screenshot.tscn -- docs/images`
+> Then commit `docs/images/forward.png`. Until that lands, the image above is a broken-link reminder, not a missing feature.
 
 Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
+
+**Current product gates** (do these before more physics): headset
+acceptance in [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md), M1C cabin
+calibration, and the screenshot above. Details in
+[docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Document | Contents |
 |---|---|
@@ -13,14 +28,19 @@ Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 | [docs/PHYSICS.md](docs/PHYSICS.md) | Orbital and attitude dynamics, re-entry, validation |
 | [docs/COCKPIT_SPEC.md](docs/COCKPIT_SPEC.md) | Panel-by-panel control and display list |
 | [docs/VR_INTERACTION.md](docs/VR_INTERACTION.md) | OpenXR input, switch manipulation, comfort |
+| [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) | Headset pass/fail checklist (not CI) |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and acceptance criteria |
 | [docs/M1_ACCEPTANCE.md](docs/M1_ACCEPTANCE.md) | M1 inspection checklist (desktop and VR) |
 
 ## Running
 
-Requires Godot 4.4.1 (standard build). Open the project in the editor and
-press Play, or from the command line:
+Requires **Godot 4.4.1** (standard / official build — the same zip CI
+downloads). The project feature tag is `4.4`. Do not open this in 4.3.
+Bump the version only when README, `project.godot`, and
+`.github/workflows/ci.yml` (`GODOT_VERSION`) move together.
+
+Open the project in the editor and press Play, or from the command line:
 
 ```
 godot --path .            # runs scenes/main.tscn; uses OpenXR if a runtime is present, else the desktop rig
@@ -29,7 +49,6 @@ godot --path .            # runs scenes/main.tscn; uses OpenXR if a runtime is p
 Desktop rig: right-click to capture the mouse and look around, WASD/Q/E to
 move the head within the seat volume, `R` recentre, `P` pause, `[` / `]`
 time acceleration.
-
 
 ## Running it on the desktop (no headset)
 
@@ -57,11 +76,17 @@ The HUD shows GET, rate, phase, main bus volts, altitude, speed, lat/lon,
 body rates, ACE state, OAMS quantity and g-load. The cabin is still a
 blockout with primitive panels and procedural Earth, stars and sun;
 materials, sampled audio and the final geometry are M5 asset-pipeline items.
+## Layout
+
+Project code lives in `src/`, `scenes/`, `assets/`, `docs/`, `tests/`,
+and `tools/`. **`addons/gut/` is a vendored copy of
+[GUT](https://github.com/bitwes/Gut)** (MIT). Ignore it when reading the
+spacecraft. It exists so CI can run headless tests without an AssetLib
+fetch.
 
 ## Tests
 
-Unit tests use [GUT](https://github.com/bitwes/Gut) (vendored under
-`addons/gut`) and run headless in CI:
+Unit tests use GUT and run headless in CI:
 
 ```
 godot --headless --path . --import
@@ -78,6 +103,19 @@ checkpoint, `F9` restores it. `C` cycles the checklist prompt, `V` toggles the
 vignette, `H` the horizon aid. Set `start_phase` on the Main node to
 `prelaunch` to begin on the pad and press `T` for liftoff.
 
+## License
+
+Simulation code and original documentation: [MIT](LICENSE). NASA reports
+and other US Government works used as reference data are not copyrighted
+in the United States; this project is not affiliated with NASA. Third-party
+notices: [NOTICE](NOTICE).
+
+## Topics
+
+Suggested GitHub topics (Settings → General → Topics):
+`godot`, `godot4`, `openxr`, `vr`, `gemini`, `nasa`, `spacecraft`,
+`flight-simulation`, `gdscript`.
+
 ## Status
 
 The roadmap in `docs/ROADMAP.md` is split into gated slices (M1A/B/C,
@@ -91,7 +129,8 @@ M2A–D, …); each slice carries a status line.
   BATT switch → electrical system → bus lamp, CABIN LIGHTS → cabin light)
   works with fingertip touch in VR and click on desktop. Remaining:
   replace datum estimates with drawing values and verify window alignment
-  against photographs.
+  against photographs. XR actuation is untested on a headset — see
+  [VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md).
 - M5C (performance and soak): headless part done. Perf monitor against
   the art budgets, two-hour soak, coast-step policy making 1000x usable.
 - M5B (comfort and learning): partial. Vignette, horizon aid, authentic
