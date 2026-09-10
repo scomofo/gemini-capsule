@@ -45,6 +45,10 @@ var _firing := {"pitch": 0, "yaw": 0, "roll": 0}   # current sign, for hysteresi
 var _pulse_timer := {}   # id -> seconds of valve-open time remaining
 var _last_rate := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}   # for the sub-step switch-off
 var _axis_open := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}   # valve time this step per axis
+## ACE's contribution before any scenario-specific command mixer modifies the
+## legacy prop.thruster.* bus. This lets a validation harness preserve a
+## historical translation firing while adding the live attitude correction.
+var last_duty_by_id: Dictionary = {}
 
 
 func _ready() -> void:
@@ -177,12 +181,20 @@ func tick(dt: float) -> void:
 				var t: Dictionary = table.thrusters[id]
 				var open: float = maxf(_axis_open[axis], float(t["min_impulse"]))
 				_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), open)
+	last_duty_by_id.clear()
 	for id in table.thrusters:
 		var remaining: float = _pulse_timer.get(id, 0.0)
 		var duty := clampf(remaining / dt, 0.0, 1.0) if dt > 0.0 else 0.0
 		_pulse_timer[id] = maxf(remaining - dt, 0.0)
+		last_duty_by_id[id] = duty
 		Bus.set_value("prop.thruster.%s.cmd" % id, duty > 0.0)
 		Bus.set_value("prop.thruster.%s.duty" % id, duty)
+
+
+## Scenario validation can read the ACE contribution before a later SYSTEMS
+## ticker combines it with an independent historical translation command.
+func command_duty(id: String) -> float:
+	return float(last_duty_by_id.get(id, 0.0))
 
 
 ## Restore phase 2: republish the ACE outputs from the restored state
@@ -199,9 +211,13 @@ func publish_state() -> void:
 	Bus.set_value("ace.systems", ",".join(active_systems(mode)))
 	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
 	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
+	last_duty_by_id.clear()
 	for id in table.thrusters:
-		Bus.set_value("prop.thruster.%s.cmd" % id, _pulse_timer.get(id, 0.0) > 0.0)
-		Bus.set_value("prop.thruster.%s.duty" % id, 1.0 if _pulse_timer.get(id, 0.0) > 0.0 else 0.0)
+		var active := _pulse_timer.get(id, 0.0) > 0.0
+		var duty := 1.0 if active else 0.0
+		last_duty_by_id[id] = duty
+		Bus.set_value("prop.thruster.%s.cmd" % id, active)
+		Bus.set_value("prop.thruster.%s.duty" % id, duty)
 
 
 func snapshot() -> Dictionary:
