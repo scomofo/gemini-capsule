@@ -41,13 +41,16 @@ This source is closer to the Gemini IV build era and is useful for external-enve
 
 **McDonnell Report 8635 — `Gemini Spacecraft-Crew Station System Specification`** defines displays, controls, crew integration and crew responsibility.
 
-Known source history:
+Known source history is now explicitly mapped in `reference/incoming/sc4/crew_station_panel_sources.json`:
 
-- original issue: 1962-02-20;
-- early documented revision: 1962-07-13 (NASA Gemini chronology);
-- a NASA Contractor Report bibliography independently cites **F. E. Jones, Report No. 8635, Revised April 1964**, prepared by McDonnell under NAS 9-170.
+- original issue: **1962-02-20**;
+- documented revision: **1962-07-13** (NASA Gemini chronology);
+- an independent MSC bibliography cites an edition/date of **1963-01-15**;
+- a NASA Contractor Report bibliography cites **F. E. Jones, Report No. 8635, Revised April 1964**, prepared by McDonnell under **NAS 9-170**.
 
-The April 1964 revision is now a high-priority acquisition target because it is temporally much closer to SC-4 than the early 52-00005 baseline and is specifically a crew-station specification. Do not assume it contains dimensioned geometry until a readable copy is obtained; use it as specification/ergonomic authority first and dimensional authority only where the document actually supplies dimensions.
+A public-search acquisition pass did **not** locate a readable full-text copy of Report 8635. Bibliographic evidence is therefore acquired, but the report itself is not. No crew-station dimension may be promoted from those citations alone.
+
+The April 1964 revision remains the preferred full-text target because it is temporally much closer to SC-4 than the early 52-00005 baseline and is specifically a crew-station specification. Treat Report 8635 as specification/ergonomic authority first and dimensional authority only where an acquired copy actually prints a usable dimension or reference datum.
 
 ## 4. Seat orientation — source-backed independently of seat position
 
@@ -69,13 +72,30 @@ Notable examples:
 
 These FCNs should be ingested as configuration overlays rather than merged invisibly into a generic Gemini model.
 
-## 6. Primary manual: SEDR 300 Volume I
+## 6. Primary manual: SEDR 300 Volume I — SC-4 panel figures acquired to staging
 
 **Project Gemini Familiarization Manual, SEDR 300, Volume I — Long Range and Modified Configurations** is the correct starting manual for the GT-3 / GT-4 / GT-7 family and is preferable to later rendezvous-configuration material when layouts differ.
 
-High-value extraction targets:
+The public Volume I mirror used for this acquisition pass is reproducibly fingerprinted as:
 
-- crew-station control/display figures;
+- source: `https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf`;
+- **485 PDF pages**;
+- **20,871,337 bytes**;
+- SHA-256 **`4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907`**.
+
+The SC-4 crew-station figures have been visually verified and staged through Git LFS:
+
+| SEDR locator | PDF page | Effectivity | Verified content | Status |
+|---|---:|---|---|---|
+| Figure 3-5, sheet 3 of 5, printed p. 3-23 | 65 | S/C 4 | command astronaut's panel, center panel, second astronaut's panel, pedestal panel, center console | staged, non-citable pending exact rights review |
+| Figure 3-5, sheet 4 of 5, printed p. 3-24 | 66 | S/C 4 | left/right/overhead switch-circuit-breaker panels, water-management panel, secondary-O2 controls, abort control, plotting board | staged, non-citable pending exact rights review |
+
+The staged raster pages and extraction manifest live under `reference/incoming/sc4/cabin/panels/`. They are page rasterizations only; no perspective correction, inferred scale, or geometry fitting has been applied. The exact Volume I mirror's rights basis still requires review before moving those pages from staging into a citable `reference/<ID>/` source directory.
+
+These figures now resolve the **SC-4 panel identity, configuration and control topology** needed by the crew-station rows. They do **not** resolve the metric geometry of those rows. In particular, apparent perspective in the artwork must not be converted into design-eye distance, center-panel tilt, side-panel toe-in, or panel-plane coordinates.
+
+Other high-value SEDR extraction targets remain:
+
 - S/C 3/4 electrical figures;
 - OAMS/RCS installation figures;
 - hatch/window descriptions;
@@ -86,13 +106,15 @@ For geometry, manual illustrations are usually **configuration evidence**, not a
 
 ## 7. Gemini IV mission-report configuration evidence
 
-**Gemini Program Mission Report: Gemini IV**, MSC-G-R-65-3, remains the principal as-flown configuration cross-check.
+**Gemini Program Mission Report: Gemini IV**, MSC-G-R-65-3 / NASA-TM-X-60404, remains the principal as-flown configuration cross-check. The NTRS record is `19670095754` and identifies the report as public U.S.-Government work.
 
 Useful observations include:
 
+- spacecraft 4 controls/displays were based on spacecraft 3 with listed modifications;
 - spacecraft 4 instrument panels were modified relative to spacecraft 3;
+- ACME logic switches were relocated to the overhead switch/circuit-breaker panel;
 - electrical power used the SC-4 six-battery adapter module;
-- figure 3-14 identifies the major control/display regions;
+- **figure 3-14, printed p. 3-37**, identifies the major control/display regions;
 - figure 3-12 shows the RCS arrangement;
 - figure 3-13 shows the OAMS arrangement.
 
@@ -143,5 +165,7 @@ A geometry row may graduate from placeholder only when:
 - seat-view/photo QA does not reveal an unresolved contradiction.
 
 **Current partial graduation:** the 12° outboard / 8° forward seat installation orientation is source-backed and may be promoted independently.
+
+**Current panel-source graduation:** the S/C 4 Figure 3-5 sheets 3 and 4 locators are now verified for configuration/layout evidence only. They intentionally leave the design eye point, eye-to-panel distance, panel-plane positions/angles and hatch/window metric rows `[estimated]`.
 
 M3C as a whole remains blocked until the **design eye point, primary panel planes, seat structural relationship, hatch/window envelope and pressure-vessel envelope** are source-backed enough to make the project's <1 cm overlay claim meaningful.
