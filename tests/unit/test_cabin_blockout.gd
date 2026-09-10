@@ -22,6 +22,35 @@ func test_all_named_nodes_exist() -> void:
 		assert_not_null(_cabin.panel_node(p["name"]), p["name"])
 
 
+func test_sourced_seat_installation_cants_ejection_axis_outboard_and_forward() -> void:
+	var cmd: Node3D = _cabin.get_node("CommandPilotSeat")
+	var pilot: Node3D = _cabin.get_node("PilotSeat")
+	var cmd_axis := cmd.transform.basis.y.normalized()
+	var pilot_axis := pilot.transform.basis.y.normalized()
+
+	# +Y is the local seat/ejection direction. Both seats lean toward cabin -Z
+	# (forward); the left seat leans -X and the right seat +X (outboard).
+	assert_lt(cmd_axis.x, 0.0)
+	assert_gt(pilot_axis.x, 0.0)
+	assert_lt(cmd_axis.z, 0.0)
+	assert_lt(pilot_axis.z, 0.0)
+	assert_almost_eq(cmd_axis.x, -pilot_axis.x, 1e-6)
+	assert_almost_eq(cmd_axis.y, pilot_axis.y, 1e-6)
+	assert_almost_eq(cmd_axis.z, pilot_axis.z, 1e-6)
+
+	var cmd_outboard := rad_to_deg(atan2(absf(cmd_axis.x), cmd_axis.y))
+	var cmd_forward := rad_to_deg(atan2(-cmd_axis.z, Vector2(cmd_axis.x, cmd_axis.y).length()))
+	assert_almost_eq(cmd_outboard, _datum.seat_outboard_cant_deg, 0.01)
+	assert_almost_eq(cmd_forward, _datum.seat_forward_cant_deg, 0.01)
+
+	# The current design-eye coordinates are still the provisional cabin anchor;
+	# applying the sourced seat orientation must not silently move that datum.
+	assert_almost_eq(cmd.position.distance_to(_datum.eye_point_cmd), 0.0, 1e-6)
+	var eye_r := _datum.eye_point_cmd
+	eye_r.x = -eye_r.x
+	assert_almost_eq(pilot.position.distance_to(eye_r), 0.0, 1e-6)
+
+
 func test_panels_face_the_crew() -> void:
 	for p in _datum.panels:
 		var xf := CabinDatum.panel_transform(p)
