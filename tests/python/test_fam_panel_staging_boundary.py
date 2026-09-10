@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import importlib.util
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -8,6 +10,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE_MAP = ROOT / "reference/incoming/sc4/crew_station_panel_sources.json"
 PANEL_DIR = ROOT / "reference/incoming/sc4/cabin/panels"
 M5A_MANIFEST = ROOT / "assets/data/art/m5a_asset_manifest.json"
+
+
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
+
+
+validator = load_module("validate_asset_pipeline_fam_panel", ROOT / "tools/validate_asset_pipeline.py")
 
 
 class FamPanelStagingBoundaryTests(unittest.TestCase):
@@ -35,6 +48,33 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
                 if row.get("spacecraft") == "S/C 4"
             )
         )
+
+    def test_staged_files_cannot_substitute_for_source_txt_gate(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "docs").mkdir()
+            (root / "docs/REFERENCE_SOURCES.md").write_text(
+                "| ID | Title | Use |\n|---|---|---|\n| FAM-PANEL | staged line art | layout |\n",
+                encoding="utf-8",
+            )
+            staged = root / "reference/incoming/sc4/cabin/panels"
+            staged.mkdir(parents=True)
+            (staged / "sheet.png").write_bytes(b"staged-only")
+
+            errors: list[str] = []
+            asset = {
+                "id": "GEO_TEST_PANELS",
+                "state": "ready_for_authoring",
+                "source_ids": ["FAM-PANEL"],
+            }
+            validator._check_sources(root, asset, {"FAM-PANEL"}, errors)
+            self.assertTrue(
+                any(
+                    "requires materialized reference/FAM-PANEL/SOURCE.txt" in error
+                    for error in errors
+                ),
+                errors,
+            )
 
     def test_line_art_is_geometry_layout_evidence_not_pbr_evidence(self) -> None:
         data = json.loads(SOURCE_MAP.read_text(encoding="utf-8"))
