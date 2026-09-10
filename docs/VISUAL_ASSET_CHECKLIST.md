@@ -33,6 +33,25 @@ The promotion rules the validator actually enforces:
 A measurement is not a guess with a number on it. `method` should say how the
 value was obtained, and `samples` should carry the readings it came from.
 
+`tools/measure_material.py` writes that record for you. Open the source image
+in an editor, eyedropper a few regions, and hand it the readings:
+
+```
+python3 tools/measure_material.py \
+  --asset-id PBR_BERYLLIUM_SHINGLE \
+  --source-id NASM --source-file reference/NASM/NASM2022-02293.jpg \
+  --sample 'name=shingle_lit;srgb=178,180,172;px=1204x388;n=2500' \
+  --sample 'name=shingle_shadow;srgb=96,98,95;px=880x612;n=1600' \
+  --roughness 0.42 --roughness-method 'specular lobe width, visual match'
+```
+
+It converts sRGB to linear properly, averages, reports the spread across your
+samples, records the SHA-256 of the exact file you sampled, and writes the
+PROVENANCE.json beside it. It refuses to run on a Git LFS pointer, so a
+checkout without `git lfs pull` cannot produce a measurement of pointer text.
+It does not open the image itself: you are already looking at it, and several
+sources are restricted.
+
 ## Source packages
 
 | Source ID | State | Unblocks |
@@ -58,9 +77,8 @@ Three material sets are unblocked. Each needs a measurement record before it
 can go `runtime_ready`; no numeric PBR value is declared anywhere yet.
 
 ### PBR_CABIN_PAINTED_METAL
-- [ ] Measure base colour, roughness and metallic response from the ingested photo set and the panorama
-- [ ] Write `art/materials/cabin_painted_metal/MEASUREMENT.json` with `method` and `samples`
-- [ ] Write `art/materials/cabin_painted_metal/PROVENANCE.json`
+- [ ] Eyedropper several regions from the ingested photo set and the panorama
+- [ ] `tools/measure_material.py --asset-id PBR_CABIN_PAINTED_METAL ...` writes MEASUREMENT.json and PROVENANCE.json
 - [ ] Author `base_color`, `roughness`, `normal` masters at one shared pixel size
 - [ ] Deliver the three runtime maps to `assets/textures/materials/cabin_painted_metal/`
 - [ ] If authored from the panorama, add a row to the derived-asset table
