@@ -2,6 +2,16 @@
 
 This file records the remaining acquisition targets after the SEDR 300 FAM-PANEL figure pass. FAM-PANEL is `staging_only_not_citable` with `rights_review_required`; there is intentionally no `reference/FAM-PANEL/SOURCE.txt` package, so the staged figures do not satisfy the validator's citable-source gate. The line art constrains configuration/layout/control topology only, not metric installation geometry and not paint, base colour, metallic response, roughness, wear, gloss, normal detail or other PBR material properties. Do not create a FAM-PANEL `SOURCE.txt` package until the rights review has actually resolved the ingestion basis.
 
+## 2026-09-10 public-source hunt update
+
+SEAT is no longer merely a lead: NASA TN D-4031, *Development and Qualification of Gemini Escape System*, has been ingested as `reference/SEAT/NASA-TN-D-4031.pdf` with `reference/SEAT/SOURCE.txt` provenance. It is a citable SEAT source for ejection-seat, escape-system, egress-kit, restraint/release, seat-man separator and qualification evidence. It does not by itself close the crew-station installation rows unless a specific figure/table carries explicit dimensions or usable datum relationships.
+
+Report 8635 remains unacquired as readable full text. Fresh exact-title/report-number searches found the same bibliographic chain only: NASA SP-4002 records the 1962 issue and revision, and NASA CR 19660002838 cites F. E. Jones / McDonnell Report No. 8635 / NAS 9-170 / Revised April 1964. No public NASA/NTRS, Internet Archive, WorldCat/HathiTrust-indexed, or general exact-title result surfaced a downloadable full scan in this pass.
+
+The best dimensioned-drawing leads remain:
+- Purdue / Neil A. Armstrong papers: McDonnell Print No. 52-87155, *Schematic of Gemini Capsule, Bottom View Seat Assembly*, Box 18a OS, Folder 2, Item 15. Use only after obtaining a readable sheet with explicit seat-installation dimensions or datum relationships.
+- Historic Space Systems: McDonnell/Gemini *Panel Assy - Instrument Display*. The public page confirms Gemini McDonnell drawings exist and that their drawings reveal exact dimensions/configuration, but it also states drawings are generally not externally available.
+
 ## Exit A — McDonnell Report 8635 full text
 
 Target: **Gemini Spacecraft-Crew Station System Specification**, McDonnell Report 8635.
