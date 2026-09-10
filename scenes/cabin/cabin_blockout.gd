@@ -94,7 +94,11 @@ func _build_seats() -> void:
 		seat.name = side[0]
 		var eye := datum.eye_point_cmd
 		eye.x = absf(eye.x) * side[1]
-		seat.position = eye
+		# The seat-local model is defined relative to its design-eye placeholder;
+		# rotate the complete assembly by the sourced SEDR installation cant.
+		# The eye location itself remains provisional until a dimensioned SC-4
+		# crew-station anchor is acquired.
+		seat.transform = Transform3D(datum.seat_installation_basis(side[1]), eye)
 		add_child(seat)
 		var pan := BoxMesh.new()
 		pan.size = datum.seat_pan
