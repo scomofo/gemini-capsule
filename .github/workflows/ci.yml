@@ -10,6 +10,10 @@ env:
   # pinned to Godot 4.4.1.
   OPENXR_VENDORS_VERSION: 4.3.1-stable
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -48,6 +52,7 @@ jobs:
     # independent of the long-running full GUT suite so geometry-tool failures
     # surface immediately while source acquisition continues.
     runs-on: ubuntu-latest
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,7 +80,7 @@ jobs:
       - name: Exercise M3C synthetic panel overlay harness
         run: |
           mkdir -p build/m3c-qa
-          ~/godot/godot --headless --path . tools/panel_geometry_qa.tscn -- \
+          timeout 30s ~/godot/godot --headless --path . tools/panel_geometry_qa.tscn -- \
             tests/fixtures/panel_geometry_synthetic.json \
             build/m3c-qa/report.json \
             build/m3c-qa/overlay.svg
