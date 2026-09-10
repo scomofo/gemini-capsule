@@ -127,7 +127,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | Field | Row above | Confidence |
 |---|---|---|
 | `aft_radius` | Pressure vessel inner radius, aft | [estimated] |
-| `forward_radius` | Pressure vessel inner radius, aft | [estimated] |
+| `forward_radius` | Pressure vessel inner radius, forward | [estimated] |
 | `aft_z` | Vessel length modelled | [estimated] |
 | `forward_z` | Vessel length modelled | [estimated] |
 | `seat_spacing` | Seat spacing | [estimated] |
