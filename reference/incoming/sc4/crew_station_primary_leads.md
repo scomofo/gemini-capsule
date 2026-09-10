@@ -8,6 +8,10 @@ SEAT is no longer merely a lead: NASA TN D-4031, *Development and Qualification 
 
 Report 8635 remains unacquired as readable full text. Fresh exact-title/report-number searches found the same bibliographic chain only: NASA SP-4002 records the 1962 issue and revision, and NASA CR 19660002838 cites F. E. Jones / McDonnell Report No. 8635 / NAS 9-170 / Revised April 1964. No public NASA/NTRS, Internet Archive, WorldCat/HathiTrust-indexed, or general exact-title result surfaced a downloadable full scan in this pass.
 
+NASA History Gemini diagram extracts surfaced as useful FAM/FAM-PANEL acquisition leads:
+- `https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini3.gif` is the direct image for NASA History's **Gemini Spacecraft Main Control Panel** page, sourced there to the Gemini Familiarization Manual, December 31, 1964. Treat as a potential citable FAM-PANEL extract after rights/licence review, but only for panel identity, control topology and qualitative layout unless the underlying figure carries explicit dimensions.
+- `https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini2_b.gif` is the direct image for NASA History's **Gemini Spacecraft Cabin Equipment (2 of 2)** page, sourced there to the Gemini Familiarization Manual, December 31, 1964. Treat as a potential citable FAM extract for cabin-equipment identification and arrangement, not as a dimensioned crew-station installation drawing.
+
 The best dimensioned-drawing leads remain:
 - Purdue / Neil A. Armstrong papers: McDonnell Print No. 52-87155, *Schematic of Gemini Capsule, Bottom View Seat Assembly*, Box 18a OS, Folder 2, Item 15. Use only after obtaining a readable sheet with explicit seat-installation dimensions or datum relationships.
 - Historic Space Systems: McDonnell/Gemini *Panel Assy - Instrument Display*. The public page confirms Gemini McDonnell drawings exist and that their drawings reveal exact dimensions/configuration, but it also states drawings are generally not externally available.
