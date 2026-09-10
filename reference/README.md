@@ -16,7 +16,6 @@ reference/
 
 Rules:
 
-- Only public-domain NASA/McDonnell material or original work.
 - Every **materialized source directory** under `reference/` has a local
   `SOURCE.txt` recording the exact reviewed bytes. `reference/incoming/` is
   the sole staging exemption because its contents are not promoted source
@@ -24,6 +23,35 @@ Rules:
 - Never commit a reference you cannot cite.
 - Do not silently replace an already-reviewed asset. If upstream bytes change,
   ingest them under a new asset ID so the old checksum remains auditable.
+
+## Rights tiers
+
+Reference material falls into one of two tiers. The tier is decided by the
+`Licence:` line the reviewer records for the asset, not by where the file
+came from.
+
+**Unrestricted.** Public-domain NASA or McDonnell-via-NASA material, CC0, or
+original work. It may stay in the repository through public distribution and
+may inform any deliverable.
+
+**Restricted-reference.** Material whose rights holder imposes usage
+conditions, such as museum or archive imagery marked "usage conditions
+apply". It may be ingested and used as *evidence* — to read a dimension, to
+identify a material, to check a layout — provided all of the following hold:
+
+- the condition is recorded verbatim in the asset's `Licence:` line;
+- the source ID is listed in [`RESTRICTED.md`](RESTRICTED.md) with its
+  obligation;
+- the repository stays private for as long as the bytes are present;
+- no shipped asset embeds, crops, or is traced from those bytes. A measured
+  number read off a restricted photograph is a fact and may be used; the
+  photograph itself is not redistributable.
+
+Before any public release the restricted assets are removed and the register
+is emptied. `tests/python/test_reference_restrictions.py` fails when a source
+directory carries a licence that is not plainly unrestricted and is not
+registered, so a new ingest cannot quietly widen the project's distribution
+obligations.
 
 ## Ingest a downloaded source
 
