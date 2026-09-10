@@ -38,6 +38,9 @@
     "absolute_orientation_status": "estimated_direct_start_orientation",
     "spacecraft_impulse_direction": "Use +body-X from the reported separation attitude / aft-TCA 9+10 firing direction already encoded by the source-backed TCA map.",
     "spacecraft_impulse_direction_status": "derived_from_source_attitude_and_tca_direction",
+    "spacecraft_impulse_time_model": "Apply the full 4.1 ft/s postflight spacecraft separation contribution as a lumped velocity increment at the reported spacecraft-separation epoch.",
+    "spacecraft_impulse_time_model_status": "derived_approximation",
+    "spacecraft_impulse_time_note": "The source records the aft-TCA firing from GET 364.71 for 5.0 s, spanning the 365.55 separation event and completing near 369.7. This initializer does not claim a time-resolved reconstruction of that five-second interval; it lumps the reported total contribution at separation for the later station-keeping diagnostic.",
     "stage_ii_impulse_direction": "For the first bounded reconstruction, apply the stage-II 2-3 ft/s contribution collinearly opposite the spacecraft separation impulse. This is a stated model hypothesis, not a source transcription.",
     "stage_ii_impulse_direction_status": "derived_hypothesis",
     "stage_ii_magnitude_policy": "Run the source endpoints 2.0 and 3.0 ft/s (and optionally the 2.5 ft/s midpoint for diagnostics); do not choose a value by fitting a station-keeping checkpoint.",
@@ -57,6 +60,7 @@
       "infer lateral or radial stage-II impulse components from later station-keeping checkpoint errors",
       "use post-00:30:25 residuals to tune the initial state while maneuver-TCA geometry remains estimated",
       "replay GT4-SK-001 after embedding the spacecraft separation impulse in the initial state",
+      "treat the lumped spacecraft separation impulse as a time-resolved reconstruction of the 364.71-369.7 burn interval",
       "promote the estimated direct-start RAAN/argument-of-perigee/true-anomaly to historical truth"
     ]
   }
