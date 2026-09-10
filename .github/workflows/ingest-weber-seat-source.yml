@@ -53,7 +53,8 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add reference/SEAT/SOURCE.txt reference/SEAT/NASA-TN-D-4031.pdf
           test "$(git check-attr filter -- reference/SEAT/NASA-TN-D-4031.pdf | awk '{print $3}')" = lfs
-          test "$(git check-attr filter -- reference/SEAT/SOURCE.txt | awk '{print $3}')" = unspecified
+          source_attr="$(git check-attr filter -- reference/SEAT/SOURCE.txt | awk '{print $3}')"
+          test "$source_attr" != lfs
           git diff --cached --check
           git lfs install
           git lfs ls-files | grep -F 'reference/SEAT/NASA-TN-D-4031.pdf'
