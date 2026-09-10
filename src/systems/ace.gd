@@ -213,8 +213,8 @@ func publish_state() -> void:
 	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
 	last_duty_by_id.clear()
 	for id in table.thrusters:
-		var active := _pulse_timer.get(id, 0.0) > 0.0
-		var duty := 1.0 if active else 0.0
+		var active: bool = float(_pulse_timer.get(id, 0.0)) > 0.0
+		var duty: float = 1.0 if active else 0.0
 		last_duty_by_id[id] = duty
 		Bus.set_value("prop.thruster.%s.cmd" % id, active)
 		Bus.set_value("prop.thruster.%s.duty" % id, duty)
