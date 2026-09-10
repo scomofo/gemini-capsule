@@ -82,11 +82,15 @@ func _build_event(ledger_row: Dictionary) -> Dictionary:
 	for i in range(labels.size()):
 		var label := String(labels[i])
 		assert(fire_map["report_label_to_tca"].has(label), row_id + " unmapped historical firing label " + label)
-		var tcas: Array = Array(fire_map["report_label_to_tca"][label]).duplicate()
+		# JSON numbers parse as floats and Array.has() compares types strictly,
+		# so carry the historical TCA numbers as ints.
+		var tcas: Array = []
+		for raw_tca in fire_map["report_label_to_tca"][label]:
+			tcas.append(int(raw_tca))
 		var runtime_ids: Array[String] = []
-		for raw_tca in tcas:
-			var id := table.by_tca("OAMS", int(raw_tca))
-			assert(id != "", row_id + " missing runtime OAMS TCA " + str(raw_tca))
+		for tca in tcas:
+			var id := table.by_tca("OAMS", tca)
+			assert(id != "", row_id + " missing runtime OAMS TCA " + str(tca))
 			runtime_ids.append(id)
 		components.append({
 			"label": label,

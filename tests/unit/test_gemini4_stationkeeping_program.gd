@@ -18,11 +18,11 @@ func test_program_preserves_71_source_rows_and_74_component_burns() -> void:
 	assert_eq(program.events[-1]["row_id"], "GT4-SK-071")
 
 func test_historical_translation_labels_resolve_to_tca_and_runtime_ids() -> void:
-	var aft := _event("GT4-SK-006")["components"][0]
+	var aft: Dictionary = _event("GT4-SK-006")["components"][0]
 	assert_eq(aft["label"], "Aft")
 	assert_eq(aft["tcas"], [9, 10])
 	assert_eq(aft["runtime_ids"], ["oams_9", "oams_10"])
-	var forward := _event("GT4-SK-020")["components"][0]
+	var forward: Dictionary = _event("GT4-SK-020")["components"][0]
 	assert_eq(forward["label"], "Forward")
 	assert_eq(forward["tcas"], [11, 12])
 	var combined := _event("GT4-SK-054")
