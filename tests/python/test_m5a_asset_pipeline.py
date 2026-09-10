@@ -29,11 +29,11 @@ CUE_HEADER = (
 
 
 class M5AAssetPipelineTests(unittest.TestCase):
-    def test_repository_manifest_is_structurally_valid_while_assets_are_blocked(self):
+    def test_repository_manifest_is_structurally_valid_after_first_capcom_promotion(self):
         errors, report = validator.validate_manifest(ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
         self.assertEqual(report["capcom_total"], 26)
-        self.assertEqual(report["capcom_ready"], 0)
+        self.assertEqual(report["capcom_ready"], 1)
         self.assertGreaterEqual(report["kinds"].get("pbr_set", 0), 1)
         self.assertGreaterEqual(report["kinds"].get("soft_goods", 0), 1)
         self.assertGreaterEqual(report["kinds"].get("blender_geometry", 0), 1)
