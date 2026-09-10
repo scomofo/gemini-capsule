@@ -7,11 +7,12 @@ The GitHub repository is still named `GodotVR` (it collides with the
 [GodotVR](https://github.com/GodotVR) org). Intended name: **`gemini-capsule`**.
 GitHub Settings → General → Repository name. Old URLs redirect.
 
-![Seat view — add docs/images/forward.png from tools/screenshot.tscn](docs/images/forward.png)
+![Command-pilot seat view of the M1 cabin blockout](docs/images/forward.png)
 
-> No screenshot is checked in yet. From a machine with a display:
-> `godot --path . tools/screenshot.tscn -- docs/images`
-> Then commit `docs/images/forward.png`. Until that lands, the image above is a broken-link reminder, not a missing feature.
+> Command-pilot seat view of the current cabin **blockout**: primitive
+> panels and switches placed from `reference/datum_sheet.md`, where every
+> crew-station row except the seat cant is still `[estimated]`. Regenerate
+> with `tools/screenshot.tscn` (`docs/images/README.md`).
 
 Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 
@@ -29,6 +30,7 @@ calibration, and the screenshot above. Details in
 | [docs/COCKPIT_SPEC.md](docs/COCKPIT_SPEC.md) | Panel-by-panel control and display list |
 | [docs/VR_INTERACTION.md](docs/VR_INTERACTION.md) | OpenXR input, switch manipulation, comfort |
 | [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) | Headset pass/fail checklist (not CI) |
+| [docs/HEADSET_RUN.md](docs/HEADSET_RUN.md) | How to run the headset gate and get the evidence record |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and acceptance criteria |
 | [docs/M1_ACCEPTANCE.md](docs/M1_ACCEPTANCE.md) | M1 inspection checklist (desktop and VR) |

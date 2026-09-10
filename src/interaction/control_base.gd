@@ -51,6 +51,12 @@ func _on_area_entered(area: Area3D) -> void:
 	var v_local: Vector3 = global_transform.basis.inverse() * (area as Interactor).velocity
 	var dir := _touch_direction(v_local)
 	if dir != 0:
+		# Evidence for the headset gate, published before the control's own
+		# channel so a subscriber sees the source with the state change:
+		# this actuation came from a fingertip crossing, not a far-field
+		# click or a script.
+		Bus.set_value("player.touch_actuations", int(Bus.get_value("player.touch_actuations", 0)) + 1)
+		Bus.set_value("player.last_touch_channel", channel)
 		actuate(dir)
 
 

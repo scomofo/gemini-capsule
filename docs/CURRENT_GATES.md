@@ -4,7 +4,7 @@ M4 physics is deep enough to pause as the *product* path. Do not open a
 new dynamics slice until these gates have a recorded pass:
 
 1. **Headset acceptance** — tick every row in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md)
-   on Quest Link or SteamVR. Desktop-only XR code is not a shippable
+   on Quest Link or SteamVR, following [HEADSET_RUN.md](HEADSET_RUN.md). Desktop-only XR code is not a shippable
    interaction path.
 2. **M1C cabin calibration** — graduate crew-station rows off `[estimated]`
    and align a seat-view screenshot against photographs.

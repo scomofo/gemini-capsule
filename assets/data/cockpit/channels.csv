@@ -97,6 +97,8 @@ player.xr_session,bool,-,presentation,OpenXR session running (false on the deskt
 player.xr_focus,bool,-,presentation,OpenXR session has input focus (headset on and app in front)
 player.xr_refresh_hz,float,Hz,presentation,Headset display refresh reported by the runtime
 player.recenter_count,int,-,presentation,Number of seated recenters performed by the XR rig
+player.touch_actuations,int,-,interaction,Count of control actuations caused by a fingertip crossing (not far-field click or script)
+player.last_touch_channel,string,-,interaction,Channel of the control most recently actuated by a fingertip crossing
 mission.phase,string,-,sequencer,Current mission phase
 mission.phase_get_s,float,s,sequencer,GET at entry to the current phase
 mission.event.*,bool,-,sequencer,Latched one-shot mission event
