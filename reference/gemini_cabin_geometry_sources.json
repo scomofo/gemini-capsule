@@ -81,16 +81,58 @@
     },
     "use": "Later dimensioned general-arrangement cross-check for external envelope/module boundaries and station datum. It does not by itself source cockpit panel planes or the design eye point."
   },
+  "sedr300_sc4_panel_figures": {
+    "status": "located_and_visually_verified_staging_only",
+    "source_id": "FAM-PANEL",
+    "document": "Project Gemini Familiarization Manual, SEDR 300, Volume I, Long Range and Modified Configurations",
+    "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+    "source_sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
+    "source_bytes": 20871337,
+    "source_pdf_pages": 485,
+    "rights_status": "review_required_before_reference_ingestion",
+    "figures": [
+      {
+        "figure": "3-5",
+        "sheet": "3 of 5",
+        "effectivity": "S/C 4",
+        "printed_page": "3-23",
+        "pdf_page": 65,
+        "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png",
+        "supports": "command astronaut's panel, center panel, second astronaut's panel, pedestal panel and center-console identity/layout"
+      },
+      {
+        "figure": "3-5",
+        "sheet": "4 of 5",
+        "effectivity": "S/C 4",
+        "printed_page": "3-24",
+        "pdf_page": 66,
+        "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png",
+        "supports": "left/right/overhead switch-circuit-breaker panels, water-management panel, secondary-O2 controls, abort control and plotting board identity/layout"
+      }
+    ],
+    "as_flown_crosscheck": {
+      "document": "Gemini IV Mission Report",
+      "ntrs_document_id": "19670095754",
+      "locator": "Figure 3-14 Spacecraft controls and displays, p. 3-37; Table 3-I / crew-station modification text",
+      "use": "Confirms SC-4 controls/displays and enumerates changes from SC-3, including modified instrument panels and relocation of ACME logic switches to the overhead switch/circuit-breaker panel."
+    },
+    "metric_geometry_promotable": false,
+    "reason": "The SEDR artwork is configuration/layout evidence, not a dimensioned installation drawing. Visible perspective/slant must not be measured as eye distance, panel tilt or toe-in."
+  },
   "crew_station_specification": {
     "report": "8635",
     "title": "Gemini Spacecraft-Crew Station System Specification",
     "author_reference": "F. E. Jones",
+    "contract": "NAS 9-170",
     "original_issue": "1962-02-20",
     "known_early_revision": "1962-07-13",
+    "intermediate_reference": "1963-01-15",
     "later_revision_reference": "Revised April 1964",
-    "later_revision_evidence": "NASA Contractor Report reference cites McDonnell Report No. 8635 under NAS 9-170 as Revised April 1964.",
+    "later_revision_evidence": "NASA Contractor Report reference cites F. E. Jones, McDonnell Report No. 8635 under NAS 9-170 as Revised April 1964.",
     "access_status": "bibliographic_metadata_verified_readable_report_not_located",
+    "fulltext_acquired": false,
     "priority": "high",
+    "search_record": "reference/incoming/sc4/crew_station_panel_sources.json",
     "use": "Primary acquisition target for crew integration, display/control responsibility and likely ergonomic/crew-station requirements closer to SC-4 build era than the early 1962 inboard drawing. Treat as specification authority; use dimensions only if the acquired revision actually contains them."
   },
   "sc4_configuration_overlays": {
@@ -124,6 +166,7 @@
       "readable dimension extraction from 52-00005 and/or later dimensioned cabin/interior drawings",
       "SC-4 effectivity/supersession reconciliation for every promoted geometry row",
       "source-backed design eye point and primary panel-plane anchors/angles",
+      "readable Report 8635 revision if its crew-station requirements contain relevant metric datums",
       "tested transform from each drawing's station/datum convention into GeminiFrame"
     ]
   }
