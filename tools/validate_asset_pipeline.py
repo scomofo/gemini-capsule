@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+"""Validate the M5A art/audio production contract without requiring final assets.
+
+The manifest deliberately allows blocked/planned rows. File existence becomes a
+hard gate only when a row is promoted to an authoring/runtime/release state.
+This prevents placeholders from becoming "done" merely because a path exists.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import struct
+import sys
+import wave
+from collections import Counter
+from pathlib import Path
+
+DEFAULT_MANIFEST = Path("assets/data/art/m5a_asset_manifest.json")
+VALID_STATES = {"blocked_source", "ready_for_authoring", "authoring", "runtime_ready", "release_ready"}
+STATE_RANK = {"blocked_source": 0, "ready_for_authoring": 1, "authoring": 2, "runtime_ready": 3, "release_ready": 4}
+AUDIO_STATES = VALID_STATES | {"synthetic_allowed"}
+VALID_KINDS = {"pbr_set", "soft_goods", "sampled_audio_library", "capcom_collection", "blender_geometry"}
+PBR_MAPS = {"base_color", "roughness", "normal"}
+
+class AssetValidationError(ValueError):
+    pass
+
+def _repo_path(root: Path, value: str) -> Path:
+    if not value:
+        return root
+    raw = value[6:] if value.startswith("res://") else value
+    path = Path(raw)
+    if path.is_absolute() or ".." in path.parts:
+        raise AssetValidationError(f"asset path must be repo-relative: {value!r}")
+    return root / path
+
+def _load_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError as exc:
+        raise AssetValidationError(f"missing JSON file: {path}") from exc
+    except json.JSONDecodeError as exc:
+        raise AssetValidationError(f"invalid JSON {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise AssetValidationError(f"JSON root must be an object: {path}")
+    return data
+
+def _registered_source_ids(root: Path) -> set[str]:
+    path = root / "docs/REFERENCE_SOURCES.md"
+    if not path.is_file():
+        raise AssetValidationError(f"missing source registry: {path}")
+    ids: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if cells and cells[0] not in {"ID", "---"} and cells[0]:
+            ids.add(cells[0])
+    return ids
+
+def _check_sources(root: Path, asset: dict, registered: set[str], errors: list[str]) -> None:
+    aid = asset["id"]
+    source_ids = asset.get("source_ids", [])
+    if not isinstance(source_ids, list):
+        errors.append(f"{aid}: source_ids must be an array")
+        return
+    for source_id in source_ids:
+        if source_id not in registered:
+            errors.append(f"{aid}: source ID {source_id!r} is not in docs/REFERENCE_SOURCES.md")
+    if STATE_RANK.get(asset["state"], 0) >= STATE_RANK["ready_for_authoring"]:
+        for source_id in source_ids:
+            if not (root / "reference" / source_id / "SOURCE.txt").is_file():
+                errors.append(f"{aid}: state={asset['state']} requires materialized reference/{source_id}/SOURCE.txt")
+
+def _require_file(root: Path, aid: str, label: str, value: str, errors: list[str]) -> Path | None:
+    try:
+        path = _repo_path(root, value)
+    except AssetValidationError as exc:
+        errors.append(f"{aid}: {exc}")
+        return None
+    if not value or not path.is_file():
+        errors.append(f"{aid}: {label} missing: {value!r}")
+        return None
+    return path
+
+def _png_size(path: Path) -> tuple[int, int]:
+    with path.open("rb") as stream:
+        header = stream.read(24)
+    if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
+        raise AssetValidationError(f"not a PNG: {path}")
+    width, height = struct.unpack(">II", header[16:24])
+    if width <= 0 or height <= 0:
+        raise AssetValidationError(f"invalid PNG dimensions: {path}")
+    return width, height
+
+def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
+    aid, state = asset["id"], asset["state"]
+    master, runtime = asset.get("master_maps", {}), asset.get("runtime_maps", {})
+    if set(master) != PBR_MAPS:
+        errors.append(f"{aid}: master_maps must be exactly {sorted(PBR_MAPS)}")
+    if set(runtime) != PBR_MAPS:
+        errors.append(f"{aid}: runtime_maps must be exactly {sorted(PBR_MAPS)}")
+    for mapping_name, mapping in (("master_maps", master), ("runtime_maps", runtime)):
+        if isinstance(mapping, dict):
+            for key, value in mapping.items():
+                try:
+                    _repo_path(root, str(value))
+                except AssetValidationError as exc:
+                    errors.append(f"{aid}: {mapping_name}.{key}: {exc}")
+    if STATE_RANK[state] < STATE_RANK["runtime_ready"]:
+        return
+    measurement = _require_file(root, aid, "measurement_record", asset.get("measurement_record", ""), errors)
+    _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
+    if measurement:
+        try:
+            record = _load_json(measurement)
+            if record.get("asset_id") != aid:
+                errors.append(f"{aid}: measurement_record asset_id must match")
+            if not record.get("method"):
+                errors.append(f"{aid}: measurement_record requires method")
+            if not record.get("samples"):
+                errors.append(f"{aid}: measurement_record requires non-empty samples")
+        except AssetValidationError as exc:
+            errors.append(f"{aid}: {exc}")
+    sizes: set[tuple[int, int]] = set()
+    for group_name, mapping in (("master", master), ("runtime", runtime)):
+        for key in PBR_MAPS:
+            path = _require_file(root, aid, f"{group_name}.{key}", str(mapping.get(key, "")), errors)
+            if path and path.suffix.lower() == ".png":
+                try:
+                    sizes.add(_png_size(path))
+                except AssetValidationError as exc:
+                    errors.append(f"{aid}: {exc}")
+    if len(sizes) > 1:
+        errors.append(f"{aid}: all delivered PBR maps must share one pixel size, got {sorted(sizes)}")
+
+def _validate_glb(path: Path) -> None:
+    with path.open("rb") as stream:
+        head = stream.read(12)
+    if len(head) != 12:
+        raise AssetValidationError(f"GLB too short: {path}")
+    magic, version, length = struct.unpack("<4sII", head)
+    if magic != b"glTF" or version != 2:
+        raise AssetValidationError(f"not glTF 2.0 GLB: {path}")
+    if length != path.stat().st_size:
+        raise AssetValidationError(f"GLB length header disagrees with file size: {path}")
+
+def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
+    aid, state = asset["id"], asset["state"]
+    if float(asset.get("expected_scale_m", 0.0)) != 1.0:
+        errors.append(f"{aid}: expected_scale_m must be 1.0")
+    markers = asset.get("required_datum_markers", [])
+    if not isinstance(markers, list) or not markers or any(not str(m).startswith("DATUM_") for m in markers):
+        errors.append(f"{aid}: required_datum_markers must contain DATUM_* names")
+    for label in ("blend_path", "glb_path", "provenance_path"):
+        try:
+            _repo_path(root, str(asset.get(label, "")))
+        except AssetValidationError as exc:
+            errors.append(f"{aid}: {label}: {exc}")
+    if STATE_RANK[state] >= STATE_RANK["authoring"]:
+        _require_file(root, aid, "blend_path", asset.get("blend_path", ""), errors)
+        _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
+    if STATE_RANK[state] >= STATE_RANK["runtime_ready"]:
+        glb = _require_file(root, aid, "glb_path", asset.get("glb_path", ""), errors)
+        if glb:
+            try:
+                _validate_glb(glb)
+            except AssetValidationError as exc:
+                errors.append(f"{aid}: {exc}")
+
+def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors: list[str]) -> None:
+    aid, state = asset["id"], asset["state"]
+    owner = asset.get("owner_geometry_id", "")
+    if owner not in by_id or by_id[owner].get("kind") != "blender_geometry":
+        errors.append(f"{aid}: owner_geometry_id must name a blender_geometry asset")
+    deps = asset.get("material_dependencies", [])
+    if not deps:
+        errors.append(f"{aid}: material_dependencies must not be empty")
+    for dep in deps:
+        if dep not in by_id or by_id[dep].get("kind") != "pbr_set":
+            errors.append(f"{aid}: material dependency {dep!r} is not a pbr_set")
+    if STATE_RANK[state] >= STATE_RANK["runtime_ready"]:
+        if owner in by_id and STATE_RANK[by_id[owner]["state"]] < STATE_RANK["runtime_ready"]:
+            errors.append(f"{aid}: runtime_ready requires owner geometry {owner} to be runtime_ready")
+        for dep in deps:
+            if dep in by_id and STATE_RANK[by_id[dep]["state"]] < STATE_RANK["runtime_ready"]:
+                errors.append(f"{aid}: runtime_ready requires material {dep} to be runtime_ready")
+        _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
+
+def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> dict:
+    rel = str(manifest.get("required_audio_registry", ""))
+    try:
+        registry = _load_json(_repo_path(root, rel))
+    except AssetValidationError as exc:
+        errors.append(str(exc))
+        return {}
+    if registry.get("schema") != 1:
+        errors.append(f"{rel}: schema must be 1")
+    rows = registry.get("assets")
+    if not isinstance(rows, dict) or not rows:
+        errors.append(f"{rel}: assets must be a non-empty object")
+        return registry
+    required = {"click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch", "rumble", "fan", "breath"}
+    if required - set(rows):
+        errors.append(f"{rel}: missing runtime audio keys {sorted(required - set(rows))}")
+    if set(rows) - required:
+        errors.append(f"{rel}: unknown runtime audio keys {sorted(set(rows) - required)}")
+    for key, row in rows.items():
+        state = row.get("state")
+        if state not in AUDIO_STATES:
+            errors.append(f"audio {key}: invalid state {state!r}")
+            continue
+        for label in ("master_path", "asset_path", "provenance_path"):
+            value = str(row.get(label, ""))
+            if value:
+                try:
+                    _repo_path(root, value)
+                except AssetValidationError as exc:
+                    errors.append(f"audio {key}: {label}: {exc}")
+        if state not in {"runtime_ready", "release_ready"}:
+            continue
+        master = _require_file(root, f"audio {key}", "master_path", str(row.get("master_path", "")), errors)
+        runtime = _require_file(root, f"audio {key}", "asset_path", str(row.get("asset_path", "")), errors)
+        _require_file(root, f"audio {key}", "provenance_path", str(row.get("provenance_path", "")), errors)
+        req = row.get("master_requirements", {})
+        if master and master.suffix.lower() == ".wav":
+            try:
+                with wave.open(str(master), "rb") as wav:
+                    wanted_rate = int(req.get("sample_rate_hz", 0))
+                    allowed_channels = [int(v) for v in req.get("channels", [])]
+                    if wanted_rate and wav.getframerate() != wanted_rate:
+                        errors.append(f"audio {key}: WAV sample rate {wav.getframerate()} != {wanted_rate}")
+                    if allowed_channels and wav.getnchannels() not in allowed_channels:
+                        errors.append(f"audio {key}: WAV channels {wav.getnchannels()} not in {allowed_channels}")
+            except (wave.Error, EOFError) as exc:
+                errors.append(f"audio {key}: invalid WAV master: {exc}")
+        if runtime and not str(row.get("asset_path", "")).startswith("res://assets/audio/"):
+            errors.append(f"audio {key}: runtime asset_path must live under res://assets/audio/")
+    return registry
+
+def _source_manifest_contains(root: Path, source_ref: str, stored_filename: str) -> bool:
+    manifest = root / "reference" / source_ref / "SOURCE.txt"
+    return manifest.is_file() and f"Stored filename: {stored_filename}" in manifest.read_text(encoding="utf-8")
+
+def _read_cue_rows(path: Path) -> list[dict[str, str]]:
+    rows: list[dict[str, str]] = []
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.reader(stream)
+        try:
+            header = next(reader)
+        except StopIteration:
+            return rows
+        for raw in reader:
+            if not raw or raw[0].strip().startswith("#"):
+                continue
+            if len(raw) < len(header):
+                raw.extend([""] * (len(header) - len(raw)))
+            rows.append({header[i].strip(): raw[i].strip() for i in range(len(header))})
+    return rows
+
+def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, int]:
+    aid = asset["id"]
+    cue_path = _repo_path(root, str(asset.get("cue_index", "")))
+    if not cue_path.is_file():
+        errors.append(f"{aid}: cue_index missing: {cue_path}")
+        return {"total": 0, "ready": 0}
+    rows = _read_cue_rows(cue_path)
+    ids = [row.get("id", "") for row in rows]
+    if len(ids) != len(set(ids)):
+        errors.append(f"{aid}: cue ids must be unique")
+    runtime_root = str(asset.get("runtime_root", "")).rstrip("/") + "/"
+    ready = 0
+    for row in rows:
+        cue, source_ref, source_file, asset_path = row.get("id", ""), row.get("source_ref", ""), row.get("source_file", ""), row.get("asset_path", "")
+        if not asset_path:
+            continue
+        ready += 1
+        normalized = asset_path[6:] if asset_path.startswith("res://") else asset_path
+        if not normalized.startswith(runtime_root):
+            errors.append(f"{aid}/{cue}: asset_path must live under {runtime_root}")
+        if not _repo_path(root, asset_path).is_file():
+            errors.append(f"{aid}/{cue}: runtime asset missing: {asset_path}")
+        if not source_ref or not source_file:
+            errors.append(f"{aid}/{cue}: promoted cue requires source_ref and source_file")
+            continue
+        if not (root / "reference" / source_ref / source_file).is_file():
+            errors.append(f"{aid}/{cue}: source bytes missing: reference/{source_ref}/{source_file}")
+        if not _source_manifest_contains(root, source_ref, source_file):
+            errors.append(f"{aid}/{cue}: SOURCE.txt does not record {source_file}")
+    if asset["state"] in {"runtime_ready", "release_ready"} and ready != len(rows):
+        errors.append(f"{aid}: state={asset['state']} requires all {len(rows)} cues, only {ready} ready")
+    return {"total": len(rows), "ready": ready}
+
+def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tuple[list[str], dict]:
+    root = Path(root)
+    errors: list[str] = []
+    try:
+        manifest = _load_json(root / manifest_path)
+    except AssetValidationError as exc:
+        return [str(exc)], {}
+    if manifest.get("schema") != 1:
+        errors.append("M5A manifest schema must be 1")
+    assets = manifest.get("assets")
+    if not isinstance(assets, list) or not assets:
+        return errors + ["M5A manifest assets must be a non-empty array"], manifest
+    ids = [a.get("id", "") for a in assets if isinstance(a, dict)]
+    if len(ids) != len(assets) or any(not value for value in ids):
+        errors.append("every M5A asset row requires an id")
+    if len(ids) != len(set(ids)):
+        errors.append("M5A asset ids must be unique")
+    by_id = {a["id"]: a for a in assets if isinstance(a, dict) and a.get("id")}
+    registered = _registered_source_ids(root)
+    capcom = {"total": 0, "ready": 0}
+    for asset in assets:
+        if not isinstance(asset, dict) or not asset.get("id"):
+            continue
+        aid, kind, state = asset["id"], asset.get("kind"), asset.get("state")
+        if kind not in VALID_KINDS:
+            errors.append(f"{aid}: invalid kind {kind!r}")
+            continue
+        if state not in VALID_STATES:
+            errors.append(f"{aid}: invalid state {state!r}")
+            continue
+        _check_sources(root, asset, registered, errors)
+        if kind == "pbr_set":
+            _validate_pbr(root, asset, errors)
+        elif kind == "blender_geometry":
+            _validate_geometry(root, asset, errors)
+        elif kind == "soft_goods":
+            _validate_soft_goods(root, asset, by_id, errors)
+        elif kind == "capcom_collection":
+            capcom = _validate_capcom(root, asset, errors)
+        elif kind == "sampled_audio_library" and asset.get("registry_path") != manifest.get("required_audio_registry"):
+            errors.append(f"{aid}: registry_path must equal required_audio_registry")
+    audio = _validate_audio_registry(root, manifest, errors)
+    state_counts = Counter(a.get("state", "?") for a in assets if isinstance(a, dict))
+    kind_counts = Counter(a.get("kind", "?") for a in assets if isinstance(a, dict))
+    audio_rows = audio.get("assets", {}) if isinstance(audio, dict) else {}
+    audio_ready = sum(1 for row in audio_rows.values() if isinstance(row, dict) and row.get("state") in {"runtime_ready", "release_ready", "synthetic_allowed"})
+    report = {"schema": 1, "manifest": str(manifest_path), "assets": len(assets), "states": dict(sorted(state_counts.items())), "kinds": dict(sorted(kind_counts.items())), "audio_registry_total": len(audio_rows), "audio_runtime_or_intentional_ready": audio_ready, "capcom_total": capcom["total"], "capcom_ready": capcom["ready"], "errors": len(errors)}
+    return errors, report
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--root", type=Path, default=Path("."))
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(argv)
+    try:
+        errors, report = validate_manifest(args.root, args.manifest)
+    except AssetValidationError as exc:
+        errors, report = [str(exc)], {}
+    if args.json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    else:
+        if report:
+            print(f"M5A asset pipeline: {report['assets']} targets; audio {report['audio_runtime_or_intentional_ready']}/{report['audio_registry_total']} ready/intentional; CAPCOM {report['capcom_ready']}/{report['capcom_total']} ingested")
+        for error in errors:
+            print(f"ERROR: {error}", file=sys.stderr)
+    return 1 if errors else 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
