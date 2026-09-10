@@ -11,6 +11,40 @@ Durations assume one developer plus one artist working part-time; scale accordin
 - **Automate every repeatable acceptance check.** Manual gates are reserved for ergonomics, historical visual alignment, comfort, audio, and hardware-specific XR behaviour.
 - **Prefer vertical slices over subsystem breadth.** One complete control/system/instrument path is more valuable than many disconnected stubs.
 
+## Gate ledger (2026-09-10)
+
+The milestones below are sequential on paper and were not built that
+way. M2 and M4 are complete to their own accept criteria. M1, M3 and M5
+are blocked at their exit gates on two inputs software cannot supply, and
+later work was built on top of them regardless. That debt is recorded
+here rather than hidden in status lines.
+
+| Gate | State | Blocked on | Debt carried since |
+|---|---|---|---|
+| M0 | passed | | |
+| M1 | **deferred, debt carried** | headset sitting (#49), SC-4 cabin drawings for M1C | M2 start (PR #2) |
+| M2 | passed on software tests | | |
+| M3 | **deferred, debt carried** | SC-4 panel drawings for M3C (< 1 cm overlay) | M4 start |
+| M4 | passed on software tests; "historically coherent" still qualified (see M4 status) | | |
+| M5 / v1.0 | **open** | headset sitting, produced assets (#62 pipeline), target-hardware profile | |
+
+The week estimates on each milestone were written for one developer plus
+one artist. The software was produced far faster than that by parallel
+sessions; what did not compress is the remaining human-only work, so the
+true schedule to v1.0 is now three items of effort, not milestones:
+
+1. **One headset sitting** on the HTC Vive XR Elite per `HEADSET_RUN.md`
+   (closes the M1 and M3A hardware debt, opens M5's comfort and pacing rows).
+2. **One drawing transcription pass** from 52-00005 / 52-00103 / Report 8635
+   into `reference/datum_sheet.md` through the SC-4 intake template
+   (closes M1C and M3C; graduates the 30 untraced control rows).
+3. **One asset production run** through the M5A pipeline: measured PBR
+   sets first, then Blender assemblies, sampled foley, CAPCOM ingestion.
+
+Nothing in v1.5 or v2.0 should start before items 1 and 2 have a recorded
+result. Software slices may continue only where they reduce the cost of
+those three items (tooling, harnesses, recorders).
+
 ## M0 — Project skeleton (2 weeks) — COMPLETE
 
 - Godot project with OpenXR plus desktop fallback.
@@ -22,7 +56,7 @@ Durations assume one developer plus one artist working part-time; scale accordin
 
 ---
 
-## M1 — Cabin, reach, and first functional circuit (4 weeks) — IN PROGRESS
+## M1 — Cabin, reach, and first functional circuit (4 weeks) — GATE DEFERRED, DEBT CARRIED
 
 ### M1A — Cabin datum and reach harness
 
@@ -85,6 +119,8 @@ does not allow.
 
 **M1 exit gate**: geometry/reach harness, XR/desktop interaction, and one real control circuit all pass before orbital work becomes the primary implementation focus.
 
+**Gate status (2026-09-10)**: not passed. The reach harness and the control circuit pass on the desktop; XR interaction has never been exercised on hardware and the cabin datum is estimated except for the seat cant. Orbital work proceeded anyway under the desktop-parity rule. The debt is discharged by the headset sitting (#49) and the drawing transcription pass (gate ledger items 1 and 2).
+
 ---
 
 ## M2 — Orbital and attitude dynamics (4–6 weeks)
@@ -140,7 +176,7 @@ does not allow.
 
 ---
 
-## M3 — Full cockpit geometry and control library (8–10 weeks)
+## M3 — Full cockpit geometry and control library (8–10 weeks) — GATE DEFERRED, DEBT CARRIED
 
 ### M3A — Control prefab library
 
@@ -189,9 +225,11 @@ Implement and test the reusable families before populating panels:
 
 **M3 exit gate**: cockpit is structurally complete, data-driven, and electrically functional enough that subsequent spacecraft systems can bind into stable controls instead of temporary UI.
 
+**Gate status (2026-09-10)**: the binding half of the gate is met (M3A, M3B, M3D: 85 data-driven rows, 32 historical, 4 proxy, 30 untraced, 5 dev) and M4 bound into it without churn. The geometry half (M3C, < 1 cm overlay) is unstarted for want of SC-4 panel drawings; the QA tooling from #60 is ready for the day they are transcribed. Debt discharged by gate ledger item 2.
+
 ---
 
-## M4 — Spacecraft systems and full Gemini 4 mission (8–12 weeks)
+## M4 — Spacecraft systems and full Gemini 4 mission (8–12 weeks) — COMPLETE ON SOFTWARE TESTS
 
 ### M4A — OAMS/RCS propulsion and ACE modes
 
@@ -254,7 +292,7 @@ Calibration pass (after PR #6): the thruster table now carries the historical TC
 
 ---
 
-## M5 — Polish, comfort, performance, and v1.0 (4–6 weeks)
+## M5 — Polish, comfort, performance, and v1.0 (4–6 weeks) — OPEN, HARDWARE AND ASSET GATED
 
 ### M5A — Visual and audio pass
 
@@ -291,6 +329,8 @@ Calibration pass (after PR #6): the thruster table now carries the historical TC
 
 **M5 exit gate: v1.0 release.**
 
+**Gate status (2026-09-10)**: not reachable from software. Of the accept list, sustained 90 Hz on the baseline PC, spike-free interaction and the external tester pass all need the XR Elite sitting; the release checklist needs produced assets (#62 pipeline: 0/6 PBR sets, 0/8 Blender assemblies, 0/26 CAPCOM cues). Named risk: the primary headset is standalone-capable, and if streaming through VIVE Hub proves the wrong daily path, the standalone Android build moves from v1.5 into M5C's performance gate.
+
 **M5 status**: A, B and C are implemented as far as headless work allows; every remaining item needs the asset pipeline (sampled audio, final materials), the XR UI pass (wrist menu, calibration, tutorials) or a headset (frame pacing, comfort pass).
 
 **OpenXR integration status (headless pass)**: the runtime is enabled in `project.godot` (`xr/openxr/enabled`, seated `LOCAL` reference space, no startup alert so the desktop fallback is silent), `scenes/main.gd` initialises OpenXR when a runtime answers and otherwise instantiates the desktop rig through the same `PlayerAnchor`; the session lifecycle is wired (`session_begun` sets the engine frame cap to the headset refresh and publishes `player.xr_session` / `player.xr_refresh_hz`, `session_focussed` / `session_visible` publish `player.xr_focus`, `session_stopping` clears them); the seated rig (`scenes/player/xr_rig.tscn`: `XROrigin3D`, `XRCamera3D`, two `XRController3D` with fingertip `Interactor` areas) recenters on session start, on the runtime's own recenter (`pose_recentered`) and on the B/Y button of either controller, and its heading formula is now tested headless (`tests/unit/test_xr_rig.gd`; the earlier formula put the user facing the aft bulkhead); the default OpenXR action map (`openxr_action_map.tres`) carries `primary`, `trigger`, `grip`, `menu_button`, `by_button` and the pose actions for the Touch, Index, Vive, WMR and Pico profiles; thumbsticks drive the attitude hand-controller channels (`hand_controller_input.gd`). Export presets for PC VR on Windows and Linux are checked in (`export_presets.cfg`). The headset gate itself is prepared: `HEADSET_RUN.md` walks the tester through the checklist and `VrAcceptanceRecorder` writes the acceptance tables with the objective rows' evidence filled from the bus (`tests/scenarios/test_vr_acceptance_recorder.gd` checks the record on the desktop rig). Still open and hardware-gated (VR_ACCEPTANCE.md): first run on a headset, the fingertip actuation pass on the dense panels, the wrist/palm menu, seated-height calibration UI, hand tracking (`XR_EXT_hand_tracking` is enabled; hand meshes and pinch actuation are not built), the standalone XR Elite export (v1.5), and the 90 Hz frame-pacing record. Primary headset: HTC Vive XR Elite via VIVE Hub streaming and SteamVR; its Vive Focus 3 controller profile is bound in the action map and pinned by `tests/unit/test_openxr_action_map.gd`, and the wrist menu also toggles on the left Menu button because the palm-gesture axis is unverified on those controllers. `godot-xr-tools` stays deferred until grab interaction (attitude and manoeuvre hand controllers as grabbed objects) is built.
@@ -301,7 +341,7 @@ Calibration pass (after PR #6): the thruster table now carries the historical TC
 
 - Fault injection and emergency procedures.
 - Abort modes and ejection sequence.
-- Standalone XR Elite (Android, HTC OpenXR vendor plugin) performance/build target.
+- Standalone XR Elite (Android, HTC OpenXR vendor plugin) performance/build target. Promoted into M5 if the streaming path fails the M5 accept rows (see M5 gate status).
 - Gemini 3 and Gemini 7 variants through data/config differences rather than forks.
 - Expanded accessibility: remappable desktop controls, seated reach assists, captions/transcripts for CAPCOM.
 - Scenario browser for launch, orbit, retrofire, re-entry, and emergency training starts.
@@ -348,3 +388,5 @@ These run across milestones rather than waiting for the end:
 4. **Performance** — representative cabin/orbit/re-entry benchmark scenes are profiled from M2 onward, not only in M5.
 5. **Historical QA** — geometry screenshots, instrument readings, and mission timings are compared against cited references and retained as review artifacts where practical.
 6. **Save/replay readiness** — simulation truth should be serializable/checkpointable from M2 onward so long missions and later multiplayer do not require architectural rewrites.
+
+**Track status (2026-09-10)**: reference debt, regression and save/replay are healthy (tag tables and checkpoint replay are enforced by tests). Historical QA is partial: seat-view renders are CI artifacts but no comparison against cited imagery has been made. Performance is weak: a perf monitor and a headless soak exist, no profile on target hardware. VR hardware is absent: zero acceptance passes recorded.

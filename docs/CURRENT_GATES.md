@@ -14,5 +14,6 @@ new dynamics slice until these gates have a recorded pass:
 Station-keeping residuals and source fixtures stay on the *validation*
 track. They do not substitute for the gates above.
 
-Paste this section at the top of [ROADMAP.md](ROADMAP.md) when that file
-is next edited for a milestone status line.
+The [ROADMAP.md](ROADMAP.md) gate ledger records which milestone gates
+were deferred with debt carried (M1, M3) and what discharges them; this
+file stays the short version.
