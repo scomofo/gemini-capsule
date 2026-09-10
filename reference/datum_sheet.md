@@ -24,13 +24,22 @@ placeholder to be replaced.
 
 | Item | Value | Source | Confidence |
 |---|---|---|---|
-| Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG | [estimated] |
-| Seat back angle | TBD | SEAT | [estimated] |
+| Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG; Report 8635 fulltext still required | [estimated] |
+| Seat back angle | TBD | SEAT; Report 8635 fulltext still required | [estimated] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
-| Distance eye point to centre panel plane | TBD | SEDR-DWG | [estimated] |
-| Centre panel tilt from vertical | TBD | FAM-PANEL | [estimated] |
-| Left/right panel tilt and toe-in | TBD | FAM-PANEL | [estimated] |
-| Hatch window, clear opening | TBD | SEDR-DWG | [estimated] |
+| Distance eye point to centre panel plane | TBD | SEDR-DWG; Report 8635 fulltext still required | [estimated] |
+| Centre panel tilt from vertical | TBD | FAM-PANEL Fig. 3-5 sheet 3/5 (S/C 4), p. 3-23 for panel identity/layout; dimensioned installation source still required | [estimated] |
+| Left/right panel tilt and toe-in | TBD | FAM-PANEL Fig. 3-5 sheets 3-4/5 (S/C 4), pp. 3-23–3-24 for panel identity/layout; dimensioned installation source still required | [estimated] |
+| Hatch window, clear opening | TBD | SEDR-DWG; Report 8635 fulltext if dimensioned | [estimated] |
+
+The SC-4-specific panel artwork is now pinned to SEDR 300 Volume I Figure 3-5:
+PDF page 65 / printed p. 3-23 is sheet 3 of 5 for S/C 4, and PDF page 66 /
+printed p. 3-24 is sheet 4 of 5 for S/C 4. Those sheets establish panel
+configuration, identity and control topology, not metric installation geometry;
+therefore no crew-station confidence tag is upgraded by this source pass. The
+source fingerprint, staged figure-page paths, Report 8635 search state, and
+row-by-row support boundary are recorded in
+`reference/incoming/sc4/crew_station_panel_sources.json`.
 
 Placeholder used in code until filled: `design_eye_height = 1.05 m` above
 the cabin floor anchor (`scenes/player/*.gd`).
@@ -118,7 +127,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | Field | Row above | Confidence |
 |---|---|---|
 | `aft_radius` | Pressure vessel inner radius, aft | [estimated] |
-| `forward_radius` | Pressure vessel inner radius, forward | [estimated] |
+| `forward_radius` | Pressure vessel inner radius, aft | [estimated] |
 | `aft_z` | Vessel length modelled | [estimated] |
 | `forward_z` | Vessel length modelled | [estimated] |
 | `seat_spacing` | Seat spacing | [estimated] |
