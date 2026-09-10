@@ -14,16 +14,25 @@ func test_seat_orientation_is_source_backed_independently_of_seat_position() -> 
 	assert_almost_eq(float(seat["outboard_cant_deg"]), 12.0, 1e-9)
 	assert_almost_eq(float(seat["forward_cant_deg"]), 8.0, 1e-9)
 	assert_true(bool(d["m1c_m3c_gate"]["seat_orientation_eligible"]))
+	assert_true(bool(d["m1c_m3c_gate"]["seat_orientation_implemented"]))
 	assert_false(bool(d["m1c_m3c_gate"]["seat_structural_reference_point_eligible"]))
 
-func test_sedr_12_deg_cant_must_not_be_confused_with_current_seat_back_field() -> void:
+func test_sourced_cants_are_whole_seat_fields_not_the_estimated_back_rake() -> void:
 	var d := _json(FIXTURE)
+	var impl: Dictionary = d["runtime_implementation"]
+	assert_eq(impl["status"], "implemented")
+	assert_true(impl["fields"].has("CabinDatum.seat_outboard_cant_deg"))
+	assert_true(impl["fields"].has("CabinDatum.seat_forward_cant_deg"))
+	assert_eq(impl["design_eye_anchor_status"], "estimated_unchanged")
+	assert_eq(impl["seat_back_rake_status"], "estimated_unchanged")
+	assert_true(str(impl["rotation_representation"]).contains("implementation representation"))
+
 	var w: Dictionary = d["runtime_semantic_warning"]
 	assert_eq(w["current_field"], "CabinDatum.seat_back_angle_deg")
 	assert_almost_eq(float(w["current_value_deg"]), 12.0, 1e-9)
 	assert_false(bool(w["same_as_sedr_outboard_cant"]))
 	assert_false(bool(w["same_as_sedr_forward_cant"]))
-	assert_true(str(w["implementation_requirement"]).contains("whole-seat"))
+	assert_true(str(w["implementation_requirement"]).contains("now implemented"))
 	assert_false(bool(d["m1c_m3c_gate"]["existing_seat_back_angle_promotable_from_this_source"]))
 
 func test_early_52_00005_is_located_but_not_sc4_geometry_authority() -> void:
