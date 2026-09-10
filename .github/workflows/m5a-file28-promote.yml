@@ -1,0 +1,76 @@
+name: M5A File 28 archival promotion
+
+on:
+  push:
+    branches:
+      - m5a/capcom-acquisition-validation
+    paths:
+      - .github/workflows/m5a-file28-promote.yml
+
+permissions:
+  contents: write
+
+jobs:
+  promote-file28:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install production dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg git-lfs
+          git lfs install
+
+      - name: Require recorded human pass-level review
+        run: |
+          set -euo pipefail
+          test -f reference/audio_reviews/GT4_CRO_28.md
+          grep -Fq 'Human listening result: **PASS**' reference/audio_reviews/GT4_CRO_28.md
+          grep -Fq 'Machine candidate offset: `296.35 s`' reference/audio_reviews/GT4_CRO_28.md
+          grep -Fq 'Accepted alignment level: `pass_aligned`' reference/audio_reviews/GT4_CRO_28.md
+
+      - name: Acquire and ingest NASA/JSC archival master
+        run: |
+          set -euo pipefail
+          python3 tools/acquire_capcom_audio.py \
+            --cue GT4_CRO_28 \
+            --source nasa-master \
+            --ingest
+          rm -rf reference/incoming/audio/JSC-AUDIO-GT04
+
+      - name: Derive reviewed File 28 runtime clip
+        run: |
+          set -euo pipefail
+          python3 tools/derive_capcom_clip.py \
+            GT4_CRO_28 reference/JSC-AUDIO-GT04/1330.flac \
+            --start-offset-s 296.35 \
+            --alignment pass_aligned \
+            --anchor-note 'Human listening review 2026-09-10: Carnarvon File 28 and the reel 1330 candidate excerpt audibly align at 296.35 s; accepted at pass-level only, with no line/sample-level claim.'
+
+      - name: Validate production provenance boundary
+        run: |
+          set -euo pipefail
+          python3 tools/validate_asset_pipeline.py
+          test "$(git check-attr filter -- reference/JSC-AUDIO-GT04/1330.flac | awk '{print $3}')" = lfs
+          test "$(git check-attr filter -- assets/audio/comms/gemini_4/GT4_CRO_28.ogg | awk '{print $3}')" = lfs
+
+      - name: Commit File 28 source and runtime assets through Git LFS
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add \
+            reference/JSC-AUDIO-GT04/1330.flac \
+            reference/JSC-AUDIO-GT04/SOURCE.txt \
+            docs/REFERENCE_SOURCES.md \
+            assets/data/missions/gemini_4/audio_cues.csv \
+            assets/audio/comms/gemini_4/GT4_CRO_28.ogg \
+            art/audio/provenance/GT4_CRO_28.json
+          git diff --cached --check
+          git lfs ls-files
+          git commit -m 'audio: promote Gemini IV File 28 from JSC reel 1330'
+          git push origin HEAD:m5a/capcom-acquisition-validation
