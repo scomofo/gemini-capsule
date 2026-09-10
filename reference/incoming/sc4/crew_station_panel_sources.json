@@ -1,6 +1,6 @@
 {
   "id": "SC4-CREW-STATION-PANEL-SOURCES",
-  "purpose": "Map the best currently located Report 8635 and SEDR 300 evidence onto the unresolved Gemini IV crew-station datum rows without promoting qualitative panel artwork into metric geometry.",
+  "purpose": "Map the best currently located Report 8635 and SEDR 300 evidence onto the unresolved Gemini IV crew-station datum rows without promoting qualitative panel artwork into metric geometry or material authority.",
   "report_8635": {
     "report": "8635",
     "title": "Gemini Spacecraft-Crew Station System Specification",
@@ -52,15 +52,30 @@
     "promotion_rule": "Do not source any metric crew-station datum from Report 8635 until an actual readable revision is acquired and the relevant printed requirement or dimension is transcribed with a locator."
   },
   "sedr300_volume1": {
+    "source_id": "FAM-PANEL",
     "report": "SEDR 300 Volume I",
     "title": "Project Gemini Familiarization Manual, Long Range and Modified Configurations",
     "organization": "McDonnell Aircraft Corporation",
-    "status": "panel_figures_located_and_staged_non_citable",
+    "status": "staging_only_not_citable",
+    "rights_status": "rights_review_required",
+    "validator_source_package": false,
+    "source_txt_present": false,
+    "source_txt_expected_while_staging": false,
+    "evidence_role": "configuration_layout_control_topology",
+    "metric_installation_authority": false,
+    "material_authority": false,
+    "material_claims_disallowed": [
+      "paint/base_color",
+      "metallic_response",
+      "roughness",
+      "wear",
+      "gloss",
+      "normal_detail"
+    ],
     "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
     "source_sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
     "source_bytes": 20871337,
     "source_pdf_pages": 485,
-    "rights_status": "review_required_before_reference_ingestion",
     "figures": [
       {
         "figure": "3-1",
@@ -93,7 +108,7 @@
         "use": "SC-4 left/right/overhead switch-circuit-breaker panels, water-management panel, secondary-O2 controls, abort control and plotting-board configuration evidence."
       }
     ],
-    "promotion_rule": "Figure 3-5 sheets 3-4 establish SC-4 configuration, panel identity, control topology and qualitative arrangement. They are not a dimensioned orthographic installation drawing and therefore do not promote panel-plane position, eye-to-panel distance, tilt, toe-in, design eye point or hatch/window dimensions."
+    "promotion_rule": "Figure 3-5 sheets 3-4 are FAM-PANEL staging evidence only. They establish SC-4 configuration, panel identity, control topology and qualitative layout. They are not a dimensioned orthographic installation drawing and do not promote panel-plane position, eye-to-panel distance, tilt, toe-in, design eye point or hatch/window dimensions. Because rights review is unresolved and there is no reference/FAM-PANEL/SOURCE.txt package, they do not satisfy validator source gates. Monochrome/manual line art is not material evidence and must not be used for paint/base colour, metallic response, roughness, wear, gloss, normal detail or other PBR values."
   },
   "sc4_as_flown_crosscheck": {
     "source": "Gemini IV Mission Report",
@@ -164,6 +179,6 @@
     "primary_panel_planes_eligible": false,
     "hatch_window_envelope_eligible": false,
     "quantitative_overlay_eligible": false,
-    "reason": "The newly acquired SC-4 figures resolve configuration/layout identity, not the missing metric crew-station datums."
+    "reason": "The staged FAM-PANEL figures resolve configuration/layout identity only. Rights review and SOURCE.txt ingestion remain unresolved, and neither metric crew-station datums nor material/PBR properties are established by the line art."
   }
 }
