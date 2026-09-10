@@ -42,7 +42,10 @@ func test_prime_contractor_summary_locks_maneuver_thrust_line_as_qualitative_con
 	assert_eq(c["source_id"], "NASA-CR-1106")
 	assert_eq(c["ntrs_document_id"], "19680016105")
 	assert_eq(c["locator"], "Orbit Attitude and Maneuver System, A. Thrust Engine Design, p. 139")
-	assert_eq(c["applies_qualitatively_to_runtime_radial_tcas"], [13, 14, 15, 16])
+	var tcas: Array = []
+	for v in c["applies_qualitatively_to_runtime_radial_tcas"]:
+		tcas.append(int(v))
+	assert_eq(tcas, [13, 14, 15, 16])
 	assert_true(bool(c["qualitative_geometry_constraint"]))
 	assert_false(bool(c["numeric_geometry_decision_eligible"]))
 	assert_true(str(c["design_statement"]).contains("through the vehicle center of gravity"))
