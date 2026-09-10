@@ -8,114 +8,96 @@ on:
       - .github/workflows/sc4-crew-station-source-probe.yml
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  probe-sedr300:
+  stage-sedr300-sc4-panels:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: Install PDF inspection tools
+      - name: Install source tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q poppler-utils
+          sudo apt-get install -y -q poppler-utils git-lfs
+          git lfs install
 
-      - name: Acquire SEDR 300 Volume I transiently
+      - name: Acquire and verify SEDR 300 Volume I transiently
         run: |
           set -euo pipefail
           curl --fail --location --retry 3 --retry-all-errors \
             --output /tmp/GeminiManualVol1.pdf \
             https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
-          test -s /tmp/GeminiManualVol1.pdf
-          pdfinfo /tmp/GeminiManualVol1.pdf | tee /tmp/sedr300-pdfinfo.txt
+          echo '4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907  /tmp/GeminiManualVol1.pdf' | sha256sum -c -
+          test "$(pdfinfo /tmp/GeminiManualVol1.pdf | awk '/^Pages:/ {print $2}')" = 485
 
-      - name: Fingerprint source and discover crew-station page candidates
+      - name: Extract only the verified SC-4 panel figure pages
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import hashlib
-          import json
-          import re
-          import subprocess
-          from pathlib import Path
-
-          pdf = Path('/tmp/GeminiManualVol1.pdf')
-          blob = pdf.read_bytes()
-          pdfinfo = subprocess.check_output(['pdfinfo', str(pdf)], text=True)
-          page_count_match = re.search(r'^Pages:\s+(\d+)\s*$', pdfinfo, re.MULTILINE)
-          if not page_count_match:
-              raise SystemExit('could not determine PDF page count')
-          page_count = int(page_count_match.group(1))
-
-          printed_targets = ['3-2', '3-21', '3-22', '3-23', '3-24', '3-25']
-          token_targets = ['instrument panels', 'panels and controls', 'center panel', 'pedestal panel', 'cabin equipment']
-          candidates = []
-          for page_number in range(1, page_count + 1):
-              text = subprocess.check_output(
-                  ['pdftotext', '-layout', '-f', str(page_number), '-l', str(page_number), str(pdf), '-'],
-                  text=True,
-                  errors='replace',
-              )
-              normalized = ' '.join(text.split())
-              low = normalized.lower()
-              printed_hits = [token for token in printed_targets if token in normalized]
-              content_hits = [token for token in token_targets if token in low]
-              if printed_hits or content_hits:
-                  candidates.append({
-                      'pdf_page': page_number,
-                      'printed_hits': printed_hits,
-                      'content_hits': content_hits,
-                      'text_preview': normalized[:500],
-                  })
-
-          report = {
-              'schema': 1,
-              'status': 'TRANSIENT_SOURCE_PROBE_ONLY',
-              'promotion_eligible': False,
-              'document': {
-                  'title': 'NASA Project Gemini Familiarization Manual: Long Range and Modified Configurations',
-                  'report': 'SEDR 300 Volume I',
-                  'source_url': 'https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf',
-                  'sha256': hashlib.sha256(blob).hexdigest(),
-                  'bytes': len(blob),
-                  'pdf_pages': page_count,
-                  'rights_status': 'review_required_before_repository_ingestion',
+          out=reference/incoming/sc4/cabin/panels
+          mkdir -p "$out"
+          pdftoppm -png -r 300 -f 65 -l 66 /tmp/GeminiManualVol1.pdf /tmp/sedr300-sc4 >/dev/null
+          mv /tmp/sedr300-sc4-065.png "$out/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png"
+          mv /tmp/sedr300-sc4-066.png "$out/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png"
+          cat > "$out/SEDR300_VOL1_SC4_PANEL_FIGURES.json" <<'JSON'
+          {
+            "schema": 1,
+            "status": "staging_only_not_citable",
+            "promotion_eligible": false,
+            "rights_status": "review_required_before_reference_ingestion",
+            "document": {
+              "title": "Project Gemini Familiarization Manual, Long Range and Modified Configurations",
+              "report": "SEDR 300 Volume I",
+              "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+              "source_sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
+              "source_bytes": 20871337,
+              "source_pdf_pages": 485,
+              "author": "McDonnell Aircraft Corporation"
+            },
+            "figures": [
+              {
+                "figure": "3-5",
+                "sheet": "3 of 5",
+                "spacecraft": "S/C 4",
+                "caption": "Instrument Panels and Controls",
+                "printed_page": "3-23",
+                "pdf_page": 65,
+                "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png",
+                "verified_content": ["command astronaut's panel", "center panel", "second astronaut's panel", "pedestal panel", "center console"]
               },
-              'expected_figures_from_indexed_source': [
-                  {'figure': 'Figure 3-1', 'caption': 'Cabin Equipment (Typical)', 'printed_page': '3-2', 'pdf_page': 44},
-                  {'figure': 'Figure 3-5', 'sheet': 1, 'spacecraft': 'S/C 3', 'printed_page': '3-21', 'expected_pdf_page': 63},
-                  {'figure': 'Figure 3-5', 'sheet': 2, 'spacecraft': 'S/C 3', 'printed_page': '3-22', 'expected_pdf_page': 64},
-                  {'figure': 'Figure 3-5', 'sheet': 3, 'spacecraft': 'S/C 4', 'printed_page': '3-23', 'expected_pdf_page': 65},
-                  {'figure': 'Figure 3-5', 'sheet': 4, 'spacecraft': 'S/C 4', 'printed_page': '3-24', 'expected_pdf_page': 66},
-                  {'figure': 'Figure 3-5', 'sheet': 5, 'spacecraft': 'S/C 7', 'printed_page': '3-25', 'expected_pdf_page': 67},
-              ],
-              'text_layer_candidates': candidates,
-              'decision_boundary': (
-                  'Figure 3-5 sheets 3-4 are SC-4 configuration/layout evidence. '
-                  'They do not promote metric panel planes, eye-point distance, tilt, or toe-in unless an explicit printed dimension is separately transcribed.'
-              ),
+              {
+                "figure": "3-5",
+                "sheet": "4 of 5",
+                "spacecraft": "S/C 4",
+                "caption": "Instrument Panels and Controls",
+                "printed_page": "3-24",
+                "pdf_page": 66,
+                "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png",
+                "verified_content": ["left switch/circuit breaker panel", "right switch/circuit breaker panel", "overhead switch/circuit breaker panel", "water management panel", "secondary O2 control handles", "abort control handle", "plotting board"]
+              }
+            ],
+            "extraction": {
+              "tool": "pdftoppm",
+              "resolution_dpi": 300,
+              "command": "pdftoppm -png -r 300 -f 65 -l 66 GeminiManualVol1.pdf sedr300-sc4",
+              "transformation": "page rasterization only; no geometry inference, perspective correction, cropping, or rescaling beyond renderer DPI"
+            },
+            "decision_boundary": "These sheets establish SC-4 panel identity, arrangement, control topology, and qualitative panel relationships. They do not source metric panel-plane location, eye-to-panel distance, tilt, toe-in, design eye point, or hatch/window dimensions unless an explicit printed dimension is separately transcribed from an eligible source."
           }
-          out = Path('/tmp/sc4-crew-station-source-probe.json')
-          out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-          print(out.read_text(encoding='utf-8'))
-          PY
+          JSON
 
-      - name: Render only crew-station figure pages
+      - name: Commit staging evidence through Git LFS
         run: |
           set -euo pipefail
-          mkdir -p /tmp/sc4-panel-pages
-          # Printed Section III page 3-2 is PDF page 44, establishing a +42-page offset.
-          # Render the expected Figure 3-5 sequence plus one neighbor on each side.
-          pdftoppm -png -r 150 -f 63 -l 67 /tmp/GeminiManualVol1.pdf /tmp/sc4-panel-pages/sedr300 >/dev/null
-          ls -lh /tmp/sc4-panel-pages
-
-      - name: Upload source probe report and rendered verification pages
-        uses: actions/upload-artifact@v4
-        with:
-          name: sc4-crew-station-source-probe
-          path: |
-            /tmp/sc4-crew-station-source-probe.json
-            /tmp/sc4-panel-pages/*.png
-          retention-days: 30
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reference/incoming/sc4/cabin/panels
+          test "$(git check-attr filter -- reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png | awk '{print $3}')" = lfs
+          test "$(git check-attr filter -- reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png | awk '{print $3}')" = lfs
+          git diff --cached --check
+          git lfs ls-files
+          git commit -m 'research: stage SC-4 SEDR 300 panel figures'
+          git push origin HEAD:research/sc4-crew-station-panel-sources
