@@ -11,6 +11,9 @@ in `reference/datum_sheet.md` remain `[estimated]`.
   (`tests/unit/test_cabin_blockout.gd`).
 - Every panel plane faces the crew; every command-pilot panel is within the
   shoulder reach radius; every panel corner lies inside the pressure vessel.
+- Every `CabinDatum` field has a tagged row in `reference/datum_sheet.md`,
+  and the seats carry the sourced 12° outboard / 8° forward installation
+  cant (`tests/unit/test_cabin_datum_traceability.gd`).
 - The toggle publishes its position only through `Bus`; `electrical.gd`
   derives bus voltage and lamp state from it; the lamp subscribes through
   the bus (`tests/unit/test_control_chain.gd`).

@@ -18,7 +18,15 @@
     "same_as_sedr_outboard_cant": false,
     "same_as_sedr_forward_cant": false,
     "reason": "The numerical coincidence at 12 degrees is not source agreement: SEDR's 12 degrees describes whole-seat outboard installation cant, while the current field rotates the seat back about a different axis and does not orient the seat node or pan.",
-    "implementation_requirement": "Add explicit whole-seat installation orientation fields/transforms for 12-degree outboard and 8-degree forward cant. Keep seat-back geometry as a separate datum until its own source is found."
+    "implementation_requirement": "Add explicit whole-seat installation orientation fields/transforms for 12-degree outboard and 8-degree forward cant. Keep seat-back geometry as a separate datum until its own source is found.",
+    "implementation_status": "implemented",
+    "implemented_fields": [
+      "CabinDatum.seat_outboard_cant_deg",
+      "CabinDatum.seat_forward_cant_deg"
+    ],
+    "implemented_transform": "CabinDatum.seat_installation_basis(side): rotation about cabin Z (outboard, head end moves away from the centreline) then about cabin X (forward, head end moves toward the nose), applied to the whole seat node about the seat reference point",
+    "axis_reading_is_interpretation": true,
+    "pivot_status": "seat reference point still the estimated design eye point"
   },
   "drawing_52_00005": {
     "drawing": "52-00005",
@@ -28,12 +36,36 @@
     "access_status": "photographed_zones_publicly_indexed_high_resolution_extraction_pending",
     "configuration_authority": "early_1962_baseline_not_sc4_as_flown",
     "captured_views": [
-      {"tag": "IMG_4781", "view": "front lower zones 14-17", "use": "lower-cabin structure / station cross-check"},
-      {"tag": "IMG_4782", "view": "front upper zones 14-17 with crew in seats", "use": "seat spacing / crew-panel relationship"},
-      {"tag": "IMG_4783", "view": "front upper zones 14-17 with paraglider-control lines", "use": "early-configuration context only"},
-      {"tag": "IMG_4785", "view": "side view with landing gear and equipment", "use": "longitudinal station relationships"},
-      {"tag": "IMG_4788", "view": "side view with abort/retrograde separation joint", "use": "module boundary / datum cross-check"},
-      {"tag": "IMG_4791", "view": "side view with nose gear and docking latches", "use": "early-design context only"}
+      {
+        "tag": "IMG_4781",
+        "view": "front lower zones 14-17",
+        "use": "lower-cabin structure / station cross-check"
+      },
+      {
+        "tag": "IMG_4782",
+        "view": "front upper zones 14-17 with crew in seats",
+        "use": "seat spacing / crew-panel relationship"
+      },
+      {
+        "tag": "IMG_4783",
+        "view": "front upper zones 14-17 with paraglider-control lines",
+        "use": "early-configuration context only"
+      },
+      {
+        "tag": "IMG_4785",
+        "view": "side view with landing gear and equipment",
+        "use": "longitudinal station relationships"
+      },
+      {
+        "tag": "IMG_4788",
+        "view": "side view with abort/retrograde separation joint",
+        "use": "module boundary / datum cross-check"
+      },
+      {
+        "tag": "IMG_4791",
+        "view": "side view with nose gear and docking latches",
+        "use": "early-design context only"
+      }
     ],
     "promotion_rule": "A dimension may be used as baseline structural geometry only after the photographed drawing is inspected at readable resolution, its datum/station convention is recorded, and the feature is checked for later SC-4 changes."
   },
@@ -64,8 +96,18 @@
   "sc4_configuration_overlays": {
     "source": "NARA drawing index / Gemini IV mission configuration evidence",
     "examples": [
-      {"drawing": "52-00001 4M5", "date": "1965-05-19", "effectivity": "SC 4", "change": "adapter exterior tape width"},
-      {"drawing": "52-00001 4M7", "date": "1965-05-21", "effectivity": "SC 4", "change": "window silk-screen markings"}
+      {
+        "drawing": "52-00001 4M5",
+        "date": "1965-05-19",
+        "effectivity": "SC 4",
+        "change": "adapter exterior tape width"
+      },
+      {
+        "drawing": "52-00001 4M7",
+        "date": "1965-05-21",
+        "effectivity": "SC 4",
+        "change": "window silk-screen markings"
+      }
     ],
     "rule": "SC-4-effective drawings/FCNs override conflicting early-baseline details for the feature they modify."
   },

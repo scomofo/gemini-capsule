@@ -26,6 +26,7 @@ placeholder to be replaced.
 |---|---|---|---|
 | Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG | [estimated] |
 | Seat back angle | TBD | SEAT | [estimated] |
+| Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
 | Distance eye point to centre panel plane | TBD | SEDR-DWG | [estimated] |
 | Centre panel tilt from vertical | TBD | FAM-PANEL | [estimated] |
 | Left/right panel tilt and toe-in | TBD | FAM-PANEL | [estimated] |
@@ -33,6 +34,14 @@ placeholder to be replaced.
 
 Placeholder used in code until filled: `design_eye_height = 1.05 m` above
 the cabin floor anchor (`scenes/player/*.gd`).
+
+The seat cant is applied by `CabinDatum.seat_installation_basis()` about
+the seat reference point, which is still the estimated design eye point.
+The manual gives the two angles but not their pivot, so the cant row is
+sourced while the seat position stays `[estimated]`. The axis reading
+(outboard = about the longitudinal axis, forward = about the lateral axis,
+head end moving) is the project's interpretation of the manual's wording
+and is recorded in `reference/gemini_cabin_geometry_sources.json`.
 
 ## Mass properties (Gemini IV)
 
@@ -97,3 +106,36 @@ must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
 | Hatch | 0.70 × 1.20 m, tilted 20° | Photographs of the open hatch relative to the seated crew |
 | Window | 0.28 × 0.22 m | Photographs; the real window was a trapezoid |
 | Panel planes | see `panels` in the datum | Panel diagram proportions in FAM-PANEL; distance set so all command-pilot panels satisfy the reach test |
+
+## Cabin datum traceability
+
+Every exported field of `CabinDatum` (`src/cabin/cabin_datum.gd`) must
+appear here with its confidence tag; `tests/unit/test_cabin_datum_traceability.gd`
+fails when a field is added to the datum without a row. The M1C accept
+criterion "every M1 geometry value used by the scene is traceable to
+`datum_sheet.md`" is this table.
+
+| Field | Row above | Confidence |
+|---|---|---|
+| `aft_radius` | Pressure vessel inner radius, aft | [estimated] |
+| `forward_radius` | Pressure vessel inner radius, forward | [estimated] |
+| `aft_z` | Vessel length modelled | [estimated] |
+| `forward_z` | Vessel length modelled | [estimated] |
+| `seat_spacing` | Seat spacing | [estimated] |
+| `eye_point_cmd` | Design eye point (cmd pilot) | [estimated] |
+| `shoulder_offset` | Reach radius from shoulder | [estimated] |
+| `reach` | Reach radius from shoulder | [estimated] |
+| `seat_back_angle_deg` | Seat back angle | [estimated] |
+| `seat_outboard_cant_deg` | Seat installation cant | [drawing] |
+| `seat_forward_cant_deg` | Seat installation cant | [drawing] |
+| `seat_pan` | Seat spacing (pan width from seat pitch) | [estimated] |
+| `seat_pan_centre` | Design eye point (cmd pilot) | [estimated] |
+| `seat_back` | Seat back angle | [estimated] |
+| `seat_back_centre` | Seat back angle | [estimated] |
+| `hatch_size` | Hatch | [estimated] |
+| `hatch_centre_cmd` | Hatch | [estimated] |
+| `hatch_tilt_deg` | Hatch | [estimated] |
+| `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
+| `window_size` | Window | [estimated] |
+| `window_offset_along` | Window | [estimated] |
+| `panels` | Panel planes | [estimated] |
