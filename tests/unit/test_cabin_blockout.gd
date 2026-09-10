@@ -51,6 +51,14 @@ func test_sourced_seat_installation_cants_ejection_axis_outboard_and_forward() -
 	assert_almost_eq(pilot.position.distance_to(eye_r), 0.0, 1e-6)
 
 
+func test_reach_shoulder_follows_command_seat_local_frame() -> void:
+	var expected := _datum.eye_point_cmd + _datum.seat_installation_basis(-1.0) * _datum.shoulder_offset
+	assert_almost_eq(_datum.shoulder_cmd().distance_to(expected), 0.0, 1e-6)
+	# The shoulder offset itself is still an estimated anthropometric datum;
+	# this only verifies frame consistency after adding the sourced seat cant.
+	assert_almost_eq(_datum.shoulder_cmd().distance_to(_datum.eye_point_cmd), _datum.shoulder_offset.length(), 1e-6)
+
+
 func test_panels_face_the_crew() -> void:
 	for p in _datum.panels:
 		var xf := CabinDatum.panel_transform(p)
