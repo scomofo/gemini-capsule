@@ -23,7 +23,7 @@ NASA is treated the same but is noted as such.
 | NASA-TN-D-3334 | NASA TN D-3334, *Aerodynamic damping and oscillatory stability in pitch and yaw of Gemini configurations at Mach numbers from 0.50 to 4.63* (1966) | Gemini re-entry dynamic-stability and damping coefficients versus Mach. |
 | TRANS | Gemini air-to-ground voice transcripts | CAPCOM scripting, event timing |
 | ORBIT-MECH | *Gemini Spacecraft Flight Dynamics* / Mission Planning documents, Gemini Program Mission Reports (trajectory sections) | Orbital elements, retrofire attitude, re-entry guidance |
-| SEDR-DWG | McDonnell inboard profile and structural drawings (as reproduced in SEDR 300, NASA technical reports, and the Smithsonian collection) | Master dimensions, station numbers |
+| SEDR-DWG | McDonnell inboard profile and structural drawings (as reproduced in SEDR 300, NASA technical reports, and the Smithsonian collection) | Master dimensions, station numbers. The NARA Fort Worth copies of McDonnell 52-00103 Rev B (scan) and 52-00005 (six zone photographs) ingested 2026-09-10 are filed under this ID; transcription in `reference/datum_sheet.md`. |
 | SP-4002 | NASA SP-4002 *Project Gemini Technology and Operations: A Chronology* | Configuration changes by spacecraft number |
 | SP-4203 | NASA SP-4203 *On the Shoulders of Titans* | Programme history, context |
 | CREW-MAN | Gemini Crew Operations / Flight Crew Procedures and Checklists (per mission) | Checklist order for procedure tests |
@@ -40,9 +40,9 @@ NASA is treated the same but is noted as such.
 
 | ID | Title | Use |
 |---|---|---|
-| NASM | Smithsonian National Air and Space Museum object records and 3D scans (Gemini IV, Gemini VII on display) | Photogrammetry, exterior verification |
+| NASM | Smithsonian National Air and Space Museum object records and 3D scans (Gemini IV, Gemini VII on display) | Photogrammetry, exterior verification. Ingested 2026-09-10: Gemini IV object record A19670209000 (dimensions, mass, curatorial materials list), the stitched interior panorama, and three 2022 interior/exterior stills. Smithsonian marks this imagery "usage conditions apply"; per project direction it is ingested for private hobby reference use only and must be dropped from `reference/NASM/` before any public distribution (see the addendum in that package). |
 | MUSEUMS | Other displayed capsules: Gemini 3 (Grissom Memorial, Mitchell IN), Gemini 5 (Space Center Houston), Gemini 6 (Stafford Museum, Weatherford OK), Gemini 8 (Neil Armstrong Museum, Wapakoneta OH), Gemini 9 (KSC Visitor Complex), Gemini 10 (Cosmosphere, Hutchinson KS), Gemini 12 (Adler Planetarium, Chicago) | Photographs, per-vehicle differences |
-| NASA-IMG | NASA Image and Video Library, Gemini archive (S65-, S66- series) | Cabin interior and exterior photographs |
+| NASA-IMG | NASA Image and Video Library, Gemini archive (S65-, S66- series) | Cabin interior and exterior photographs. Ingested 2026-09-10 from images.nasa.gov at original resolution: S65-29642, S65-29650, S65-30548 (required seat-view set) plus S65-30549, S65-27493 (optional); S65-05971 not found in the library. |
 | HERITAGE | *heroicrelics.org* Gemini section (field-guide photographs of displayed hardware, with captions) | Detail reference for panels, hatches, seats |
 | SPACEMODELS | Modeller reference compilations and cutaways (e.g. the Gemini cutaway by John Gardiner / Space Modelers) | Cross-check only, not authoritative |
 | SEAT | Weber ejection seat documentation, Gemini seat and egress kit descriptions | Seat geometry, harness, D-ring positions |
