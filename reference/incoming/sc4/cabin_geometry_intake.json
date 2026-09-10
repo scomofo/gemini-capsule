@@ -1,0 +1,103 @@
+{
+  "id": "SC4-CABIN-SOURCE-INTAKE",
+  "status": "blocked_external_source_acquisition",
+  "purpose": "Define the exact external-source handoff needed to graduate the remaining M1C cabin geometry rows without guessing dimensions from photos or low-resolution archive indexes.",
+  "targets": [
+    {
+      "id": "52-00103-rev-b",
+      "kind": "dimensioned_drawing",
+      "title": "General Arrangement",
+      "drawing": "52-00103",
+      "revision": "B",
+      "date": "1964-04-01",
+      "preferred_drop_path": "reference/incoming/sc4/cabin/52-00103_rev_b.<ext>",
+      "current_status": "indexed_scan_not_materialized",
+      "allowed_to_support": ["gross structural envelope", "module boundaries", "longitudinal datum/scale"],
+      "not_sufficient_for": ["SC-4 primary panel planes", "SC-4 command-pilot design eye point", "SC-4 control coordinates"]
+    },
+    {
+      "id": "52-00005-1962",
+      "kind": "dimensioned_drawing_photos",
+      "title": "Interior Arrangement 'Gemini' Spacecraft (Inboard Profile)",
+      "drawing": "52-00005",
+      "date": "1962-01-29",
+      "preferred_drop_path": "reference/incoming/sc4/cabin/52-00005/IMG_4781-4791.<ext>",
+      "required_zone_tags": ["IMG_4781", "IMG_4782", "IMG_4783", "IMG_4785", "IMG_4788", "IMG_4791"],
+      "current_status": "archive_zones_indexed_high_resolution_files_not_materialized",
+      "allowed_to_support": ["early seat/crew relationship baseline", "interior structural relationship baseline", "longitudinal station relationship baseline"],
+      "configuration_warning": "Early 1962 design; every promoted feature requires later SC-4 effectivity/supersession reconciliation."
+    },
+    {
+      "id": "mcdonnell-8635-rev-1964",
+      "kind": "crew_station_specification",
+      "title": "Gemini Spacecraft-Crew Station System Specification",
+      "report": "8635",
+      "revision_reference": "Revised April 1964",
+      "preferred_drop_path": "reference/incoming/sc4/cabin/mcdonnell_8635_rev_1964.<ext>",
+      "current_status": "bibliographic_metadata_only",
+      "allowed_to_support": ["crew-station requirements", "display/control responsibilities", "ergonomic requirements", "dimensions only where explicitly printed"]
+    },
+    {
+      "id": "gemini4-photo-set",
+      "kind": "reference_photos",
+      "preferred_drop_path": "reference/incoming/sc4/cabin/photos/<photo_id>.<ext>",
+      "required_photo_ids": ["S65-29642", "S65-29650", "S65-30548"],
+      "optional_photo_ids": ["S65-30549", "S65-27493", "S65-05971"],
+      "current_status": "identifiers_and_public_pages_known_original_resolution_files_not_ingested",
+      "allowed_to_support": ["qualitative contradiction check", "camera-solved overlay after lens/FOV is established"],
+      "not_allowed_to_support": ["unsolved metric dimension extraction", "overriding a dimensioned drawing by eye"]
+    }
+  ],
+  "required_file_metadata": [
+    "source_id",
+    "original_filename",
+    "retrieval_url_or_archive_locator",
+    "retrieval_date",
+    "sha256",
+    "revision_or_photo_id",
+    "page_or_zone_when_applicable"
+  ],
+  "transcription_columns": [
+    "source_id",
+    "source_locator",
+    "datum_field",
+    "raw_value",
+    "raw_unit",
+    "axis_or_station_convention",
+    "sc4_effectivity",
+    "confidence",
+    "notes"
+  ],
+  "priority_fields": [
+    "aft_radius",
+    "forward_radius",
+    "aft_z",
+    "forward_z",
+    "seat_spacing",
+    "eye_point_cmd",
+    "seat_back_angle_deg",
+    "hatch_size",
+    "hatch_centre_cmd",
+    "hatch_tilt_deg",
+    "window_size",
+    "window_offset_along",
+    "primary panel centres/sizes/tilt/toe"
+  ],
+  "promotion_sequence": [
+    "ingest original/high-resolution source file and record metadata/hash",
+    "transcribe printed dimension in original units with exact page/zone locator",
+    "record source axis/station convention and transform into Gemini cabin/GeminiFrame coordinates",
+    "resolve SC-4 effectivity or supersession for the specific feature",
+    "update reference/datum_sheet.md and CabinDatum together",
+    "update tests/unit/test_cabin_datum_traceability.gd sourced-row expectation",
+    "run cabin structural/reach tests",
+    "run seat-view photo QA without using the photo to invent missing dimensions"
+  ],
+  "do_not": [
+    "estimate a dimension from an unsolved photograph when a dimensioned source is pending",
+    "promote archive-index prose as if the underlying drawing was inspected",
+    "treat 52-00005 as blanket SC-4 as-flown authority",
+    "tune panel or eye coordinates to make the reach test pass",
+    "claim a centimetre-level photo overlay until camera/lens geometry is solved"
+  ]
+}
