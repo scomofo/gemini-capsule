@@ -44,6 +44,22 @@
     "large_thrust_shortfall_explains_340_vs_456_ftlbf": false,
     "note": "Same-spacecraft Gemini-IV evidence places aft-TCA thrust near 95-98 lbf, and independent Gemini-VII TCA 9/10 translation rows agree with calculated linear acceleration within a few percent. Scaling the NESC 456 ft*lbf prediction from 100 lbf to 95-98 lbf still gives roughly 433-447 ft*lbf, so the one-third torque discrepancy remains primarily a geometry/CG/thrust-line question rather than permission to reduce thrust."
   },
+  "maneuver_thrust_line_constraint": {
+    "source_id": "NASA-CR-1106",
+    "document": "Project Gemini - A Technical Summary",
+    "authors": "P. W. Malik and G. A. Souris, McDonnell-Douglas Corporation",
+    "ntrs_document_id": "19680016105",
+    "publication_date": "1968-06-01",
+    "locator": "Orbit Attitude and Maneuver System, A. Thrust Engine Design, p. 139",
+    "source_quality": "prime_contractor_nasa_contract_report",
+    "design_statement": "The higher-output maneuver chambers are described as oriented so their thrust acts through the vehicle center of gravity; the four radial 94.5-lbf chambers provide up/down and side-to-side translation.",
+    "applies_qualitatively_to_runtime_radial_tcas": [13, 14, 15, 16],
+    "qualitative_geometry_constraint": true,
+    "numeric_geometry_decision_eligible": false,
+    "why_not_numeric": "The summary does not identify the design-reference CG coordinates/effectivity or provide enough installation dimensions to derive exact structural positions and thrust vectors. Do not force zero torque about the instantaneous runtime CG from this prose alone.",
+    "runtime_implication": "A large nominal radial-translation moment caused by estimated maneuver-TCA placement is a geometry warning, not an intended-control-authority feature. Keep TCA 13-16 geometry unpromoted until a dimensioned/effectivity-correct source resolves the design reference line of action.",
+    "stationkeeping_relevance": "The Gemini-IV free-dynamics waypoint diagnostic exposes TCA 16 as capable of overpowering the modeled opposing pitch pair under the current estimated placement; this source independently supports classifying that result as installation-geometry debt rather than fitting the source attitude or initial relative state to absorb it."
+  },
   "preferred_drawing_target": {
     "drawing": "52-52701",
     "revision": "F",
@@ -53,16 +69,17 @@
     "scan_status": "not_located",
     "authority_status": "bibliographic_lead_only_until_drawing_is_inspected",
     "decision_eligible": false,
-    "note": "This is a more specific acquisition target than a generic OAMS installation drawing. Do not assume it contains usable TCA dimensions until a readable revision/effectivity-correct copy is inspected."
+    "note": "This is a more specific acquisition target than a generic OAMS installation drawing. Do not assume it contains usable TCA dimensions until a readable revision/effectivity-correct copy is inspected. NASA-CR-1106 now independently constrains the intended maneuver-thrust line qualitatively, which makes this drawing especially valuable for identifying the applicable design-reference CG and exact chamber geometry."
   },
   "independent_flight_case_requirements": {
     "preferred": "A free-flight single or otherwise isolatable TCA 9/10 translation event with measured angular acceleration/rate change plus applicable mass, CG and inertia state; Gemini VIII Mission Report Table 5.1.8-III is the current highest-value acquisition target.",
-    "acceptable_alternative": "A dimensioned installation drawing that fixes TCA 9/10 structural position and thrust line independently of THR-SC4-01.",
+    "acceptable_alternative": "A dimensioned installation drawing that fixes maneuver-TCA structural position and thrust line independently of THR-SC4-01 and identifies or supports the applicable design-reference CG.",
     "not_sufficient_by_itself": [
       "linear translation acceleration, because it strongly constrains thrust divided by mass but is insensitive to moment arm",
       "the Gemini-IV TCA 9/10 separation pair, because symmetric-pair disturbance torque is weakly discriminating for the individual vertical arm",
       "a single attitude-jet anomaly such as Gemini VIII TCA 8, because it can check the attitude-jet geometry but does not directly decide the TCA 9/10 translation arm",
-      "NESC Tables B.4-B.5 alone, because NESC explicitly labels the OAMS locations/vectors as estimates"
+      "NESC Tables B.4-B.5 alone, because NESC explicitly labels the OAMS locations/vectors as estimates",
+      "NASA-CR-1106's through-CG design prose alone, because it constrains intended line of action qualitatively but does not provide exact structural coordinates or the applicable design-reference CG"
     ]
   },
   "gemini_iv_individual_oams_observation": {
@@ -78,5 +95,5 @@
     "geometry_calibration_eligible": false,
     "reason_not_calibration_eligible": "The firing occurred before spacecraft separation while damping GLV rates; a pure spacecraft torque/inertia interpretation would silently ignore the coupled pre-separation vehicle state. Preserve it as a sourced observation, not THR-SC4-05's free-flight calibration point."
   },
-  "runtime_disposition": "Keep current OAMS coordinates explicitly derived/estimated. Do not migrate to NESC B.4/B.5 or claim THR-SC4-01-independent geometry validation until a decision-eligible attitude-acceleration case or dimensioned installation source is obtained."
+  "runtime_disposition": "Keep current OAMS coordinates explicitly derived/estimated. Do not migrate to NESC B.4/B.5, force the maneuver-thrust lines through the instantaneous runtime CG from prose alone, or claim THR-SC4-01-independent geometry validation until a decision-eligible attitude-acceleration case or dimensioned installation source is obtained."
 }
