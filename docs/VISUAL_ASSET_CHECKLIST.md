@@ -100,10 +100,36 @@ Both cite only SEDR-DWG, which is ingested, so both satisfied the promotion
 gate already and were sitting at `blocked_source` for no reason. Promoted
 2026-09-10; the validator reports no error against either.
 
-- [ ] Model to datum: `DATUM_ROOT` Empty, metric units at scale 1.0, transforms applied
+**The outer mould line is now authored, not sketched.**
+`tools/blender/oml_profile.py` carries the full revolved profile of both
+assemblies, every station and diameter transcribed from 52-00103 Rev B, with
+each point labelled `drawing` (printed on the sheet) or `derived` (station
+arithmetic or a printed angle). Nothing in it is estimated. The module has no
+Blender dependency, so `tests/python/test_oml_profile.py` re-derives the
+drawing from the profile: the 7° R&R taper, the 20° conical section closing on
+the 90.00 in heat-shield base, the 2° shield cone, the 10° adapter cone, the
+1.70 in step, and the 135.53 in envelope. A typo in a station fails there
+rather than in Blender.
+
+The re-entry module resolves as nose tip → 7° R&R cone → cylindrical RCS
+section (which independently matches the museum object's 39½ × 25½ in) → 20°
+conical section → heat shield. The adapter is one 10° cone, with the
+retrograde/equipment boundary at Z68.44 carried as a marker on that cone
+rather than as a change of slope.
+
+- [x] Model to datum: profile is in body-frame metres, `DATUM_ROOT` at the origin
+- [x] Section datums: `DATUM_HEATSHIELD_BASE`, `DATUM_ADAPTER_FWD`, `DATUM_ADAPTER_AFT`
+- [x] Watertight, outward-wound surface, verified by edge parity and signed volume
+- [ ] Run `blender -b --factory-startup --python tools/blender/build_oml.py -- --asset-id GEO_REENTRY_MODULE` (needs Blender; not available in the agent sandbox)
 - [ ] Export through `tools/blender/export_m5a_glb.py`
-- [ ] ~100k tri budget for the exterior
+- [ ] ~100k tri budget for the exterior — at the default 96 segments the envelope
+      is a few thousand triangles, leaving the budget for shingles, hatches,
+      thruster ports and the RCS/retro detail this pass does not model
 - [ ] Overlay-validate against the 52-00103 envelope transcription
+
+What this pass deliberately does not include: hatches, windows, thruster
+ports, shingle relief, the retro-rocket faces, or anything on the 52-00005
+early baseline. It is the envelope, and it is source-backed to the inch.
 
 ### PBR_BERYLLIUM_SHINGLE and PBR_RENE41_CONICAL
 Rescoped 2026-09-10 from `PBR_BARE_ALUMINUM`, which was named for a material
@@ -117,9 +143,27 @@ ingested photo and museum packages, so both are unblocked.
 - [ ] Expect them to read differently: shingled beryllium against a smoother
       nickel-steel cone, both weathered by re-entry in the recovered article
 
+## Acquisition: two documents clear all ten blocked targets
+
+Recorded 2026-09-10 in `reference/incoming/m5a_visual_source_acquisition.json`,
+which carries the exact ingest commands and the file fingerprint.
+
+- **NASA TN D-4031**, *Development and Qualification of Gemini Escape System*,
+  June 1967 (NTRS 19670019706) materialises **SEAT**, and with it five targets.
+  Public and downloadable; this is a straightforward fetch.
+- **SEDR 300 Volume I** materialises **both FAM and FAM-PANEL**, because
+  FAM-PANEL is a section of that manual (Fig 3-5 sheets 3 and 4, pp. 3-23 and
+  3-24) rather than a separate document. That clears the other five.
+
+So FAM/FAM-PANEL is not an acquisition problem at all. The file is already
+identified, fingerprinted and staged; what is missing is the same rights call
+already recorded for the museum material. **That is an owner decision, not
+work.**
+
 ## Blocked on acquiring SEAT
 
 Weber ejection-seat documentation. Unblocks four targets and one geometry.
+Source located: NASA TN D-4031 (see above).
 
 - [ ] Acquire and ingest via `tools/ingest_reference.py`
 - [ ] `PBR_SEAT_COVERING` → author, measure, deliver
