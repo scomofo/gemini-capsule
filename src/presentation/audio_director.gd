@@ -1,18 +1,17 @@
-## Audio director (ROADMAP M5A). Turns bus state into sound without any
-## recorded assets: every sound is synthesised at runtime (placeholders
-## for the sampled foley of ART_PIPELINE.md §13). Presentation only: it
-## reads the bus, never writes truth. For headless tests it counts what it
-## would have played.
+## Audio director (ROADMAP M5A). Turns bus state into sound. Sampled assets
+## promoted through the M5A registry replace the runtime synthesis one key at
+## a time; missing/unreviewed assets keep the deterministic fallback.
+## Presentation only: it reads the bus, never writes simulation truth.
 ##
-## Reads:  ctl.* changes (switch clicks), prop.thruster.*.on (thruster
-##         thumps), retro.thrust_n, dyn.accel_g, aero.q_dyn_pa,
-##         mission.event.*, comms.capcom.text, recovery.*, dyn.landed,
-##         elec.load.suit_fan.powered
-## Writes: audio.events (Dictionary of counters), audio.last,
-##         audio.rumble_gain, audio.fan_gain, audio.breath_gain
+## Reads:  ctl.* changes, prop.thruster.*.on, retro.thrust_n, dyn.accel_g,
+##         aero.q_dyn_pa, mission.event.*, comms.capcom.text,
+##         comms.cue.*, recovery.*, dyn.landed, elec.load.suit_fan.powered
+## Writes: audio.events, audio.last, audio.rumble_gain, audio.fan_gain,
+##         audio.breath_gain
 extends Node
 
 const SAMPLE_RATE := 22050.0
+const AUDIO_ASSET_REGISTRY_PATH := "res://assets/data/presentation/audio_assets.json"
 
 ## Every mission event id has a sound or is listed as deliberately silent
 ## (test_presentation.gd checks mission.json against these two tables).
@@ -35,10 +34,14 @@ var _thruster_on: Dictionary = {}
 var _events_seen: Dictionary = {}
 var _last_capcom: String = ""
 var _players: Dictionary = {}   # name -> AudioStreamPlayer
+var _sample_assets: Dictionary = {}
 var _rumble: AudioStreamPlayer
 var _rumble_gain: float = 0.0
 var _fan: AudioStreamPlayer
 var _breath: AudioStreamPlayer
+var _archive: AudioStreamPlayer
+var _archive_cue_id := ""
+var _archive_asset_path := ""
 var _phase_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 ## Off in headless tests: no stream playback, only counters.
@@ -48,6 +51,7 @@ var enabled: bool = true
 func _ready() -> void:
 	_rng.seed = 4
 	enabled = DisplayServer.get_name() != "headless"
+	_sample_assets = _load_audio_asset_registry()
 	Bus.value_changed.connect(_on_bus)
 	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch"]:
 		var p := AudioStreamPlayer.new()
@@ -63,14 +67,52 @@ func _ready() -> void:
 	_breath = AudioStreamPlayer.new()
 	_breath.name = "Breath"
 	add_child(_breath)
+	_archive = AudioStreamPlayer.new()
+	_archive.name = "ArchiveComms"
+	add_child(_archive)
 	if enabled:
-		for p in [_rumble, _fan, _breath]:
-			var gen := AudioStreamGenerator.new()
-			gen.mix_rate = SAMPLE_RATE
-			gen.buffer_length = 0.2
-			p.stream = gen
-			p.volume_db = -80.0
-			p.play()
+		_setup_continuous_layer(_rumble, "rumble")
+		_setup_continuous_layer(_fan, "fan")
+		_setup_continuous_layer(_breath, "breath")
+
+
+func _load_audio_asset_registry() -> Dictionary:
+	var f := FileAccess.open(AUDIO_ASSET_REGISTRY_PATH, FileAccess.READ)
+	if f == null:
+		push_warning("M5A audio asset registry missing: " + AUDIO_ASSET_REGISTRY_PATH)
+		return {}
+	var parsed = JSON.parse_string(f.get_as_text())
+	if not parsed is Dictionary:
+		push_warning("M5A audio asset registry is not a JSON object")
+		return {}
+	var rows = parsed.get("assets", {})
+	return rows if rows is Dictionary else {}
+
+
+func _registered_sample(kind: String):
+	var row = _sample_assets.get(kind, {})
+	if not row is Dictionary:
+		return null
+	if String(row.get("state", "")) not in ["runtime_ready", "release_ready"]:
+		return null
+	var path := String(row.get("asset_path", ""))
+	if path == "" or not ResourceLoader.exists(path):
+		return null
+	var stream = load(path)
+	return stream if stream is AudioStream else null
+
+
+func _setup_continuous_layer(player: AudioStreamPlayer, kind: String) -> void:
+	var sample = _registered_sample(kind)
+	if sample != null:
+		player.stream = sample
+	else:
+		var gen := AudioStreamGenerator.new()
+		gen.mix_rate = SAMPLE_RATE
+		gen.buffer_length = 0.2
+		player.stream = gen
+	player.volume_db = -80.0
+	player.play()
 
 
 func _count(kind: String) -> void:
@@ -111,10 +153,43 @@ func _on_bus(channel: String, value: Variant) -> void:
 		_last_capcom = str(value)
 		_play("quindar")
 	elif channel == "comms.cue.active" and bool(value) != _cue_active:
-		# Historical pass window opening/closing through the powered UHF:
-		# squelch tail, the placeholder until archive audio is ingested.
 		_cue_active = bool(value)
-		_play("squelch")
+		# Keep the existing synthetic squelch at un-ingested pass boundaries.
+		# A promoted archive recording replaces it once asset_ready is true.
+		if not bool(Bus.get_value("comms.cue.asset_ready", false)):
+			_play("squelch")
+		call_deferred("_sync_archive")
+	elif channel in ["comms.cue.id", "comms.cue.offset_s", "comms.cue.asset_ready", "comms.cue.asset_path"]:
+		call_deferred("_sync_archive")
+
+
+## Start a promoted historical recording at the GET-derived offset. Repeated
+## offset publications do not restart a stream; a mute/cue change clears it.
+func _sync_archive() -> void:
+	if not enabled or _archive == null:
+		return
+	var active := bool(Bus.get_value("comms.cue.active", false))
+	var ready := bool(Bus.get_value("comms.cue.asset_ready", false))
+	var cue_id := String(Bus.get_value("comms.cue.id", ""))
+	var asset_path := String(Bus.get_value("comms.cue.asset_path", ""))
+	if not active or not ready or cue_id == "" or asset_path == "":
+		if _archive.playing:
+			_archive.stop()
+		_archive_cue_id = ""
+		_archive_asset_path = ""
+		return
+	if cue_id == _archive_cue_id and asset_path == _archive_asset_path and _archive.playing:
+		return
+	if not ResourceLoader.exists(asset_path):
+		return
+	var stream = load(asset_path)
+	if not stream is AudioStream:
+		push_warning("Historical comms asset is not AudioStream: " + asset_path)
+		return
+	_archive.stream = stream
+	_archive_cue_id = cue_id
+	_archive_asset_path = asset_path
+	_archive.play(float(Bus.get_value("comms.cue.offset_s", 0.0)))
 
 
 ## Continuous layers: thruster hiss, retro rumble, ascent g, aero noise.
@@ -145,11 +220,12 @@ func _process(_delta: float) -> void:
 	_fill(_breath, breath_gain, func(t): return (_rng.randf() * 2.0 - 1.0) * 0.6 * (0.5 + 0.5 * sin(TAU * 0.4 * t)))
 
 
-## Push a generator layer's frames from [param f](t) at [param gain].
+## Push a generator layer's frames from [param f](t) at [param gain]. For a
+## promoted sampled loop, this same function only drives the layer gain.
 func _fill(p: AudioStreamPlayer, gain: float, f: Callable) -> void:
+	p.volume_db = linear_to_db(maxf(gain, 0.0001))
 	if not p.stream is AudioStreamGenerator:
 		return
-	p.volume_db = linear_to_db(maxf(gain, 0.0001))
 	var pb := p.get_stream_playback() as AudioStreamGeneratorPlayback
 	if pb == null:
 		return
@@ -165,11 +241,13 @@ func _play(kind: String) -> void:
 	if not enabled:
 		return
 	var p: AudioStreamPlayer = _players[kind]
-	p.stream = _synth(kind)
+	var sample = _registered_sample(kind)
+	p.stream = sample if sample != null else _synth(kind)
 	p.play()
 
 
-## Tiny synthesised one-shots.
+## Tiny synthesised one-shots retained as deterministic fallbacks until a
+## registry row is promoted to runtime_ready/release_ready.
 func _synth(kind: String) -> AudioStreamWAV:
 	var dur := 0.08
 	var freq := 2000.0
