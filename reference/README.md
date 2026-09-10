@@ -36,22 +36,31 @@ may inform any deliverable.
 
 **Restricted-reference.** Material whose rights holder imposes usage
 conditions, such as museum or archive imagery marked "usage conditions
-apply". It may be ingested and used as *evidence* — to read a dimension, to
-identify a material, to check a layout — provided all of the following hold:
+apply". Inside this private project it may be used **fully**: read a
+dimension off it, identify a material, check a layout, and author textures
+or geometry from it. What the tier controls is not what you may do with the
+material, but what the project remembers about where a thing came from.
+
+Conditions:
 
 - the condition is recorded verbatim in the asset's `Licence:` line;
 - the source ID is listed in [`RESTRICTED.md`](RESTRICTED.md) with its
-  obligation;
+  obligation and its permitted use;
 - the repository stays private for as long as the bytes are present;
-- no shipped asset embeds, crops, or is traced from those bytes. A measured
-  number read off a restricted photograph is a fact and may be used; the
-  photograph itself is not redistributable.
+- **restriction is inherited.** An asset authored from restricted material —
+  a base-colour map sampled from a photograph, geometry traced over one — is
+  itself restricted, and is recorded in the register's derived-asset list.
+  This is bookkeeping, not a brake: it exists so a future public release
+  knows which files need rights resolved, rather than discovering it later.
 
-Before any public release the restricted assets are removed and the register
-is emptied. `tests/python/test_reference_restrictions.py` fails when a source
-directory carries a licence that is not plainly unrestricted and is not
-registered, so a new ingest cannot quietly widen the project's distribution
-obligations.
+A *measurement* is not a derivative. A number read off a photograph, with its
+capture method recorded, is a fact and carries no restriction.
+
+Before any public release the restricted sources and their derived assets are
+resolved: rights cleared, replaced, or removed. `tests/python/test_reference_restrictions.py`
+fails when a source directory carries a licence that is not plainly
+unrestricted and is not registered, so a new ingest cannot quietly widen the
+project's distribution obligations.
 
 ## Ingest a downloaded source
 
