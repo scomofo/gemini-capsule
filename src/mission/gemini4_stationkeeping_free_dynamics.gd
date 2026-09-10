@@ -19,6 +19,11 @@ var burn_windows: Array[Dictionary] = []
 var unresolved_windows: Array[Dictionary] = []
 var runtime_ids: Array = []
 var tca9_policy := Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED
+## Rows whose physical effect is already embedded in an explicitly selected
+## initial-state reconstruction. Empty for the original diagnostics. This is
+## never populated implicitly: the initializer that embeds a source burn must
+## identify the row so it cannot be applied twice.
+var preapplied_burn_rows: Array[String] = []
 ## Optional upstream attitude controller. It must tick earlier in SYSTEMS and
 ## expose command_duty(id). The harness only overrides overlapping historical
 ## jets, taking max(translation duty, attitude-control duty); ACE commands on
@@ -68,13 +73,18 @@ func initialize_target_from_direct_start(mission: Mission) -> Dictionary:
 
 ## Resolve each Table 4-IV component into a physical runtime burn window.
 ## Post-01:13:37 TCA-9 behavior is never implicit: callers must choose one of
-## Gemini4StationkeepingProgram's explicit policies.
+## Gemini4StationkeepingProgram's explicit policies. A row may be omitted only
+## when an explicit initial-state reconstruction has already embedded its
+## physical effect and named it in preapplied_burn_rows.
 func build_burn_windows(policy: String = Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED) -> void:
 	tca9_policy = policy
 	burn_windows.clear()
 	unresolved_windows.clear()
 	runtime_ids.clear()
 	for event in program.events:
+		var row_id := String(event["row_id"])
+		if preapplied_burn_rows.has(row_id):
+			continue
 		for component in event["components"]:
 			var firing := program.runtime_ids_for_component(event, component, policy)
 			var window := {

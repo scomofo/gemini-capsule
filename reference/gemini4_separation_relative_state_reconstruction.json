@@ -1,0 +1,67 @@
+{
+  "id": "GT4-SEPARATION-RELATIVE-STATE-RECONSTRUCTION",
+  "purpose": "Reconstruct the Gemini IV spacecraft/stage-II relative state from the mission report's postflight separation model before using station-keeping checkpoint residuals as diagnostics. This is source-constrained initialization, not a fit to the later range/range-rate observations.",
+  "primary_source": {
+    "document": "Gemini Program Mission Report: Gemini IV",
+    "report": "MSC-G-R-65-3",
+    "ntrs_document_id": "19670095754",
+    "locator": "Section 4.3.1 Station keeping, pp. 4-8 through 4-10; Table 5.1-IV guidance/control summary",
+    "url": "https://ntrs.nasa.gov/citations/19670095754"
+  },
+  "source_facts": {
+    "spacecraft_separation_get_s": 365.55,
+    "spacecraft_separation_get_status": "reported_actual_guidance_control_summary",
+    "spacecraft_aft_tca_burn_start_get_s": 364.71,
+    "spacecraft_aft_tca_burn_duration_s": 5.0,
+    "spacecraft_separation_delta_v_ft_s": 4.1,
+    "spacecraft_separation_delta_v_status": "postflight_simulation_input",
+    "stage_ii_separation_delta_v_ft_s": [2.0, 3.0],
+    "stage_ii_separation_delta_v_status": "postflight_simulation_input_range",
+    "stage_ii_delta_v_cause": "possibly shaped-charge firing, aft-OAMS plume impingement, or a combination; source does not assign a split",
+    "reconstructed_initial_relative_speed_ft_s": [6.0, 7.0],
+    "reconstructed_initial_relative_speed_status": "postflight_simulation_derived",
+    "stage_ii_insertion_orbit": {
+      "perigee_nmi": 87.6,
+      "apogee_nmi": 150.1,
+      "status": "reported"
+    },
+    "spacecraft_after_separation_burn": {
+      "burn_complete_get_s": 369.7,
+      "inertial_velocity_ft_s": 25746.0,
+      "perigee_nmi": 87.6,
+      "apogee_nmi": 152.2,
+      "status": "reported"
+    }
+  },
+  "reconstruction_model": {
+    "common_pre_impulse_state": "Use the reported GLV stage-II insertion orbit as the common attached-vehicle orbital state, propagated in the mission direct-start angular orientation to the reported separation GET. This is a better source-backed relative-state seed than independently starting the spacecraft in its already post-burn orbit.",
+    "absolute_orientation_status": "estimated_direct_start_orientation",
+    "spacecraft_impulse_direction": "Use +body-X from the reported separation attitude / aft-TCA 9+10 firing direction already encoded by the source-backed TCA map.",
+    "spacecraft_impulse_direction_status": "derived_from_source_attitude_and_tca_direction",
+    "spacecraft_impulse_time_model": "Apply the full 4.1 ft/s postflight spacecraft separation contribution as a lumped velocity increment at the reported spacecraft-separation epoch.",
+    "spacecraft_impulse_time_model_status": "derived_approximation",
+    "spacecraft_impulse_time_note": "The source records the aft-TCA firing from GET 364.71 for 5.0 s, spanning the 365.55 separation event and completing near 369.7. This initializer does not claim a time-resolved reconstruction of that five-second interval; it lumps the reported total contribution at separation for the later station-keeping diagnostic.",
+    "stage_ii_impulse_direction": "For the first bounded reconstruction, apply the stage-II 2-3 ft/s contribution collinearly opposite the spacecraft separation impulse. This is a stated model hypothesis, not a source transcription.",
+    "stage_ii_impulse_direction_status": "derived_hypothesis",
+    "stage_ii_magnitude_policy": "Run the source endpoints 2.0 and 3.0 ft/s (and optionally the 2.5 ft/s midpoint for diagnostics); do not choose a value by fitting a station-keeping checkpoint.",
+    "first_table_4_iv_row_disposition": "GT4-SK-001 is represented by the 4.1 ft/s postflight spacecraft separation impulse in this reconstruction and must not also be replayed as a second 5 s spacecraft-only burn.",
+    "first_table_4_iv_row_preapplied": true
+  },
+  "independent_cross_checks": {
+    "orbital_energy": "At the common stage-II insertion perigee, a roughly prograde 4.1 ft/s spacecraft increment raises apogee by about 2.3 nmi, close to the reported 150.1 to 152.2 nmi difference. This is a calculation/check, not an additional source datum.",
+    "relative_speed_consistency": "A 4.1 ft/s spacecraft contribution plus an opposed 2-3 ft/s stage-II contribution gives 6.1-7.1 ft/s, overlapping the report's independently reconstructed 6-7 ft/s initial separation-speed range."
+  },
+  "validation_policy": {
+    "fit_to_checkpoint_observations": false,
+    "use_pre_tca16_window_first": true,
+    "preferred_comparison_checkpoints": ["GT4-SK-RM-001", "GT4-SK-RM-002"],
+    "do_not": [
+      "select the stage-II impulse magnitude to minimize a checkpoint residual",
+      "infer lateral or radial stage-II impulse components from later station-keeping checkpoint errors",
+      "use post-00:30:25 residuals to tune the initial state while maneuver-TCA geometry remains estimated",
+      "replay GT4-SK-001 after embedding the spacecraft separation impulse in the initial state",
+      "treat the lumped spacecraft separation impulse as a time-resolved reconstruction of the 364.71-369.7 burn interval",
+      "promote the estimated direct-start RAAN/argument-of-perigee/true-anomaly to historical truth"
+    ]
+  }
+}
