@@ -92,6 +92,9 @@ func apply(dyn: Dynamics, harness: Gemini4StationkeepingFreeDynamics,
 	harness.preapplied_burn_rows = ["GT4-SK-001"]
 	var embedded_propellant_kg := _embedded_separation_propellant_kg(harness)
 	dyn.propellant["OAMS"] = maxf(0.0, float(dyn.propellant["OAMS"]) - embedded_propellant_kg)
+	# Propellant is part of the truth state: keep mass, CG and inertia coherent
+	# immediately, before the next maneuver uses them for force/torque response.
+	dyn.update_mass()
 
 	var dr := dyn.orbit.r.sub(harness.target.r)
 	var dv := dyn.orbit.v.sub(harness.target.v)
