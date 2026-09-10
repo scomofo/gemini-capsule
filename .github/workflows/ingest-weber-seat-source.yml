@@ -45,6 +45,11 @@ jobs:
             --licence "NASA public domain" \
             --stored-name NASA-TN-D-4031.pdf \
             --notes "NASA Technical Note D-4031, Development and Qualification of Gemini Escape System, June 1967. Primary public SEAT source for Gemini ejection-seat, egress, restraint/release, survival/egress-kit, seat-man separator, rocket-catapult and escape-system qualification evidence."
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('reference/SEAT/SOURCE.txt')
+          p.write_text(p.read_text(encoding='utf-8').rstrip() + '\n', encoding='utf-8')
+          PY
 
       - name: Commit reference/SEAT package
         run: |
