@@ -1,0 +1,169 @@
+{
+  "id": "SC4-CREW-STATION-PANEL-SOURCES",
+  "purpose": "Map the best currently located Report 8635 and SEDR 300 evidence onto the unresolved Gemini IV crew-station datum rows without promoting qualitative panel artwork into metric geometry.",
+  "report_8635": {
+    "report": "8635",
+    "title": "Gemini Spacecraft-Crew Station System Specification",
+    "organization": "McDonnell Aircraft Corporation",
+    "contract": "NASA NAS 9-170",
+    "author_reference": "F. E. Jones",
+    "status": "bibliographic_evidence_acquired_fulltext_not_located",
+    "fulltext_acquired": false,
+    "known_editions_or_revisions": [
+      {
+        "date": "1962-02-20",
+        "kind": "initial issue",
+        "evidence": "NASA Project Gemini chronology"
+      },
+      {
+        "date": "1962-07-13",
+        "kind": "revision",
+        "evidence": "NASA Project Gemini chronology"
+      },
+      {
+        "date": "1963-01-15",
+        "kind": "cited edition/date",
+        "evidence": "NASA/Manned Spacecraft Center analog simulation report bibliography"
+      },
+      {
+        "date": "1964-04",
+        "kind": "revised edition",
+        "evidence": "NASA Contractor Report bibliography; F. E. Jones; Report No. 8635; NAS 9-170"
+      }
+    ],
+    "evidence": [
+      {
+        "source": "NASA Project Gemini: A Chronology",
+        "url": "https://www.nasa.gov/history/SP-4002/p1b.htm",
+        "supports": "Report identity, initial issue, July 1962 revision, and scope: spacecraft-system displays, controls, two-crew integration, and crew responsibilities."
+      },
+      {
+        "source": "NASA Contractor Report 19660002838",
+        "url": "https://ntrs.nasa.gov/api/citations/19660002838/downloads/19660002838.pdf",
+        "supports": "F. E. Jones authorship reference, Report No. 8635, McDonnell Aircraft Corporation, NASA contract NAS 9-170, Revised April 1964."
+      },
+      {
+        "source": "Analog Simulation of Gemini Paraglider",
+        "url": "https://www.mikejennebooks.com/downloads/ANALOG%20SIMULATION%20OF%20GEMINI%20PARAGLIDER.pdf",
+        "supports": "Independent bibliography cites Gemini Spacecraft Crew Station System Specification, McDonnell Aircraft Corporation, January 15, 1963."
+      }
+    ],
+    "search_result": "No readable fulltext copy of Report 8635 was located in the public NASA/NTRS, National Archives web index, Internet Archive-indexed results, WorldCat/HathiTrust-indexed results, or general exact-title/report-number searches during this acquisition pass.",
+    "promotion_rule": "Do not source any metric crew-station datum from Report 8635 until an actual readable revision is acquired and the relevant printed requirement or dimension is transcribed with a locator."
+  },
+  "sedr300_volume1": {
+    "report": "SEDR 300 Volume I",
+    "title": "Project Gemini Familiarization Manual, Long Range and Modified Configurations",
+    "organization": "McDonnell Aircraft Corporation",
+    "status": "panel_figures_located_and_staged_non_citable",
+    "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+    "source_sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
+    "source_bytes": 20871337,
+    "source_pdf_pages": 485,
+    "rights_status": "review_required_before_reference_ingestion",
+    "figures": [
+      {
+        "figure": "3-1",
+        "caption": "Cabin Equipment (Typical)",
+        "printed_page": "3-2",
+        "pdf_page": 44,
+        "effectivity": "typical; not SC-4-specific",
+        "use": "Qualitative relationship cross-check for seats, panel group, hatch/window and cabin equipment."
+      },
+      {
+        "figure": "3-5",
+        "sheet": "3 of 5",
+        "caption": "Instrument Panels and Controls",
+        "spacecraft": "S/C 4",
+        "printed_page": "3-23",
+        "pdf_page": 65,
+        "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png",
+        "visual_verification": "Caption visibly reads Figure 3-5 Instrument Panels and Controls (Sheet 3 of 5) (S/C 4).",
+        "use": "SC-4 command-astronaut panel, center panel, second-astronaut panel, pedestal panel and center-console configuration/layout evidence."
+      },
+      {
+        "figure": "3-5",
+        "sheet": "4 of 5",
+        "caption": "Instrument Panels and Controls",
+        "spacecraft": "S/C 4",
+        "printed_page": "3-24",
+        "pdf_page": 66,
+        "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png",
+        "visual_verification": "Caption visibly reads Figure 3-5 Instrument Panels and Controls (Sheet 4 of 5) (S/C 4).",
+        "use": "SC-4 left/right/overhead switch-circuit-breaker panels, water-management panel, secondary-O2 controls, abort control and plotting-board configuration evidence."
+      }
+    ],
+    "promotion_rule": "Figure 3-5 sheets 3-4 establish SC-4 configuration, panel identity, control topology and qualitative arrangement. They are not a dimensioned orthographic installation drawing and therefore do not promote panel-plane position, eye-to-panel distance, tilt, toe-in, design eye point or hatch/window dimensions."
+  },
+  "sc4_as_flown_crosscheck": {
+    "source": "Gemini IV Mission Report",
+    "document_id": "19670095754",
+    "report_number": "MSC-G-R-65-3 / NASA-TM-X-60404",
+    "url": "https://ntrs.nasa.gov/citations/19670095754",
+    "distribution": "Public",
+    "copyright": "Work of the US Gov. Public Use Permitted",
+    "locators": [
+      "Table 3-I Gemini IV Spacecraft Modifications, pp. 3-12 to 3-13",
+      "Section 3 crew-station furnishings and equipment",
+      "Figure 3-14 Spacecraft controls and displays, p. 3-37"
+    ],
+    "supports": "As-flown SC-4 cross-check: spacecraft 4 controls/displays were based on spacecraft 3 with listed modifications; instrument panels were modified, including relocation of ACME logic switches to the overhead switch/circuit-breaker panel and changes to water/waste controls."
+  },
+  "datum_row_support": [
+    {
+      "row": "Design eye point, command pilot, relative to seat reference",
+      "current_value": "TBD",
+      "best_sources": ["Report 8635 fulltext (not yet located)", "52-00005/later crew-station installation drawing"],
+      "sedr300_panel_support": "qualitative crew/panel relationship only",
+      "promotion": "blocked"
+    },
+    {
+      "row": "Seat back angle",
+      "current_value": "TBD",
+      "best_sources": ["Report 8635 fulltext (not yet located)", "seat installation drawing/specification"],
+      "sedr300_panel_support": "none metric",
+      "promotion": "blocked"
+    },
+    {
+      "row": "Seat installation cant, whole seat",
+      "current_value": "12 deg outboard / 8 deg forward",
+      "best_sources": ["SEDR 300 Volume I Section III Crew Seating p. 3-3"],
+      "promotion": "already sourced; unchanged by this pass"
+    },
+    {
+      "row": "Distance eye point to centre panel plane",
+      "current_value": "TBD",
+      "best_sources": ["Report 8635 fulltext (not yet located)", "dimensioned crew-station installation drawing"],
+      "sedr300_panel_support": "Figure 3-5 sheet 3 identifies the SC-4 center panel but prints no installation distance",
+      "promotion": "blocked"
+    },
+    {
+      "row": "Centre panel tilt from vertical",
+      "current_value": "TBD",
+      "best_sources": ["SEDR 300 Figure 3-5 sheet 3 for SC-4 identity/layout", "dimensioned installation drawing for angle"],
+      "sedr300_panel_support": "configuration only; perspective/artwork is not an angle measurement",
+      "promotion": "blocked"
+    },
+    {
+      "row": "Left/right panel tilt and toe-in",
+      "current_value": "TBD",
+      "best_sources": ["SEDR 300 Figure 3-5 sheets 3-4 for SC-4 identity/layout", "dimensioned installation drawing for angles"],
+      "sedr300_panel_support": "configuration only; visible slant is not a metric toe-in/tilt source",
+      "promotion": "blocked"
+    },
+    {
+      "row": "Hatch window, clear opening",
+      "current_value": "TBD",
+      "best_sources": ["Report 8635 fulltext if dimensioned", "SEDR/inboard or hatch/window detail drawing"],
+      "sedr300_panel_support": "Figure 3-1 is only a typical qualitative cabin relationship view",
+      "promotion": "blocked"
+    }
+  ],
+  "gate": {
+    "command_pilot_design_eye_point_eligible": false,
+    "primary_panel_planes_eligible": false,
+    "hatch_window_envelope_eligible": false,
+    "quantitative_overlay_eligible": false,
+    "reason": "The newly acquired SC-4 figures resolve configuration/layout identity, not the missing metric crew-station datums."
+  }
+}
