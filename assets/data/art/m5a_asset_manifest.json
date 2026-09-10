@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "milestone": "M5A",
+  "purpose": "Source-safe production contract for final visual/audio assets. Planned rows are not evidence and do not satisfy M5A.",
+  "states": ["blocked_source", "ready_for_authoring", "authoring", "runtime_ready", "release_ready"],
+  "maturity_order": ["blockout", "datum-aligned", "source-modelled", "overlay-validated", "VR-validated", "release-ready"],
+  "required_audio_registry": "assets/data/presentation/audio_assets.json",
+  "capcom_index": "assets/data/missions/gemini_4/audio_cues.csv",
+  "assets": [
+    {
+      "id": "PBR_CABIN_PAINTED_METAL", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
+      "measurement_record": "art/materials/cabin_painted_metal/MEASUREMENT.json",
+      "provenance_path": "art/materials/cabin_painted_metal/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/cabin_painted_metal/base_color.png", "roughness": "art/materials/cabin_painted_metal/roughness.png", "normal": "art/materials/cabin_painted_metal/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/cabin_painted_metal/base_color.png", "roughness": "assets/textures/materials/cabin_painted_metal/roughness.png", "normal": "assets/textures/materials/cabin_painted_metal/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {
+      "id": "PBR_PANEL_FACE", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["FAM-PANEL", "NASA-IMG"], "measurement_required": true,
+      "measurement_record": "art/materials/panel_face/MEASUREMENT.json",
+      "provenance_path": "art/materials/panel_face/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/panel_face/base_color.png", "roughness": "art/materials/panel_face/roughness.png", "normal": "art/materials/panel_face/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/panel_face/base_color.png", "roughness": "assets/textures/materials/panel_face/roughness.png", "normal": "assets/textures/materials/panel_face/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {
+      "id": "PBR_BARE_ALUMINUM", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
+      "measurement_record": "art/materials/bare_aluminum/MEASUREMENT.json",
+      "provenance_path": "art/materials/bare_aluminum/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/bare_aluminum/base_color.png", "roughness": "art/materials/bare_aluminum/roughness.png", "normal": "art/materials/bare_aluminum/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/bare_aluminum/base_color.png", "roughness": "assets/textures/materials/bare_aluminum/roughness.png", "normal": "assets/textures/materials/bare_aluminum/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {
+      "id": "PBR_WINDOW_GLASS", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["SEDR-DWG", "NASA-IMG"], "measurement_required": true,
+      "measurement_record": "art/materials/window_glass/MEASUREMENT.json",
+      "provenance_path": "art/materials/window_glass/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/window_glass/base_color.png", "roughness": "art/materials/window_glass/roughness.png", "normal": "art/materials/window_glass/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/window_glass/base_color.png", "roughness": "assets/textures/materials/window_glass/roughness.png", "normal": "assets/textures/materials/window_glass/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {
+      "id": "PBR_SEAT_COVERING", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["SEAT", "NASA-IMG"], "measurement_required": true,
+      "measurement_record": "art/materials/seat_covering/MEASUREMENT.json",
+      "provenance_path": "art/materials/seat_covering/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/seat_covering/base_color.png", "roughness": "art/materials/seat_covering/roughness.png", "normal": "art/materials/seat_covering/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/seat_covering/base_color.png", "roughness": "assets/textures/materials/seat_covering/roughness.png", "normal": "assets/textures/materials/seat_covering/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {
+      "id": "PBR_RESTRAINT_WEBBING", "kind": "pbr_set", "state": "blocked_source",
+      "source_ids": ["SEAT", "NASA-IMG"], "measurement_required": true,
+      "measurement_record": "art/materials/restraint_webbing/MEASUREMENT.json",
+      "provenance_path": "art/materials/restraint_webbing/PROVENANCE.json",
+      "master_maps": {"base_color": "art/materials/restraint_webbing/base_color.png", "roughness": "art/materials/restraint_webbing/roughness.png", "normal": "art/materials/restraint_webbing/normal.png"},
+      "runtime_maps": {"base_color": "assets/textures/materials/restraint_webbing/base_color.png", "roughness": "assets/textures/materials/restraint_webbing/roughness.png", "normal": "assets/textures/materials/restraint_webbing/normal.png"},
+      "notes": "No numeric PBR values are declared until the measurement record exists."
+    },
+    {"id": "GEO_REENTRY_MODULE", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEDR-DWG"], "blend_path": "art/reentry_module.blend", "glb_path": "assets/models/reentry_module.glb", "provenance_path": "art/provenance/reentry_module.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_ADAPTER", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEDR-DWG"], "blend_path": "art/adapter.blend", "glb_path": "assets/models/adapter.glb", "provenance_path": "art/provenance/adapter.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_CABIN_STRUCTURE", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEDR-DWG", "FAM"], "blend_path": "art/cabin_structure.blend", "glb_path": "assets/models/cabin_structure.glb", "provenance_path": "art/provenance/cabin_structure.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_PANELS", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["FAM-PANEL", "SEDR-DWG"], "blend_path": "art/panels.blend", "glb_path": "assets/models/panels.glb", "provenance_path": "art/provenance/panels.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_SEATS", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["SEAT", "SEDR-DWG"], "blend_path": "art/seats.blend", "glb_path": "assets/models/seats.glb", "provenance_path": "art/provenance/seats.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_CONTROLS_LIBRARY", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["FAM-PANEL"], "blend_path": "art/controls_library.blend", "glb_path": "assets/models/controls_library.glb", "provenance_path": "art/provenance/controls_library.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_INSTRUMENTS_LIBRARY", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["FAM-PANEL"], "blend_path": "art/instruments_library.blend", "glb_path": "assets/models/instruments_library.glb", "provenance_path": "art/provenance/instruments_library.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "GEO_PROPS", "kind": "blender_geometry", "state": "blocked_source", "source_ids": ["NASA-IMG", "FAM"], "blend_path": "art/props.blend", "glb_path": "assets/models/props.glb", "provenance_path": "art/provenance/props.json", "expected_scale_m": 1.0, "required_datum_markers": ["DATUM_ROOT"], "maturity": "blockout", "notes": "Geometry remains non-authoritative until source-modelled and validated against the applicable drawing/datum."},
+    {"id": "SOFT_SEAT_CUSHIONS", "kind": "soft_goods", "state": "blocked_source", "source_ids": ["SEAT", "NASA-IMG"], "owner_geometry_id": "GEO_SEATS", "material_dependencies": ["PBR_SEAT_COVERING"], "provenance_path": "art/provenance/soft_seat_cushions.json", "maturity": "blockout", "notes": "Shape, seam/padding/webbing details stay provisional until source evidence is acquired; do not bake them into master datums."},
+    {"id": "SOFT_RESTRAINTS", "kind": "soft_goods", "state": "blocked_source", "source_ids": ["SEAT", "NASA-IMG"], "owner_geometry_id": "GEO_SEATS", "material_dependencies": ["PBR_RESTRAINT_WEBBING"], "provenance_path": "art/provenance/soft_restraints.json", "maturity": "blockout", "notes": "Shape, seam/padding/webbing details stay provisional until source evidence is acquired; do not bake them into master datums."},
+    {"id": "AUDIO_SAMPLED_LIBRARY", "kind": "sampled_audio_library", "state": "blocked_source", "source_ids": [], "registry_path": "assets/data/presentation/audio_assets.json", "provenance_root": "art/audio", "notes": "Runtime falls back to synthesised placeholders until an individual registry row is runtime_ready."},
+    {"id": "CAPCOM_GEMINI4_ARCHIVE", "kind": "capcom_collection", "state": "blocked_source", "source_ids": ["CRO-GT04", "CRO-GT04-NET", "GT04-TEC"], "cue_index": "assets/data/missions/gemini_4/audio_cues.csv", "runtime_root": "assets/audio/comms/gemini_4", "notes": "A cue is ready only when its source file is present in reference/<source_ref>/ with SOURCE.txt provenance and asset_path resolves locally."}
+  ]
+}
