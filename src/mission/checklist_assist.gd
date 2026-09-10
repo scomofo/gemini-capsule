@@ -16,6 +16,7 @@ var step: int = 0          # index of the next step to satisfy
 var enabled: bool = true
 
 var _rows: Dictionary = {}   # cockpit id -> controls.csv row
+var _note_held := 0.0        # seconds the current "note" step has been shown
 
 
 func _ready() -> void:
@@ -33,6 +34,7 @@ func _exit_tree() -> void:
 func load(path: String) -> void:
 	proc = ProcedureRunner.load_json(path)
 	step = 0
+	_note_held = 0.0
 	_publish()
 
 
@@ -79,16 +81,22 @@ func _satisfied(st: Dictionary) -> bool:
 			return not row.is_empty() and Bus.get_value(row["channel"]) == true
 		"advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel", "set_hand_controller":
 			return true   # automation or time; nothing for the crew to do
+		"note":
+			# Tutorial text: read for hold_s seconds, then move on.
+			return _note_held >= float(st.get("hold_s", 6.0))
 	return false
 
 
-func tick(_dt: float) -> void:
+func tick(dt: float) -> void:
 	if proc.is_empty() or not enabled:
 		return
 	var steps: Array = proc.get("steps", [])
+	if step < steps.size() and steps[step].get("action", "") == "note":
+		_note_held += dt
 	var advanced := false
 	while step < steps.size() and _satisfied(steps[step]):
 		step += 1
+		_note_held = 0.0
 		advanced = true
 	if advanced or step == 0:
 		_publish()
@@ -114,8 +122,8 @@ func _publish() -> void:
 				"pull_breaker": text = "%s - PULL" % label
 				"push_breaker": text = "%s - PUSH" % label
 		elif st.has("expect"):
-			text = "Verify %s" % st.get("target", st.get("expect", ""))
+			text = str(st.get("text", "Verify %s" % st.get("target", st.get("expect", ""))))
 		else:
-			text = str(st.get("action", ""))
+			text = str(st.get("text", st.get("action", "")))
 	Bus.set_value("present.checklist.next_control", target if enabled else "")
 	Bus.set_value("present.checklist.text", text if enabled else "")

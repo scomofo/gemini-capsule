@@ -171,6 +171,8 @@ present.comfort.vignette,float,0..1,presentation,Window vignette amount
 present.comfort.horizon,bool,-,presentation,Stabilised horizon aid shown
 present.comfort.authentic,bool,-,presentation,Authentic mode (all aids off)
 present.menu.visible,bool,-,presentation,Wrist/palm menu shown
+present.tooltip.control,string,-,presentation,Cockpit node the gaze tooltip is showing for (empty when hidden)
+present.tooltip.text,string,-,presentation,Gaze tooltip text: control label and current position
 present.checklist.highlight,bool,-,presentation,Next-control highlight shown in the cabin (off in authentic mode)
 present.checklist.highlight_enabled,bool,-,presentation,Checklist highlight allowed (wrist menu HILITE)
 player.eye_height_offset_m,float,m,presentation,Seated-height calibration applied on recenter

@@ -9,10 +9,20 @@ const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_in
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
+const GAZE_TOOLTIP := preload("res://src/presentation/gaze_tooltip.gd")
 const CHECKLIST_HIGHLIGHT := preload("res://src/presentation/checklist_highlight.gd")
 const VR_ACCEPTANCE := preload("res://src/presentation/vr_acceptance_recorder.gd")
 const COMFORT := preload("res://src/presentation/comfort.gd")
+const TUTORIAL_PATH := "res://assets/data/tutorials/first_run.json"
 const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
+## The C key and the wrist menu cycle through these; the tutorial comes first.
+const CHECKLISTS := [TUTORIAL_PATH,
+	"res://assets/data/missions/gemini_4/procedures/prelaunch_power.json",
+	"res://assets/data/missions/gemini_4/procedures/launch_insertion.json",
+	"res://assets/data/missions/gemini_4/procedures/orbit_rate_command.json",
+	"res://assets/data/missions/gemini_4/procedures/retro_prep.json",
+	"res://assets/data/missions/gemini_4/procedures/retrofire.json",
+	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json"]
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).
@@ -62,6 +72,13 @@ func _ready() -> void:
 	hl.name = "ChecklistHighlight"
 	hl.controls = _controls
 	$Presentation.add_child(hl)
+	var tip := GAZE_TOOLTIP.new()
+	tip.name = "GazeTooltip"
+	cam.add_child(tip)
+	# First run (no saved comfort settings yet): start the guided tutorial.
+	if not FileAccess.file_exists(WristMenu.SETTINGS_PATH) and start_phase != "prelaunch":
+		_checklist_index = 0
+		$Presentation/ChecklistAssist.load(TUTORIAL_PATH)
 	# Headset-gate evidence (VR_ACCEPTANCE.md, issue #49); writes on exit.
 	var rec := VR_ACCEPTANCE.new()
 	rec.name = "VrAcceptanceRecorder"
@@ -115,8 +132,8 @@ var _checklist_index := -1
 
 ## C cycles through the mission procedures as a checklist prompt on the HUD.
 func _next_checklist() -> void:
-	_checklist_index = (_checklist_index + 1) % PROCEDURES.size()
-	$Presentation/ChecklistAssist.load("res://assets/data/missions/gemini_4/procedures/%s.json" % PROCEDURES[_checklist_index])
+	_checklist_index = (_checklist_index + 1) % CHECKLISTS.size()
+	$Presentation/ChecklistAssist.load(CHECKLISTS[_checklist_index])
 
 
 func _try_start_xr() -> Node3D:

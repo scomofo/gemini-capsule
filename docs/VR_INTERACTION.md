@@ -92,7 +92,12 @@ player is stationary in a chair. Mitigations:
   procedure with a subtle outline (optional, off in "authentic" mode).
   Implemented in `src/presentation/checklist_highlight.gd`.
 - Tooltips on gaze + pinch showing the control's label and current
-  position, for learning the panel.
+  position, for learning the panel. Implemented in
+  `src/presentation/gaze_tooltip.gd` on dwell (0.4 s) rather than pinch,
+  so it works the same on the desktop rig.
+- A guided first run (`assets/data/tutorials/first_run.json`) runs through
+  the checklist assist the first time the sim starts: recentre, read a
+  switch, flip MAIN BATT 1, PULSE and RATE CMD, open the wrist menu.
 
 ## 6. Desktop fallback
 
