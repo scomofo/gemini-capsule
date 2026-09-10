@@ -11,14 +11,22 @@
     "applies_to": "Gemini crew-seat installation family described for the long-range/modified configuration manual used as the GT-3/GT-4-family starting source",
     "runtime_use": "Seat installation orientation angles may graduate from estimate status independently of the still-pending seat structural reference point/rail coordinates."
   },
+  "runtime_implementation": {
+    "status": "implemented",
+    "fields": ["CabinDatum.seat_outboard_cant_deg", "CabinDatum.seat_forward_cant_deg"],
+    "scene_application": "The complete CommandPilotSeat and PilotSeat nodes are rotated. Seat-local +Y/ejection direction is canted toward each seat's outboard side and toward cabin -Z (forward).",
+    "rotation_representation": "Forward-about-cabin-X followed by mirrored outboard-about-cabin-Z reproduces the two published projected cant angles. SEDR does not establish a mechanical gimbal order, so the composition order is an implementation representation rather than an additional historical claim.",
+    "design_eye_anchor_status": "estimated_unchanged",
+    "seat_back_rake_status": "estimated_unchanged"
+  },
   "runtime_semantic_warning": {
     "current_field": "CabinDatum.seat_back_angle_deg",
     "current_value_deg": 12.0,
-    "current_semantics": "seat-back rotation about cabin X used when building only the back mesh",
+    "current_semantics": "seat-back rotation about seat-local X used when building only the back mesh",
     "same_as_sedr_outboard_cant": false,
     "same_as_sedr_forward_cant": false,
-    "reason": "The numerical coincidence at 12 degrees is not source agreement: SEDR's 12 degrees describes whole-seat outboard installation cant, while the current field rotates the seat back about a different axis and does not orient the seat node or pan.",
-    "implementation_requirement": "Add explicit whole-seat installation orientation fields/transforms for 12-degree outboard and 8-degree forward cant. Keep seat-back geometry as a separate datum until its own source is found."
+    "reason": "The numerical coincidence at 12 degrees is not source agreement: SEDR's 12 degrees describes whole-seat outboard installation cant, while the current seat-back field describes a separate local rake that still lacks its own source.",
+    "implementation_requirement": "Whole-seat installation orientation is now implemented explicitly. Keep seat-back geometry as a separate estimated datum until its own source is found."
   },
   "drawing_52_00005": {
     "drawing": "52-00005",
@@ -71,6 +79,7 @@
   },
   "m1c_m3c_gate": {
     "seat_orientation_eligible": true,
+    "seat_orientation_implemented": true,
     "existing_seat_back_angle_promotable_from_this_source": false,
     "seat_structural_reference_point_eligible": false,
     "command_pilot_design_eye_point_eligible": false,
