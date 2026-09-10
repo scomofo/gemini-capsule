@@ -51,6 +51,11 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 
 ## Recording the pass
 
+Follow `HEADSET_RUN.md`. The sim writes `user://vr_acceptance/<utc>.md`
+on session end: these tables with the objective rows' evidence filled in
+from the bus (`VrAcceptanceRecorder`). Fill the Pass column and paste it
+on the gate issue.
+
 - Headset + runtime + Godot version + date
 - Two seat-view captures: panels forward, window Earth limb (`tools/screenshot.tscn` on desktop; headset photo is acceptable for XR)
 - Any fail row becomes an issue, not a footnote on a physics PR

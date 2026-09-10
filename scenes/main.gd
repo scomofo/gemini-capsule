@@ -8,6 +8,7 @@ const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
+const VR_ACCEPTANCE := preload("res://src/presentation/vr_acceptance_recorder.gd")
 const COMFORT := preload("res://src/presentation/comfort.gd")
 const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
 
@@ -50,6 +51,12 @@ func _ready() -> void:
 		hci.left_hand_path = _rig.get_node("LeftHand").get_path()
 		hci.right_hand_path = _rig.get_node("RightHand").get_path()
 	add_child(hci)
+	# Headset-gate evidence (VR_ACCEPTANCE.md, issue #49); writes on exit.
+	var rec := VR_ACCEPTANCE.new()
+	rec.name = "VrAcceptanceRecorder"
+	rec.rig = _rig
+	rec.xr_interface = _xr_interface
+	$Presentation.add_child(rec)
 	var mission := Mission.load_file(MISSION_PATH)
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
