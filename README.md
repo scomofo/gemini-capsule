@@ -72,7 +72,7 @@ powered (`mission.json` `orbit_start_controls`); set `start_phase` to
 | R | Recenter the head on the design eye point |
 | C | Cycle the checklists on the HUD (tutorial first, then the mission procedures) |
 | V, H | Window vignette; stabilised horizon aid |
-| M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist) |
+| M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist); in VR the left Menu button or the palm gesture |
 | Look at a switch | Tooltip with its name and position after half a second |
 | F5, F9 | Save / load a checkpoint |
 

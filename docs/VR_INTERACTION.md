@@ -3,11 +3,17 @@
 ## 1. Platform
 
 - **OpenXR** through Godot's built-in OpenXR plugin (no vendor SDK).
-- Target 1: PC VR at 90 Hz (Quest 2/3/Pro via Link/Air Link, Index, Vive,
-  Pico via streaming).
-- Target 2 (v1.5): standalone Quest 3 via the Godot Android export with
-  the Meta OpenXR vendor extension for hand tracking and passthrough
-  (used only for a "museum" mode).
+- Target 1: PC VR at 90 Hz. Primary headset: **HTC Vive XR Elite**
+  streamed through VIVE Hub with SteamVR as the OpenXR runtime; its
+  controllers use the Vive Focus 3 OpenXR profile, which the shipped
+  action map binds (`tests/unit/test_openxr_action_map.gd`). Quest 2/3/Pro
+  via Link, Index, Vive and Pico via streaming also work through the same
+  map.
+- Target 2 (v1.5): standalone on the XR Elite via the Godot Android export
+  with the HTC OpenXR vendor plugin (Godot OpenXR Vendors), hand tracking
+  and passthrough (used only for a "museum" mode). `XR_EXT_hand_tracking`
+  is already enabled in `project.godot`; hand meshes and pinch actuation
+  are not built yet.
 - Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On session
   start, on the runtime's own recenter gesture and on the B/Y button of
   either controller (menu item to follow with the wrist menu), the user's

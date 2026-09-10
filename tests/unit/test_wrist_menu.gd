@@ -46,6 +46,15 @@ func test_builds_every_button_hidden_on_the_desktop() -> void:
 	assert_false(_menu.is_shown())
 
 
+func test_controller_menu_button_toggles_and_pins() -> void:
+	_menu._on_hand_button("menu_button")
+	assert_true(_menu.is_shown())
+	_menu._on_hand_button("trigger_click")
+	assert_true(_menu.is_shown(), "other buttons ignored")
+	_menu._on_hand_button("menu_button")
+	assert_false(_menu.is_shown())
+
+
 func test_comfort_buttons_toggle_and_persist() -> void:
 	assert_true(_comfort.vignette_enabled)
 	_menu.activate("vignette")

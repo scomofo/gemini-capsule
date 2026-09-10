@@ -39,6 +39,7 @@ var record := {
 		"max_roll_stick": 0.0, "max_roll_rate_deg_s": 0.0},
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
+	"menu_opened": false,
 	"written_utc": "",
 }
 
@@ -60,6 +61,7 @@ func _ready() -> void:
 	Bus.subscribe("player.recenter_count", _on_recenter)
 	Bus.subscribe("ctl.elec.main_batt_1", _on_main_batt)
 	Bus.subscribe("ctl.ace.mode", _on_ace_mode)
+	Bus.subscribe("present.menu.visible", func(v): if bool(v): record["menu_opened"] = true)
 	if xr_interface:
 		xr_interface.session_stopping.connect(_on_session_stopping)
 
@@ -193,6 +195,7 @@ func markdown() -> String:
 	lines.append("| S4 | Tracking origin stays seated (LOCAL) | | %s: reference_space %d (1 = LOCAL), origin moved outside recenter %d times |" % [
 		_yn(int(r["reference_space"]) == 1 and int(r["origin_moves_outside_recenter"]) == 0), r["reference_space"], r["origin_moves_outside_recenter"]])
 	lines.append("| S5 | Clean session end / headset removal | | %s: %s |" % [_yn(bool(r["clean_stop"])), "session_stopping or close request seen, record written" if r["clean_stop"] else "record written from exit without a session stop"])
+	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works | | %s: menu %s during the session; which input opened it is the tester's note |" % [_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened"])
 	lines.append("")
 	lines.append("## Actuation")
 	lines.append("| # | Check | Pass? | Notes |")
