@@ -8,9 +8,10 @@
 ##
 ## Reads:  elec.load.uhf.powered
 ## Writes: comms.pass.in_window, comms.cue.active, comms.cue.id,
-##         comms.cue.offset_s, comms.cue.asset_ready, comms.cue.source_ref,
-##         comms.cue.source_file, comms.cue.transcript_ref,
-##         comms.cue.transcript_page, comms.cue.alignment, comms.cue.event,
+##         comms.cue.offset_s, comms.cue.asset_ready, comms.cue.asset_path,
+##         comms.cue.source_ref, comms.cue.source_file,
+##         comms.cue.transcript_ref, comms.cue.transcript_page,
+##         comms.cue.alignment, comms.cue.event,
 ##         comms.line.id, comms.line.event, comms.line.alignment
 extends Node
 class_name HistoricalComms
@@ -179,6 +180,7 @@ func evaluate_at(get_s: float, radio_powered: bool) -> Dictionary:
 		"cue_id": String(cue["id"]),
 		"offset_s": clampf(get_s - float(cue["start_get_s"]), 0.0, float(cue["duration_s"])),
 		"asset_ready": asset_path != "" and ResourceLoader.exists(asset_path),
+		"asset_path": asset_path,
 		"source_ref": String(cue["source_ref"]),
 		"source_file": String(cue["source_file"]),
 		"transcript_ref": String(cue["transcript_ref"]),
@@ -206,6 +208,7 @@ func _empty_state() -> Dictionary:
 		"cue_id": "",
 		"offset_s": 0.0,
 		"asset_ready": false,
+		"asset_path": "",
 		"source_ref": "",
 		"source_file": "",
 		"transcript_ref": "",
@@ -234,10 +237,12 @@ func _publish(state: Dictionary) -> void:
 			cue_audibility_changed.emit(cue_id, audible)
 		_audible = audible
 	Bus.set_value("comms.pass.in_window", state["in_window"])
-	Bus.set_value("comms.cue.active", audible)
+	# Publish cue identity/resource metadata before `active` so presentation
+	# listeners see one coherent historical-audio state at the audibility edge.
 	Bus.set_value("comms.cue.id", cue_id)
 	Bus.set_value("comms.cue.offset_s", state["offset_s"])
 	Bus.set_value("comms.cue.asset_ready", state["asset_ready"])
+	Bus.set_value("comms.cue.asset_path", state["asset_path"])
 	Bus.set_value("comms.cue.source_ref", state["source_ref"])
 	Bus.set_value("comms.cue.source_file", state["source_file"])
 	Bus.set_value("comms.cue.transcript_ref", state["transcript_ref"])
@@ -247,3 +252,4 @@ func _publish(state: Dictionary) -> void:
 	Bus.set_value("comms.line.id", state["line_id"])
 	Bus.set_value("comms.line.event", state["line_event"])
 	Bus.set_value("comms.line.alignment", state["line_alignment"])
+	Bus.set_value("comms.cue.active", audible)
