@@ -84,8 +84,13 @@ player is stationary in a chair. Mitigations:
 
 - A wrist/palm menu (left hand) for: recentre, comfort settings, time
   acceleration, mission phase jump, checklist toggle, quit.
+  Implemented in `src/presentation/wrist_menu.gd`: shows when the palm
+  faces the head, pushbuttons touched with the other fingertip; on the
+  desktop it rides on the camera and `M` toggles it. Mission phase jump
+  and quit are not in it yet.
 - A "checklist" mode that highlights the next switch in the current
   procedure with a subtle outline (optional, off in "authentic" mode).
+  Implemented in `src/presentation/checklist_highlight.gd`.
 - Tooltips on gaze + pinch showing the control's label and current
   position, for learning the panel.
 

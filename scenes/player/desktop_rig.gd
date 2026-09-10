@@ -12,6 +12,8 @@ extends Node3D
 
 @onready var _camera: Camera3D = $Camera3D
 
+## Seated-height calibration, metres above the design eye (same as the XR rig).
+var height_offset := 0.0
 var _yaw := 0.0
 var _pitch := 0.0
 var _captured := false
@@ -24,7 +26,7 @@ func _ready() -> void:
 func recenter() -> void:
 	_yaw = 0.0
 	_pitch = 0.0
-	_camera.position = Vector3.ZERO
+	_camera.position = Vector3(0, height_offset, 0)
 	_camera.rotation = Vector3.ZERO
 
 

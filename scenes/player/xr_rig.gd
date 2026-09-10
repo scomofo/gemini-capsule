@@ -11,6 +11,9 @@ const RECENTER_ACTION := "by_button"
 
 @onready var _camera: XRCamera3D = $XRCamera3D
 var recenter_count := 0
+## Seated-height calibration: raise (+) or lower (-) the eye relative to the
+## design eye point, metres. Set from the wrist menu, applied on recenter.
+var height_offset := 0.0
 
 
 func _ready() -> void:
@@ -41,6 +44,6 @@ func recenter() -> void:
 	# heading of +Z, 180 degrees out: the user would face the aft bulkhead.)
 	var yaw := atan2(head.basis.z.x, head.basis.z.z)
 	var offset := Basis(Vector3.UP, -yaw) * head.origin
-	transform = Transform3D(Basis(Vector3.UP, -yaw), -offset)
+	transform = Transform3D(Basis(Vector3.UP, -yaw), -offset + Vector3(0, height_offset, 0))
 	recenter_count += 1
 	Bus.set_value("player.recenter_count", recenter_count)

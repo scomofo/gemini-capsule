@@ -8,6 +8,8 @@ const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
+const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
+const CHECKLIST_HIGHLIGHT := preload("res://src/presentation/checklist_highlight.gd")
 const VR_ACCEPTANCE := preload("res://src/presentation/vr_acceptance_recorder.gd")
 const COMFORT := preload("res://src/presentation/comfort.gd")
 const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
@@ -51,6 +53,15 @@ func _ready() -> void:
 		hci.left_hand_path = _rig.get_node("LeftHand").get_path()
 		hci.right_hand_path = _rig.get_node("RightHand").get_path()
 	add_child(hci)
+	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
+	# and the checklist highlight in the cabin (M5B).
+	var menu := WRIST_MENU.new()
+	menu.name = "WristMenu"
+	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _next_checklist)
+	var hl := CHECKLIST_HIGHLIGHT.new()
+	hl.name = "ChecklistHighlight"
+	hl.controls = _controls
+	$Presentation.add_child(hl)
 	# Headset-gate evidence (VR_ACCEPTANCE.md, issue #49); writes on exit.
 	var rec := VR_ACCEPTANCE.new()
 	rec.name = "VrAcceptanceRecorder"

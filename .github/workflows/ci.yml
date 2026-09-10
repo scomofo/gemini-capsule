@@ -36,3 +36,52 @@ jobs:
 
       - name: Run unit tests
         run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+
+  screenshots:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Install a virtual display and software GL
+        run: sudo apt-get update -q && sudo apt-get install -y -q xvfb libgl1-mesa-dri
+
+      - name: Import project
+        run: ~/godot/godot --headless --path . --import
+
+      # Seat views and reference-photo counterparts (docs/images/README.md),
+      # rendered with Mesa software OpenGL so reviewers can see the cabin
+      # on every change without a display.
+      - name: Render seat views
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1600x900x24" ~/godot/godot --path . \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            tools/screenshot.tscn -- screenshots
+          ls -la screenshots
+          test -s screenshots/forward.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seat-views
+          path: screenshots/*.png
+          retention-days: 30

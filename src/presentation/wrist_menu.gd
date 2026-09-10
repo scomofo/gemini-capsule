@@ -1,0 +1,220 @@
+## Wrist/palm menu (ROADMAP M5B, VR_INTERACTION.md §5). A small panel of
+## pushbuttons that rides on the left hand in XR and shows when the palm
+## faces the head; on the desktop it rides on the camera and toggles with
+## M. Buttons: recentre, eye height up/down (seated-height calibration),
+## vignette, horizon aid, authentic mode, checklist highlight, time
+## slower/faster, pause, next checklist. Comfort settings persist in
+## user://comfort.json. Presentation only: it never writes a ctl.* channel
+## and never moves the camera.
+##
+## Writes: present.menu.visible, player.eye_height_offset_m
+class_name WristMenu
+extends Node3D
+
+const PUSHBUTTON := preload("res://scenes/controls/pushbutton.tscn")
+const SETTINGS_PATH := "user://comfort.json"
+const HEIGHT_STEP := 0.01
+const HEIGHT_LIMIT := 0.15
+
+## Button id -> label, in layout order (3 columns).
+const BUTTONS := [
+	["recenter", "RECENTRE"], ["eye_up", "EYE +1cm"], ["eye_down", "EYE -1cm"],
+	["vignette", "VIGNETTE"], ["horizon", "HORIZON"], ["authentic", "AUTHENTIC"],
+	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
+	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
+]
+const COLS := 3
+const PITCH := Vector2(0.045, 0.03)
+
+## Hand-local axis that points out of the palm; the menu shows when it
+## faces the head. XR controller poses put +X roughly through the palm of
+## the left hand.
+@export var palm_axis: Vector3 = Vector3.RIGHT
+@export var show_dot: float = 0.55
+@export var hide_dot: float = 0.35
+
+var rig: Node3D
+var comfort: Node
+var head: Node3D
+var hand: Node3D
+var checklist_next: Callable
+var highlight_enabled := true
+var settings_path: String = SETTINGS_PATH
+var _buttons: Dictionary = {}
+var _shown := false
+var _pinned := false   # desktop: shown by key, not by palm
+
+
+func _ready() -> void:
+	var back := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(PITCH.x * COLS + 0.01, PITCH.y * ceili(BUTTONS.size() / float(COLS)) + 0.02, 0.004)
+	back.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.12, 0.13, 0.15, 0.9)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	back.material_override = mat
+	back.position = Vector3(0, 0, -0.004)
+	add_child(back)
+	for i in BUTTONS.size():
+		var id: String = BUTTONS[i][0]
+		var b: Node3D = PUSHBUTTON.instantiate()
+		b.name = id
+		b.label = BUTTONS[i][1]
+		@warning_ignore("integer_division")
+		var row := i / COLS
+		var col := i % COLS
+		b.position = Vector3((col - (COLS - 1) / 2.0) * PITCH.x, (ceili(BUTTONS.size() / float(COLS)) - 1) / 2.0 * PITCH.y - row * PITCH.y, 0.0)
+		add_child(b)
+		b.activated.connect(_on_button.bind(id))
+		var l := Label3D.new()
+		l.text = BUTTONS[i][1]
+		l.font_size = 24
+		l.pixel_size = 0.0004
+		l.position = Vector3(0, 0.012, 0.004)
+		b.add_child(l)
+		_buttons[id] = b
+	_set_shown(false)
+	load_settings()
+
+
+## Wire the menu to the things it drives. [param hand_node] null means the
+## desktop: the menu rides on [param head_node] and toggles with M.
+func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: Node3D, next_checklist: Callable) -> void:
+	rig = rig_node
+	comfort = comfort_node
+	head = head_node
+	hand = hand_node
+	checklist_next = next_checklist
+	if hand:
+		hand.add_child(self)
+		position = Vector3(0.0, 0.06, 0.0)
+		rotation_degrees = Vector3(-90, 0, 0)
+	else:
+		head.add_child(self)
+		position = Vector3(0.14, -0.10, -0.35)
+		rotation_degrees = Vector3(0, -20, 0)
+	apply_settings()
+
+
+func _process(_delta: float) -> void:
+	if hand and head:
+		var palm: Vector3 = hand.global_transform.basis * palm_axis
+		var to_head: Vector3 = (head.global_position - hand.global_position).normalized()
+		var d := palm.dot(to_head)
+		if not _shown and d > show_dot:
+			_set_shown(true)
+		elif _shown and d < hide_dot:
+			_set_shown(false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if hand == null and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		_set_shown(not _shown)
+
+
+func _set_shown(on: bool) -> void:
+	_shown = on
+	visible = on
+	for b in _buttons.values():
+		var t: Area3D = b.get_node_or_null("Touch")
+		if t:
+			t.monitoring = on
+	Bus.set_value("present.menu.visible", on)
+
+
+func is_shown() -> bool:
+	return _shown
+
+
+## Act on a button by id (tests call this directly).
+func activate(id: String) -> void:
+	_on_button(id)
+
+
+func _on_button(id: String) -> void:
+	match id:
+		"recenter":
+			if rig and rig.has_method("recenter"):
+				rig.recenter()
+		"eye_up", "eye_down":
+			if rig:
+				rig.height_offset = clampf(rig.height_offset + (HEIGHT_STEP if id == "eye_up" else -HEIGHT_STEP), -HEIGHT_LIMIT, HEIGHT_LIMIT)
+				Bus.set_value("player.eye_height_offset_m", rig.height_offset)
+				if rig.has_method("recenter"):
+					rig.recenter()
+				save_settings()
+		"vignette":
+			if comfort:
+				comfort.vignette_enabled = not comfort.vignette_enabled
+				save_settings()
+		"horizon":
+			if comfort:
+				comfort.horizon_aid = not comfort.horizon_aid
+				save_settings()
+		"authentic":
+			if comfort:
+				comfort.authentic = not comfort.authentic
+				save_settings()
+		"highlight":
+			highlight_enabled = not highlight_enabled
+			Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
+			save_settings()
+		"slower":
+			SimClock.slower()
+		"faster":
+			SimClock.faster()
+		"pause":
+			SimClock.paused = not SimClock.paused
+		"checklist":
+			if checklist_next.is_valid():
+				checklist_next.call()
+		"hide":
+			_set_shown(false)
+	if comfort and comfort.has_method("update_from_bus"):
+		comfort.update_from_bus()
+
+
+func settings() -> Dictionary:
+	return {
+		"vignette": comfort.vignette_enabled if comfort else true,
+		"horizon": comfort.horizon_aid if comfort else false,
+		"authentic": comfort.authentic if comfort else false,
+		"highlight": highlight_enabled,
+		"eye_height_offset_m": rig.height_offset if rig and "height_offset" in rig else 0.0,
+	}
+
+
+func save_settings() -> void:
+	var f := FileAccess.open(settings_path, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(settings(), "  "))
+
+
+var _loaded: Dictionary = {}
+
+
+func load_settings() -> void:
+	if not FileAccess.file_exists(settings_path):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(settings_path))
+	if d is Dictionary:
+		_loaded = d
+
+
+## Push the loaded settings into the comfort node and rig (after setup()).
+func apply_settings() -> void:
+	if _loaded.is_empty():
+		Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
+		return
+	if comfort:
+		comfort.vignette_enabled = bool(_loaded.get("vignette", comfort.vignette_enabled))
+		comfort.horizon_aid = bool(_loaded.get("horizon", comfort.horizon_aid))
+		comfort.authentic = bool(_loaded.get("authentic", comfort.authentic))
+	highlight_enabled = bool(_loaded.get("highlight", highlight_enabled))
+	Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
+	if rig and "height_offset" in rig:
+		rig.height_offset = clampf(float(_loaded.get("eye_height_offset_m", 0.0)), -HEIGHT_LIMIT, HEIGHT_LIMIT)
+		Bus.set_value("player.eye_height_offset_m", rig.height_offset)
+		if rig.has_method("recenter"):
+			rig.recenter()
