@@ -33,6 +33,9 @@ background_mode = 2
 sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_energy = 0.3
+tonemap_mode = 3
+tonemap_exposure = 1.0
+tonemap_white = 4.0
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")

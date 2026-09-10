@@ -160,6 +160,8 @@ Interaction geometry must be tested at actual 1:1 scale. Enlarging invisible hit
 
 A colour/material choice based on a photo is still evidence. Record which period photo/reference justified it, especially when museum restoration differs.
 
+Until measured PBR sets exist, `src/presentation/cabin_materials.gd` holds the placeholder materials by role with a `PROVENANCE` record each; `tests/unit/test_cabin_materials.gd` refuses a role without one. The asset pass keeps the role names and replaces the values.
+
 ## 8. LOD and scene budgets
 
 Triangle counts are planning budgets, not the final performance criterion.

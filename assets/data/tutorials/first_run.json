@@ -1,0 +1,90 @@
+{
+ "id": "TUTORIAL-FIRST-RUN",
+ "mission": "gemini_4",
+ "phase": "orbit_coast",
+ "fidelity": "tutorial",
+ "sources": [],
+ "_note": "Guided first run for a new user, followed by the checklist assist with the control highlight on. Not a historical procedure: 'note' steps are read for hold_s seconds, the rest are the same actions the mission procedures use. Loaded automatically the first time the sim starts (no user://comfort.json yet) and from the C key / wrist menu CHECKLIST cycle.",
+ "start": "orbit_coast",
+ "preconditions": [],
+ "steps": [
+  {
+   "action": "note",
+   "hold_s": 8,
+   "text": "Welcome aboard Gemini IV. You are in the command pilot's seat in orbit. Look around: the centre panel is ahead, the hatch window above you."
+  },
+  {
+   "action": "note",
+   "hold_s": 8,
+   "text": "Press R (or B/Y on a controller) to put your eyes on the design eye point. The wrist menu (M, or turn your left palm toward you) adjusts eye height."
+  },
+  {
+   "action": "note",
+   "hold_s": 8,
+   "text": "Look at any switch for half a second to read its name and position. A green ring marks the next control this guide asks for."
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "OFF"
+  },
+  {
+   "action": "set_control",
+   "target": "MainBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "note",
+   "hold_s": 6,
+   "text": "Good. The bus lamp beside MAIN BATT 1 follows the battery. Every switch flips the same way: click it, scroll it, or push a fingertip through the lever."
+  },
+  {
+   "action": "set_control",
+   "target": "CabinLights",
+   "value": "OFF"
+  },
+  {
+   "action": "set_control",
+   "target": "CabinLights",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "PULSE"
+  },
+  {
+   "action": "note",
+   "hold_s": 6,
+   "text": "PULSE fires one minimum-impulse thruster pulse per stick deflection. Tap I or K (or the right stick) and watch the rate line on the HUD."
+  },
+  {
+   "action": "set_control",
+   "target": "AttControl",
+   "value": "RATE CMD"
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.pitch",
+   "gt": 0.3,
+   "text": "RATE CMD holds the rate you command. Hold I (or the right stick forward) until the pitch rate passes 0.3 deg/s."
+  },
+  {
+   "expect": "channel",
+   "target": "guid.rate.pitch",
+   "lt": 0.1,
+   "text": "Let go. The rate loop nulls the rate on its own; wait for pitch to settle below 0.1 deg/s."
+  },
+  {
+   "expect": "channel",
+   "target": "present.menu.visible",
+   "is_true": true,
+   "text": "Open the wrist menu: M on the keyboard, or turn your left palm toward your face in the headset."
+  },
+  {
+   "action": "note",
+   "hold_s": 8,
+   "text": "RATE + and RATE - change time acceleration; controls lock above 10x. F5 saves a checkpoint, F9 restores it. Press C to follow the real mission checklists from here."
+  }
+ ]
+}

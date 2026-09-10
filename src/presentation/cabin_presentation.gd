@@ -14,6 +14,7 @@ var _cabin: Node3D
 var _windows: Array = []
 var _labels: Array = []
 var _plasma_light: OmniLight3D
+var _panel_lights: Array[SpotLight3D] = []
 var _thrusters_on: int = 0
 
 
@@ -26,6 +27,21 @@ func _ready() -> void:
 	_plasma_light.omni_range = 3.0
 	_plasma_light.position = Vector3(0, 1.0, -0.4)
 	add_child(_plasma_light)
+	# Panel floods: two warm spots above the instrument panels, on with the
+	# instrument-lighting load. Cheap (no shadows) and the reason the
+	# panels read at all with the cabin lights off.
+	for side in [-0.35, 0.35]:
+		var l := SpotLight3D.new()
+		l.name = "PanelFlood" if side < 0.0 else "PanelFloodR"
+		l.light_color = Color(1.0, 0.9, 0.75)
+		l.light_energy = 0.0
+		l.spot_range = 1.5
+		l.spot_angle = 55.0
+		l.shadow_enabled = false
+		l.position = Vector3(side, 0.55, -0.15)
+		l.look_at_from_position(l.position, Vector3(side, 0.1, -0.6), Vector3.UP)
+		add_child(l)
+		_panel_lights.append(l)
 	call_deferred("_collect")
 	Bus.subscribe("aero.plasma", _on_plasma)
 	Bus.subscribe("elec.load.instr.powered", _on_backlight)
@@ -45,7 +61,9 @@ func _collect() -> void:
 func _on_backlight(v: Variant) -> void:
 	var on := bool(v)
 	for l in _labels:
-		(l as Label3D).modulate = Color(0.95, 0.95, 0.95) if on else Color(0.35, 0.35, 0.35)
+		(l as Label3D).modulate = CabinMaterials.lettering_colour() if on else Color(0.35, 0.35, 0.35)
+	for pl in _panel_lights:
+		pl.light_energy = 0.9 if on else 0.0
 	Bus.set_value("present.backlight", on)
 
 

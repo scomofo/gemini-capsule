@@ -24,6 +24,9 @@ func _ready() -> void:
 	_mat.emission_enabled = true
 	_mat.emission = colour
 	_lens.material_override = _mat
+	var bezel := get_node_or_null("Bezel") as MeshInstance3D
+	if bezel:
+		bezel.material_override = CabinMaterials.get_material("bezel")
 	set_lit(false)
 	if channel != "":
 		Bus.subscribe(channel, _on_value)

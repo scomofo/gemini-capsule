@@ -9,34 +9,47 @@ extends Node3D
 		datum = value
 		if is_inside_tree():
 			rebuild()
+## Tint pilot-side (unreachable) plates for the M1 reach inspection. Off
+## for captures and the shipped look (ART_PIPELINE.md: QA materials never ship).
+@export var qa_reach_tint: bool = false
 
 var _wall_mat := ShaderMaterial.new()
-var _bulkhead_mat := StandardMaterial3D.new()
-var _panel_mat := StandardMaterial3D.new()
-var _unreachable_mat := StandardMaterial3D.new()
-var _seat_mat := StandardMaterial3D.new()
-var _hatch_mat := StandardMaterial3D.new()
-var _window_mat := StandardMaterial3D.new()
+var _bulkhead_mat: Material
+var _panel_mat: Material
+var _unreachable_mat: Material
+var _seat_mat: Material
+var _hatch_mat: Material
+var _window_mat: Material
 
 
 func _ready() -> void:
 	if datum == null:
 		datum = CabinDatum.new()
-	_bulkhead_mat.albedo_color = Color(0.42, 0.47, 0.42)
-	_bulkhead_mat.roughness = 0.9
-	_bulkhead_mat.cull_mode = BaseMaterial3D.CULL_FRONT  # we are inside the vessel
-	_wall_mat.shader = _wall_shader()
-	_panel_mat.albedo_color = Color(0.08, 0.08, 0.09)
-	_panel_mat.roughness = 0.6
-	_unreachable_mat.albedo_color = Color(0.16, 0.12, 0.12)
-	_seat_mat.albedo_color = Color(0.25, 0.25, 0.28)
-	_hatch_mat.albedo_color = Color(0.35, 0.38, 0.35)
-	_window_mat.albedo_color = Color(0.5, 0.7, 1.0, 0.25)
-	_window_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_init_materials()
 	rebuild()
 
 
+## Shared role materials (CabinMaterials); the wall keeps its own shader
+## for the window cut-outs but takes the wall colour from the library.
+## Called before any build, including one the datum setter triggers
+## before _ready.
+func _init_materials() -> void:
+	if _panel_mat != null:
+		return
+	_bulkhead_mat = CabinMaterials.get_material("bulkhead")
+	_wall_mat.shader = _wall_shader()
+	_wall_mat.set_shader_parameter("albedo", (CabinMaterials.get_material("wall") as StandardMaterial3D).albedo_color)
+	_panel_mat = CabinMaterials.get_material("panel_face")
+	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
+	_seat_mat = CabinMaterials.get_material("seat")
+	_hatch_mat = CabinMaterials.get_material("hatch")
+	# Each pane gets its own glass instance: cabin_presentation tints it
+	# with the plasma proxy per window.
+	_window_mat = CabinMaterials.get_material("glass")
+
+
 func rebuild() -> void:
+	_init_materials()
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -141,7 +154,7 @@ func _build_hatches() -> void:
 		_add_box(plate, "SideIn", Vector3((hw - ww) / 2.0, t, wl), Vector3(-side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
 		var win := BoxMesh.new()
 		win.size = Vector3(ww, 0.01, wl)
-		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat)
+		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat.duplicate())
 		glass.add_to_group("window")
 
 
@@ -163,13 +176,22 @@ uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
 varying vec3 world_pos;
 void vertex() { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vnoise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
 void fragment() {
 	for (int i = 0; i < 2; i++) {
 		vec3 l = (window_inv[i] * vec4(world_pos, 1.0)).xyz;
 		if (all(lessThan(abs(l), window_half))) { discard; }
 	}
-	ALBEDO = albedo.rgb;
-	ROUGHNESS = 0.9;
+	// Frame stringers every 0.25 m along the vessel and a little grime:
+	// the wall reads as structure instead of a flat cone.
+	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
+	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
+	ALBEDO = albedo.rgb * (1.0 - grime) * (1.0 - 0.25 * ring);
+	ROUGHNESS = 0.85 + 0.1 * grime;
 }
 """
 	return sh
