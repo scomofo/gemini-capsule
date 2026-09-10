@@ -67,8 +67,6 @@ jobs:
               x = x[:count * HOP].reshape(count, HOP)
               rms = np.sqrt(np.mean(x * x, axis=1) + 1.0)
               env = np.log1p(rms)
-              # Light smoothing makes the comparison about speech cadence rather
-              # than recorder-specific sample noise.
               return np.convolve(env, np.ones(5) / 5.0, mode='same')
 
           def normcorr(series, template):
@@ -105,7 +103,6 @@ jobs:
           best_offset_s = best_frame / FPS
           best_score = float(usable[best_rel])
 
-          # Record separated alternatives so a broad/repetitive match is visible.
           alternatives = []
           suppressed = usable.copy()
           radius = int(round(5.0 * FPS))
@@ -117,9 +114,6 @@ jobs:
               })
               suppressed[max(0, idx-radius):min(len(suppressed), idx+radius+1)] = -np.inf
 
-          # Split the pass into thirds and ask whether each third independently
-          # lands near the same candidate. This is a robustness diagnostic, not
-          # an acceptance criterion or human listening substitute.
           segment_results = []
           for seg_index in range(3):
               a = int(seg_index * len(pass_env) / 3)
@@ -187,31 +181,37 @@ jobs:
       - name: Build listening excerpts
         run: |
           set -euo pipefail
-          mkdir -p /tmp/file28-listening
-          cp /tmp/file28-alignment.json /tmp/file28-listening/file28-alignment.json
-          CANDIDATE="$(python3 -c 'import json; print(json.load(open("/tmp/file28-alignment.json"))["candidate_offset_s"])')"
+          candidate="$(python3 -c 'import json; print(json.load(open("/tmp/file28-alignment.json"))["candidate_offset_s"])')"
           ffmpeg -nostdin -hide_banner -loglevel error -y \
-            -i /tmp/file28.mp3 -t 60 -ac 1 -ar 16000 -c:a libvorbis -q:a 5 \
-            /tmp/file28-listening/file28-reference.ogg
+            -i /tmp/file28.mp3 -t 60 -ac 1 -c:a libvorbis -q:a 5 \
+            /tmp/file28-reference.ogg
           ffmpeg -nostdin -hide_banner -loglevel error -y \
-            -i /tmp/1330.ogg -ss "$CANDIDATE" -t 60 -ac 1 -ar 16000 -c:a libvorbis -q:a 5 \
-            /tmp/file28-listening/reel1330-candidate.ogg
-          cat > /tmp/file28-listening/README.txt <<EOF
-          Gemini IV File 28 listening check
+            -ss "$candidate" -i /tmp/1330.ogg -t 60 -ac 1 -c:a libvorbis -q:a 5 \
+            /tmp/reel1330-candidate.ogg
+          cat > /tmp/README.txt <<EOF
+          Gemini IV File 28 alignment listening check
 
           1. Play file28-reference.ogg from 0:00.
           2. Play reel1330-candidate.ogg from 0:00.
-             Its 0:00 corresponds to ${CANDIDATE} seconds into reel 1330.
-          3. Confirm the spoken content/cadence matches, then verify against GT04-TEC page 366.
+          3. Compare speech/transmission cadence and the first intelligible exchange.
+          4. Use GT04-TEC page 366 as the transcript-page locator.
 
-          These excerpts are review artifacts only. They are not runtime assets and do not make the cue promotion-eligible.
+          Reel candidate offset: ${candidate} seconds into 1330.ogg.
+
+          These excerpts are review aids only. They are not runtime assets and this
+          artifact does not make the candidate promotion eligible.
           EOF
-          test -s /tmp/file28-listening/file28-reference.ogg
-          test -s /tmp/file28-listening/reel1330-candidate.ogg
+          test -s /tmp/file28-reference.ogg
+          test -s /tmp/reel1330-candidate.ogg
+          test -s /tmp/README.txt
 
       - name: Upload alignment report and listening excerpts
         uses: actions/upload-artifact@v4
         with:
           name: m5a-file28-alignment-probe
-          path: /tmp/file28-listening/
+          path: |
+            /tmp/file28-alignment.json
+            /tmp/file28-reference.ogg
+            /tmp/reel1330-candidate.ogg
+            /tmp/README.txt
           retention-days: 30
