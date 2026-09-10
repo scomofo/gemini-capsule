@@ -43,6 +43,30 @@ jobs:
       - name: Run unit tests
         run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
+      - name: Exercise M3C synthetic panel overlay harness
+        run: |
+          mkdir -p build/m3c-qa
+          ~/godot/godot --headless --path . tools/panel_geometry_qa.tscn -- \
+            tests/fixtures/panel_geometry_synthetic.json \
+            build/m3c-qa/report.json \
+            build/m3c-qa/overlay.svg
+          test -s build/m3c-qa/report.json
+          test -s build/m3c-qa/overlay.svg
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("build/m3c-qa/report.json").read_text())
+          assert report["source_status"] == "synthetic", report
+          assert report["status"] == "CALIBRATION_ONLY", report
+          assert report["m3c_acceptance_eligible"] is False, report
+          assert abs(float(report["max_abs_mm"]) - 12.0) < 0.001, report
+          expected = {"left": -12.0, "right": 7.0, "bottom": -4.0, "top": 9.0}
+          for edge, expected_mm in expected.items():
+              actual = float(report["edge_offsets_mm"][edge]["mean_mm"])
+              assert abs(actual - expected_mm) < 0.001, (edge, actual, expected_mm)
+          PY
+
   screenshots:
     runs-on: ubuntu-latest
     needs: test
