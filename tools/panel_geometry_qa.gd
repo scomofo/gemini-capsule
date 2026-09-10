@@ -35,7 +35,7 @@ func _ready() -> void:
 	var spec: Dictionary = parsed
 	var cabin: Node3D = CABIN.instantiate()
 	add_child(cabin)
-	var datum: Resource = cabin.datum
+	var datum: CabinDatum = cabin.datum
 	var panel := _panel_by_name(datum.panels, String(spec.get("panel", "")))
 	if panel.is_empty():
 		push_error("panel_geometry_qa: unknown panel %s" % spec.get("panel", ""))

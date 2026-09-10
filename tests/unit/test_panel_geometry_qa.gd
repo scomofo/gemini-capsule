@@ -6,7 +6,7 @@ extends GutTest
 const QA := preload("res://src/qa/panel_geometry_qa.gd")
 const DATUM_SCRIPT := preload("res://src/cabin/cabin_datum.gd")
 
-var _datum: Resource
+var _datum: CabinDatum
 var _panel: Dictionary
 var _panel_xf: Transform3D
 var _camera_xf: Transform3D

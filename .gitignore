@@ -1,5 +1,7 @@
 .godot/
 *.import.tmp
 export/
+build/
+android/
 .gut_editor_config.json
 *.translation
