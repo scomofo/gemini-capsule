@@ -1,6 +1,6 @@
 # Gemini IV station-keeping free-dynamics diagnostic
 
-This note records the first independent station-keeping residual pattern from PR #38 and the controlled RATE-CMD experiment in PR #40. It is a diagnosis record, not a source-data fixture and not an acceptance specification.
+This note records the independent station-keeping residual progression from PR #38, the controlled RATE-CMD experiment in PR #40, and the source-attitude waypoint experiment in PR #41. It is a diagnosis record, not a source-data fixture and not an acceptance specification.
 
 ## Baseline provenance
 
@@ -36,11 +36,11 @@ The initial-state model is still provisional and must eventually be reconstructe
 
 That justified a controlled test before changing any initial relative-state parameter.
 
-## Command-mixing rule
+## PR #40 command-mixing rule
 
 ACE and the historical replay cannot both independently own `prop.thruster.<id>.cmd/duty`; whichever SYSTEMS ticker runs last would erase the other producer.
 
-The validation seam is:
+The merged validation seam is:
 
 1. ACE runs first and records its own per-thruster valve duty before any scenario overlay.
 2. The station-keeping harness computes the historical translation duty for the same 20 ms interval.
@@ -50,9 +50,9 @@ The validation seam is:
 
 This is an OR/union of simultaneous valve-open requests, not additive thrust or duplicated propellant flow.
 
-## Centered RATE-CMD controlled comparison
+## PR #40 centered RATE-CMD comparison
 
-Focused GitHub Actions run `34425774771` executed all three station-keeping diagnostic tests successfully. The controlled run uses centered OAMS RATE CMD and stops at the 00:35:58 checkpoint. It does **not** invent the crew's hand-controller history or reset attitude to the reported Table 4-IV gimbal rows.
+Focused GitHub Actions run `34425774771` executed all three station-keeping diagnostics successfully. The controlled run used centered OAMS RATE CMD and stopped at the 00:35:58 checkpoint. It did **not** invent the crew's hand-controller history or reset attitude to the reported Table 4-IV gimbal rows.
 
 | GET | Translation-only body-rate magnitude | RATE-CMD body-rate magnitude | Translation-only range-rate residual | RATE-CMD range-rate residual | RATE-CMD OAMS delta |
 |---|---:|---:|---:|---:|---:|
@@ -68,16 +68,72 @@ Raw controlled samples:
 | 00:30:25 | 3.830 nmi | +36.56 ft/s | 2.20 ft/s | -0.04 / +0.29 / +0.13 deg/s | range +18,170 ft; range rate +30.06 ft/s |
 | 00:35:58 | 6.117 nmi | +48.63 ft/s | 13.16 ft/s | -0.04 / -0.09 / +0.19 deg/s | range rate +51.03 ft/s |
 
-## Refined diagnosis
+Centered RATE CMD proved that damping was real and necessary but was not the dominant trajectory error: it removed the tumble while leaving almost all of the relative-motion residual.
 
-The controlled run cleanly separates the debts:
+## PR #41 source-attitude waypoint flight
 
-- **Live RATE-CMD damping is real and necessary.** It removes 93-99% of the body-rate magnitude at the sampled checkpoints and prevents the translation-only tumble. The extra OAMS consumption confirms that the controller is actively correcting rather than merely changing bookkeeping.
-- **Centered RATE CMD does not materially repair the relative trajectory.** At 00:30:25 the range-rate residual changes from +29.89 to +30.06 ft/s; at 00:35:58 it improves only from +53.10 to +51.03 ft/s, about 3.9%. The range residual at 00:30:25 actually changes from +17,889 to +18,170 ft.
-- Therefore the runaway body rates were a serious physics defect, but they were **not the dominant source of the relative-motion residual through 00:35:58**.
+The next experiment keeps the merged PR #40 mixer and real ACE, but replaces centered hand-controller input with a deliberately conservative reconstruction from the source attitude ledger:
 
-This does **not** make the initial spacecraft/stage-II state the immediate next thing to fit. Centered RATE CMD intentionally holds near-zero rates around the initial attitude, whereas the source ledger shows deliberate, large attitude changes before and during the later translation maneuvers. The flown RATE-CMD mode was a crew-commanded rate system, not an attitude hold at the separation orientation.
+- source attitudes are **targets only**, never truth-state writes;
+- before the first platform alignment, the sourced BEF constraints are used directly;
+- the 00:20:00 first-BEF-alignment LVLH reference is captured from the independently evolving orbit;
+- post-alignment numeric rows use the already source-backed Gemini `Ry(pitch) * Rz(yaw) * Rx(outer_roll)` transform and 246.4 deg/hr ORB-RATE reference;
+- between source rows, the requested RATE-CMD body rate is the shortest-rotation attitude error divided by time remaining, clipped by ACE's existing source-backed full-scale rates;
+- during a historical translation window, the row attitude remains the target while the source translation firing and ACE correction firings are physically mixed by PR #40.
 
-The next control-side debt is therefore the **historical commanded-attitude trajectory**: reconstruct the crew's deliberate maneuver between the source attitude snapshots and let RATE CMD fly that trajectory through the same command mixer. The source gimbal rows should be comparison/waypoint evidence, not state resets.
+This is not a claim about the exact flown hand-controller timeline. It is a bounded reconstruction experiment asking whether physically flying the sourced attitudes explains the trajectory.
 
-Only after that free, live-controlled replay should the exact separation spacecraft/stage-II relative-state vector be estimated from the postflight reconstruction. If a waypoint-driven RATE-CMD run keeps body rates bounded and still leaves the same approximately +30 to +50 ft/s range-rate residual, then the initial relative state becomes the dominant remaining calibration debt.
+Focused run `34427884448` produced:
+
+| GET | Range | Range rate | LOS-normal speed | Body rate roll/pitch/yaw | Residual |
+|---|---:|---:|---:|---:|---|
+| 00:09:21 | 0.303 nmi | +5.37 ft/s | 2.56 ft/s | +1.77 / +1.27 / +1.30 deg/s | range +40 ft; range rate +3.87 ft/s |
+| 00:30:25 | 1.201 nmi | +10.62 ft/s | 0.34 ft/s | -1.49 / +0.27 / +0.79 deg/s | range +2,194 ft; range rate +4.12 ft/s |
+| 00:35:58 | 1.625 nmi | +6.79 ft/s | 2.84 ft/s | +1.87 / +1.15 / -1.11 deg/s | range rate +9.19 ft/s |
+
+The improvement is decisive. Compared with centered RATE CMD, the 00:35:58 range-rate residual falls from +51.03 to +9.19 ft/s. Compared with the original translation-only run, it falls from +53.10 to +9.19 ft/s. The missing commanded-attitude trajectory was therefore the dominant source of the large maneuver-correlated divergence.
+
+Pre-burn attitude errors through GT4-SK-011 were:
+
+`0.00, 0.06, 0.41, 0.10, 0.13, 0.07, 0.07, 0.11, 6.93, 0.36, 0.11 deg`.
+
+Ten of the first eleven source attitudes are reached within 0.41 deg. GT4-SK-009 is the single clear outlier.
+
+## Rejected zero-terminal-rate variant
+
+A follow-up diagnostic changed the time-to-go law to `2 * attitude_error / time_remaining` so the ideal commanded-rate profile would approach zero at each waypoint. It was rejected rather than promoted:
+
+- GT4-SK-009 remained 6.97 deg off, essentially unchanged from 6.93 deg;
+- 00:35:58 range-rate residual improved only from +9.19 to +8.58 ft/s;
+- OAMS remaining at 00:35:58 fell from 176.05 kg in the conservative waypoint run to 94.88 kg.
+
+The extra control activity therefore did not resolve the outlier and consumed an implausibly large fraction of the OAMS load. The conservative average-rate law is retained until a better source constrains crew maneuver timing.
+
+## GT4-SK-008/009 TCA-16 control-authority split
+
+GT4-SK-008 begins at GET 1824.923 with an `Up` firing lasting 3.45 s. The source TCA identity map resolves `Up` to OAMS TCA 16. GT4-SK-009 begins at 1828.873, only 0.50 s after that first TCA-16 burn ends, and its sourced attitude differs only modestly from GT4-SK-008.
+
+The persistent ~7 deg miss is consistent with a separate current-model geometry limitation:
+
+- runtime TCA-16 is a single 100 lbf maneuver jet whose position is explicitly `estimated`;
+- near this event the current model puts the spacecraft CG near body X = 2.68 m;
+- with the current estimated TCA-16 location, its pitch moment is roughly +546 N m;
+- the full opposing OAMS 25-lbf pitch pair supplies only roughly -453 N m;
+- the current-model authority ratio is therefore about 1.20, leaving roughly +93 N m unopposed even when the attitude pair is fully firing.
+
+That makes a several-degree attitude excursion during a 3.45 s TCA-16 firing physically expected **in the current model**. It is not evidence that the source attitude row is wrong. Because TCA-16 placement is still estimated, this is geometry debt rather than a quantity to tune from the station-keeping result.
+
+The clean direct source remains McDonnell Specification Control Drawing **52-52701 Rev F, Model 133P Orbit Attitude and Maneuver System**. A dimensioned installation source can resolve the maneuver-TCA location/thrust-line question without fitting geometry to this trajectory.
+
+## Residual decomposition and next calibration boundary
+
+The waypoint run now separates the remaining debts rather than combining them:
+
+1. **Initial relative-state debt is visible before the TCA-16 outlier.** Range-rate residual is +3.87 ft/s at 00:09:21 and +4.12 ft/s at 00:30:25. Once the source attitude trajectory is flown, that bias is nearly stationary across more than 21 minutes instead of growing from +6.3 to +29.9 ft/s. This makes the provisional spacecraft/stage-II relative state a legitimate next calibration target for the **pre-TCA-16 window**.
+2. **A local TCA-16 geometry/control-authority debt appears after 00:30:25.** By 00:35:58 the residual has increased to +9.19 ft/s, while GT4-SK-009 is the one large attitude-tracking outlier. Do not use that later residual to fit the initial state until the maneuver-thruster geometry is independently constrained.
+3. **Do not tune OAMS geometry to make station-keeping pass.** The current TCA-16 coordinates are estimated and the repository already identifies 52-52701 Rev F as the preferred independent installation source.
+
+Therefore two next steps can proceed without contaminating each other:
+
+- reconstruct/fit only the early spacecraft/stage-II relative state using source separation evidence and pre-TCA-16 relative-motion observations; and
+- continue independent OAMS installation-geometry research, especially 52-52701 Rev F, before interpreting the post-00:30:25 residual as a trajectory-state error.
