@@ -1,10 +1,11 @@
 ## Diagnostic guidance for Gemini IV station-keeping attitude waypoints.
 ##
 ## Source Table 4-IV attitudes are treated as targets, never truth-state writes.
-## Between maneuver rows this class asks the real ACE RATE CMD loop for the
-## bounded body rate that would reach the next sourced attitude at its GET.
-## During a historical translation window it holds that row's attitude while
-## the separate station-keeping mixer preserves the source translation firing.
+## Between maneuver rows this class asks the real ACE RATE CMD loop for a
+## bounded body-rate profile that reaches the next sourced attitude at its GET
+## while decaying to zero commanded rate at the waypoint. During a historical
+## translation window it holds that row's attitude while the separate station-
+## keeping mixer preserves the source translation firing.
 ##
 ## This is a reconstruction experiment, not a transcription of crew stick
 ## history: the time-to-go guidance law is derived explicitly from source
@@ -192,11 +193,15 @@ func _target_for_now(now: float) -> Dictionary:
 	}
 
 
-## Ask RATE CMD for the body rate that would close the shortest-rotation
-## attitude error over the remaining time. Per-axis clipping uses ACE's own
-## source-backed full-scale rates. Mapping back to hand-controller fraction is
-## exactly the existing ACE linear command law; its current detent/deadband
-## behavior remains in the loop rather than being bypassed here.
+## Ask RATE CMD for a shortest-rotation body-rate profile that reaches the
+## target with zero terminal commanded rate. For ideal tracking, choosing
+## omega_cmd = 2 * attitude_error / time_remaining makes the remaining angle
+## proportional to time_remaining^2, so both angle and commanded rate approach
+## zero at the waypoint instead of arriving on attitude while still rotating.
+## Per-axis clipping uses ACE's own source-backed full-scale rates. Mapping back
+## to hand-controller fraction is exactly the existing ACE linear command law;
+## its current detent/deadband behavior remains in the loop rather than being
+## bypassed here.
 func _command_to_target(target_basis: Basis, deadline_get_s: float, now: float, dt: float) -> void:
 	var target_q := target_basis.orthonormalized().get_rotation_quaternion()
 	var error := (dynamics.attitude.q.inverse() * target_q).normalized()
@@ -207,7 +212,7 @@ func _command_to_target(target_basis: Basis, deadline_get_s: float, now: float, 
 	var cmd := Vector3.ZERO
 	if angle_rad > 1.0e-8:
 		var remaining := maxf(deadline_get_s - now, dt)
-		cmd = error.get_axis() * (rad_to_deg(angle_rad) / remaining)
+		cmd = error.get_axis() * (2.0 * rad_to_deg(angle_rad) / remaining)
 	cmd.x = clampf(cmd.x, -rate_limit_deg_s.x, rate_limit_deg_s.x)
 	cmd.y = clampf(cmd.y, -rate_limit_deg_s.y, rate_limit_deg_s.y)
 	cmd.z = clampf(cmd.z, -rate_limit_deg_s.z, rate_limit_deg_s.z)
