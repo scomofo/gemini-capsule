@@ -12,6 +12,21 @@
       "date": "1964-04-01",
       "preferred_drop_path": "reference/incoming/sc4/cabin/52-00103_rev_b.<ext>",
       "current_status": "indexed_scan_not_materialized",
+      "acquisition_leads": [
+        {
+          "kind": "public_archive_index",
+          "url": "https://www.spaceinminiature.com/ref/gem/nara_files25.html",
+          "verified_fact": "Lists McDonnell drawing 52-00103, General Arrangement, Rev B, dated 1964-04-01, as a single-sheet side view with basic dimensions.",
+          "decision_eligible": false
+        },
+        {
+          "kind": "archive_locator",
+          "archive": "Project Gemini, NASA Johnson Space Center History Archive, Entry 205D, National Archives, Fort Worth, TX",
+          "verified_fact": "Underlying dimensioned drawing is held in the NARA Fort Worth Gemini drawing collection referenced by the public index.",
+          "decision_eligible": false
+        }
+      ],
+      "known_index_observation": "Archive index says the heat-shield base is 1.7 in wider than the adjoining adapter section. Preserve as index evidence only until the drawing itself is inspected.",
       "allowed_to_support": ["gross structural envelope", "module boundaries", "longitudinal datum/scale"],
       "not_sufficient_for": ["SC-4 primary panel planes", "SC-4 command-pilot design eye point", "SC-4 control coordinates"]
     },
@@ -24,6 +39,20 @@
       "preferred_drop_path": "reference/incoming/sc4/cabin/52-00005/IMG_4781-4791.<ext>",
       "required_zone_tags": ["IMG_4781", "IMG_4782", "IMG_4783", "IMG_4785", "IMG_4788", "IMG_4791"],
       "current_status": "archive_zones_indexed_high_resolution_files_not_materialized",
+      "acquisition_leads": [
+        {
+          "kind": "public_archive_index",
+          "url": "https://www.spaceinminiature.com/ref/gem/nara_files25.html",
+          "verified_fact": "Lists drawing 52-00005 and the six photographed zones required by this intake.",
+          "decision_eligible": false
+        },
+        {
+          "kind": "archive_locator",
+          "archive": "Project Gemini, NASA Johnson Space Center History Archive, Entry 205D, National Archives, Fort Worth, TX",
+          "verified_fact": "Underlying drawing/photos are in the NARA Fort Worth Gemini collection referenced by the public index.",
+          "decision_eligible": false
+        }
+      ],
       "allowed_to_support": ["early seat/crew relationship baseline", "interior structural relationship baseline", "longitudinal station relationship baseline"],
       "configuration_warning": "Early 1962 design; every promoted feature requires later SC-4 effectivity/supersession reconciliation."
     },
@@ -34,7 +63,23 @@
       "report": "8635",
       "revision_reference": "Revised April 1964",
       "preferred_drop_path": "reference/incoming/sc4/cabin/mcdonnell_8635_rev_1964.<ext>",
-      "current_status": "bibliographic_metadata_only",
+      "current_status": "bibliographic_metadata_only_fulltext_not_located",
+      "acquisition_leads": [
+        {
+          "kind": "nasa_chronology",
+          "url": "https://www.nasa.gov/history/SP-4002/p1b.htm",
+          "verified_fact": "NASA Project Gemini chronology identifies McDonnell Report 8635, issued 1962-02-20 and revised 1962-07-13.",
+          "decision_eligible": false
+        },
+        {
+          "kind": "nasa_contractor_report_bibliography",
+          "url": "https://ntrs.nasa.gov/api/citations/19660002838/downloads/19660002838.pdf",
+          "ntrs_document_id": "19660002838",
+          "verified_fact": "Reference section cites F. E. Jones, Gemini Spacecraft Crew Station System Specification, Report No. 8635, Revised April 1964, prepared by McDonnell under NAS 9-170.",
+          "decision_eligible": false
+        }
+      ],
+      "search_disposition": "Public web/NTRS search verified the metadata above but did not locate a readable full-text copy of Report 8635. Do not promote any crew-station dimension from bibliography text alone.",
       "allowed_to_support": ["crew-station requirements", "display/control responsibilities", "ergonomic requirements", "dimensions only where explicitly printed"]
     },
     {
@@ -44,6 +89,14 @@
       "required_photo_ids": ["S65-29642", "S65-29650", "S65-30548"],
       "optional_photo_ids": ["S65-30549", "S65-27493", "S65-05971"],
       "current_status": "identifiers_and_public_pages_known_original_resolution_files_not_ingested",
+      "acquisition_leads": [
+        {
+          "kind": "nasa_gallery",
+          "url": "https://www.nasa.gov/gallery/gemini-iv/",
+          "verified_fact": "NASA Gemini IV gallery is the preferred public starting point for flight-photo originals and image-record links.",
+          "decision_eligible": false
+        }
+      ],
       "allowed_to_support": ["qualitative contradiction check", "camera-solved overlay after lens/FOV is established"],
       "not_allowed_to_support": ["unsolved metric dimension extraction", "overriding a dimensioned drawing by eye"]
     }
@@ -96,6 +149,7 @@
   "do_not": [
     "estimate a dimension from an unsolved photograph when a dimensioned source is pending",
     "promote archive-index prose as if the underlying drawing was inspected",
+    "treat bibliographic metadata as if the cited source document was acquired",
     "treat 52-00005 as blanket SC-4 as-flown authority",
     "tune panel or eye coordinates to make the reach test pass",
     "claim a centimetre-level photo overlay until camera/lens geometry is solved"
