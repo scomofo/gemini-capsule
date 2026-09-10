@@ -173,4 +173,4 @@ That set intentionally mixes real hardware and a broad simulator view while keep
 
 ## Acquisition status
 
-The NASA Gemini IV gallery and image articles are public and identified. The next asset-ingestion step is to store the original-resolution files (not resized web derivatives) in the project reference library with retrieval metadata and checksums. This document records the IDs and intended use so acquisition can occur without re-researching the set.
+**Ingested 2026-09-10.** The original-resolution files are stored in the project reference library under `reference/NASA-IMG/` with retrieval URLs, dates and SHA-256 checksums in `reference/NASA-IMG/SOURCE.txt` (via `tools/ingest_reference.py`): `S65-29642`, `S65-29650`, `S65-30548` (required set) plus optionals `S65-30549` and `S65-27493`. `S65-05971` was not found in the images.nasa.gov library and remains open. The intake contract status is `ingested_pending_seat_view_overlay_qa` — the overlay itself is the next step, and per the intake rules these photos constrain appearance/orientation QA but are never an unsolved metric authority.

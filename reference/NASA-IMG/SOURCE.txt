@@ -1,0 +1,72 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: NASA-IMG
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset S65-29642]
+Asset ID: S65-29642
+Source URL: https://images-assets.nasa.gov/image/S65-29642/S65-29642~orig.jpg
+Retrieved UTC: 2026-09-10
+Licence: NASA public domain
+Original filename: S65-29642.jpg
+Stored filename: S65-29642.jpg
+Content type: image/jpeg
+Bytes: 850393
+SHA-256: b6643044fabed6efca89d1a69e90e11d0c5ee49e7c7039afdbcf078553dafc15
+SHA-512: 6fa489db9e924f234f20ae7e5e38b15601e58026f40b6b456de8abb7c6cc344f2697dfa90a4148d488bc0d448ba9e94afa888e6ba48c311b15eac80777c22ad7
+Notes: Gemini IV seat-view reference set (GEMINI4_SEAT_VIEW_REFERENCES.md); original resolution from images.nasa.gov
+
+[asset S65-29650]
+Asset ID: S65-29650
+Source URL: https://images-assets.nasa.gov/image/s65-29650/s65-29650~orig.jpg
+Retrieved UTC: 2026-09-10
+Licence: NASA public domain
+Original filename: S65-29650.jpg
+Stored filename: S65-29650.jpg
+Content type: image/jpeg
+Bytes: 1663426
+SHA-256: 97e6edf38f9530f43bea2c7b803a1febe76905eb9ab37ede09c82bec74d99505
+SHA-512: 90d3240d2c77b84c775eda475b835d5a7b3d1fafd14c555d8a37a12b8cf7ae5dca77abc2a52d2e9afc95a69465120031c4eb52b27fdabcc12fd2cb1bcc5b1f95
+Notes: Gemini IV seat-view reference set (GEMINI4_SEAT_VIEW_REFERENCES.md); original resolution from images.nasa.gov
+
+[asset S65-30548]
+Asset ID: S65-30548
+Source URL: https://images-assets.nasa.gov/image/S65-30548/S65-30548~orig.jpg
+Retrieved UTC: 2026-09-10
+Licence: NASA public domain
+Original filename: S65-30548.jpg
+Stored filename: S65-30548.jpg
+Content type: image/jpeg
+Bytes: 494014
+SHA-256: 3cd03590c7be614a252ad9bad3f7c1bf4825494e31ae1c12b5265abd1727547f
+SHA-512: 2de400ac809f9800608ab02744a7d11945476c4fea8b49365d89f9db69a2743189ac2408e37b6afe4aaf08328b71dbf67ce1186eed7ccfb5d3dbb66e63aeb67d
+Notes: Gemini IV seat-view reference set (GEMINI4_SEAT_VIEW_REFERENCES.md); original resolution from images.nasa.gov
+
+[asset S65-30549]
+Asset ID: S65-30549
+Source URL: https://images-assets.nasa.gov/image/s65-30549/s65-30549~orig.jpg
+Retrieved UTC: 2026-09-10
+Licence: NASA public domain
+Original filename: S65-30549.jpg
+Stored filename: S65-30549.jpg
+Content type: image/jpeg
+Bytes: 3355518
+SHA-256: 504766591c292229ebdc5fb25e35e183675e78a38da415f1c9945a5815962506
+SHA-512: b5f491fe4cae0037a5de27bbc192b6dd9f8bbf9028d049b4d250635feb28d16b1757c7abf8af33f8f24d75a807b593182863a5a352a0db02e55e9974eee10f2c
+Notes: Gemini IV seat-view reference set (optional id); original resolution from images.nasa.gov
+
+[asset S65-27493]
+Asset ID: S65-27493
+Source URL: https://images-assets.nasa.gov/image/s65-27493/s65-27493~orig.jpg
+Retrieved UTC: 2026-09-10
+Licence: NASA public domain
+Original filename: S65-27493.jpg
+Stored filename: S65-27493.jpg
+Content type: image/jpeg
+Bytes: 1761946
+SHA-256: 774a4f371480d7fcb1710b4ea76146e57e305fb70c8d2c264af2b97f11c9941a
+SHA-512: 92e8da919d273abd35ade437c608a7ee6740a56a7e70a9a0a96c759a5242b11a989ff5e4d4174fac538211ffa0bf73c78f21e0939042f9402dffff83ab1c498c
+Notes: Gemini IV seat-view reference set (optional id); original resolution from images.nasa.gov
+

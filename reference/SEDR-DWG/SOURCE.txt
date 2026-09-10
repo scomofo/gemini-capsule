@@ -1,0 +1,98 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: SEDR-DWG
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset 52-00103-REV-B]
+Asset ID: 52-00103-REV-B
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; scan held by NARA Fort Worth Gemini drawing collection, Entry 205D, box 55A per handwritten locator)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: 52-00103_rev_b.pdf
+Stored filename: 52-00103-REV-B.pdf
+Content type: application/pdf
+Bytes: 736316
+SHA-256: c4a64318810fa4815406884058ef54a79793093955e878986fc41c51c628f760
+SHA-512: f798de07163a7a4b44b835b9db148cf76a0e7c23825ba3a2c8971f55366f7ad985c33d472e2d2d9a2d940d53befe8cc83b413ace7b18227be6079203191779c0
+Notes: General Arrangement Rev B 1964-04-01, sheet 1; actual archive retrieval date not recorded, locally ingested 2026-09-10; dimensions transcribed to datum_sheet.md
+
+[asset IMG_4781]
+Asset ID: IMG_4781
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4781.jpeg
+Stored filename: IMG_4781.jpeg
+Content type: image/jpeg
+Bytes: 4285978
+SHA-256: e1849d724f51bb7ffe2e4ba82a2279723a44c4d3cac4bf286f1725e9daf75acd
+SHA-512: 571e980fc0a4ffd40c2172a8fe1e3d48c208a5c92c2343d72b7881cff960630ef55fa68204a4850d7616cdd8dacbf12010ae3368244ae1c2e1e4aa59ab08a0f3
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
+[asset IMG_4782]
+Asset ID: IMG_4782
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4782.jpeg
+Stored filename: IMG_4782.jpeg
+Content type: image/jpeg
+Bytes: 4179968
+SHA-256: 203fcbb8ead3e69f1292eafc87a3ded093cd765c1c29221955500e536c6ca7d5
+SHA-512: 321644b2c1e0c616bfe0e77180167930da1c6091c2fa4091be09e9cf13e8c528333c36c70fc1bd6977a5c5a559941d4c8b8c8ae23faf457243a3e0b97cb41af1
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
+[asset IMG_4783]
+Asset ID: IMG_4783
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4783.jpeg
+Stored filename: IMG_4783.jpeg
+Content type: image/jpeg
+Bytes: 3382646
+SHA-256: 993b8aef6381bade6721c9814c9c48c2cbff58135a413583b01ce03b5279292c
+SHA-512: e1a1520076c7bb018804623d6f96ca6fbcdd56f397a2edf59233aed695aff15dac53d0da55ea0bb72e49c33a0922bc1395cb84f08acb90b1b8ea504d6d540a7a
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
+[asset IMG_4785]
+Asset ID: IMG_4785
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4785.jpeg
+Stored filename: IMG_4785.jpeg
+Content type: image/jpeg
+Bytes: 3056734
+SHA-256: 9b6f702d1b0c11a6a0078fd826936e0e8fcab8974165c540ec69b6f53ea5a082
+SHA-512: 4af6f1dec882a902466925426ec2b6c056a4fb249dfcd0a5db1c23ea795f38fd49f0b0f7a447de1e8c92030bc37ff0f65ec534f83030afda3425960f59c0bedd
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
+[asset IMG_4788]
+Asset ID: IMG_4788
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4788.jpeg
+Stored filename: IMG_4788.jpeg
+Content type: image/jpeg
+Bytes: 2665908
+SHA-256: 24b2eca00d94be622d482f4f077e623737765becfb453afc03467da61024334b
+SHA-512: 881887a45ae10e27655a7cdd55ab098b24a5413a92177b30921a7a17f7b2cc2635957e3d866e04c21d5eda5a3309ebe0c39eec2232ea3c2fc0afe2e35a6cdd58
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
+[asset IMG_4791]
+Asset ID: IMG_4791
+Source URL: https://www.spaceinminiature.com/ref/gem/nara_files25.html (public index; photographed at NARA Fort Worth Gemini drawing collection, Entry 205D)
+Retrieved UTC: 2026-09-10
+Licence: McDonnell material distributed via NASA; treated as public domain per REFERENCE_SOURCES.md
+Original filename: IMG_4791.jpeg
+Stored filename: IMG_4791.jpeg
+Content type: image/jpeg
+Bytes: 1418557
+SHA-256: 2d001d02ba034407536f0d163e3b20dbf6ec886d941a4e9705c36be124561ae9
+SHA-512: 757242a9ca62b95a66a9eef501b0ec1c613df67b2866626d1b138b05d63ee93dcfb7ab8025010e5471794949a2e004594150dff4fe969dafa1ab08c716eb754c
+Notes: 52-00005 Interior Arrangement Inboard Profile (indexed 1962-01-29) zone photograph; transcribed stations/labels recorded in datum_sheet.md
+
