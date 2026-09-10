@@ -52,7 +52,11 @@ jobs:
     # independent of the long-running full GUT suite so geometry-tool failures
     # surface immediately while source acquisition continues.
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    # The harness itself stays fail-fast via the in-step `timeout 30s`; the
+    # job budget additionally has to cover project import, which grew when
+    # the reference library's LFS imagery arrived (#66). 3 min was observed
+    # flaking at 3m14s-3m44s on slower runners vs a 2m02s pass.
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
