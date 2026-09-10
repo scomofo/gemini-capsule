@@ -1,0 +1,189 @@
+name: M5A File 28 alignment probe
+
+on:
+  push:
+    branches:
+      - m5a/capcom-acquisition-validation
+    paths:
+      - .github/workflows/m5a-file28-alignment-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  align-file28:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install correlation dependency
+        run: python3 -m pip install --disable-pip-version-check -q numpy scipy
+
+      - name: Download alignment sources to runner scratch
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output /tmp/file28.mp3 \
+            https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/28_GT4_097-00-09.mp3
+          curl --fail --location --retry 3 --output /tmp/1330.ogg \
+            https://archive.org/download/Gemini4/1330.ogg
+          test -s /tmp/file28.mp3
+          test -s /tmp/1330.ogg
+          ls -lh /tmp/file28.mp3 /tmp/1330.ogg
+
+      - name: Decode mono probe streams
+        run: |
+          set -euo pipefail
+          ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -i /tmp/file28.mp3 -ac 1 -ar 8000 -f s16le /tmp/file28.pcm
+          ffmpeg -nostdin -hide_banner -loglevel error -y \
+            -i /tmp/1330.ogg -ac 1 -ar 8000 -f s16le /tmp/1330.pcm
+          test -s /tmp/file28.pcm
+          test -s /tmp/1330.pcm
+
+      - name: Correlate pass cadence against reel
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          import numpy as np
+          from scipy.signal import fftconvolve
+
+          FS = 8000
+          HOP = 400  # 50 ms envelope frames
+          FPS = FS / HOP
+          SEARCH_LO_S = 60.0
+          SEARCH_HI_S = 480.0
+          PUBLISHED_ESTIMATE_S = 249.0  # locator only: 097:00:09 - rounded 096:56
+
+          def envelope(path):
+              x = np.fromfile(path, dtype='<i2').astype(np.float64)
+              count = len(x) // HOP
+              if count < 10:
+                  raise RuntimeError(f'{path}: too little decoded audio')
+              x = x[:count * HOP].reshape(count, HOP)
+              rms = np.sqrt(np.mean(x * x, axis=1) + 1.0)
+              env = np.log1p(rms)
+              # Light smoothing makes the comparison about speech cadence rather
+              # than recorder-specific sample noise.
+              return np.convolve(env, np.ones(5) / 5.0, mode='same')
+
+          def normcorr(series, template):
+              t = template.astype(np.float64)
+              t = t - t.mean()
+              tnorm = np.sqrt(np.sum(t * t))
+              if tnorm <= 1e-12:
+                  raise RuntimeError('template has no usable energy variation')
+              n = len(t)
+              numerator = fftconvolve(series, t[::-1], mode='valid')
+              cs = np.concatenate(([0.0], np.cumsum(series)))
+              css = np.concatenate(([0.0], np.cumsum(series * series)))
+              sums = cs[n:] - cs[:-n]
+              sums2 = css[n:] - css[:-n]
+              var_energy = np.maximum(sums2 - (sums * sums) / n, 1e-12)
+              return numerator / (tnorm * np.sqrt(var_energy))
+
+          pass_env = envelope('/tmp/file28.pcm')
+          reel_env = envelope('/tmp/1330.pcm')
+          pass_duration_s = len(pass_env) / FPS
+          reel_duration_s = len(reel_env) / FPS
+
+          lo = int(round(SEARCH_LO_S * FPS))
+          hi = int(round(SEARCH_HI_S * FPS))
+          if hi + len(pass_env) >= len(reel_env):
+              raise RuntimeError('search window exceeds decoded reel')
+          search = reel_env[lo:hi + len(pass_env) + 1]
+          energy_score = normcorr(search, pass_env)
+          derivative_score = normcorr(np.diff(search, prepend=search[0]), np.diff(pass_env, prepend=pass_env[0]))
+          score = 0.75 * energy_score + 0.25 * derivative_score
+          usable = score[:hi - lo + 1]
+          best_rel = int(np.argmax(usable))
+          best_frame = lo + best_rel
+          best_offset_s = best_frame / FPS
+          best_score = float(usable[best_rel])
+
+          # Record separated alternatives so a broad/repetitive match is visible.
+          alternatives = []
+          suppressed = usable.copy()
+          radius = int(round(5.0 * FPS))
+          for _ in range(5):
+              idx = int(np.argmax(suppressed))
+              alternatives.append({
+                  'offset_s': round((lo + idx) / FPS, 3),
+                  'score': round(float(usable[idx]), 6),
+              })
+              suppressed[max(0, idx-radius):min(len(suppressed), idx+radius+1)] = -np.inf
+
+          # Split the pass into thirds and ask whether each third independently
+          # lands near the same candidate. This is a robustness diagnostic, not
+          # an acceptance criterion or human listening substitute.
+          segment_results = []
+          for seg_index in range(3):
+              a = int(seg_index * len(pass_env) / 3)
+              b = int((seg_index + 1) * len(pass_env) / 3)
+              template = pass_env[a:b]
+              expected = best_frame + a
+              local_radius = int(round(4.0 * FPS))
+              s0 = max(0, expected - local_radius)
+              s1 = min(len(reel_env), expected + local_radius + len(template))
+              local = reel_env[s0:s1]
+              local_score = normcorr(local, template)
+              rel = int(np.argmax(local_score))
+              absolute_start = s0 + rel - a
+              segment_results.append({
+                  'segment': seg_index + 1,
+                  'implied_pass_offset_s': round(absolute_start / FPS, 3),
+                  'score': round(float(local_score[rel]), 6),
+              })
+
+          spread = max(x['implied_pass_offset_s'] for x in segment_results) - min(x['implied_pass_offset_s'] for x in segment_results)
+          second_score = alternatives[1]['score'] if len(alternatives) > 1 else -1.0
+          report = {
+              'schema': 1,
+              'status': 'ALIGNMENT_PROBE_ONLY',
+              'cue_id': 'GT4_CRO_28',
+              'timing_locator': {
+                  'source_ref': 'CRO-GT04',
+                  'source_file': '28_GT4_097-00-09.mp3',
+                  'published_start_get_s': 349209,
+                  'published_duration_s': 237,
+              },
+              'probe_reel': {
+                  'source_ref': 'JSC-AUDIO-GT04',
+                  'file': '1330.ogg',
+                  'url': 'https://archive.org/download/Gemini4/1330.ogg',
+                  'archival_master_file': '1330.flac',
+                  'published_met_window': '096:56-100:14',
+              },
+              'method': '50ms log-RMS envelope normalized correlation; 75% energy + 25% derivative; thirds consistency check',
+              'search_window_s': [SEARCH_LO_S, SEARCH_HI_S],
+              'rounded_window_locator_estimate_s': PUBLISHED_ESTIMATE_S,
+              'decoded_pass_duration_s': round(pass_duration_s, 3),
+              'decoded_reel_duration_s': round(reel_duration_s, 3),
+              'candidate_offset_s': round(best_offset_s, 3),
+              'candidate_score': round(best_score, 6),
+              'second_separated_score': second_score,
+              'candidate_margin': round(best_score - second_score, 6),
+              'thirds_offset_spread_s': round(spread, 3),
+              'alternatives': alternatives,
+              'segments': segment_results,
+              'promotion_eligible': False,
+              'review_required': 'Listen at the candidate and verify transcript content before supplying derive_capcom_clip.py --start-offset-s/--anchor-note.',
+          }
+          Path('/tmp/file28-alignment.json').write_text(json.dumps(report, indent=2, sort_keys=True) + '\n')
+          print(json.dumps(report, indent=2, sort_keys=True))
+          with open(Path(__import__('os').environ['GITHUB_STEP_SUMMARY']), 'a', encoding='utf-8') as summary:
+              summary.write('## Gemini IV File 28 alignment probe\n\n')
+              summary.write(f"Candidate offset: **{report['candidate_offset_s']:.3f} s**  \n")
+              summary.write(f"Correlation score: **{report['candidate_score']:.4f}**  \n")
+              summary.write(f"Separated-runner-up margin: **{report['candidate_margin']:.4f}**  \n")
+              summary.write(f"Thirds implied-offset spread: **{report['thirds_offset_spread_s']:.3f} s**  \n\n")
+              summary.write('**Probe only — not promotion eligible. Human listening/transcript verification remains required.**\n')
+          PY
+
+      - name: Upload alignment report only
+        uses: actions/upload-artifact@v4
+        with:
+          name: m5a-file28-alignment-probe
+          path: /tmp/file28-alignment.json
+          retention-days: 30
