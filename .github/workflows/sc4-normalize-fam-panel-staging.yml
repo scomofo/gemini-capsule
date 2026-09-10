@@ -74,6 +74,6 @@ jobs:
           git add reference/incoming/sc4/cabin/panels/SEDR300_VOL1_SC4_PANEL_FIGURES.json
           test "$(git check-attr filter -- reference/incoming/sc4/cabin/panels/SEDR300_VOL1_SC4_PANEL_FIGURES.json | awk '{print $3}')" = lfs
           git diff --cached --check
-          git lfs ls-files reference/incoming/sc4/cabin/panels/SEDR300_VOL1_SC4_PANEL_FIGURES.json
+          git lfs ls-files | grep -F 'reference/incoming/sc4/cabin/panels/SEDR300_VOL1_SC4_PANEL_FIGURES.json'
           git commit -m 'research: normalize FAM-PANEL staged manifest boundary'
           git push origin HEAD:research/sc4-crew-station-panel-sources
