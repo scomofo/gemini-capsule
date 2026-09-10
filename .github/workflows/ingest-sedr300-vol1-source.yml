@@ -1,0 +1,193 @@
+name: Ingest SEDR 300 Volume I source package
+
+# One-shot ingest of the Gemini Familiarization Manual, SEDR 300 Volume I.
+#
+# Two source IDs come out of one document. FAM-PANEL is a section of Volume I
+# (Figure 3-5 sheets 3 and 4, printed pp. 3-23 and 3-24) rather than a separate
+# publication, so the same PDF is ingested twice under both IDs. That costs no
+# extra storage: Git LFS keys objects by content, so the second copy points at
+# the object the first one stored.
+#
+# The licence is a workflow input with no default on purpose. Volume I is a
+# McDonnell manual produced under NASA contract and this repository's own
+# rights rule (reference/README.md) requires the licence to be recorded
+# verbatim as reviewed, not assumed by a script. PR #67 left FAM-PANEL marked
+# rights_review_required; whoever dispatches this states the outcome of that
+# review, and if the string is not plainly unrestricted then
+# tests/python/test_reference_restrictions.py will require the source to be
+# registered in reference/RESTRICTED.md before the suite goes green.
+#
+# Dispatch from the Actions tab, or:
+#   gh workflow run ingest-sedr300-vol1-source.yml \
+#     --ref source/sedr300-vol1 \
+#     -f licence="..." -f branch=source/sedr300-vol1
+
+on:
+  workflow_dispatch:
+    inputs:
+      licence:
+        description: Licence or public-domain status, exactly as reviewed
+        required: true
+        type: string
+      branch:
+        description: Branch to commit the ingested package to
+        required: true
+        type: string
+      url:
+        description: Retrieval URL for Volume I
+        required: false
+        default: https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  # The exact copy examined and fingerprinted by PR #67. If the host serves
+  # different bytes, this ingest must stop rather than quietly record a
+  # different document under a reviewed document's name.
+  EXPECTED_SHA256: 4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907
+  EXPECTED_BYTES: "20871337"
+  EXPECTED_PAGES: "485"
+  PDF_PATH: /tmp/SEDR300-VOL1.pdf
+
+jobs:
+  ingest-sedr300-vol1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+          ref: ${{ inputs.branch }}
+
+      - name: Download SEDR 300 Volume I
+        env:
+          SOURCE_URL: ${{ inputs.url }}
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 5 --retry-delay 2 \
+            --output "$PDF_PATH" \
+            "$SOURCE_URL"
+          test -s "$PDF_PATH"
+          file "$PDF_PATH"
+
+      - name: Verify the bytes are the copy that was reviewed
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path(os.environ["PDF_PATH"])
+          data = path.read_bytes()
+
+          if data[:5] != b"%PDF-":
+              raise SystemExit(f"not a PDF header: {data[:5]!r}")
+
+          size = len(data)
+          expected_size = int(os.environ["EXPECTED_BYTES"])
+          if size != expected_size:
+              raise SystemExit(f"got {size} bytes, expected {expected_size}")
+
+          digest = hashlib.sha256(data).hexdigest()
+          expected = os.environ["EXPECTED_SHA256"]
+          if digest != expected:
+              raise SystemExit(
+                  "SHA-256 mismatch.\n"
+                  f"  got      {digest}\n"
+                  f"  expected {expected}\n"
+                  "This is a different copy from the one reviewed in PR #67. "
+                  "Re-review it and update EXPECTED_SHA256 deliberately; do not "
+                  "ingest unreviewed bytes under a reviewed document's name."
+              )
+
+          # Cheap page count straight off the PDF, no dependency needed.
+          pages = len(re.findall(rb"/Type\s*/Page\b(?!s)", data))
+          expected_pages = int(os.environ["EXPECTED_PAGES"])
+          if pages != expected_pages:
+              print(f"NOTE: counted {pages} page objects, PR #67 recorded {expected_pages}")
+
+          print(f"verified {size} bytes, sha256 {digest}")
+          PY
+
+      - name: Ingest FAM package through the source tool
+        env:
+          SOURCE_URL: ${{ inputs.url }}
+          SOURCE_LICENCE: ${{ inputs.licence }}
+        run: |
+          set -euo pipefail
+          python3 tools/ingest_reference.py "$PDF_PATH" \
+            --source-id FAM \
+            --asset-id SEDR300-VOL1 \
+            --url "$SOURCE_URL" \
+            --licence "$SOURCE_LICENCE" \
+            --stored-name SEDR300-VOL1.pdf \
+            --notes "McDonnell SEDR 300, Project Gemini Familiarization Manual, Volume I (Spacecraft). Systems descriptions, cabin interior arrangement, panel layouts, thruster locations, ECS and electrical schematics. Bytes fingerprinted and page-verified in PR #67. Volume II is a separate acquisition (NTRS 20160009472)."
+
+      - name: Ingest FAM-PANEL package from the same document
+        env:
+          SOURCE_URL: ${{ inputs.url }}
+          SOURCE_LICENCE: ${{ inputs.licence }}
+        run: |
+          set -euo pipefail
+          python3 tools/ingest_reference.py "$PDF_PATH" \
+            --source-id FAM-PANEL \
+            --asset-id SEDR300-VOL1 \
+            --url "$SOURCE_URL" \
+            --licence "$SOURCE_LICENCE" \
+            --stored-name SEDR300-VOL1.pdf \
+            --notes "Displays and controls section of the same Volume I document, not a separate publication. Figure 3-5 sheets 3 and 4, S/C 4, printed pp. 3-23 and 3-24 (PDF pp. 65 and 66), verified in PR #67. Supports panel identity, control topology and qualitative layout only; it establishes no metric panel-plane position, design-eye location, tilt or toe-in, and no material or PBR value."
+
+      - name: Normalize both manifests
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for source_id in ("FAM", "FAM-PANEL"):
+              p = Path("reference") / source_id / "SOURCE.txt"
+              p.write_text(p.read_text(encoding="utf-8").rstrip() + "\n", encoding="utf-8")
+          PY
+
+      - name: Check the rights rule is satisfied before committing
+        run: |
+          set -euo pipefail
+          # Fails closed: an unfamiliar licence string must be registered in
+          # reference/RESTRICTED.md, so this catches a rights gap here rather
+          # than in CI after the bytes have landed.
+          python3 -m unittest tests.python.test_reference_restrictions -v
+
+      - name: Commit both packages
+        env:
+          TARGET_BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add reference/FAM/SOURCE.txt reference/FAM/SEDR300-VOL1.pdf \
+                  reference/FAM-PANEL/SOURCE.txt reference/FAM-PANEL/SEDR300-VOL1.pdf
+          for pdf in reference/FAM/SEDR300-VOL1.pdf reference/FAM-PANEL/SEDR300-VOL1.pdf; do
+            test "$(git check-attr filter -- "$pdf" | awk '{print $3}')" = lfs
+          done
+          for manifest in reference/FAM/SOURCE.txt reference/FAM-PANEL/SOURCE.txt; do
+            test "$(git check-attr filter -- "$manifest" | awk '{print $3}')" != lfs
+          done
+          git diff --cached --check
+          git lfs install
+          git lfs ls-files | grep -F 'reference/FAM/SEDR300-VOL1.pdf'
+          git lfs ls-files | grep -F 'reference/FAM-PANEL/SEDR300-VOL1.pdf'
+          git status --short
+          git commit -m 'reference: ingest SEDR 300 Volume I as FAM and FAM-PANEL sources'
+          git push origin "HEAD:$TARGET_BRANCH"
+
+      - name: Report what this unblocked
+        run: |
+          set -euo pipefail
+          python3 tools/validate_asset_pipeline.py || true
+          echo "FAM unblocks GEO_CABIN_STRUCTURE and GEO_PROPS."
+          echo "FAM-PANEL unblocks GEO_PANELS, GEO_CONTROLS_LIBRARY and GEO_INSTRUMENTS_LIBRARY."
+          echo "Promote them in assets/data/art/m5a_asset_manifest.json in a normal PR."
