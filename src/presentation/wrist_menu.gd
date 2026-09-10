@@ -28,8 +28,12 @@ const PITCH := Vector2(0.045, 0.03)
 
 ## Hand-local axis that points out of the palm; the menu shows when it
 ## faces the head. XR controller poses put +X roughly through the palm of
-## the left hand.
+## the left hand. Unverified per controller (VR_ACCEPTANCE.md), so the
+## left controller's menu button toggles the menu as well.
 @export var palm_axis: Vector3 = Vector3.RIGHT
+## Controller action that toggles the menu (Vive XR Elite / Focus 3: the
+## left Menu button; Touch: the left menu button; Index: B when unbound).
+const TOGGLE_ACTION := "menu_button"
 @export var show_dot: float = 0.55
 @export var hide_dot: float = 0.35
 
@@ -90,6 +94,8 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 		hand.add_child(self)
 		position = Vector3(0.0, 0.06, 0.0)
 		rotation_degrees = Vector3(-90, 0, 0)
+		if hand.has_signal("button_pressed"):
+			hand.button_pressed.connect(_on_hand_button)
 	else:
 		head.add_child(self)
 		position = Vector3(0.14, -0.10, -0.35)
@@ -103,9 +109,17 @@ func _process(_delta: float) -> void:
 		var to_head: Vector3 = (head.global_position - hand.global_position).normalized()
 		var d := palm.dot(to_head)
 		if not _shown and d > show_dot:
+			_pinned = false
 			_set_shown(true)
-		elif _shown and d < hide_dot:
+		elif _shown and d < hide_dot and not _pinned:
 			_set_shown(false)
+
+
+## Controller toggle, independent of the palm gesture.
+func _on_hand_button(action: String) -> void:
+	if action == TOGGLE_ACTION:
+		_pinned = not _shown
+		_set_shown(not _shown)
 
 
 func _unhandled_input(event: InputEvent) -> void:

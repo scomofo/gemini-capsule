@@ -7,12 +7,19 @@ paste into the issue. One sitting, roughly twenty minutes.
 
 - Godot **4.4.1** standard build, the same zip CI downloads.
 - An OpenXR runtime set as the system default:
+  - **HTC Vive XR Elite (the primary headset)**: install VIVE Hub on the
+    PC and SteamVR. Connect the headset by USB-C cable (preferred for the
+    frame-pacing rows) or Wi-Fi streaming, start streaming from the
+    headset's VIVE Hub app, and set SteamVR as the OpenXR runtime
+    (*SteamVR → Settings → Developer → Set SteamVR as OpenXR runtime*).
+    Godot then sees the Vive Focus 3 controller profile, which the action
+    map binds: Y or B recentres, thumbsticks fly, the left Menu button
+    opens the wrist menu.
   - **Quest 2/3/Pro via Link or Air Link**: Meta Quest Link app installed,
     headset connected, and in the Link app *Settings → General → OpenXR
     Runtime → Set Meta Quest Link as active*.
-  - **SteamVR**: SteamVR installed and set as the OpenXR runtime
-    (*SteamVR → Settings → Developer → Set SteamVR as OpenXR runtime*).
-  - Anything else that registers itself as the active OpenXR runtime.
+  - **Any other SteamVR headset**: SteamVR installed and set as the OpenXR
+    runtime as above.
 - Sit in the chair you will test in. The rig is seated (`LOCAL` reference
   space); recentering puts your head on the command pilot's design eye.
 
@@ -35,10 +42,11 @@ respond immediately.
 | Input | Action |
 |---|---|
 | B or Y on either controller | Recentre on the design eye |
+| Left Menu button | Wrist menu on/off (also opens when the left palm faces you) |
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
-| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist |
+| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
 
 ## Work the checklist
 

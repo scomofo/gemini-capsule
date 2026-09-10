@@ -4,8 +4,10 @@ Desktop CI cannot tick this list. Record a pass on a real headset
 before treating XR interaction as done. Copy the table into the PR
 that claims the gate.
 
-Target: PC VR, seated, OpenXR. Quest 2/3/Pro via Link or Air Link,
-or any SteamVR runtime. Standalone Quest is v1.5, not this gate.
+Target: PC VR, seated, OpenXR. Primary headset: **HTC Vive XR Elite**
+streamed through VIVE Hub with SteamVR as the OpenXR runtime (Vive
+Focus 3 controller profile). Quest 2/3/Pro via Link or any other SteamVR
+headset also count. Standalone (XR Elite on-device) is v1.5, not this gate.
 
 Godot build: **4.4.1 standard** (same pin as CI and README).
 
@@ -15,7 +17,8 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 |---|---|---|---|
 | S1 | OpenXR runtime is detected; `scenes/main.tscn` starts in the XR rig, not the desktop rig | | |
 | S2 | Session start does not leave a black eye or a stuck loading overlay | | |
-| S3 | Recentre (`R` on desktop, B/Y controller button or session start in XR) puts the tracked head on the command-pilot design eye without moving the cabin | | |
+| S3 | Recentre (`R` on desktop, Y/B controller button or session start in XR) puts the tracked head on the command-pilot design eye without moving the cabin | | |
+| S6 | Wrist menu opens on the left Menu button, and note whether the palm-facing gesture also opens it on this controller | | |
 | S4 | Tracking origin stays seated (`LOCAL`). Standing up does not drag the capsule with the player | | |
 | S5 | Clean session end / headset removal does not crash the editor or leak an OpenXR instance | | |
 
@@ -77,10 +80,11 @@ Recommended coverage over the project lifetime:
 
 | Class | Minimum target |
 |---|---|
+| Vive XR Elite (primary) | XR Elite controllers via VIVE Hub streaming + SteamVR |
 | Meta Touch | Quest 2/3/Pro via Link/Air Link |
 | Lighthouse | Index controllers or Vive wands |
 | Desktop fallback | Mouse/keyboard, every PR |
-| Hand tracking | Quest/OpenXR extension when v1.5 work begins |
+| Hand tracking | XR Elite / OpenXR `XR_EXT_hand_tracking` (extension enabled; hand meshes and pinch actuation are v1.5) |
 
 A milestone does not require every row unless the roadmap says so, but unsupported hardware must remain explicit.
 
