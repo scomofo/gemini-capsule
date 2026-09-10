@@ -69,35 +69,101 @@ checks WAV sample-rate/channel constraints once a row is promoted.
 
 ## 4. CAPCOM archive ingestion
 
-Raw historical audio first enters the citable reference library through the
-parent tooling slice:
+Historical-audio acquisition is driven by
+`reference/gemini4_audio_acquisition.csv` and
+`tools/acquire_capcom_audio.py`. The acquisition map contains every scheduled
+Gemini IV cue's exact published Carnarvon/Honeysuckle filename and URL, while
+explicitly mapped NASA/JSC lossless reel masters are kept as a separate source
+role.
 
-```bash
-python3 tools/ingest_reference.py ~/Downloads/28_GT4_097-00-09.mp3 \
-  --source-id CRO-GT04 \
-  --asset-id GT4_CRO_28_SOURCE \
-  --url "<retrieval URL>" \
-  --licence "<rights/public-domain note>" \
-  --stored-name 28_GT4_097-00-09.mp3
+The cue row separates **timing evidence** from **playback-byte provenance**:
+
+```text
+source_ref / source_file
+    published timing/alignment locator
+
+audio_source_ref / audio_source_file
+    ingested source bytes used for runtime playback
+
+derivation_manifest
+    required when runtime bytes are transformed from another archival master
+
+asset_path
+    runtime resource; empty until promotion succeeds
 ```
 
-After the exact bytes and checksum are recorded in
-`reference/CRO-GT04/SOURCE.txt`, promote the pass into the runtime cue index:
+### Curated direct-pass path
+
+A curated pass is first downloaded only into the non-authoritative staging
+area. Because the Honeysuckle page does not state a redistribution licence, the
+tool will not invent one:
+
+```bash
+python3 tools/acquire_capcom_audio.py \
+  --cue GT4_CRO_28 --source curated
+```
+
+Only after its rights status is actually reviewed may it be ingested with an
+explicit licence statement. A reviewed pass can then be promoted byte-for-byte:
 
 ```bash
 python3 tools/promote_capcom_audio.py \
   GT4_CRO_28 reference/CRO-GT04/28_GT4_097-00-09.mp3
 ```
 
-Promotion verifies the cue/source ID, verifies the source bytes against
-`SOURCE.txt`, copies the exact audio into `assets/audio/comms/gemini_4/`, fills
-that cue's `source_file` and `asset_path`, and refuses overwrite or silent byte
-replacement. There is deliberately no hidden download or transcode step.
+The direct promoter verifies `SOURCE.txt`, requires the audio source to be the
+same published timing-source file, copies the exact bytes without transcoding,
+and records `audio_source_ref` / `audio_source_file`. It does not rewrite the
+timing locator. Runtime and source SHA-256 must remain identical.
 
-`HistoricalComms` publishes the runtime asset path and GET-derived offset.
-`AudioDirector` starts an ingested archive recording at that offset when the
+### NASA/JSC archival-master path
+
+The Internet Archive `Gemini4` item is attributed to NASA and marked Public
+Domain Mark 1.0. Where the acquisition map gives an explicit containing reel,
+the lossless master can be ingested directly into the reference library:
+
+```bash
+python3 tools/acquire_capcom_audio.py \
+  --cue GT4_CRO_28 --source nasa-master --ingest
+```
+
+For File 28 this maps to `JSC-AUDIO-GT04/1330.flac`, whose published MET window
+is `096:56-100:14`. That rounded window is **not** sufficient to derive the
+runtime offset. The actual recording must be listened to and matched to a
+transcript anchor first.
+
+After that review, derive the runtime clip with the source offset supplied
+explicitly:
+
+```bash
+python3 tools/derive_capcom_clip.py \
+  GT4_CRO_28 reference/JSC-AUDIO-GT04/1330.flac \
+  --start-offset-s <verified-seconds> \
+  --alignment pass_aligned \
+  --anchor-note "<listening/transcript anchor>"
+```
+
+The derivative tool rejects an unmapped master, a source hash mismatch, a
+negative offset, or an empty anchor. It writes a no-time-stretch OGG and
+`art/audio/provenance/<cue>.json` with source/output hashes, source URL and MET
+window, explicit offset/duration, alignment/anchor, and the exact ffmpeg
+transform.
+
+`validate_asset_pipeline.py` then accepts a CAPCOM runtime cue only in one of
+two forms:
+
+1. **direct** — runtime SHA-256 equals the ingested timing-source SHA-256;
+2. **derived** — the sidecar reconciles timing locator, archival byte source,
+   explicit transform, duration, anchor, source hash, runtime path and output
+   hash.
+
+`HistoricalComms` publishes the runtime asset path and GET-derived playback
+offset. `AudioDirector` starts a promoted recording at that GET offset when the
 powered UHF makes the cue audible. Without a promoted file, the existing
-placeholder path remains.
+synthesized squelch/no-recording fallback remains.
+
+See `docs/CAPCOM_AUDIO_ACQUISITION.md` and
+`docs/AUDIO_ARCHIVE_AND_SYNC.md` for the detailed acquisition/alignment rules.
 
 ## 5. Blender geometry
 
@@ -138,7 +204,8 @@ ART_PIPELINE maturity.
 2. Capture material measurements and foley masters while provenance is fresh.
 3. Build datum-aligned cabin/panel/seat assemblies in Blender.
 4. Export GLBs with the versioned Blender gate.
-5. Promote sampled audio and historical CAPCOM files.
+5. Promote sampled audio and historical CAPCOM files only through their
+   provenance gates.
 6. Run `validate_asset_pipeline.py`.
 7. Perform drawing/seat-view QA, then headset readability/audio QA.
 8. Promote only reviewed rows to `release_ready`.
