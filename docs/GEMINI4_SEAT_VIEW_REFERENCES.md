@@ -136,7 +136,9 @@ canonical photo from an estimated camera pose: `ref_s65_29642_hatch_down`,
 projection, so compare framing only) and `ref_s65_30548_across`. The poses
 in `tools/screenshot.gd` are guesses at where the photographer stood and
 exist for side-by-side qualitative review; replace them with solved
-cameras before any dimensional claim.
+cameras before any dimensional claim. Both hatches are opened to 90° for
+these captures. In the blockout the fisheye view is dominated by the back
+of the overhead panel plate, which the M3 geometry will replace.
 
 ## Validation protocol
 
