@@ -17,13 +17,19 @@
     {
       "id": "NASA-HISTORY-PDF",
       "url": "https://www.nasa.gov/wp-content/uploads/static/history/alsj/43455667-Gemini-Program-Mission-Report-Gemini-Viii.pdf",
-      "status": "public_pdf_search_index_exposes_toc_but_table_rows_not_extracted"
+      "status": "public_pdf_search_index_confirms_table_identity_and_page_but_row_text_is_not_exposed_reliably"
     },
     {
       "id": "SMITHSONIAN-BELLCOMM",
       "record": "NASM.XXXX.0093_ref674",
       "holding": "Bellcomm, Inc Technical Library Collection, Gemini Program Mission Report - Gemini VIII",
       "status": "catalog_record_verified_no_access_restrictions_digital_table_not_exposed"
+    },
+    {
+      "id": "SCRIBD-FULL-DOCUMENT-TEXT",
+      "url": "https://www.scribd.com/document/43455667/Gemini-Program-Mission-Report-Gemini-Viii",
+      "status": "full_document_text_extraction_exposes_table_rows_but_no_page_image_was_available_for_visual_verification",
+      "authority": "third_party_text_extraction_of_the_report_not_an_independent_primary_source"
     }
   ],
   "numeric_transcription": {
@@ -40,6 +46,41 @@
       "values_back_solved_from_runtime_geometry"
     ]
   },
+  "candidate_transcription": {
+    "status": "quarantined_pending_visual_verification",
+    "source_route": "SCRIBD-FULL-DOCUMENT-TEXT",
+    "captured_from_report_table_text": true,
+    "eligible_for_runtime_or_geometry_decision": false,
+    "candidate_columns": [
+      "maneuver_thruster",
+      "pitch_acceleration_deg_s2",
+      "pitch_get_hr_min",
+      "roll_acceleration_deg_s2",
+      "roll_get_hr_min",
+      "yaw_acceleration_deg_s2",
+      "yaw_get_hr_min"
+    ],
+    "candidate_accuracy_note_deg_s2": 0.03,
+    "rows": [
+      {"maneuver_thruster": "9-10", "pitch_acceleration_deg_s2": 0.72, "pitch_get_hr_min": "0:06", "roll_acceleration_deg_s2": -0.18, "roll_get_hr_min": "0:06", "yaw_acceleration_deg_s2": 0.0, "yaw_get_hr_min": "0:06"},
+      {"maneuver_thruster": "9-10", "pitch_acceleration_deg_s2": 0.34, "pitch_get_hr_min": "2:20", "roll_acceleration_deg_s2": -0.20, "roll_get_hr_min": "2:45", "yaw_acceleration_deg_s2": null, "yaw_get_hr_min": null},
+      {"maneuver_thruster": "9-10", "pitch_acceleration_deg_s2": 0.28, "pitch_get_hr_min": "3:50", "roll_acceleration_deg_s2": 0.0, "roll_get_hr_min": "3:50", "yaw_acceleration_deg_s2": null, "yaw_get_hr_min": null},
+      {"maneuver_thruster": "9-10", "pitch_acceleration_deg_s2": 0.17, "pitch_get_hr_min": "5:15", "roll_acceleration_deg_s2": null, "roll_get_hr_min": null, "yaw_acceleration_deg_s2": null, "yaw_get_hr_min": null},
+      {"maneuver_thruster": "11-12", "pitch_acceleration_deg_s2": -0.26, "pitch_get_hr_min": "2:20", "roll_acceleration_deg_s2": -0.02, "roll_get_hr_min": "2:20", "yaw_acceleration_deg_s2": 0.0, "yaw_get_hr_min": "2:20"},
+      {"maneuver_thruster": "11-12", "pitch_acceleration_deg_s2": -0.10, "pitch_get_hr_min": "5:46", "roll_acceleration_deg_s2": -0.02, "roll_get_hr_min": "5:46", "yaw_acceleration_deg_s2": -0.02, "yaw_get_hr_min": "5:46"},
+      {"maneuver_thruster": "13", "pitch_acceleration_deg_s2": 0.11, "pitch_get_hr_min": "2:21", "roll_acceleration_deg_s2": -0.35, "roll_get_hr_min": "2:21", "yaw_acceleration_deg_s2": 0.35, "yaw_get_hr_min": "2:21"},
+      {"maneuver_thruster": "14", "pitch_acceleration_deg_s2": 0.0, "pitch_get_hr_min": "2:20", "roll_acceleration_deg_s2": 0.27, "roll_get_hr_min": "2:20", "yaw_acceleration_deg_s2": -0.35, "yaw_get_hr_min": "2:20"},
+      {"maneuver_thruster": "15", "pitch_acceleration_deg_s2": 0.30, "pitch_get_hr_min": "5:15", "roll_acceleration_deg_s2": -0.12, "roll_get_hr_min": "5:15", "yaw_acceleration_deg_s2": 0.0, "yaw_get_hr_min": "5:15"},
+      {"maneuver_thruster": "16", "pitch_acceleration_deg_s2": -0.38, "pitch_get_hr_min": "2:21", "roll_acceleration_deg_s2": 0.0, "roll_get_hr_min": "2:21", "yaw_acceleration_deg_s2": 0.0, "yaw_get_hr_min": "2:21"},
+      {"maneuver_thruster": "16", "pitch_acceleration_deg_s2": -0.26, "pitch_get_hr_min": "5:50", "roll_acceleration_deg_s2": 0.10, "roll_get_hr_min": "5:50", "yaw_acceleration_deg_s2": 0.0, "yaw_get_hr_min": "5:50"}
+    ],
+    "ambiguities": [
+      "OCR substitutes i or I for the digit 1 and spaces punctuation inconsistently.",
+      "Blank-cell and continuation-row alignment, especially the 9-10 group, must be checked against the page image before promotion.",
+      "The extracted accuracy note reads plus-or-minus 0.03 deg/sec2 but must also be checked visually before becoming calibration metadata."
+    ],
+    "promotion_block": "Do not copy these values into numeric_transcription.rows, runtime fixtures, or geometry decisions until a readable image of report page 5-95 or an authoritative machine-readable table verifies row and column alignment."
+  },
   "decision_value": {
     "potentially_tests_tca9_16_translation_thruster_attitude_coupling": true,
     "potentially_independent_of_gemini4_thr_sc4_01": true,
@@ -51,5 +92,5 @@
       "coordinate/sign reconciliation into GeminiFrame"
     ]
   },
-  "runtime_disposition": "Do not use Table 5.1.8-III numerically until its rows are visually or table-text verified. Continue to treat 52-52701 or another dimensioned installation drawing as the cleanest direct TCA 9/10 geometry discriminator."
+  "runtime_disposition": "Do not use Table 5.1.8-III numerically until its rows are visually or authoritative-table-text verified. The quarantined candidate narrows the acquisition task but does not decide geometry. Continue to treat 52-52701 or another dimensioned installation drawing as the cleanest direct TCA 9/10 geometry discriminator."
 }
