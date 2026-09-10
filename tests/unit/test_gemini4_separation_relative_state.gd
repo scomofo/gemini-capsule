@@ -53,6 +53,16 @@ func test_source_endpoint_impulses_build_reported_initial_relative_speed_without
 	assert_almost_eq(float(low["meta"]["spacecraft_apogee_nmi"]), reported_apogee, 0.6)
 
 
+func test_embedded_separation_propellant_updates_mass_properties_immediately() -> void:
+	var setup := _make(2.5)
+	var dyn: Dynamics = setup["dyn"]
+	var expected: Dictionary = dyn.mass_props.compute(dyn.config, dyn.propellant)
+	assert_almost_eq(dyn.mass, float(expected["mass"]), 1e-9, "mass follows the embedded OAMS consumption before the next burn")
+	assert_almost_eq(dyn.cg.distance_to(expected["cg"]), 0.0, 1e-9, "CG follows the embedded OAMS consumption")
+	var expected_inertia: Vector3 = expected["inertia"]
+	assert_almost_eq(dyn.attitude.inertia.distance_to(expected_inertia), 0.0, 1e-9, "inertia follows the embedded OAMS consumption")
+
+
 func test_preapplied_separation_burn_cannot_be_commanded_twice() -> void:
 	var setup := _make(2.5)
 	var harness: Gemini4StationkeepingFreeDynamics = setup["harness"]
