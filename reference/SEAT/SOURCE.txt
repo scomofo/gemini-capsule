@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: SEAT
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset NASA-TN-D-4031]
+Asset ID: NASA-TN-D-4031
+Source URL: https://ntrs.nasa.gov/api/citations/19670019706/downloads/19670019706.pdf
+Retrieved UTC: 2026-09-10T22:37:46Z
+Licence: NASA public domain
+Original filename: NASA-TN-D-4031.pdf
+Stored filename: NASA-TN-D-4031.pdf
+Content type: application/pdf
+Bytes: 3752122
+SHA-256: 0486a40a13565388e2c56fe3f599fd42432f1781b6e6021958db4a1d7fdf5750
+SHA-512: e78b79e9bee5135040c9dca372ae0509f6c8e601b9af58ca57c3caae1c1bbd3d59c67633b69f9cc1675afb630bed8d82e6a715e18941549f1ec540f1833a03fe
+Notes: NASA Technical Note D-4031, Development and Qualification of Gemini Escape System, June 1967. Primary public SEAT source for Gemini ejection-seat, egress, restraint/release, survival/egress-kit, seat-man separator, rocket-catapult and escape-system qualification evidence.
