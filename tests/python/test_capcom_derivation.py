@@ -15,6 +15,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import derive_capcom_clip as derive  # noqa: E402
+import validate_asset_pipeline as validator  # noqa: E402
 
 
 class CapcomDerivationTests(unittest.TestCase):
@@ -86,6 +87,20 @@ class CapcomDerivationTests(unittest.TestCase):
             self.assertIn("GT04-TEC p366", manifest["derivation"]["anchor_note"])
             self.assertEqual(manifest["output"]["sha256"], hashlib.sha256(output.read_bytes()).hexdigest())
 
+            errors: list[str] = []
+            stats = validator._validate_capcom(
+                root,
+                {
+                    "id": "CAPCOM_TEST",
+                    "state": "blocked_source",
+                    "cue_index": "assets/data/missions/gemini_4/audio_cues.csv",
+                    "runtime_root": "assets/audio/comms/gemini_4",
+                },
+                errors,
+            )
+            self.assertEqual(errors, [], "\n".join(errors))
+            self.assertEqual(stats, {"total": 1, "ready": 1})
+
     def test_derivation_rejects_rounded_window_without_explicit_anchor(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -141,7 +156,7 @@ class CapcomDerivationTests(unittest.TestCase):
         self.assertIn("-ss", command)
         self.assertIn("-t", command)
         self.assertNotIn("atempo", " ".join(command))
-        self.assertEqual(command[-4:-2], ["-q:a", "6"])
+        self.assertEqual(command[-3:-1], ["-q:a", "6"])
 
 
 if __name__ == "__main__":
