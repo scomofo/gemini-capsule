@@ -37,6 +37,7 @@
     {"drawing": "52-00001 4M7", "date": "1965-05-21", "effectivity": "SC 4", "change": "window silk-screen marking change"}
   ],
   "milestone_disposition": {
+    "M1C_seat_installation_orientation": "implemented_from_SEDR300_VolI_12deg_outboard_8deg_forward",
     "M1C_structural_envelope": "partially_unblocked_pending_actual_dimension_extraction_from_52-00103_and_52-00005",
     "M1C_design_eye_and_reach": "blocked_pending_SC4_applicable_seat_eye_panel_geometry",
     "M3C_panel_geometry": "blocked_pending_SC4_effective_dimensioned_panel/interior_sources",
