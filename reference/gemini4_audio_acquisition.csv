@@ -1,0 +1,32 @@
+# Reproducible acquisition map for scheduled Gemini IV historical-audio cues.
+# Curated Carnarvon/Honeysuckle pass files have exact published GET/duration locators,
+# but the archive page does not state a redistribution licence: keep them in incoming/
+# until rights are reviewed and an explicit --licence is supplied to the acquisition tool.
+# Internet Archive Gemini4 masters are attributed to NASA and marked Public Domain Mark 1.0.
+cue_id,source_ref,source_file,source_url,rights_status,master_ref,master_file,master_url,master_met_window,notes
+GT4_CRO_01,CRO-GT04,01_GT4_000-43-41.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/01_GT4_000-43-41.mp3,review_required,,,,,"Published start GET 000:43:41; transcript p6."
+GT4_CRO_02,CRO-GT04,02_GT4_002-24-22.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/02_GT4_002-24-22.mp3,review_required,,,,,"Published start GET 002:24:22; transcript p20."
+GT4_CRO_03,CRO-GT04,03_GT4_003-57-34.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/03_GT4_003-57-34.mp3,review_required,,,,,"Published start GET 003:57:34; transcript p33."
+GT4_NET_03A,CRO-GT04-NET,Gemini_IV_EVA_recorded_at_Carnarvon.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/Gemini_IV_EVA_recorded_at_Carnarvon.mp3,review_required,,,,,"Network EVA recording; published start GET 004:23:01; transcript p40."
+GT4_CRO_04,CRO-GT04,04_GT4_005-31-50.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/04_GT4_005-31-50.mp3,review_required,,,,,"Published start GET 005:31:50."
+GT4_CRO_05,CRO-GT04,05_GT4_019-51-28.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/05_GT4_019-51-28.mp3,review_required,,,,,"Published start GET 019:51:28; transcript p114."
+GT4_CRO_06,CRO-GT04,06_GT4_021-23-24.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/06_GT4_021-23-24.mp3,review_required,,,,,"Published start GET 021:23:24; transcript p116."
+GT4_CRO_07,CRO-GT04,07_GT4_022-57-51.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/07_GT4_022-57-51.mp3,review_required,,,,,"Published start GET 022:57:51; transcript p123."
+GT4_CRO_08,CRO-GT04,08_GT4_029-15-00.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/08_GT4_029-15-00.mp3,review_required,JSC-AUDIO-GT04,1305.flac,https://archive.org/download/Gemini4/1305.flac,025:26-030:25,"Carnarvon pass lies inside NASA/JSC reel 1305 published MET window."
+GT4_CRO_09,CRO-GT04,09_GT4_043-32-00.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/09_GT4_043-32-00.mp3,review_required,,,,,"Published start GET 043:32:00; transcript p198."
+GT4_CRO_10,CRO-GT04,10_GT4_045-04-18.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/10_GT4_045-04-18.mp3,review_required,,,,,"Published start GET 045:04:18; transcript p201."
+GT4_CRO_11,CRO-GT04,11_GT4_046-38-18.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/11_GT4_046-38-18.mp3,review_required,,,,,"Published start GET 046:38:18; transcript p206."
+GT4_CRO_13,CRO-GT04,13_GT4_049-46-23.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/13_GT4_049-46-23.mp3,review_required,,,,,"Published start GET 049:46:23; transcript p231."
+GT4_CRO_14,CRO-GT04,14_GT4_051-20-08.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/14_GT4_051-20-08.mp3,review_required,,,,,"Published start GET 051:20:08; transcript p236."
+GT4_CRO_16,CRO-GT04,16_GT4_052-57-42.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/16_GT4_052-57-42.mp3,review_required,,,,,"Published start GET 052:57:42; transcript p247."
+GT4_CRO_17,CRO-GT04,17_GT4_067-10-25.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/17_GT4_067-10-25.mp3,review_required,JSC-AUDIO-GT04,1318.flac,https://archive.org/download/Gemini4/1318.flac,064:21-067:20,"Carnarvon pass begins before the published end of NASA/JSC reel 1318; exact reel anchor still needs listening/transcript verification."
+GT4_CRO_18,CRO-GT04,18_GT4_068-42-54.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/18_GT4_068-42-54.mp3,review_required,,,,,"Published start GET 068:42:54; transcript p281."
+GT4_CRO_19,CRO-GT04,19_GT4_070-16-56.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/19_GT4_070-16-56.mp3,review_required,,,,,"Published start GET 070:16:56; transcript p287."
+GT4_CRO_20,CRO-GT04,20_GT4_071-51-00.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/20_GT4_071-51-00.mp3,review_required,,,,,"Published start GET 071:51:00; transcript p291."
+GT4_CRO_21,CRO-GT04,21_GT4_073-25-02.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/21_GT4_073-25-02.mp3,review_required,,,,,"Published start GET 073:25:02; transcript p298."
+GT4_CRO_22,CRO-GT04,22_GT4_074-58-03.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/22_GT4_074-58-03.mp3,review_required,JSC-AUDIO-GT04,1322.flac,https://archive.org/download/Gemini4/1322.flac,074:32-077:41,"Carnarvon pass lies inside NASA/JSC reel 1322 published MET window."
+GT4_CRO_23,CRO-GT04,23_GT4_076-34-10.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/23_GT4_076-34-10.mp3,review_required,JSC-AUDIO-GT04,1322.flac,https://archive.org/download/Gemini4/1322.flac,074:32-077:41,"High-value computer/re-entry pass lies inside NASA/JSC reel 1322 published MET window."
+GT4_CRO_24,CRO-GT04,24_GT4_090-46-49.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/24_GT4_090-46-49.mp3,review_required,,,,,"Published start GET 090:46:49; transcript p341."
+GT4_CRO_25,CRO-GT04,25_GT4_092-19-11_Aust_Surgeon.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/25_GT4_092-19-11_Aust_Surgeon.mp3,review_required,,,,,"Published start GET 092:19:11; transcript p343."
+GT4_CRO_26,CRO-GT04,26_GT4_093-52-54.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/26_GT4_093-52-54.mp3,review_required,,,,,"Published start GET 093:52:54; transcript p345."
+GT4_CRO_28,CRO-GT04,28_GT4_097-00-09.mp3,https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/28_GT4_097-00-09.mp3,review_required,JSC-AUDIO-GT04,1330.flac,https://archive.org/download/Gemini4/1330.flac,096:56-100:14,"Recommended first integration. NASA/JSC reel 1330 is the public-domain archival-master path; use Carnarvon for exact pass GET, then verify transcript anchors against the reel before deriving runtime audio."
