@@ -19,6 +19,11 @@ var burn_windows: Array[Dictionary] = []
 var unresolved_windows: Array[Dictionary] = []
 var runtime_ids: Array = []
 var tca9_policy := Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED
+## Optional upstream attitude controller. It must tick earlier in SYSTEMS and
+## expose command_duty(id). The harness only overrides overlapping historical
+## jets, taking max(translation duty, attitude-control duty); ACE commands on
+## non-overlapping jets remain untouched on the legacy thruster bus.
+var attitude_command_source: Object = null
 var bound := false
 
 
@@ -96,10 +101,19 @@ func build_burn_windows(policy: String = Gemini4StationkeepingProgram.TCA9_ASSUM
 ## Register the harness after Dynamics has entered the scene tree. Commands run
 ## in SYSTEMS before Dynamics; the target propagator runs in DYNAMICS after the
 ## spacecraft propagator. The harness does not register any attitude writer.
-func bind(dyn: Dynamics, policy: String = Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED) -> void:
+##
+## If command_source is supplied it must already be registered in SYSTEMS. This
+## is the command-mixing seam for live ACE rate-command control: ACE computes
+## and publishes first; the harness then restores each source translation burn
+## and takes the greater valve-open duty on any physical jet used by both.
+func bind(dyn: Dynamics, policy: String = Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED,
+		command_source: Object = null) -> void:
 	if bound:
 		unbind()
 	dynamics = dyn
+	attitude_command_source = command_source
+	if attitude_command_source != null:
+		assert(attitude_command_source.has_method("command_duty"), "attitude command source must expose command_duty(id)")
 	build_burn_windows(policy)
 	assert(unresolved_windows.is_empty(), "free-dynamics run requires an explicit TCA-9 policy")
 	assert(target.r.length() > 1.0, "initialize passive stage-II state before bind")
@@ -121,6 +135,7 @@ func unbind() -> void:
 		Bus.set_value("prop.thruster.%s.cmd" % id, false)
 		Bus.set_value("prop.thruster.%s.duty" % id, 0.0)
 	Bus.set_value("seq.next_event_get_s", -1.0)
+	attitude_command_source = null
 	bound = false
 
 
@@ -143,6 +158,8 @@ func _tick_commands(dt: float) -> void:
 			duty_by_id[id] = minf(1.0, float(duty_by_id[id]) + fraction)
 	for id in runtime_ids:
 		var duty := float(duty_by_id[id])
+		if attitude_command_source != null:
+			duty = maxf(duty, clampf(float(attitude_command_source.call("command_duty", String(id))), 0.0, 1.0))
 		Bus.set_value("prop.thruster.%s.cmd" % id, duty > 0.0)
 		Bus.set_value("prop.thruster.%s.duty" % id, duty)
 	_publish_next_transition(interval_end)
