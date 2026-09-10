@@ -48,7 +48,7 @@ func test_stationkeeping_runtime_remains_gated_on_gimbal_kinematics() -> void:
 	var src := _json(MAP_PATH)
 	var sk: Dictionary = src["gemini_iv_stationkeeping"]
 	assert_eq(sk["mapping_status"], "resolved")
-	assert_eq(sk["attitude_transform_status"], "pending")
+	assert_eq(sk["attitude_transform_status"], "resolved_for_post_alignment_rows")
 	assert_false(bool(sk["runtime_scenario_eligible"]))
 	assert_true(str(sk["attitude_transform_gate"]).contains("Do not treat"))
 	assert_true(str(sk["attitude_source"]).contains("66 of the 71"))

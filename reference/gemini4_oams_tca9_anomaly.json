@@ -1,0 +1,57 @@
+{
+  "id": "GEMINI4-OAMS-TCA9-ANOMALY",
+  "purpose": "Represent the Gemini IV aft-firing TCA 9 anomaly without inventing an exact recovery time.",
+  "source": {
+    "source_id": "MR",
+    "document": "Gemini Program Mission Report: Gemini IV, MSC-G-R-65-3",
+    "locator": "§5.1.5.3.4 Aft TCA anomaly; Table 4-IV maneuver times",
+    "provenance": "postflight_analysis_plus_source_table_timing"
+  },
+  "facts": {
+    "normal_through_get": "00:55:55",
+    "first_failed_command_get": "01:04:29.937",
+    "first_failed_command_row_id": "GT4-SK-021",
+    "inference": "TCA 9 did not fire while TCA 10 did",
+    "condition_persisted_for_next_forward_thrust_maneuvers": 12,
+    "next_12_row_ids": [
+      "GT4-SK-022",
+      "GT4-SK-023",
+      "GT4-SK-024",
+      "GT4-SK-025",
+      "GT4-SK-026",
+      "GT4-SK-027",
+      "GT4-SK-028",
+      "GT4-SK-029",
+      "GT4-SK-030",
+      "GT4-SK-031",
+      "GT4-SK-032",
+      "GT4-SK-033"
+    ],
+    "thirteenth_subsequent_firing_row_id": "GT4-SK-034",
+    "thirteenth_subsequent_firing_get": "01:13:37.866",
+    "report_language_at_thirteenth": "condition appeared to change and subsequent forward-maneuver imbalance decreased slightly",
+    "recovery_proven": false,
+    "alternative_explanation": "The Mission Report says propellant use may have shifted the center of gravity enough to change the balance between control and disturbance torques.",
+    "later_preretro_status": "No evidence of the TCA 9 malfunction was detected during the preretrofire OAMS maneuver."
+  },
+  "replay_policy": {
+    "known_failed_rows": [
+      "GT4-SK-021",
+      "GT4-SK-022",
+      "GT4-SK-023",
+      "GT4-SK-024",
+      "GT4-SK-025",
+      "GT4-SK-026",
+      "GT4-SK-027",
+      "GT4-SK-028",
+      "GT4-SK-029",
+      "GT4-SK-030",
+      "GT4-SK-031",
+      "GT4-SK-032",
+      "GT4-SK-033"
+    ],
+    "rows_from_13th_subsequent_through_end_of_stationkeeping": "uncertain_intermittent_or_cg_shift",
+    "default_behavior_after_gt4_sk_033": "Do not silently choose failed or recovered. A historical replay may expose a selectable assumption; independent validation must not depend on that choice.",
+    "runtime_geometry_calibration_eligible": false
+  }
+}
