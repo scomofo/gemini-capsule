@@ -52,6 +52,33 @@ checkout without `git lfs pull` cannot produce a measurement of pointer text.
 It does not open the image itself: you are already looking at it, and several
 sources are restricted.
 
+Then `tools/make_material_maps.py` turns that measurement into the three maps
+the validator gates on:
+
+```
+python3 tools/make_material_maps.py \
+  --asset-id PBR_BERYLLIUM_SHINGLE --size 1024 \
+  --grain 0.06 --spread 0.08 --relief 0.004
+```
+
+The measurement decides the values; the tool decides only the variation around
+them. It refuses to run without a measurement, and refuses a measurement with
+no stated roughness, because a roughness map cannot be authored from a value
+nobody stated. It writes all six paths — master and runtime — at one shared
+pixel size, plus the `PROVENANCE.json` that carries the measurement method,
+the source SHA-256, and the restricted-source flag. Output is deterministic:
+same measurement and seed, byte-identical PNGs, so a re-run is a no-op in the
+diff and a changed map means a changed input.
+
+PNG encoding is done with `zlib` alone. The maps are flat-plus-noise and the
+repository has no imaging dependency; adding one to write a few hundred
+kilobytes would be a poor trade. The encoder is tested against the validator's
+own PNG size reader, so the two agree by construction.
+
+So the authoring chain is now complete end to end **except for the readings
+themselves**, which need a human with the image open. That is the real
+remaining gate on all five unblocked PBR sets — not tooling.
+
 ## Source packages
 
 | Source ID | State | Unblocks |
