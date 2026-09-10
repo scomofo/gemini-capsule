@@ -1,0 +1,16 @@
+Addendum to NASM package, 2026-09-10
+====================================
+
+At initial ingestion the object-record transcript noted that the Smithsonian
+collection photographs and the interior panorama were not ingested because the
+Smithsonian marks them "usage conditions apply" rather than CC0.
+
+Project direction (2026-09-10): this is a private hobby application, not a
+distribution. The panorama (stitched as NASM-A19670209000-PANO.jpg from the 64
+tiles described by NASM-A19670209000-PANO-CONFIG.xml) and the three 2022
+interior/exterior stills (NASM2022-02299, -02298, -02293) have therefore been
+ingested for reference use with the restriction recorded per asset: Smithsonian
+Institution, "usage conditions apply" (https://www.si.edu/Termsofuse). They are
+reference evidence only and must not be redistributed as shipped game assets;
+any public distribution of this repository must drop reference/NASM/ imagery
+first.

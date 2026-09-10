@@ -18,15 +18,33 @@ func _target(id: String) -> Dictionary:
 
 func test_remaining_m1c_sources_are_explicitly_external_and_blocked() -> void:
 	var d := _json()
-	assert_eq(d["status"], "blocked_external_source_acquisition")
+	assert_eq(d["status"], "partially_ingested")
 	var ids: Array[String] = []
 	for t in d["targets"]:
 		ids.append(String(t["id"]))
 	ids.sort()
 	assert_eq(ids, ["52-00005-1962", "52-00103-rev-b", "gemini4-photo-set", "mcdonnell-8635-rev-1964"])
 	for t in d["targets"]:
-		assert_true(str(t["current_status"]).contains("not_") or str(t["current_status"]).contains("only"),
-			"target remains non-promoted until the source file is actually ingested: %s" % t["id"])
+		var status := str(t["current_status"])
+		if status.begins_with("ingested"):
+			assert_true(status.contains("pending"),
+				"ingested target remains non-promoted until datum promotion completes: %s" % t["id"])
+		else:
+			assert_true(status.contains("not_") or status.contains("only"),
+				"target remains non-promoted until the source file is actually ingested: %s" % t["id"])
+
+
+func test_ingested_drawings_carry_required_file_metadata() -> void:
+	for id in ["52-00103-rev-b", "52-00005-1962"]:
+		var target := _target(id)
+		assert_true(target.has("ingested_files"), "%s records ingested files" % id)
+		for f in target["ingested_files"]:
+			for key in ["original_filename", "retrieval_url_or_archive_locator", "retrieval_date", "sha256", "revision_or_photo_id"]:
+				assert_true(str(f[key]).length() > 0, "%s %s has %s" % [id, f["original_filename"], key])
+			assert_eq(str(f["sha256"]).length(), 64, "%s sha256 is hex digest" % f["original_filename"])
+	var ga := _target("52-00103-rev-b")
+	assert_true(str(ga["known_index_observation"]).contains("Verified directly on the drawing"),
+		"index observation upgraded by on-drawing verification")
 
 
 func test_acquisition_leads_are_reproducible_but_never_geometry_authority() -> void:

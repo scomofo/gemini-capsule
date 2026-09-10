@@ -38,8 +38,17 @@ true schedule to v1.0 is now three items of effort, not milestones:
 2. **One drawing transcription pass** from 52-00005 / 52-00103 / Report 8635
    into `reference/datum_sheet.md` through the SC-4 intake template
    (closes M1C and M3C; graduates the 30 untraced control rows).
+   Partially discharged 2026-09-10: 52-00103 Rev B and the six 52-00005 zone
+   photographs were ingested and transcribed (`reference/incoming/sc4/`,
+   `datum_sheet.md` "52-00103 Rev B transcription"); they carry only
+   envelope/station data, so the gross structural envelope graduated and the
+   crew-station rows did not — Report 8635 and the SEDR 300 panel figures
+   remain required for M1C's design eye and for M3C/untraced controls.
 3. **One asset production run** through the M5A pipeline: measured PBR
    sets first, then Blender assemblies, sampled foley, CAPCOM ingestion.
+   Opened 2026-09-10: source packages materialized for NASA-IMG (Gemini IV
+   photo set) and SEDR-DWG (the two ingested drawings); PBR rows advance
+   only as far as their full source sets and measurement captures allow.
 
 Nothing in v1.5 or v2.0 should start before items 1 and 2 have a recorded
 result. Software slices may continue only where they reduce the cost of
@@ -94,18 +103,29 @@ those three items (tooling, harnesses, recorders).
 
 ### M1C — Historical cabin calibration
 
-**Status**: started, source-blocked for dimensions. Done: the SEDR 300
+**Status**: started; gross structural envelope graduated 2026-09-10, crew-station
+rows still source-blocked. Done: the SEDR 300
 Vol. I seat installation cant (12° outboard, 8° forward, §III p. 3-3) is
 applied to both seat nodes through `CabinDatum.seat_installation_basis()`
 and is the first crew-station row tagged `[drawing]`; the traceability
 gate is automated (`tests/unit/test_cabin_datum_traceability.gd` fails when
 a `CabinDatum` field has no tagged row in `datum_sheet.md`); the screenshot
 tool adds three reference-photo viewpoints (S65-29642, S65-29650,
-S65-30548) for qualitative side-by-side QA. Blocked: every other row stays
-`[estimated]` until dimensions are transcribed from 52-00005 / 52-00103 or
-Report 8635 (`GEOMETRY_SOURCE_MANIFEST.md` §10); the photo overlay needs
-the original-resolution images ingested, which the sandbox network policy
-does not allow.
+S65-30548) for qualitative side-by-side QA. Done (2026-09-10): 52-00103
+Rev B and the six 52-00005 zone photographs were ingested and transcribed
+through the intake contract (`reference/incoming/sc4/`); the gross
+structural envelope and longitudinal station datum are now recorded from
+the drawing with two GSFC-NEWS length conflicts logged unresolved, and the
+archive-index 1.7 in heat-shield/adapter step is verified on the drawing
+itself (`datum_sheet.md`, "52-00103 Rev B transcription"). Blocked: the
+crew-station rows (design eye, seat reference, hatch/window, panel
+planes) stay `[estimated]` — both drawings were inspected and carry no
+legible crew-station dimensions, so those rows await Report 8635 or the
+SEDR 300 crew-station/panel figures (`GEOMETRY_SOURCE_MANIFEST.md` §10).
+Done (2026-09-10): the S65 originals (S65-29642/29650/30548 plus optional
+S65-30549/27493; S65-05971 not found in the library) are ingested into
+`reference/NASA-IMG/` via `tools/ingest_reference.py`, so the seat-view
+overlay QA itself is the remaining step.
 
 - Replace TBD crew-station datum rows with sourced dimensions.
 - Correct seat-back angle, panel distance/tilt/toe-in, window opening, and cabin width.
@@ -205,7 +225,7 @@ Implement and test the reusable families before populating panels:
 
 ### M3C — Historical panel geometry QA
 
-**Status**: not started for geometry; the inventory prerequisite from `SC4_PANEL_EVIDENCE.md` is met (roles, completeness report, proxy and helper rows excluded, selector detents). Blocked on drawing 52-00005 / SEDR panel figures for coordinates.
+**Status**: not started for geometry; the inventory prerequisite from `SC4_PANEL_EVIDENCE.md` is met (roles, completeness report, proxy and helper rows excluded, selector detents). Blocked on SEDR panel figures / SC-4-effective dimensioned interior sources for coordinates; 52-00005 and 52-00103 were ingested and inspected 2026-09-10 and carry no panel coordinates (52-00005 ruled out as panel-coordinate authority; 52-00103 is an external arrangement).
 
 - Replace blockout planes with sourced panel geometry.
 - Add orthographic overlay tooling against dimensioned drawings.

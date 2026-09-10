@@ -235,6 +235,17 @@ jobs:
               -dname "CN=Android Debug,O=Android,C=US"
           fi
 
+      # The reference library (LFS) added tens of MB to checkout and the
+      # Gradle/APK build runs at the edge of the runner disk (seen failing
+      # with 30 MB free). Drop the large preinstalled toolchains this job
+      # never uses; clearing ~/.gradle/caches would not help because the
+      # build itself creates that cache.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/boost /usr/local/share/powershell || true
+          df -h /
+
       - name: Import project
         run: ~/godot/godot --headless --path . --import
 

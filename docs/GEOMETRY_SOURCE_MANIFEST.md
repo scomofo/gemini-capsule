@@ -4,7 +4,7 @@ This manifest identifies the drawing/manual/photo sources needed to retire M1C/M
 
 Machine-readable research status: `reference/gemini_cabin_geometry_sources.json`.
 
-## 1. Drawing 52-00005 — located, extraction still pending
+## 1. Drawing 52-00005 — located, ingested, first-pass transcription recorded
 
 **McDonnell drawing 52-00005 — `Interior Arrangement “Gemini” Spacecraft (Inboard Profile)`**
 
@@ -23,7 +23,7 @@ The December 2025 NARA Fort Worth research index confirms an early version dated
 | `IMG_4788` | side view with abort/retrograde separation joint shaped charge | module boundary / longitudinal datum |
 | `IMG_4791` | side view with nose gear and docking latches (never used) | early-design context only |
 
-The blocker is therefore no longer **locating** 52-00005. It is acquiring/inspecting these photographs at readable resolution, extracting their dimensions/datum, and proving which structural relationships survived into SC-4.
+The blocker is therefore no longer **locating** 52-00005. All six zones were ingested 2026-09-10 and transcribed (hashes and row-level locators in `reference/incoming/sc4/`): the legible numeric content is station/datum marks (X0.00, Y0.00, Z239.00, OUTER M.L. @ Z 104.50, Z66.74) plus printed labels. No numeric seat, design-eye, hatch, window or panel dimensions are legible in any zone at the available reproduction, so crew-station extraction must come from Report 8635 / SEDR 300 figures or a fuller reproduction of the sheet. Proving which structural relationships survived into SC-4 remains open.
 
 ### Configuration warning
 
@@ -35,7 +35,9 @@ Use it to establish source-backed structural relationships only when the dimensi
 
 The same NARA index identifies **52-00103, General Arrangement, Rev B, dated 1964-04-01** as a scanned single-sheet side view with basic dimensions. The index specifically records that the heatshield base is dimensioned **1.7 in wider** than the adjoining adapter section.
 
-This source is closer to the Gemini IV build era and is useful for external-envelope, module-boundary and station/datum reconciliation. It does **not** by itself supply panel planes, seat reference points or the command-pilot design eye point.
+**Status (2026-09-10): ingested and transcribed.** The scan was inspected and every printed dimension transcribed into `reference/datum_sheet.md` ("52-00103 Rev B transcription"). The 1.7 in step is verified on the drawing itself (90.00 DIA at Z103.44 vs 88.30 DIA adapter forward). Two length conflicts with the GSFC-NEWS datum rows are recorded unresolved there.
+
+This source is closer to the Gemini IV build era and is useful for external-envelope, module-boundary and station/datum reconciliation. It does **not** by itself supply panel planes, seat reference points or the command-pilot design eye point — confirmed by inspection: the sheet is an external arrangement with no interior dimensions.
 
 ## 3. Crew-station specification acquisition target: McDonnell Report 8635
 
@@ -142,6 +144,9 @@ A geometry row may graduate from placeholder only when:
 - the corresponding model datum can be measured automatically;
 - seat-view/photo QA does not reveal an unresolved contradiction.
 
-**Current partial graduation:** the 12° outboard / 8° forward seat installation orientation is source-backed and may be promoted independently.
+**Current partial graduations:**
 
-M3C as a whole remains blocked until the **design eye point, primary panel planes, seat structural relationship, hatch/window envelope and pressure-vessel envelope** are source-backed enough to make the project's <1 cm overlay claim meaningful.
+- the 12° outboard / 8° forward seat installation orientation is source-backed and may be promoted independently;
+- the **gross structural envelope and longitudinal station datum** graduated 2026-09-10 from the ingested 52-00103 Rev B scan (52-00005 stations as baseline cross-checks), with two envelope-length conflicts recorded unresolved in `reference/datum_sheet.md`.
+
+M3C as a whole remains blocked until the **design eye point, primary panel planes, seat structural relationship, hatch/window envelope and pressure-vessel envelope** are source-backed enough to make the project's <1 cm overlay claim meaningful. Both newly ingested drawings were inspected and carry none of these; Report 8635 and the SEDR 300 panel figures are the next leads.
