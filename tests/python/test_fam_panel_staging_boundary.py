@@ -15,9 +15,17 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         sedr = data["sedr300_volume1"]
         self.assertEqual(sedr["status"], "panel_figures_located_and_staged_non_citable")
         self.assertEqual(sedr["rights_status"], "review_required_before_reference_ingestion")
+        # These are FAM-PANEL staging artifacts, not an ingested
+        # reference/<SOURCE-ID>/SOURCE.txt source package. They cannot satisfy
+        # validator gates that require citable provenance.
         self.assertFalse((PANEL_DIR / "SOURCE.txt").exists())
-        self.assertTrue(all(row.get("staged_file", "").startswith("reference/incoming/")
-                            for row in sedr["figures"] if row.get("spacecraft") == "S/C 4"))
+        self.assertTrue(
+            all(
+                row.get("staged_file", "").startswith("reference/incoming/")
+                for row in sedr["figures"]
+                if row.get("spacecraft") == "S/C 4"
+            )
+        )
 
     def test_line_art_is_layout_only_not_material_authority(self) -> None:
         data = json.loads(SOURCE_MAP.read_text(encoding="utf-8"))
@@ -25,11 +33,11 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         rule = sedr["promotion_rule"].lower()
         self.assertIn("configuration", rule)
         self.assertIn("not a dimensioned", rule)
-        # Monochrome/manual line art can constrain identity/topology/layout,
-        # never paint colour, metallic response, roughness, wear or other PBR values.
-        forbidden_material_claims = ("roughness=", "metallic=", "base_color=", "paint_color=")
+        # Monochrome/manual line art can constrain panel identity, topology and
+        # layout. It is not evidence for paint/base colour, metallic response,
+        # roughness, wear, gloss, normal detail or other PBR values.
         serialized = json.dumps(sedr).lower()
-        for claim in forbidden_material_claims:
+        for claim in ("roughness=", "metallic=", "base_color=", "paint_color=", "wear=", "gloss="):
             self.assertNotIn(claim, serialized)
 
 
