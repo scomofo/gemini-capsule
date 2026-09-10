@@ -149,14 +149,15 @@ class CapcomDerivationTests(unittest.TestCase):
                     acquisition_map=acquisition.relative_to(root),
                 )
 
-    def test_ffmpeg_plan_does_not_time_stretch(self) -> None:
+    def test_ffmpeg_plan_does_not_time_stretch_and_names_ogg_container(self) -> None:
         command = derive._ffmpeg_command(
             "ffmpeg", Path("master.flac"), Path("clip.ogg"), 12.5, 237.0
         )
         self.assertIn("-ss", command)
         self.assertIn("-t", command)
         self.assertNotIn("atempo", " ".join(command))
-        self.assertEqual(command[-3:-1], ["-q:a", "6"])
+        self.assertEqual(command[-5:-3], ["-q:a", "6"])
+        self.assertEqual(command[-3:-1], ["-f", "ogg"])
 
 
 if __name__ == "__main__":
