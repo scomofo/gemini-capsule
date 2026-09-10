@@ -1,0 +1,153 @@
+name: SC4 crew-station source probe
+
+on:
+  push:
+    branches:
+      - research/sc4-crew-station-panel-sources
+    paths:
+      - .github/workflows/sc4-crew-station-source-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe-sedr300:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PDF inspection tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q poppler-utils
+
+      - name: Acquire SEDR 300 Volume I transiently
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --retry-all-errors \
+            --output /tmp/GeminiManualVol1.pdf \
+            https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
+          test -s /tmp/GeminiManualVol1.pdf
+          pdfinfo /tmp/GeminiManualVol1.pdf | tee /tmp/sedr300-pdfinfo.txt
+
+      - name: Locate and fingerprint crew-station figures
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+
+          pdf = Path('/tmp/GeminiManualVol1.pdf')
+          blob = pdf.read_bytes()
+          pdfinfo = subprocess.check_output(['pdfinfo', str(pdf)], text=True)
+          page_count_match = re.search(r'^Pages:\s+(\d+)\s*$', pdfinfo, re.MULTILINE)
+          if not page_count_match:
+              raise SystemExit('could not determine PDF page count')
+          page_count = int(page_count_match.group(1))
+
+          targets = [
+              {
+                  'id': 'fig-3-1-cabin-equipment',
+                  'figure': 'Figure 3-1',
+                  'printed_page': '3-2',
+                  'tokens': ['Figure 3-1', 'Cabin Equipment'],
+                  'spacecraft': 'typical',
+              },
+              {
+                  'id': 'fig-3-5-sheet-1-sc3',
+                  'figure': 'Figure 3-5',
+                  'sheet': 1,
+                  'printed_page': '3-21',
+                  'tokens': ['Figure 3-5', 'Instrument Panels and Controls', 'Sheet 1 of 5', 'S/C 3'],
+                  'spacecraft': 'S/C 3',
+              },
+              {
+                  'id': 'fig-3-5-sheet-2-sc3',
+                  'figure': 'Figure 3-5',
+                  'sheet': 2,
+                  'printed_page': '3-22',
+                  'tokens': ['Figure 3-5', 'Instrument Panels and Controls', 'Sheet 2 of 5', 'S/C 3'],
+                  'spacecraft': 'S/C 3',
+              },
+              {
+                  'id': 'fig-3-5-sheet-3-sc4',
+                  'figure': 'Figure 3-5',
+                  'sheet': 3,
+                  'printed_page': '3-23',
+                  'tokens': ['Figure 3-5', 'Instrument Panels and Controls', 'Sheet 3 of 5', 'S/C 4'],
+                  'spacecraft': 'S/C 4',
+              },
+              {
+                  'id': 'fig-3-5-sheet-4-sc4',
+                  'figure': 'Figure 3-5',
+                  'sheet': 4,
+                  'printed_page': '3-24',
+                  'tokens': ['Figure 3-5', 'Instrument Panels and Controls', 'Sheet 4 of 5', 'S/C 4'],
+                  'spacecraft': 'S/C 4',
+              },
+              {
+                  'id': 'fig-3-5-sheet-5-sc7',
+                  'figure': 'Figure 3-5',
+                  'sheet': 5,
+                  'printed_page': '3-25',
+                  'tokens': ['Figure 3-5', 'Instrument Panels and Controls', 'Sheet 5 of 5', 'S/C 7'],
+                  'spacecraft': 'S/C 7',
+              },
+          ]
+
+          pages = []
+          for page_number in range(1, page_count + 1):
+              text = subprocess.check_output(
+                  ['pdftotext', '-layout', '-f', str(page_number), '-l', str(page_number), str(pdf), '-'],
+                  text=True,
+                  errors='replace',
+              )
+              normalized = ' '.join(text.split())
+              pages.append((page_number, normalized))
+
+          for target in targets:
+              matches = []
+              for page_number, normalized in pages:
+                  if all(token.lower() in normalized.lower() for token in target['tokens']):
+                      matches.append(page_number)
+              target['pdf_pages'] = matches
+              target['verified'] = len(matches) == 1
+
+          required_sc4 = [t for t in targets if t.get('spacecraft') == 'S/C 4']
+          if not all(t['verified'] for t in required_sc4):
+              raise SystemExit(f'S/C 4 panel figure location failed: {required_sc4}')
+
+          report = {
+              'schema': 1,
+              'status': 'TRANSIENT_SOURCE_PROBE_ONLY',
+              'promotion_eligible': False,
+              'document': {
+                  'title': 'NASA Project Gemini Familiarization Manual: Long Range and Modified Configurations',
+                  'report': 'SEDR 300 Volume I',
+                  'source_url': 'https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf',
+                  'sha256': hashlib.sha256(blob).hexdigest(),
+                  'bytes': len(blob),
+                  'pdf_pages': page_count,
+                  'rights_status': 'review_required_before_repository_ingestion',
+              },
+              'figures': targets,
+              'decision_boundary': (
+                  'Figure 3-5 sheets 3-4 are SC-4 configuration/layout evidence. '
+                  'They do not promote metric panel planes, eye-point distance, tilt, or toe-in unless an explicit printed dimension is separately transcribed.'
+              ),
+          }
+          out = Path('/tmp/sc4-crew-station-source-probe.json')
+          out.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+          print(out.read_text(encoding='utf-8'))
+          PY
+
+      - name: Upload source probe report
+        uses: actions/upload-artifact@v4
+        with:
+          name: sc4-crew-station-source-probe
+          path: /tmp/sc4-crew-station-source-probe.json
+          retention-days: 30
