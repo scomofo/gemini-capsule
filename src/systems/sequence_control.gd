@@ -15,6 +15,9 @@ const AMBER := 1
 const GREEN := 2
 const FT_TO_M := 0.3048
 
+## Accepted one-shot crew actions are kept here so checkpoint/restore cannot
+## lose a command in the one fixed-step gap between SequenceControl (SYSTEMS)
+## and MissionSequencer (MISSION) consuming it on the next step.
 var latched := {
 	"ind_retro_att": false,
 	"o2_hi_rate": false,
@@ -23,7 +26,10 @@ var latched := {
 	"sep_elec": false,
 	"sep_adapt": false,
 	"arm_auto_retro": false,
+	"retro_fire": false,
 	"jett_retro": false,
+	"drogue": false,
+	"para": false,
 	"landing_att": false,
 	"para_jett": false,
 	"emerg_drogue": false,
@@ -101,7 +107,7 @@ func tick(_dt: float) -> void:
 		latched["ind_retro_att"] = true
 	if _edge("ctl.seq.o2_hi_rate") and _common_control_powered():
 		# ECS high-flow plumbing is not yet simulated; keep the crew-selection
-		# truth separate and explicit rather than pretending the ECS responded.
+		# truth separate rather than pretending the valve/flow loop responded.
 		latched["o2_hi_rate"] = true
 	if _edge("ctl.seq.rcs_activate") and _retro_powered():
 		latched["rcs"] = true
@@ -116,14 +122,12 @@ func tick(_dt: float) -> void:
 	if _edge("ctl.seq.arm_auto_retro") and _retro_rockets_armed():
 		latched["arm_auto_retro"] = true
 	if _edge("ctl.seq.man_fire_retro") and _retro_rockets_armed():
-		Bus.set_value("seq.cmd.retro_fire", true)
+		latched["retro_fire"] = true
 
-	# Automatic retrofire is armed by the telelight/switch, but the motors do
-	# not fire until the mission TR contact closes.
-	if latched["arm_auto_retro"] and _retro_rockets_armed():
-		var tr := _retrofire_get()
-		if tr >= 0.0 and SimClock.get_seconds >= tr:
-			Bus.set_value("seq.cmd.retro_fire", true)
+	# AUTO retrofire timing belongs to the Time Reference/MissionSequencer:
+	# this node only supplies the source-backed armed state. mission.json keeps
+	# the TR condition visible to next_scheduled_get(), so coarse coast steps
+	# cannot cross the timer contact.
 
 	# JETT RETRO is a crew action after the 45 s cue, not an automatic event.
 	if _edge("ctl.seq.jett_retro") and _retro_powered() \
@@ -133,12 +137,12 @@ func tick(_dt: float) -> void:
 
 	# Landing buses must be armed before the crew chute controls can fire.
 	if _edge("ctl.seq.hi_alt_drogue") and _landing_powered():
-		Bus.set_value("seq.cmd.drogue", true)
+		latched["drogue"] = true
 	if _edge("ctl.seq.para") and _landing_powered():
-		Bus.set_value("seq.cmd.para", true)
+		latched["para"] = true
 	if _edge("ctl.seq.landing_att") and _landing_powered():
 		latched["landing_att"] = true
-	if _edge("ctl.seq.para_jett") and _landing_powered():
+	if _edge("ctl.seq.para_jett") and _landing_powered() and bool(Bus.get_value("dyn.landed", false)):
 		latched["para_jett"] = true
 	if _edge("ctl.seq.emerg_drogue") and _landing_powered():
 		latched["emerg_drogue"] = true
@@ -160,11 +164,15 @@ func _telelight(name: String, cue: bool) -> int:
 func publish_state() -> void:
 	var tr5 := _retro_cue_active(300.0)
 	var tr30 := _retro_cue_active(30.0)
-	var retro_jett_done := bool(latched["jett_retro"])
+	# Old checkpoint fixtures may already carry the historical separation event
+	# without the new SequenceControl state. Treat that truth as jettison done so
+	# a restored re-entry checkpoint cannot resurrect the JETT RETRO amber cue.
+	var retro_jett_done := bool(latched["jett_retro"]) or bool(Bus.get_value("mission.event.sep_retro", false))
 
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
 	Bus.set_value("seq.o2_hi_rate_selected", bool(latched["o2_hi_rate"]))
 	Bus.set_value("seq.rcs_activated", bool(latched["rcs"]))
+	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and _retro_rockets_armed())
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
 	Bus.set_value("seq.ind.ind_retro_att", OFF if retro_jett_done else _telelight("ind_retro_att", tr5))
@@ -178,11 +186,14 @@ func publish_state() -> void:
 	Bus.set_value("seq.ind.arm_auto_retro", OFF if retro_jett_done else _telelight("arm_auto_retro", tr30))
 	Bus.set_value("seq.ind.jett_retro", OFF if retro_jett_done else (AMBER if _jett_retro_cued() else OFF))
 
-	# Accepted commands are latched; MissionSequencer consumes them idempotently.
+	# Accepted commands are explicit latched state, not transient Bus leftovers.
 	Bus.set_value("seq.cmd.sep_oams", bool(latched["sep_oams"]))
 	Bus.set_value("seq.cmd.sep_elec", bool(latched["sep_elec"]))
 	Bus.set_value("seq.cmd.sep_adapt", bool(latched["sep_adapt"]))
-	Bus.set_value("seq.cmd.sep_retro", retro_jett_done)
+	Bus.set_value("seq.cmd.retro_fire", bool(latched["retro_fire"]))
+	Bus.set_value("seq.cmd.sep_retro", bool(latched["jett_retro"]))
+	Bus.set_value("seq.cmd.drogue", bool(latched["drogue"]))
+	Bus.set_value("seq.cmd.para", bool(latched["para"]))
 	Bus.set_value("seq.cmd.landing_att", bool(latched["landing_att"]))
 	Bus.set_value("seq.cmd.para_jett", bool(latched["para_jett"]))
 	Bus.set_value("seq.cmd.emerg_drogue", bool(latched["emerg_drogue"]))
