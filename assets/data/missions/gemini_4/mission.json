@@ -51,7 +51,17 @@
     },
     "retro_prep": {
       "next": "retrofire",
-      "on": {"control": "seq.cmd.retro_fire", "equals": 1},
+      "on": {
+        "any": [
+          {"control": "seq.cmd.retro_fire", "equals": 1},
+          {
+            "all": [
+              {"control": "seq.auto_retro_armed", "equals": 1},
+              {"mission_get": "retrofire_get_s"}
+            ]
+          }
+        ]
+      },
       "config": "orbit",
       "events_on_control": {
         "sep_oams_line": "seq.cmd.sep_oams",
@@ -59,7 +69,7 @@
         "sep_equip": "seq.cmd.sep_adapt"
       },
       "event_config": {"sep_equip": "retro"},
-      "_note": "SEDR 300 IV 4-55: SEP OAMS LINES, SEP ELECT and SEP ADAPT are TR-30 amber telelight/switch crew actions. Gemini IV Mission Report records adapter shape-charge ignition at GET 97:39:14.2. SequenceControl supplies the electrical/arm qualification; the mission phase only latches an accepted command."
+      "_note": "SEDR 300 IV 4-55: SEP OAMS LINES, SEP ELECT and SEP ADAPT are TR-30 amber telelight/switch crew actions. ARM AUTO RETRO arms the electronic-timer path; the MissionSequencer owns the TR contact so next_scheduled_get still protects exact TR from coarse coast stepping. Gemini IV Mission Report records adapter shape-charge ignition at GET 97:39:14.2."
     },
     "retrofire": {
       "next": "coast_to_entry",
@@ -108,11 +118,11 @@
       "config": "reentry",
       "one_shot": ["splashdown"],
       "events_on_control": {"para_jett": "seq.cmd.para_jett"},
-      "_note": "SEDR 300 IV 4-59: PARA JETT is a post-splashdown crew action. Recovery-hardware consequences beyond the latched event are not yet modeled."
+      "_note": "SEDR 300 IV 4-59: PARA JETT is a post-splashdown crew action. SequenceControl rejects it before dyn.landed; recovery-hardware consequences beyond the latched event are not yet modeled."
     }
   },
   "retrofire_get_s": 351600.7,
-  "_retrofire_note": "Gemini IV actual retrofire GET 97:40:00.70, corrected in the Mission Report errata and §5.1.6/§5.1.8. SequenceControl uses it for TR-5/TR-30 cues and the AUTO retrofire contact when ARM AUTO RETRO has been pressed; planned TR was 97:40:02.",
+  "_retrofire_note": "Gemini IV actual retrofire GET 97:40:00.70, corrected in the Mission Report errata and §5.1.6/§5.1.8. SequenceControl supplies TR-5/TR-30 cues and AUTO armed state; MissionSequencer evaluates the actual TR contact. Planned TR was 97:40:02.",
   "landing_target": {
     "lat_deg": 27.73,
     "lon_deg": -74.18,
