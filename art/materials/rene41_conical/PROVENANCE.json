@@ -1,0 +1,60 @@
+{
+  "asset_id": "PBR_RENE41_CONICAL",
+  "authoring": "flat_measured_plus_value_noise_v1",
+  "authored_by": "tools/make_material_maps.py",
+  "measurement_record": "art/materials/rene41_conical/MEASUREMENT.json",
+  "measurement_method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "roughness_method": "corrugated and thermally oxidised shingles, owner-supplied range 0.35-0.55, midpoint taken",
+  "source_id": null,
+  "source_file": null,
+  "source_sha256": null,
+  "source_licence": null,
+  "restricted_source": false,
+  "size_px": [
+    1024,
+    1024
+  ],
+  "seed": 1965,
+  "octaves": 4,
+  "grain": 0.05,
+  "roughness_spread": 0.07,
+  "relief": 0.00635,
+  "normal_profile": "corrugated",
+  "base_color_linear": [
+    0.597202,
+    0.597202,
+    0.597202
+  ],
+  "roughness": 0.45,
+  "colour_space": {
+    "base_color": "sRGB, IEC 61966-2-1",
+    "roughness": "linear, non-colour",
+    "normal": "tangent space, OpenGL +Y"
+  },
+  "maps": [
+    "art/materials/rene41_conical/base_color.png",
+    "art/materials/rene41_conical/roughness.png",
+    "art/materials/rene41_conical/normal.png",
+    "assets/textures/materials/rene41_conical/base_color.png",
+    "assets/textures/materials/rene41_conical/roughness.png",
+    "assets/textures/materials/rene41_conical/normal.png"
+  ],
+  "note": "Values come from the measurement; this tool contributes only the variation around them. Re-running with the same measurement and seed reproduces these files byte for byte.",
+  "corrugation": {
+    "generator": "tools/corrugation.py",
+    "profile": "trapezoid",
+    "ridges_per_tile": 26,
+    "seams_per_tile": 3,
+    "seam_width": 0.02,
+    "seam_depth": 0.6,
+    "crest_fraction_of_period": 0.3333333333333333,
+    "tiling": "exact; ridge and seam counts are whole periods across the tile",
+    "physical": {
+      "pitch_mm": 38.1,
+      "tile_width_m": 1.0,
+      "ridges_per_metre": 26.2467,
+      "exact_ridges_for_tile": 26.2467,
+      "note": "ridges_per_tile is the whole number actually used; exact_ridges_for_tile is what the pitch asks for. Any difference is the rounding needed to keep the tile seamless, and shows how far the delivered pitch sits from the specified one."
+    }
+  }
+}
