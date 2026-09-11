@@ -122,10 +122,56 @@ func test_degenerate_requests_are_refused() -> void:
 	assert_null(GeminiExterior.build_mesh(GeminiExterior.ADAPTER, 2))
 
 
-func test_build_node_places_both_assemblies_on_the_datum() -> void:
+func test_build_node_places_every_section_on_the_datum() -> void:
+	# The count is asserted against SECTIONS rather than a literal, so adding a
+	# material section does not silently fail a test that only counted children.
 	var root: Node3D = GeminiExterior.build_node(SEGMENTS)
-	assert_eq(root.get_child_count(), 2)
+	assert_eq(root.get_child_count(), GeminiExterior.SECTIONS.size())
 	for child in root.get_children():
 		assert_true(child is MeshInstance3D, "%s" % child.name)
 		assert_almost_eq((child as MeshInstance3D).transform.origin.length(), 0.0, 1e-9)
+	root.free()
+
+
+func test_sections_cover_the_profiles_without_overlap() -> void:
+	# Each station range must lie on its assembly and meet its neighbour, so no
+	# band of hull is left unpainted or painted twice.
+	var by_assembly := {}
+	for section in GeminiExterior.SECTIONS:
+		var a: String = str(section["assembly"])
+		if not by_assembly.has(a):
+			by_assembly[a] = []
+		by_assembly[a].append(section)
+	for assembly in by_assembly:
+		var rows: Array = GeminiExterior.points(assembly)
+		var nose: float = float(rows[0]["station_in"])
+		var tail: float = float(rows[rows.size() - 1]["station_in"])
+		var sections: Array = by_assembly[assembly]
+		assert_almost_eq(float(sections[0]["from_in"]), nose, 1e-6, "%s: starts at the nose" % assembly)
+		assert_almost_eq(float(sections[sections.size() - 1]["to_in"]), tail, 1e-6, "%s: ends at the tail" % assembly)
+		for i in range(sections.size() - 1):
+			assert_almost_eq(float(sections[i]["to_in"]), float(sections[i + 1]["from_in"]), 1e-6,
+				"%s: section %d must meet section %d" % [assembly, i, i + 1])
+
+
+func test_material_identity_follows_the_object_record() -> void:
+	var role_of := {}
+	for section in GeminiExterior.SECTIONS:
+		role_of[str(section["name"])] = str(section["role"])
+	# NASM A19670209000: cylindrical section beryllium, conical Rene 41.
+	assert_eq(role_of["RCS_BERYLLIUM"], "beryllium_shingle")
+	assert_eq(role_of["CONE_RENE41"], "rene41_conical")
+	# The adapter is not covered by that record and must not borrow the cone.
+	assert_eq(role_of["ADAPTER"], "exterior_unsourced")
+	assert_ne(role_of["ADAPTER"], role_of["CONE_RENE41"], "adapter must not assert an unsourced material")
+
+
+func test_each_section_builds_and_carries_its_material() -> void:
+	var root: Node3D = GeminiExterior.build_node(SEGMENTS)
+	assert_eq(root.get_child_count(), GeminiExterior.SECTIONS.size())
+	for child in root.get_children():
+		var mi := child as MeshInstance3D
+		assert_not_null(mi, "%s" % child.name)
+		assert_not_null(mi.mesh, "%s: mesh" % child.name)
+		assert_not_null(mi.material_override, "%s: material" % child.name)
 	root.free()

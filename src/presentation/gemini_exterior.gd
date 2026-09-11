@@ -100,11 +100,17 @@ static func datum_station_in(assembly: String, marker: String) -> float:
 ## heat-shield apex close with triangles. Open ends, which the adapter has at
 ## both ends, are capped with a flat fan when `cap_ends` is true; the cap is a
 ## modelling convenience and adds no station or diameter of its own.
-static func build_mesh(assembly: String, segments: int = DEFAULT_SEGMENTS, cap_ends: bool = true) -> ArrayMesh:
+static func build_mesh(assembly: String, segments: int = DEFAULT_SEGMENTS) -> ArrayMesh:
 	var profile := profile_body_m(assembly)
 	if profile.size() < 2 or segments < 3:
 		return null
+	return _revolve_profile(profile, segments)
 
+
+static func _revolve_profile(profile: Array[Vector2], segments: int) -> ArrayMesh:
+	if profile.size() < 2 or segments < 3:
+		return null
+	var cap_ends := true
 	var verts := PackedVector3Array()
 	var rings: Array[PackedInt32Array] = []
 	for point in profile:
@@ -167,16 +173,66 @@ static func _tri(indices: PackedInt32Array, a: int, b: int, c: int) -> void:
 	indices.append(c)
 
 
-## Both assemblies as MeshInstance3D children of one node, on the datum.
+## Station ranges that carry one material each.
+##
+## The re-entry module is three materials, not one. The NASM A19670209000
+## object record gives the cylindrical section as beryllium alloy, the conical
+## section as Rene 41 and the heat shield as a silicone elastomer, so painting
+## the whole assembly in a single material would contradict the record the
+## geometry is built from.
+##
+## The adapter is deliberately unsourced. A supplied note put Rene 41 there,
+## but the object record does not cover the adapter, so it gets a material
+## that says it is unsourced rather than borrowing the cone's.
+const SECTIONS := [
+	{
+		"name": "RCS_BERYLLIUM", "assembly": REENTRY_MODULE,
+		"from_in": 238.97, "to_in": 173.97, "role": "beryllium_shingle",
+	},
+	{
+		"name": "CONE_RENE41", "assembly": REENTRY_MODULE,
+		"from_in": 173.97, "to_in": 103.44, "role": "rene41_conical",
+	},
+	{
+		"name": "HEAT_SHIELD", "assembly": REENTRY_MODULE,
+		"from_in": 103.44, "to_in": 100.577, "role": "heat_shield",
+	},
+	{
+		"name": "ADAPTER", "assembly": ADAPTER,
+		"from_in": 103.44, "to_in": 13.44, "role": "exterior_unsourced",
+	},
+]
+
+
+## Revolve only the profile points within a station range, inclusive.
+static func build_section_mesh(assembly: String, from_in: float, to_in: float,
+		segments: int = DEFAULT_SEGMENTS) -> ArrayMesh:
+	var kept: Array[Vector2] = []
+	for row in points(assembly):
+		var station := float(row["station_in"])
+		if station <= from_in + 1e-9 and station >= to_in - 1e-9:
+			var diameter := float(row["diameter_in"])
+			kept.append(Vector2(station_to_body_x_m(station), diameter * Units.INCH_IN_M * 0.5))
+	if kept.size() < 2:
+		return null
+	return _revolve_profile(kept, segments)
+
+
+## Both assemblies as MeshInstance3D children of one node, on the datum, split
+## into material sections. Each section carries the material its role names;
+## where the delivered maps are absent the material falls back to its
+## estimated colour, so this never fails to build.
 static func build_node(segments: int = DEFAULT_SEGMENTS) -> Node3D:
 	var root := Node3D.new()
 	root.name = "GeminiExterior"
-	for assembly in assemblies():
-		var mesh := build_mesh(assembly, segments)
+	for section in SECTIONS:
+		var mesh := build_section_mesh(
+			str(section["assembly"]), float(section["from_in"]), float(section["to_in"]), segments)
 		if mesh == null:
 			continue
 		var instance := MeshInstance3D.new()
-		instance.name = assembly
+		instance.name = str(section["name"])
 		instance.mesh = mesh
+		instance.material_override = CabinMaterials.get_material(str(section["role"]))
 		root.add_child(instance)
 	return root
