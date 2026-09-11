@@ -26,7 +26,7 @@
       "notes": "Material/appearance evidence is the ingested NASA-IMG and NASM photo/object packages. FAM-PANEL line art is deliberately not a PBR source: it constrains panel identity/control layout through GEO_PANELS, not paint/base colour, metallic response, roughness, wear, gloss or normal detail. runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples; no numeric PBR values declared."
     },
     {
-      "id": "PBR_BERYLLIUM_SHINGLE", "kind": "pbr_set", "state": "ready_for_authoring",
+      "id": "PBR_BERYLLIUM_SHINGLE", "kind": "pbr_set", "state": "runtime_ready",
       "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
       "measurement_record": "art/materials/beryllium_shingle/MEASUREMENT.json",
       "provenance_path": "art/materials/beryllium_shingle/PROVENANCE.json",
