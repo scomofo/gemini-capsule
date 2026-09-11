@@ -94,7 +94,7 @@ func test_manual_retrofire_requires_all_four_retro_rocket_squibs() -> void:
 	assert_true(Bus.get_value("seq.cmd.retro_fire"))
 
 
-func test_arm_auto_retro_waits_for_tr_contact() -> void:
+func test_arm_auto_retro_latches_only_the_armed_state() -> void:
 	_retro_power()
 	_retro_rockets_arm()
 	Bus.set_value("mission.retrofire_get_s", 1000.0)
@@ -102,10 +102,14 @@ func test_arm_auto_retro_waits_for_tr_contact() -> void:
 	_advance()
 	_pulse("ctl.seq.arm_auto_retro")
 	assert_eq(Bus.get_value("seq.ind.arm_auto_retro"), 2)
-	assert_false(Bus.get_value("seq.cmd.retro_fire", false), "armed is not fired before TR")
-	SimClock.get_seconds = 999.9
-	_advance(0.2)
-	assert_true(Bus.get_value("seq.cmd.retro_fire"), "timer TR contact fires armed auto sequence")
+	assert_true(Bus.get_value("seq.auto_retro_armed"))
+	assert_false(Bus.get_value("seq.cmd.retro_fire", false), "SequenceControl arms the timer path; MissionSequencer owns the TR contact")
+	# Losing one rocket-squib arm removes the effective AUTO-ready state even
+	# though the green crew-selection telelight remains latched.
+	Bus.set_value("ctl.seq.retro_squib_4", 0)
+	_advance()
+	assert_false(Bus.get_value("seq.auto_retro_armed"))
+	assert_eq(Bus.get_value("seq.ind.arm_auto_retro"), 2)
 
 
 func test_jett_retro_is_crew_action_after_45_second_cue() -> void:
@@ -143,3 +147,15 @@ func test_landing_barostats_are_cues_and_never_auto_deploy() -> void:
 	assert_true(Bus.get_value("seq.cmd.para"))
 	_pulse("ctl.seq.landing_att")
 	assert_true(Bus.get_value("seq.cmd.landing_att"))
+
+
+func test_accepted_commands_survive_snapshot_restore() -> void:
+	_retro_power()
+	_retro_rockets_arm()
+	_pulse("ctl.seq.man_fire_retro")
+	var snap: Dictionary = seq.snapshot()
+	var seq2: Node = SEQUENCE.new()
+	add_child_autofree(seq2)
+	seq2.restore(snap)
+	seq2.publish_state()
+	assert_true(Bus.get_value("seq.cmd.retro_fire"), "accepted command is explicit replay state")
