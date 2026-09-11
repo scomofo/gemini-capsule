@@ -5,3 +5,7 @@ build/
 android/
 .gut_editor_config.json
 *.translation
+
+# Python bytecode from tools/ and tests/python/
+__pycache__/
+*.pyc
