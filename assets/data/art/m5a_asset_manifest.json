@@ -17,7 +17,7 @@
       "notes": "Source packages materialized 2026-09-10: NASA-IMG holds the Gemini IV cabin photo set (S65-29642/29650/30548 + optionals) for appearance constraints; NASM holds the A19670209000 object record (material identity), the stitched interior panorama and three 2022 stills (licence-restricted, reference only). runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples; no numeric PBR values declared."
     },
     {
-      "id": "PBR_PANEL_FACE", "kind": "pbr_set", "state": "ready_for_authoring",
+      "id": "PBR_PANEL_FACE", "kind": "pbr_set", "state": "runtime_ready",
       "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
       "measurement_record": "art/materials/panel_face/MEASUREMENT.json",
       "provenance_path": "art/materials/panel_face/PROVENANCE.json",
