@@ -44,6 +44,10 @@ uniform vec2 texture_scale = vec2(1.0, 1.0);
 
 uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
 
+// Re-entry plasma proxy. Presentation only; 0 is a clear pane.
+uniform vec3 plasma_colour : source_color = vec3(1.0, 0.45, 0.15);
+uniform float plasma_amount : hint_range(0.0, 1.0) = 0.0;
+
 void fragment() {
 	float smudge = texture(imperfection_map, UV * texture_scale).r;
 	ROUGHNESS = clamp(surface_roughness + smudge * imperfection_strength, 0.0, 1.0);
@@ -61,7 +65,8 @@ void fragment() {
 	float f0 = pow((1.0 - ior) / (1.0 + ior), 2.0);
 	float fresnel = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 
-	EMISSION = behind * body_tint.rgb * transmission * (1.0 - fresnel);
+	vec3 transmitted = behind * body_tint.rgb * transmission * (1.0 - fresnel);
+	EMISSION = mix(transmitted, plasma_colour * 2.0, plasma_amount);
 	ALPHA = 1.0;
 
 	CLEARCOAT = clearcoat_amount;
