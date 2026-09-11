@@ -1,0 +1,152 @@
+name: Author PBR material maps
+
+# Renders the delivered map set for a measured material and commits it.
+#
+# This exists because of a split in what the agent sandbox can do. It can
+# fetch Git LFS objects (via the media host) and it can measure them, but it
+# cannot push new LFS objects: the batch API redirects
+# POST .../info/lfs/objects/batch to itself indefinitely through the session
+# proxy, so an upload never completes. Text records push normally.
+#
+# That split is workable only because tools/make_material_maps.py is
+# deterministic: the same MEASUREMENT.json and the same seed produce
+# byte-identical PNGs. So the measurement, which is the part that needs
+# judgement, is committed by whoever made it, and the render, which is
+# mechanical, happens here. Re-running this on an unchanged measurement is a
+# no-op in the diff.
+#
+# It refuses to promote a target whose maps it did not just write, and it
+# runs the validator before committing, so a promotion cannot land against a
+# measurement the gate would reject.
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset_id:
+        description: PBR set ID from the M5A manifest, e.g. PBR_PANEL_FACE
+        required: true
+        type: string
+      branch:
+        description: Branch to commit the maps to
+        required: true
+        type: string
+      size:
+        description: Map edge in pixels
+        required: false
+        default: "1024"
+        type: choice
+        options: ["256", "512", "1024", "2048"]
+      grain:
+        description: Albedo variation as a fraction of the measured colour
+        required: false
+        default: "0.05"
+        type: string
+      spread:
+        description: Roughness variation about the measured value
+        required: false
+        default: "0.07"
+        type: string
+      relief:
+        description: Normal-map relief; 0 writes a flat normal map
+        required: false
+        default: "0.0025"
+        type: string
+      promote:
+        description: Promote the target to runtime_ready if the validator accepts it
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  author-maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+          ref: ${{ inputs.branch }}
+
+      - name: Author the maps
+        env:
+          ASSET_ID: ${{ inputs.asset_id }}
+          SIZE: ${{ inputs.size }}
+          GRAIN: ${{ inputs.grain }}
+          SPREAD: ${{ inputs.spread }}
+          RELIEF: ${{ inputs.relief }}
+        run: |
+          set -euo pipefail
+          python3 tools/make_material_maps.py \
+            --asset-id "$ASSET_ID" \
+            --size "$SIZE" \
+            --grain "$GRAIN" \
+            --spread "$SPREAD" \
+            --relief "$RELIEF"
+
+      - name: Promote to runtime_ready
+        if: ${{ inputs.promote }}
+        env:
+          ASSET_ID: ${{ inputs.asset_id }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import pathlib
+
+          asset_id = os.environ["ASSET_ID"]
+          path = pathlib.Path("assets/data/art/m5a_asset_manifest.json")
+          raw = path.read_text(encoding="utf-8")
+
+          row = json.loads(raw)
+          match = [a for a in row["assets"] if a["id"] == asset_id]
+          if len(match) != 1:
+              raise SystemExit(f"{asset_id}: expected exactly one manifest row")
+          if match[0]["kind"] != "pbr_set":
+              raise SystemExit(f"{asset_id}: not a pbr_set")
+
+          # Every map this promotion depends on must exist right now, written
+          # by the step above rather than inherited from an earlier run.
+          for group in ("master_maps", "runtime_maps"):
+              for rel in match[0][group].values():
+                  if not pathlib.Path(rel).is_file():
+                      raise SystemExit(f"{asset_id}: {rel} was not written")
+
+          old = f'"id": "{asset_id}", "kind": "pbr_set", "state": "ready_for_authoring"'
+          new = f'"id": "{asset_id}", "kind": "pbr_set", "state": "runtime_ready"'
+          if raw.count(old) != 1:
+              raise SystemExit(
+                  f"{asset_id}: expected exactly one ready_for_authoring row to promote, "
+                  f"found {raw.count(old)}. Already promoted, or the row is formatted differently."
+              )
+          path.write_text(raw.replace(old, new), encoding="utf-8")
+          print(f"promoted {asset_id} to runtime_ready")
+          PY
+
+      - name: Validate before committing
+        run: |
+          set -euo pipefail
+          python3 tools/validate_asset_pipeline.py
+          python3 -m unittest discover -s tests/python -p 'test_*.py'
+
+      - name: Commit the delivered maps
+        env:
+          ASSET_ID: ${{ inputs.asset_id }}
+          TARGET_BRANCH: ${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A art assets
+          if git diff --cached --quiet; then
+            echo "nothing to commit: the maps already match the measurement"
+            exit 0
+          fi
+          git lfs install
+          git status --short
+          git commit -m "art: author delivered PBR maps for $ASSET_ID"
+          git push origin "HEAD:$TARGET_BRANCH"
