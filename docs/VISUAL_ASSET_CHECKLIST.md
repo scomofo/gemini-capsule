@@ -79,6 +79,43 @@ So the authoring chain is now complete end to end **except for the readings
 themselves**, which need a human with the image open. That is the real
 remaining gate on all five unblocked PBR sets — not tooling.
 
+## Where the eyedropper method stops
+
+`srgb_eyedropper_v1` assumes a **diffuse** surface. On matte paint it works:
+what the photograph records is mostly the surface's own reflectance under a
+known-ish light. On a specular metal it does not, and the failure is not
+subtle.
+
+Measured over `NASM2022-02298`, which shows the whole exterior against a black
+studio backdrop:
+
+| Region | Patches with a clipped channel | Median per-channel std | Mean red, p10 to p90 |
+|---|---|---|---|
+| Conical section (Rene 41) | **90%** | 35 | 3 to 170 |
+| Cylindrical section (beryllium) | **76%** | 34 | 0 to 140 |
+
+Those numbers are the metal reflecting the softboxes and the black background.
+A reading of 40 there means "currently reflecting the backdrop", not "dark
+metal", and averaging such readings produces a number that is confidently
+wrong rather than merely uncertain. Glass is the same problem in a different
+form: a window has no diffuse albedo to sample, only a reflection and whatever
+is behind it.
+
+So three targets are blocked **on method, not on source**, and their manifest
+rows say so:
+
+- `PBR_BERYLLIUM_SHINGLE` and `PBR_RENE41_CONICAL` need F0 reflectance from
+  published optical data for beryllium and a nickel-steel alloy.
+- `PBR_WINDOW_GLASS` needs index of refraction, transmission and roughness
+  from specification, with base colour near black.
+
+That means a second measurement method alongside the eyedropper, recording a
+citation instead of pixel samples. `tools/measure_material.py` would need a
+`--method` selector and a matching branch in the validator's expectations; the
+`method` and `samples` fields it already gates on are the right shape for it.
+Not built yet: the point of this section is that the gap is a known one with a
+named fix, not an oversight.
+
 ## Source packages
 
 | Source ID | State | Unblocks |

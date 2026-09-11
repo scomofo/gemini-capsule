@@ -27,6 +27,7 @@ a brake: the work proceeds, and this is what a future public release checks.
 
 | Asset | Derived from | Notes |
 |---|---|---|
+| `PBR_CABIN_PAINTED_METAL` | NASM `NASM-A19670209000-PANO.jpg` | Base colour and roughness measured off the interior panorama (`art/materials/cabin_painted_metal/MEASUREMENT.json`); delivered maps are authored from those values. The measurement is a fact and carries no restriction; the PNGs do. |
 | `PBR_PANEL_FACE` | NASM `NASM-A19670209000-PANO.jpg` | Base colour and roughness measured off the interior panorama (`art/materials/panel_face/MEASUREMENT.json`); the six delivered maps are authored from those values. The measurement itself is a fact and carries no restriction; these PNGs do. |
 
 The panel-face material set (`PBR_PANEL_FACE`) is the first expected entry:
