@@ -14,6 +14,12 @@ extends Node
 signal phase_changed(from: String, to: String)
 signal event_fired(id: String)
 
+## SEDR 300 Vol I §IV: S/C 3/4 sequence-panel preparation cues occur at
+## TR-5 minutes and TR-30 seconds. SequenceControl owns the amber/green state;
+## these offsets only tell SimClock that those cue instants are hard coast
+## boundaries so accelerated time cannot first observe them one coarse step late.
+const SC34_RETRO_CUE_OFFSETS_S := [300.0, 30.0]
+
 var mission: Mission
 var dynamics: Dynamics
 var phase: String = "prelaunch"
@@ -160,6 +166,19 @@ func next_scheduled_get() -> float:
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	for get_at in _scheduled_gets(spec.get("on", {})):
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
+
+	# SequenceControl derives the S/C 3/4 TR-5 and TR-30 telelight cues from
+	# mission.retrofire_get_s. Advertise those instants to SimClock too so a
+	# 1000x coast lands exactly on the cue boundary rather than crossing it with
+	# a one-second coast step. They are not mission events and are not latched.
+	if int(mission.data.get("spacecraft", 0)) in [3, 4] and mission.data.has("retrofire_get_s"):
+		var tr := float(mission.data["retrofire_get_s"])
+		var now := SimClock.get_seconds
+		for offset_s in SC34_RETRO_CUE_OFFSETS_S:
+			var get_at := tr - float(offset_s)
+			if get_at <= now:
+				continue
+			soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	return soonest
 
 
