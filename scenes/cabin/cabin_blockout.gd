@@ -19,6 +19,8 @@ var _panel_mat: Material
 var _unreachable_mat: Material
 var _seat_mat: Material
 var _cushion_mat: Material
+var _webbing_mat: Material
+var _buckle_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
 var _bezel_mat: Material
@@ -29,6 +31,8 @@ const PANEL_LIP_DEPTH := 0.003
 const WINDOW_FRAME_WIDTH := 0.008
 const WINDOW_FRAME_DEPTH := 0.006
 const CUSHION_THICKNESS := 0.016
+const WEB_W := 0.038
+const WEB_T := 0.004
 
 
 func _ready() -> void:
@@ -56,6 +60,8 @@ func _init_materials() -> void:
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
 	_cushion_mat = CabinMaterials.get_material("seat_cushion")
+	_webbing_mat = CabinMaterials.get_material("webbing")
+	_buckle_mat = CabinMaterials.get_material("buckle")
 	_hatch_mat = CabinMaterials.get_material("hatch")
 	_bezel_mat = CabinMaterials.get_material("bezel")
 	# Each pane gets its own glass instance: cabin_presentation tints it
@@ -133,6 +139,7 @@ func _build_seats() -> void:
 		var back_basis := Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
 		var back_mi := _add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
 		_add_cushion(back_mi, datum.seat_back)
+		_add_restraint_webbing(seat)
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
 		eye_marker.height = 0.03
@@ -272,6 +279,57 @@ func _add_cushion(host: MeshInstance3D, size: Vector3) -> void:
 	cush.size = Vector3(size.x * 0.92, CUSHION_THICKNESS, size.z * 0.92)
 	var y := size.y * 0.5 + CUSHION_THICKNESS * 0.5
 	_add_mesh(host, "Cushion", cush, Transform3D(Basis.IDENTITY, Vector3(0.0, y, 0.0)), _cushion_mat)
+
+
+## Restraint webbing on the existing seat boxes. Width, thickness and path
+## are estimated presentation (grey Dacron-like straps in S65-29642); not a
+## harness drawing and not a new seat datum.
+func _add_restraint_webbing(seat: Node3D) -> void:
+	var web := Node3D.new()
+	web.name = "Webbing"
+	seat.add_child(web)
+	var pan := datum.seat_pan
+	var pan_c := datum.seat_pan_centre
+	var back := datum.seat_back
+	var back_c := datum.seat_back_centre
+	var y_lap := pan_c.y + pan.y * 0.5 + CUSHION_THICKNESS + WEB_T * 0.5
+	var z_lap := pan_c.z - 0.02
+	_add_box(web, "LapBelt", Vector3(pan.x * 0.90, WEB_T, WEB_W), Vector3(0.0, y_lap, z_lap), _webbing_mat)
+	_add_box(web, "Buckle", Vector3(0.056, 0.016, 0.044), Vector3(0.0, y_lap + 0.008, z_lap), _buckle_mat)
+	var y_leg := y_lap
+	var z_leg := pan_c.z - pan.z * 0.28
+	_add_box(web, "LegL", Vector3(pan.x * 0.36, WEB_T, WEB_W * 0.85), Vector3(-pan.x * 0.22, y_leg, z_leg), _webbing_mat)
+	_add_box(web, "LegR", Vector3(pan.x * 0.36, WEB_T, WEB_W * 0.85), Vector3(pan.x * 0.22, y_leg, z_leg), _webbing_mat)
+	var buckle := Vector3(0.0, y_lap, z_lap)
+	var shoulder_y := back_c.y + back.y * 0.22
+	var shoulder_z := back_c.z - back.z * 0.55
+	_add_strap(web, "ShoulderL", Vector3(-0.11, shoulder_y, shoulder_z), buckle + Vector3(-0.03, 0.01, 0.0), WEB_W)
+	_add_strap(web, "ShoulderR", Vector3(0.11, shoulder_y, shoulder_z), buckle + Vector3(0.03, 0.01, 0.0), WEB_W)
+	var chest_y := lerpf(shoulder_y, y_lap, 0.28)
+	var chest_z := lerpf(shoulder_z, z_lap, 0.28)
+	_add_box(web, "ChestStrap", Vector3(0.22, WEB_T, WEB_W * 0.75), Vector3(0.0, chest_y, chest_z), _webbing_mat)
+	var y_stir := pan_c.y + pan.y * 0.15
+	var z_stir := pan_c.z - pan.z * 0.48
+	_add_box(web, "StirrupL", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(-0.10, y_stir, z_stir), _webbing_mat)
+	_add_box(web, "StirrupR", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(0.10, y_stir, z_stir), _webbing_mat)
+
+
+## Thin box from [param a] to [param b] in seat-local space. Length follows
+## the existing seat boxes; it is not a sourced strap path.
+func _add_strap(parent: Node, name: String, a: Vector3, b: Vector3, width: float) -> MeshInstance3D:
+	var delta := b - a
+	var length := delta.length()
+	if length < 0.01:
+		return _add_box(parent, name, Vector3(width, WEB_T, width), a, _webbing_mat)
+	var z_axis := delta / length
+	var x_axis := z_axis.cross(Vector3.UP)
+	if x_axis.length() < 0.08:
+		x_axis = z_axis.cross(Vector3.RIGHT)
+	x_axis = x_axis.normalized()
+	var y_axis := z_axis.cross(x_axis).normalized()
+	var box := BoxMesh.new()
+	box.size = Vector3(width, WEB_T, length)
+	return _add_mesh(parent, name, box, Transform3D(Basis(x_axis, y_axis, z_axis), (a + b) * 0.5), _webbing_mat)
 
 
 ## Darker lip around the hatch window so the pane reads as a framed opening.

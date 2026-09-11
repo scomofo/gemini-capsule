@@ -16,6 +16,8 @@ const PROVENANCE := {
 	"panel_unreachable": {"basis": "QA tint for pilot-side plates (M1_ACCEPTANCE.md); never ships", "confidence": "qa_only"},
 	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; the covering is the separate seat_cushion role", "confidence": "estimated"},
 	"seat_cushion": {"basis": "Dark olive-grey fabric covering on the seat pan and back in S65-29642 / S65-30548. Thickness and seam layout are estimated presentation, not a soft-goods drawing", "confidence": "estimated"},
+	"webbing": {"basis": "Grey Dacron-like restraint webbing on the ejection-seat harness in S65-29642 and the NASM Gemini XII leg-restraint object (A19680265011). Width, path and weave are estimated presentation, not a harness drawing", "confidence": "estimated"},
+	"buckle": {"basis": "Small satin hardware at the lap-belt join in S65-29642 close-ups; finish is estimated, not a part number", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
 	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
@@ -122,6 +124,10 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.22, 0.22, 0.24), 0.95)
 		"seat_cushion":
 			return _std(Color(0.28, 0.26, 0.22), 0.97)
+		"webbing":
+			return _std(Color(0.40, 0.38, 0.33), 0.88)
+		"buckle":
+			return _std(Color(0.55, 0.54, 0.50), 0.38, 0.55)
 		"hatch":
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
