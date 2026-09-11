@@ -26,8 +26,21 @@ func set_value(channel: String, value: Variant) -> void:
 		command_epoch += 1
 	value_changed.emit(channel, value)
 	if _subscribers.has(channel):
-		for cb: Callable in _subscribers[channel]:
+		# Subscribers are often bound methods on short-lived scene nodes. A node
+		# can disappear without explicitly unsubscribing, especially across GUT
+		# fixtures and scene rebuilds. Iterate a copy so callbacks may unsubscribe
+		# safely, skip/prune dead callables, and never turn stale presentation
+		# listeners into script errors on an otherwise valid bus write.
+		var stale: Array[Callable] = []
+		for cb: Callable in _subscribers[channel].duplicate():
+			if not cb.is_valid():
+				stale.append(cb)
+				continue
 			cb.call(value)
+		for cb: Callable in stale:
+			_subscribers[channel].erase(cb)
+		if _subscribers[channel].is_empty():
+			_subscribers.erase(channel)
 
 
 ## Read a value, or [param default] if the channel has never been written.
@@ -42,10 +55,12 @@ func has_channel(channel: String) -> bool:
 ## Register a callable taking one argument (the new value). If the channel
 ## already has a value, the callable is invoked immediately with it.
 func subscribe(channel: String, callback: Callable) -> void:
+	if not callback.is_valid():
+		return
 	if not _subscribers.has(channel):
 		_subscribers[channel] = []
 	_subscribers[channel].append(callback)
-	if _values.has(channel):
+	if _values.has(channel) and callback.is_valid():
 		callback.call(_values[channel])
 
 
