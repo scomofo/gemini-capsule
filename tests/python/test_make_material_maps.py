@@ -266,3 +266,35 @@ class CorrugationSpecTests(unittest.TestCase):
         for key in mm.CORRUGATION_KEYS:
             with self.subTest(key):
                 self.assertIn(key, text, "workflow does not document %s" % key)
+
+
+class AuthoringIdTests(unittest.TestCase):
+    """The authoring label must describe the inputs that actually produced the maps."""
+
+    DECLARED = {"method": "declared_reflectance_v1: base colour declared from identity"}
+    MEASURED = {"method": "srgb_eyedropper_v1: sRGB values read with an eyedropper"}
+
+    def test_measured_with_noise(self) -> None:
+        self.assertEqual(mm.authoring_id(self.MEASURED, "noise"),
+                         "measured_albedo_plus_value_noise_v1")
+
+    def test_declared_with_corrugation(self) -> None:
+        self.assertEqual(mm.authoring_id(self.DECLARED, "corrugated"),
+                         "declared_albedo_plus_corrugated_normal_v1")
+
+    def test_declared_with_noise(self) -> None:
+        """Beryllium: declared values, flat unbeaded sheet."""
+        self.assertEqual(mm.authoring_id(self.DECLARED, "noise"),
+                         "declared_albedo_plus_value_noise_v1")
+
+    def test_measured_with_corrugation(self) -> None:
+        self.assertEqual(mm.authoring_id(self.MEASURED, "corrugated"),
+                         "measured_albedo_plus_corrugated_normal_v1")
+
+    def test_a_missing_method_is_not_called_measured(self) -> None:
+        """Absence of a stated method is not evidence of measurement."""
+        self.assertEqual(mm.authoring_id({}, "noise"),
+                         "unstated_albedo_plus_value_noise_v1")
+        for unknown in ({"method": ""}, {"method": "vibes_v1: looked about right"}):
+            with self.subTest(unknown):
+                self.assertTrue(mm.authoring_id(unknown, "noise").startswith("unstated_"))
