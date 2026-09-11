@@ -249,6 +249,15 @@ def main(argv=None) -> int:
                         help="lap joints across the tile; 0 for none")
     parser.add_argument("--seam-width", type=float, default=0.02)
     parser.add_argument("--seam-depth", type=float, default=0.6)
+    parser.add_argument("--pitch-mm", type=float,
+                        help="physical corrugation pitch; with --tile-m this derives "
+                             "the ridge count instead of --ridges guessing it")
+    parser.add_argument("--tile-m", type=float,
+                        help="physical width the tile covers on the article, in metres")
+    parser.add_argument("--bead-width-mm", type=float,
+                        help="bead footprint, for deriving the crest fraction")
+    parser.add_argument("--flank-mm", type=float, default=2.0,
+                        help="how much of each side of the bead is sloped rather than flat")
     args = parser.parse_args(argv)
 
     row = asset_row(args.asset_id)
@@ -264,9 +273,22 @@ def main(argv=None) -> int:
     # a regular corrugation, because shingle ridges are a shape of the panel
     # rather than a variation in its surface.
     if args.normal_profile == "corrugated":
+        ridges = args.ridges
+        flat = 0.35
+        if args.pitch_mm and args.tile_m:
+            exact = corrugation.ridges_for(args.pitch_mm, args.tile_m)
+            ridges = max(1, round(exact))
+            print(f"pitch {args.pitch_mm} mm over {args.tile_m} m asks for "
+                  f"{exact:.3f} ridges; using {ridges} so the tile stays seamless")
+        elif bool(args.pitch_mm) != bool(args.tile_m):
+            raise SystemExit("--pitch-mm and --tile-m must be given together")
+        if args.bead_width_mm:
+            if not args.pitch_mm:
+                raise SystemExit("--bead-width-mm needs --pitch-mm")
+            flat = corrugation.flat_fraction(args.pitch_mm, args.bead_width_mm, args.flank_mm)
         normal_height = corrugation.height_field(
-            args.size, args.ridges, args.corrugation_profile,
-            args.seams, args.seam_width, args.seam_depth,
+            args.size, ridges, args.corrugation_profile,
+            args.seams, args.seam_width, args.seam_depth, flat,
         )
     else:
         normal_height = height
@@ -319,8 +341,9 @@ def main(argv=None) -> int:
     }
     if args.normal_profile == "corrugated":
         provenance["corrugation"] = corrugation.describe(
-            args.ridges, args.corrugation_profile, args.seams,
+            ridges, args.corrugation_profile, args.seams,
             args.seam_width, args.seam_depth,
+            args.pitch_mm or 0.0, args.tile_m or 0.0, flat,
         )
     provenance_path = REPO_ROOT / row["provenance_path"]
     provenance_path.parent.mkdir(parents=True, exist_ok=True)

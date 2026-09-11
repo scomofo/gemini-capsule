@@ -73,6 +73,21 @@ on:
         required: false
         default: "0"
         type: string
+      pitch_mm:
+        description: Physical corrugation pitch in mm; with tile_m this derives the ridge count
+        required: false
+        default: ""
+        type: string
+      tile_m:
+        description: Physical width the tile covers on the article, in metres
+        required: false
+        default: ""
+        type: string
+      bead_width_mm:
+        description: Bead footprint in mm, for deriving the crest fraction
+        required: false
+        default: ""
+        type: string
       promote:
         description: Promote the target to runtime_ready if the validator accepts it
         required: false
@@ -104,8 +119,15 @@ jobs:
           RIDGES: ${{ inputs.ridges }}
           CORRUGATION_PROFILE: ${{ inputs.corrugation_profile }}
           SEAMS: ${{ inputs.seams }}
+          PITCH_MM: ${{ inputs.pitch_mm }}
+          TILE_M: ${{ inputs.tile_m }}
+          BEAD_WIDTH_MM: ${{ inputs.bead_width_mm }}
         run: |
           set -euo pipefail
+          extra=()
+          [ -n "${PITCH_MM:-}" ] && extra+=(--pitch-mm "$PITCH_MM")
+          [ -n "${TILE_M:-}" ] && extra+=(--tile-m "$TILE_M")
+          [ -n "${BEAD_WIDTH_MM:-}" ] && extra+=(--bead-width-mm "$BEAD_WIDTH_MM")
           python3 tools/make_material_maps.py \
             --asset-id "$ASSET_ID" \
             --size "$SIZE" \
@@ -115,7 +137,8 @@ jobs:
             --normal-profile "$NORMAL_PROFILE" \
             --ridges "$RIDGES" \
             --corrugation-profile "$CORRUGATION_PROFILE" \
-            --seams "$SEAMS"
+            --seams "$SEAMS" \
+            "${extra[@]}"
 
       - name: Promote to runtime_ready
         if: ${{ inputs.promote }}

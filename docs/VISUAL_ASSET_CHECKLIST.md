@@ -170,11 +170,42 @@ python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
 rolled sheet than a sine. Ridge and seam counts are integers so the tile
 repeats exactly at any UV scale.
 
-**Pitch is an authoring choice, not a measurement.** `ridges_per_tile` is
-recorded in the provenance as exactly that. The real shingle pitch needs a
-dimensioned drawing before this geometry can be called source-modelled, and
-the provenance note says so rather than letting a chosen number harden into an
-apparent fact.
+### Beryllium is flat
+
+Only the Rene 41 shingles are beaded. The beryllium shingles on the RCS and
+nose sections are flat cross-rolled sheet, unbeaded, and must never be given a
+corrugated normal map. `corrugation.BERYLLIUM_IS_FLAT` records that so the
+distinction survives contact with a future author in a hurry.
+
+### Pitch is now derived, not chosen
+
+A dimensioned bead profile was supplied on 2026-09-11 via secondary sources
+(space1.com, astronautix.com), **not** a McDonnell drawing:
+
+| | |
+|---|---|
+| Pitch, peak to peak | 38.10 mm (1.50 in) |
+| Bead width | 19.05 mm (0.75 in) |
+| Trough width | 19.05 mm (0.75 in) |
+| Depth | 6.35 mm (0.25 in) |
+| Skin gauge | 0.41 mm (0.016 in) |
+
+Pass `--pitch-mm 38.10 --tile-m <width>` and the ridge count is derived:
+38.10 mm is **26.2467 ridges per metre**. The tool rounds to a whole number so
+the tile stays seamless and records both figures, so the delivered pitch can
+be compared against the specified one instead of the rounding disappearing.
+
+**One number in that table cannot be right.** Bead 19.05 plus trough 19.05 is
+38.10, exactly the pitch, which leaves zero width for the flanks the profile
+drawing shows. Read literally it is a square wave with vertical walls, not
+formable in 0.016 in sheet. So the crest flat is taken as the bead width minus
+a flank allowance, `--flank-mm`, and that allowance is an interpretation
+recorded in the provenance. `flat_fraction` refuses a zero flank rather than
+quietly emitting vertical walls. Depth plus skin does reproduce the stated
+6.76 mm total, so the arithmetic is sound elsewhere.
+
+This is a dimensioned lead, not drawing authority. It is good enough to derive
+a pitch from and not good enough to call the geometry source-modelled.
 
 ## Source packages
 

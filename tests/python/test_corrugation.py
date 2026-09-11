@@ -88,11 +88,6 @@ class FieldTests(unittest.TestCase):
             with self.subTest(kwargs), self.assertRaises(ValueError):
                 co.height_field(**args)
 
-    def test_describe_records_that_pitch_is_unmeasured(self) -> None:
-        d = co.describe(24, "trapezoid", 3, 0.02, 0.6)
-        self.assertEqual(d["ridges_per_tile"], 24)
-        self.assertIn("not measured here", d["note"])
-
 
 class NormalMapTests(unittest.TestCase):
     def _normals(self, field, relief=0.02):
@@ -132,3 +127,58 @@ class NormalMapTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PhysicalDimensionTests(unittest.TestCase):
+    """The supplied Rene 41 bead dimensions, and what they do and do not settle."""
+
+    def test_pitch_gives_ridges_per_metre(self) -> None:
+        self.assertAlmostEqual(co.ridges_for(38.10, 1.0), 26.2467, places=4)
+        self.assertAlmostEqual(co.ridges_for(38.10, 2.0), 52.4934, places=4)
+
+    def test_nonsense_dimensions_are_refused(self) -> None:
+        for pitch, tile in ((0.0, 1.0), (-1.0, 1.0), (38.1, 0.0)):
+            with self.subTest(pitch=pitch, tile=tile), self.assertRaises(ValueError):
+                co.ridges_for(pitch, tile)
+
+    def test_supplied_widths_leave_no_flank(self) -> None:
+        """bead + trough == pitch exactly, so a literal read is a square wave.
+
+        The profile drawing shows sloped flanks, so the two cannot both be
+        right. The tool refuses rather than silently producing vertical walls.
+        """
+        spec = co.RENE41_BEAD
+        self.assertAlmostEqual(
+            spec["bead_width_mm"] + spec["trough_width_mm"], spec["pitch_mm"], places=6)
+        with self.assertRaises(ValueError):
+            co.flat_fraction(spec["pitch_mm"], spec["bead_width_mm"], 0.0)
+
+    def test_flank_allowance_yields_a_usable_crest(self) -> None:
+        fraction = co.flat_fraction(38.10, 19.05, 2.0)
+        self.assertAlmostEqual(fraction, (19.05 - 4.0) / 38.10, places=9)
+        self.assertTrue(0.0 < fraction < 0.5)
+
+    def test_an_over_wide_flank_is_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            co.flat_fraction(38.10, 19.05, 12.0)
+
+    def test_crest_fraction_reaches_the_profile(self) -> None:
+        narrow = co.height_field(128, ridges=4, profile="trapezoid", flat=0.10)
+        wide = co.height_field(128, ridges=4, profile="trapezoid", flat=0.45)
+        flat_narrow = sum(1 for v in narrow[0] if v in (0.0, 1.0))
+        flat_wide = sum(1 for v in wide[0] if v in (0.0, 1.0))
+        self.assertGreater(flat_wide, flat_narrow)
+
+    def test_describe_shows_the_rounding_against_the_specified_pitch(self) -> None:
+        d = co.describe(26, "trapezoid", 3, 0.02, 0.6, 38.10, 1.0, 0.395)
+        self.assertEqual(d["ridges_per_tile"], 26)
+        self.assertAlmostEqual(d["physical"]["exact_ridges_for_tile"], 26.2467, places=4)
+        self.assertNotEqual(d["ridges_per_tile"], d["physical"]["exact_ridges_for_tile"])
+
+    def test_describe_without_a_pitch_says_the_count_is_a_choice(self) -> None:
+        d = co.describe(24, "trapezoid", 0, 0.02, 0.6)
+        self.assertNotIn("physical", d)
+        self.assertIn("authoring choice", d["note"])
+
+    def test_beryllium_is_recorded_as_flat(self) -> None:
+        self.assertTrue(co.BERYLLIUM_IS_FLAT)

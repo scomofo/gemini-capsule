@@ -21,6 +21,61 @@ import math
 
 PROFILES = ("sine", "trapezoid")
 
+#: Dimensioned Rene 41 bead profile supplied 2026-09-11. Secondary sources
+#: (space1.com, astronautix.com), not a McDonnell drawing, so it is recorded as
+#: a dimensioned lead rather than as drawing authority.
+RENE41_BEAD = {
+    "pitch_mm": 38.10,          # 1.50 in, peak to peak
+    "bead_width_mm": 19.05,     # 0.75 in
+    "trough_width_mm": 19.05,   # 0.75 in
+    "depth_mm": 6.35,           # 0.25 in
+    "skin_mm": 0.41,            # 0.016 in
+    "note": (
+        "bead_width + trough_width equals pitch exactly, which leaves zero width "
+        "for the flanks the profile drawing shows. A literal reading is a square "
+        "wave with vertical walls, not formable in 0.016 in sheet, so the crest "
+        "flat is taken as bead_width minus a flank allowance and that allowance "
+        "is an interpretation, recorded as such."
+    ),
+}
+
+#: Beryllium shingles are flat cross-rolled sheet, unbeaded. Recorded here so a
+#: corrugated normal is never applied to them by mistake.
+BERYLLIUM_IS_FLAT = True
+
+
+def ridges_for(pitch_mm: float, tile_m: float) -> float:
+    """How many corrugation periods span a tile of a given physical width."""
+    if pitch_mm <= 0.0:
+        raise ValueError("pitch must be positive")
+    if tile_m <= 0.0:
+        raise ValueError("tile width must be positive")
+    return tile_m * 1000.0 / pitch_mm
+
+
+def flat_fraction(pitch_mm: float, bead_width_mm: float, flank_mm: float) -> float:
+    """Crest fraction of one period for the trapezoid profile.
+
+    ``bead_width_mm`` is the bead footprint; ``flank_mm`` is how much of each
+    side of it is sloped rather than flat. The supplied Gemini figures leave no
+    flank at all, so a flank allowance has to be stated rather than derived.
+    """
+    if flank_mm < 0.0:
+        raise ValueError("flank allowance cannot be negative")
+    crest = bead_width_mm - 2.0 * flank_mm
+    if crest <= 0.0:
+        raise ValueError(
+            f"flank allowance {flank_mm} mm leaves no flat crest in a "
+            f"{bead_width_mm} mm bead"
+        )
+    fraction = crest / pitch_mm
+    if not 0.0 < fraction < 0.5:
+        raise ValueError(
+            f"crest fraction {fraction:.3f} is out of range; a period needs a "
+            "crest, a trough and two flanks"
+        )
+    return fraction
+
 
 def _sine(phase: float) -> float:
     """Smooth corrugation. phase is in [0, 1) across one ridge period."""
@@ -47,11 +102,11 @@ def _trapezoid(phase: float, flat: float = 0.35) -> float:
     return 1.0 - (x - flat - rise - flat) / rise
 
 
-def profile_value(phase: float, profile: str) -> float:
+def profile_value(phase: float, profile: str, flat: float = 0.35) -> float:
     if profile == "sine":
         return _sine(phase)
     if profile == "trapezoid":
-        return _trapezoid(phase)
+        return _trapezoid(phase, flat)
     raise ValueError(f"unknown corrugation profile {profile!r}; expected one of {PROFILES}")
 
 
@@ -62,6 +117,7 @@ def height_field(
     seams: int = 0,
     seam_width: float = 0.02,
     seam_depth: float = 0.6,
+    flat: float = 0.35,
 ) -> list:
     """A tiling corrugation height field, ridges running along +V.
 
@@ -80,7 +136,7 @@ def height_field(
         raise ValueError("seam_depth must be between 0 and 1")
 
     row_profile = [
-        profile_value(((x + 0.5) / size) * ridges % 1.0, profile) for x in range(size)
+        profile_value(((x + 0.5) / size) * ridges % 1.0, profile, flat) for x in range(size)
     ]
 
     field = []
@@ -99,20 +155,36 @@ def height_field(
     return field
 
 
-def describe(ridges: int, profile: str, seams: int, seam_width: float, seam_depth: float) -> dict:
+def describe(ridges: int, profile: str, seams: int, seam_width: float,
+             seam_depth: float, pitch_mm: float = 0.0, tile_m: float = 0.0,
+             flat: float = 0.35) -> dict:
     """Provenance for the corrugation, recorded beside the delivered maps."""
-    return {
+    record = {
         "generator": "tools/corrugation.py",
         "profile": profile,
         "ridges_per_tile": ridges,
         "seams_per_tile": seams,
         "seam_width": seam_width,
         "seam_depth": seam_depth,
+        "crest_fraction_of_period": flat,
         "tiling": "exact; ridge and seam counts are whole periods across the tile",
-        "note": (
-            "Regular corrugation, not noise. Shingle pitch on the article is not "
-            "measured here: ridges_per_tile is an authoring choice, and the real "
-            "pitch should come from a dimensioned drawing before this is called "
-            "source-modelled."
-        ),
     }
+    if pitch_mm and tile_m:
+        record["physical"] = {
+            "pitch_mm": pitch_mm,
+            "tile_width_m": tile_m,
+            "ridges_per_metre": round(1000.0 / pitch_mm, 4),
+            "exact_ridges_for_tile": round(ridges_for(pitch_mm, tile_m), 4),
+            "note": (
+                "ridges_per_tile is the whole number actually used; "
+                "exact_ridges_for_tile is what the pitch asks for. Any difference "
+                "is the rounding needed to keep the tile seamless, and shows how "
+                "far the delivered pitch sits from the specified one."
+            ),
+        }
+    else:
+        record["note"] = (
+            "Pitch not supplied: ridges_per_tile is an authoring choice, not a "
+            "measurement. Pass a physical pitch to derive it."
+        )
+    return record
