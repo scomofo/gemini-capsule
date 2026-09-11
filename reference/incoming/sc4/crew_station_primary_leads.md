@@ -1,6 +1,6 @@
 # SC-4 crew-station primary-source leads
 
-This file records the remaining acquisition targets after the SEDR 300 FAM-PANEL figure pass. FAM-PANEL is `staging_only_not_citable` with `rights_review_required`; there is intentionally no `reference/FAM-PANEL/SOURCE.txt` package, so the staged figures do not satisfy the validator's citable-source gate. The line art constrains configuration/layout/control topology only, not metric installation geometry and not paint, base colour, metallic response, roughness, wear, gloss, normal detail or other PBR material properties. Do not create a FAM-PANEL `SOURCE.txt` package until the rights review has actually resolved the ingestion basis.
+This file records the remaining acquisition targets after the SEDR 300 FAM-PANEL figure pass. The reviewed Volume I package is now materialized at `reference/FAM-PANEL/SOURCE.txt`, so FAM-PANEL is citable for the evidence roles the manual actually supports: SC-4 configuration, panel identity, control topology, and qualitative layout. That source promotion does **not** turn the line art into metric installation geometry or material evidence. Paint, base colour, metallic response, roughness, wear, gloss, normal detail, design-eye location, panel-plane distance, tilt, toe-in, and other quantitative crew-station datums remain separately source-blocked.
 
 ## Exit A — McDonnell Report 8635 full text
 

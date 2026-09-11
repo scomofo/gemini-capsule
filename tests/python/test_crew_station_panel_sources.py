@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_MAP = ROOT / "reference/incoming/sc4/crew_station_panel_sources.json"
+SOURCE_PACKAGE = ROOT / "reference/FAM-PANEL/SOURCE.txt"
 
 
 class CrewStationPanelSourceTests(unittest.TestCase):
@@ -26,9 +27,16 @@ class CrewStationPanelSourceTests(unittest.TestCase):
         data = self._json(SOURCE_MAP)
         sedr = data["sedr300_volume1"]
         self.assertEqual(sedr["source_id"], "FAM-PANEL")
-        self.assertEqual(sedr["status"], "staging_only_not_citable")
-        self.assertEqual(sedr["rights_status"], "rights_review_required")
-        self.assertFalse(sedr["validator_source_package"])
+        if SOURCE_PACKAGE.exists():
+            self.assertEqual(sedr["status"], "source_package_ingested")
+            self.assertEqual(sedr["rights_status"], "review_recorded_in_source_manifest")
+            self.assertTrue(sedr["validator_source_package"])
+            self.assertTrue(sedr["source_txt_present"])
+        else:
+            self.assertEqual(sedr["status"], "staging_only_not_citable")
+            self.assertEqual(sedr["rights_status"], "rights_review_required")
+            self.assertFalse(sedr["validator_source_package"])
+            self.assertFalse(sedr["source_txt_present"])
         self.assertEqual(
             sedr["source_sha256"],
             "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
