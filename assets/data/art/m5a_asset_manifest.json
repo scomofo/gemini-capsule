@@ -8,7 +8,7 @@
   "capcom_index": "assets/data/missions/gemini_4/audio_cues.csv",
   "assets": [
     {
-      "id": "PBR_CABIN_PAINTED_METAL", "kind": "pbr_set", "state": "ready_for_authoring",
+      "id": "PBR_CABIN_PAINTED_METAL", "kind": "pbr_set", "state": "runtime_ready",
       "source_ids": ["NASA-IMG", "NASM"], "measurement_required": true,
       "measurement_record": "art/materials/cabin_painted_metal/MEASUREMENT.json",
       "provenance_path": "art/materials/cabin_painted_metal/PROVENANCE.json",
