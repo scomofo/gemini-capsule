@@ -22,180 +22,107 @@
   },
   "configuration": "orbit",
   "id": "gemini_4",
-  "data_version": 4,
+  "data_version": 5,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md \u00a710.2): precondition ('on'), then the next phase's 'config' and 'one_shot' events fire on entry; 'events' fire at a time after phase entry (absolute GET in launch); 'events_on_control' latch when a crew control is true; 'event_config' changes configuration when that event fires. Gemini IV retro motor ignition order/times and retroadapter separation timing are sourced from MR Table 5.1-X; motor thrust is sourced (TE-385, retro.json) and the burn duration is the derived midpoint of the published range. Entry interface at 400,000 ft.",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2). Starting with data_version 5, destructive retro/landing actions use seq.cmd.* commands accepted by SequenceControl after the SEDR 300 power/arm interlocks. Gemini IV retro motor ignition order/times remain mission-report flight values; SEDR nominal timing does not overwrite the flown record. Entry interface remains 400,000 ft.",
     "prelaunch": {
       "next": "launch",
-      "on": {
-        "event": "liftoff"
-      },
+      "on": {"event": "liftoff"},
       "config": "launch"
     },
     "launch": {
       "next": "insertion",
-      "on": {
-        "get_s": 338.0
-      },
+      "on": {"get_s": 338.0},
       "config": "launch",
-      "events": {
-        "beco": 156.0,
-        "seco": 338.0
-      }
+      "events": {"beco": 156.0, "seco": 338.0}
     },
     "insertion": {
       "next": "orbit_coast",
-      "on": {
-        "after_s": 20.0
-      },
+      "on": {"after_s": 20.0},
       "config": "orbit",
-      "one_shot": [
-        "sep_booster"
-      ]
+      "one_shot": ["sep_booster"],
+      "_note": "The existing insertion abstraction still performs spacecraft separation at SECO+20 s. SEDR 300 IV 4-53 establishes a crew SEP SPCFT telelight/switch; that launch/insertion control remains a separate follow-up rather than being invented in this retro/landing slice."
     },
     "orbit_coast": {
       "next": "retro_prep",
-      "on": {
-        "control": "ctl.seq.retro_arm",
-        "equals": 1
-      },
+      "on": {"control": "ctl.seq.retro_power_arm", "equals": 1},
       "config": "orbit"
     },
     "retro_prep": {
       "next": "retrofire",
       "on": {
         "any": [
-          {
-            "control": "ctl.seq.retro_fire",
-            "equals": 1
-          },
+          {"control": "seq.cmd.retro_fire", "equals": 1},
           {
             "all": [
-              {
-                "control": "ctl.seq.retro_auto",
-                "equals": 1
-              },
-              {
-                "mission_get": "retrofire_get_s"
-              }
+              {"control": "seq.auto_retro_armed", "equals": 1},
+              {"mission_get": "retrofire_get_s"}
             ]
           }
         ]
       },
       "config": "orbit",
       "events_on_control": {
-        "sep_oams_line": "ctl.seq.sep_oams",
-        "sep_elec": "ctl.seq.sep_elec",
-        "sep_equip": "ctl.seq.sep_adapt"
+        "sep_oams_line": "seq.cmd.sep_oams",
+        "sep_elec": "seq.cmd.sep_elec",
+        "sep_equip": "seq.cmd.sep_adapt"
       },
-      "event_config": {
-        "sep_equip": "retro"
-      },
-      "_note": "Gemini IV crew report: at TR-1 the crew performed OAMS separation, electrical separation and adapter separation; adapter shape-charge ignition is recorded at GET 97:39:14.2. Exact switch/backup logic remains below historical fidelity until the crew checklist is fully located."
+      "event_config": {"sep_equip": "retro"},
+      "_note": "SEDR 300 IV 4-55: SEP OAMS LINES, SEP ELECT and SEP ADAPT are TR-30 amber telelight/switch crew actions. ARM AUTO RETRO arms the electronic-timer path; the MissionSequencer owns the TR contact so next_scheduled_get still protects exact TR from coarse coast stepping. Gemini IV Mission Report records adapter shape-charge ignition at GET 97:39:14.2."
     },
     "retrofire": {
       "next": "coast_to_entry",
-      "on": {
-        "event": "sep_retro"
-      },
+      "on": {"event": "sep_retro"},
       "config": "retro",
       "events": {
         "retro_1": 0.0,
         "retro_3": 5.5,
         "retro_2": 10.7,
-        "retro_4": 16.5,
-        "sep_retro": 46.3
+        "retro_4": 16.5
       },
-      "_note": "MR Table 5.1-X / \u00a75.1.8: motor 1 ignition 97:40:00.7, motor 3 97:40:06.2, motor 2 97:40:11.4, motor 4 97:40:17.2; retroadapter separation about 97:40:47. Motor thrust is the sourced TE-385 nominal and the burn the derived 5.55 s midpoint (retro.json)."
+      "events_on_control": {"sep_retro": "seq.cmd.sep_retro"},
+      "_note": "MR Table 5.1-X / §5.1.8 flight values: motor 1 ignition 97:40:00.7, motor 3 97:40:06.2, motor 2 97:40:11.4, motor 4 97:40:17.2; retroadapter separation about 97:40:47. SEDR 300 IV 4-56 supplies the crew semantics: JETT RETRO cues amber after the 45-s timer and must be pressed. Therefore 46.3 s remains a historical comparison target, not an automatic separation command."
+    },
+    "coast_to_entry": {
+      "next": "reentry",
+      "on": {"channel": "dyn.alt_m", "lt": 121920.0},
+      "config": "reentry"
     },
     "reentry": {
       "next": "chute_descent",
-      "on": {
-        "any": [
-          {
-            "control": "ctl.seq.drogue",
-            "equals": 1
-          },
-          {
-            "all": [
-              {
-                "control": "ctl.seq.chute_auto",
-                "equals": 1
-              },
-              {
-                "channel": "dyn.alt_m",
-                "lt": 15240.0
-              }
-            ]
-          }
-        ]
-      },
+      "on": {"control": "seq.cmd.drogue", "equals": 1},
       "config": "reentry",
-      "one_shot": [
-        "entry_interface"
-      ]
+      "one_shot": ["entry_interface"],
+      "_note": "SEDR 300 IV 4-58/4-59: the 40K and 10.6K indicators are amber crew cues; they do not automatically deploy a parachute. Normal drogue deployment therefore waits for the crew HI ALT DROGUE control."
     },
     "chute_descent": {
       "next": "main_descent",
-      "on": {
-        "any": [
-          {
-            "control": "ctl.seq.para",
-            "equals": 1
-          },
-          {
-            "all": [
-              {
-                "control": "ctl.seq.chute_auto",
-                "equals": 1
-              },
-              {
-                "channel": "dyn.alt_m",
-                "lt": 3230.0
-              }
-            ]
-          }
-        ]
-      },
+      "on": {"control": "seq.cmd.para", "equals": 1},
       "config": "reentry",
-      "one_shot": [
-        "drogue"
-      ]
+      "one_shot": ["drogue"]
+    },
+    "main_descent": {
+      "next": "splashdown",
+      "on": {"channel": "dyn.alt_m", "lt": 0.5},
+      "config": "reentry",
+      "events": {
+        "pilot_chute": 2.5,
+        "main": 2.5
+      },
+      "events_on_control": {"landing_att": "seq.cmd.landing_att"},
+      "_note": "SEDR 300 IV 4-58: PARA disconnects the drogue and starts a 2.5-s time-delay relay chain for the R&R/main-parachute sequence. The current recovery abstraction maps the end of that sourced delay to pilot/main availability; detailed R&R pyro sequencing remains structural. LDG ATT is a separate required crew action and is no longer time-automatic."
     },
     "splashdown": {
       "next": "",
       "config": "reentry",
-      "one_shot": [
-        "splashdown"
-      ]
-    },
-    "coast_to_entry": {
-      "next": "reentry",
-      "on": {
-        "channel": "dyn.alt_m",
-        "lt": 121920.0
-      },
-      "config": "reentry"
-    },
-    "main_descent": {
-      "next": "splashdown",
-      "on": {
-        "channel": "dyn.alt_m",
-        "lt": 0.5
-      },
-      "config": "reentry",
-      "one_shot": [
-        "pilot_chute",
-        "main"
-      ],
-      "events": {
-        "landing_att": 8.0
-      }
+      "one_shot": ["splashdown"],
+      "events_on_control": {"para_jett": "seq.cmd.para_jett"},
+      "_note": "SEDR 300 IV 4-59: PARA JETT is a post-splashdown crew action. SequenceControl rejects it before dyn.landed; recovery-hardware consequences beyond the latched event are not yet modeled."
     }
   },
   "retrofire_get_s": 351600.7,
-  "_retrofire_note": "Gemini IV actual retrofire GET 97:40:00.70, corrected in the Mission Report errata and \u00a75.1.6/\u00a75.1.8. Used for the historical AUTO retrofire trigger when armed; planned TR was 97:40:02.",
+  "_retrofire_note": "Gemini IV actual retrofire GET 97:40:00.70, corrected in the Mission Report errata and §5.1.6/§5.1.8. SequenceControl supplies TR-5/TR-30 cues and AUTO armed state; MissionSequencer evaluates the actual TR contact. Planned TR was 97:40:02.",
   "landing_target": {
     "lat_deg": 27.73,
     "lon_deg": -74.18,
@@ -209,61 +136,31 @@
     "roll_end_alt_ft": 100000.0,
     "ace_mode": "RE-ENT RATE CMD",
     "source": "MR",
-    "locator": "Gemini IV Mission Report MSC-G-R-65-3 \u00a74.3 and \u00a75.1.4: full lift held to GET 97:42:52.5 at about 400,000 ft, then a 6.5 deg/s roll was established; rolling zero-lift continued to 100,000 ft, then full lift to drogue deployment. \u00a75.1.4 records roll commands to TCAs 4 and 8 producing negative roll.",
+    "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3 and §5.1.4: full lift held to GET 97:42:52.5 at about 400,000 ft, then a 6.5 deg/s roll was established; rolling zero-lift continued to 100,000 ft, then full lift to drogue deployment. §5.1.4 records roll commands to TCAs 4 and 8 producing negative roll.",
     "status": "measured_described",
-    "_note": "SC-4 flight value. The generic Gemini design concept used 15 deg/s steady roll for effective zero lift, but Gemini IV established about -6.5 deg/s; the subsequent rate increased because of the B-ring TCA 5 failure. The exact hand-controller deflection/control-law mapping remains structural until ACE L2/L3 data is sourced."
+    "_note": "SC-4 flight value. The generic Gemini design concept used 15 deg/s steady roll for effective zero lift, but Gemini IV established about -6.5 deg/s; the subsequent rate increased because of the B-ring TCA 5 failure. Detailed ACE controller mapping remains source-pending because the reviewed Volume I omits the Section VIII supplement."
   },
   "orbit_start_controls": {
-    "_note": "[described] Switch positions applied by the desktop/VR entry point when the mission is started directly in orbit (main.gd start_phase other than prelaunch): a spacecraft in orbit is powered and the ACE is up, so the cold pad configuration would only be right for a pad start. Positions follow the power-up and rate-command procedures (prelaunch_power.json, orbit_rate_command.json); the procedure tests still start cold and set every switch themselves.",
+    "_note": "Direct orbit start uses the SC-4 adapter-module switching topology from SEDR 300 V 5-7/5-11: SECT 1/2 PWR+CNTL and stack controls 1A-2C carry the Main Bus while the four re-entry MAIN BATTERIES remain conserved/off until retro preparation. This is a simulator start-state, not a claim about a particular checklist instant.",
     "controls": [
-      {
-        "control": "MainBatt1",
-        "value": "ON"
-      },
-      {
-        "control": "MainBatt2",
-        "value": "ON"
-      },
-      {
-        "control": "MainBatt3",
-        "value": "ON"
-      },
-      {
-        "control": "MainBatt4",
-        "value": "ON"
-      },
-      {
-        "control": "SquibBatt1",
-        "value": "ON"
-      },
-      {
-        "control": "SquibBatt2",
-        "value": "ON"
-      },
-      {
-        "control": "SquibBatt3",
-        "value": "ON"
-      },
-      {
-        "control": "CbCabinLights",
-        "value": true
-      },
-      {
-        "control": "CabinLights",
-        "value": "ON"
-      },
-      {
-        "control": "AcePower",
-        "value": "ON"
-      },
-      {
-        "control": "UhfSel",
-        "value": "T-R"
-      },
-      {
-        "control": "AttControl",
-        "value": "RATE CMD"
-      }
+      {"control": "Sect1Pwr", "value": "ON"},
+      {"control": "Sect1Cntl", "value": "ON"},
+      {"control": "Stack1A", "value": "ON"},
+      {"control": "Stack1B", "value": "ON"},
+      {"control": "Stack1C", "value": "ON"},
+      {"control": "Sect2Pwr", "value": "ON"},
+      {"control": "Sect2Cntl", "value": "ON"},
+      {"control": "Stack2A", "value": "ON"},
+      {"control": "Stack2B", "value": "ON"},
+      {"control": "Stack2C", "value": "ON"},
+      {"control": "SquibBatt1", "value": "ON"},
+      {"control": "SquibBatt2", "value": "ON"},
+      {"control": "SquibBatt3", "value": "ON"},
+      {"control": "CbCabinLights", "value": true},
+      {"control": "CabinLights", "value": "ON"},
+      {"control": "AcePower", "value": "ON"},
+      {"control": "UhfSel", "value": "T-R"},
+      {"control": "AttControl", "value": "RATE CMD"}
     ]
   }
 }

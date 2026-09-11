@@ -1,167 +1,63 @@
 {
- "id": "G4-RETRO-FIRE-001",
- "mission": "gemini_4",
- "phase": "retro_prep",
- "fidelity": "structural",
- "sources": [
-  {
-   "id": "CREW-MAN",
-   "locator": "TODO: Gemini IV retrofire checklist"
-  },
-  {
-   "id": "MR",
-   "locator": "TODO: Gemini IV mission report retrofire and entry timeline"
-  }
- ],
- "_note": "Scenario D of the ladder: manual RETRO FIRE from the armed, aligned state; four motors in sequence, delta-v consistent with the sourced TE-385 total impulse, retro-section jettison, coast to entry interface. Motor data estimated, so this is functional, not timing/dynamic.",
- "start": "orbit_coast",
- "preconditions": [
-  {
-   "expect": "phase",
-   "equals": "orbit_coast"
-  }
- ],
- "steps": [
-  {
-   "action": "set_control",
-   "target": "MainBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "MainBatt2",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AcePower",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "UhfSel",
-   "value": "T-R"
-  },
-  {
-   "action": "set_control",
-   "target": "AceSource",
-   "value": "RCS"
-  },
-  {
-   "action": "set_control",
-   "target": "AttControl",
-   "value": "PLATFORM"
-  },
-  {
-   "action": "set_control",
-   "target": "RetroAttAlign",
-   "value": "RETRO"
-  },
-  {
-   "action": "wait_until",
-   "target": "guid.retro_att_ok",
-   "is_true": true,
-   "timeout_s": 150.0
-  },
-  {
-   "action": "set_control",
-   "target": "RetroArm",
-   "value": "ARM"
-  },
-  {
-   "expect": "phase",
-   "equals": "retro_prep",
-   "within_s": 0.1
-  },
-  {
-   "action": "press_control",
-   "target": "SepOamsLine"
-  },
-  {
-   "action": "press_control",
-   "target": "SepElec"
-  },
-  {
-   "action": "press_control",
-   "target": "SepAdapt"
-  },
-  {
-   "expect": "channel",
-   "target": "mission.event.sep_equip",
-   "is_true": true,
-   "within_s": 0.1
-  },
-  {
-   "expect": "channel",
-   "target": "seq.config",
-   "equals": "retro",
-   "within_s": 0.1
-  },
-  {
-   "action": "press_control",
-   "target": "RetroFire"
-  },
-  {
-   "expect": "phase",
-   "equals": "retrofire",
-   "within_s": 0.1
-  },
-  {
-   "expect": "channel",
-   "target": "retro.motor.retro_1.on",
-   "is_true": true,
-   "within_s": 0.1
-  },
-  {
-   "action": "wait_until",
-   "target": "retro.complete",
-   "is_true": true,
-   "timeout_s": 40.0
-  },
-  {
-   "expect": "channel",
-   "target": "retro.delta_v_mps",
-   "between": [
-    100.0,
-    112.0
-   ],
-   "_note": "Four sourced TE-385 motors (2,580 lbf x 5.55 s, retro.json) at the MR retrograde mass give ~106 m/s; band is +-5 % of the NASM total-impulse cross-check over the mean burn mass (test_retrofire.gd). The earlier 85-105 band came from an unlocated ~97 m/s figure."
-  },
-  {
-   "action": "wait_until",
-   "expect": "phase",
-   "equals": "coast_to_entry",
-   "timeout_s": 60.0
-  },
-  {
-   "expect": "channel",
-   "target": "mission.event.sep_retro",
-   "is_true": true
-  },
-  {
-   "expect": "channel",
-   "target": "seq.config",
-   "equals": "reentry"
-  },
-  {
-   "action": "wait_until",
-   "expect": "phase",
-   "equals": "reentry",
-   "timeout_s": 1500.0
-  },
-  {
-   "expect": "channel",
-   "target": "dyn.alt_m",
-   "between": [
-    121000.0,
-    122000.0
-   ]
-  }
- ],
- "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710); causality here follows programme descriptions, not a sourced checklist."
+  "id": "G4-RETRO-FIRE-001",
+  "mission": "gemini_4",
+  "phase": "retro_prep",
+  "fidelity": "structural",
+  "sources": [
+    {"id": "FAM", "locator": "SEDR 300 Vol I IV pp. 4-47..4-48 and 4-55..4-56; V p. 5-13"},
+    {"id": "MR", "locator": "Gemini IV MSC-G-R-65-3 Table 5.1-X / §5.1.8 retro motor and retroadapter-separation times"}
+  ],
+  "_note": "Manual retrofire now goes through the real RETRO PWR and four RETRO ROCKET SQUIB arm paths, MAN FIRE RETRO, then the source-backed 45-second JETT RETRO amber cue and crew press. Gemini IV motor ignition times remain the mission-report flight values rather than the generic SEDR nominal schedule.",
+  "start": "orbit_coast",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt2", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt3", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt4", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt2", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt3", "value": "ON"},
+    {"action": "set_control", "target": "AcePower", "value": "ON"},
+    {"action": "set_control", "target": "UhfSel", "value": "T-R"},
+    {"action": "set_control", "target": "RcsRingA", "value": "ON"},
+    {"action": "set_control", "target": "RcsRingB", "value": "ON"},
+    {"action": "set_control", "target": "AceSource", "value": "RCS"},
+    {"action": "set_control", "target": "AttControl", "value": "PLATFORM"},
+    {"action": "set_control", "target": "RetroAttAlign", "value": "RETRO"},
+    {"action": "wait_until", "target": "guid.retro_att_ok", "is_true": true, "timeout_s": 150.0},
+    {"action": "set_control", "target": "RetroPowerArm", "value": "ARM"},
+    {"expect": "phase", "equals": "retro_prep", "within_s": 0.1},
+    {"action": "set_control", "target": "RetroSquib1", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib2", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib3", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib4", "value": "ARM"},
+    {"action": "press_control", "target": "IndRetroAtt"},
+    {"action": "press_control", "target": "RcsActivate"},
+    {"action": "press_control", "target": "SepOamsLine"},
+    {"action": "press_control", "target": "SepElec"},
+    {"action": "press_control", "target": "SepAdapt"},
+    {"expect": "channel", "target": "mission.event.sep_equip", "is_true": true, "within_s": 0.1},
+    {"expect": "channel", "target": "seq.config", "equals": "retro"},
+    {"action": "press_control", "target": "ManFireRetro"},
+    {"expect": "phase", "equals": "retrofire", "within_s": 0.1},
+    {"expect": "channel", "target": "retro.motor.retro_1.on", "is_true": true, "within_s": 0.1},
+    {"action": "wait_until", "target": "retro.complete", "is_true": true, "timeout_s": 40.0},
+    {"expect": "channel", "target": "retro.delta_v_mps", "between": [100.0, 112.0], "_note": "Four sourced TE-385 motors at MR retrograde mass; retained existing source-backed regression band."},
+    {"action": "wait_until", "target": "seq.ind.jett_retro", "equals": 1, "timeout_s": 60.0},
+    {"action": "set_control", "target": "RetroJettArm", "value": "ARM"},
+    {"action": "press_control", "target": "JettRetro"},
+    {"expect": "channel", "target": "mission.event.sep_retro", "is_true": true, "within_s": 0.1},
+    {"expect": "phase", "equals": "coast_to_entry", "within_s": 0.1},
+    {"action": "set_control", "target": "RetroPowerArm", "value": "SAFE"},
+    {"action": "set_control", "target": "RetroJettArm", "value": "SAFE"},
+    {"action": "set_control", "target": "RetroSquib1", "value": "SAFE"},
+    {"action": "set_control", "target": "RetroSquib2", "value": "SAFE"},
+    {"action": "set_control", "target": "RetroSquib3", "value": "SAFE"},
+    {"action": "set_control", "target": "RetroSquib4", "value": "SAFE"},
+    {"action": "wait_until", "expect": "phase", "equals": "reentry", "timeout_s": 1500.0},
+    {"expect": "channel", "target": "seq.config", "equals": "reentry"},
+    {"expect": "channel", "target": "dyn.alt_m", "between": [121000.0, 122000.0]}
+  ],
+  "_fidelity_note": "The retro/retro-jett control causality and source locators are now explicit; direct-orbit fixture timing and remaining guidance-control behavior are structural."
 }

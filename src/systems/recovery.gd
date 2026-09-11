@@ -1,6 +1,8 @@
-## Landing system (ROADMAP M4D): drogue, pilot/main parachutes, two-point
-## suspension. Deployments are sequencer events (crew DROGUE / PARA buttons
-## or the automatic backup); this system turns them into drag area with an
+## Landing system (ROADMAP M4D): drogue, pilot/main parachutes and two-point
+## suspension. Deployments are MissionSequencer events accepted from the
+## source-backed S/C-4 crew controls by SequenceControl. The 40K/10.6K
+## barostat indications are cues only; this system contains no altitude-driven
+## automatic chute backup. It turns accepted events into drag area with an
 ## inflation ramp and the hang attitude, and records splashdown.
 ##
 ## Reads:  mission.event_get.drogue|main|landing_att, dyn.landed

@@ -1,8 +1,6 @@
-## M4C: platform hold and retro-attitude alignment, the four-motor retro
-## sequence with delta-v bookkeeping, section jettisons as configuration
-## changes, entry-interface detection, and PHYSICS row 3 against an
-## analytic prediction. Gemini IV motor ignition order/timing is sourced;
-## thrust and burn duration remain estimated.
+## M4C: platform hold and retro-attitude alignment, the four-motor Gemini IV
+## retro sequence, source-backed S/C-4 crew arming/separation semantics,
+## entry-interface detection, and PHYSICS row 3 against an analytic prediction.
 extends GutTest
 
 var rt: SimRuntime
@@ -19,9 +17,15 @@ func before_each() -> void:
 	rt.sequencer.start("orbit_coast")
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.elec.main_batt_2", 1)
+	Bus.set_value("ctl.elec.squib_batt_1", 2) # UMB/OFF/ON
+	Bus.set_value("ctl.elec.squib_batt_2", 2)
+	Bus.set_value("ctl.elec.squib_batt_3", 1)
 	Bus.set_value("ctl.ace.power", 1)
 	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.prop.rcs_a", 1)
+	Bus.set_value("ctl.prop.rcs_b", 1)
 	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
+	SimClock.advance(0.05)
 
 
 func _align_retro(timeout_s: float = 150.0) -> float:
@@ -30,6 +34,46 @@ func _align_retro(timeout_s: float = 150.0) -> float:
 	while not Bus.get_value("guid.retro_att_ok", false) and SimClock.get_seconds - t0 < timeout_s:
 		SimClock.advance(1.0)
 	return SimClock.get_seconds - t0
+
+
+func _pulse(channel: String) -> void:
+	Bus.set_value(channel, true)
+	SimClock.advance(0.02)
+	Bus.set_value(channel, false)
+	SimClock.advance(0.02)
+
+
+func _arm_retro_path() -> void:
+	Bus.set_value("ctl.seq.retro_power_arm", 1)
+	for i in range(1, 5):
+		Bus.set_value("ctl.seq.retro_squib_%d" % i, 1)
+	SimClock.advance(0.05)
+	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
+
+
+func _separate_adapter() -> void:
+	_pulse("ctl.seq.sep_oams")
+	_pulse("ctl.seq.sep_elec")
+	_pulse("ctl.seq.sep_adapt")
+	assert_true(Bus.get_value("mission.event.sep_equip", false))
+	assert_eq(rt.dynamics.config, "retro")
+
+
+func _start_manual_retro() -> void:
+	_pulse("ctl.seq.man_fire_retro")
+	assert_eq(Bus.get_value("mission.phase"), "retrofire")
+	assert_true(Bus.get_value("retro.motor.retro_1.on"))
+
+
+func _jett_retro_after_cue(timeout_s: float = 60.0) -> void:
+	var t0 := SimClock.get_seconds
+	while int(Bus.get_value("seq.ind.jett_retro", 0)) != 1 and SimClock.get_seconds - t0 < timeout_s:
+		SimClock.advance(0.5)
+	assert_eq(int(Bus.get_value("seq.ind.jett_retro", 0)), 1, "45-s JETT RETRO cue")
+	Bus.set_value("ctl.seq.retro_jett_arm", 1)
+	_pulse("ctl.seq.jett_retro")
+	assert_true(Bus.get_value("mission.event.sep_retro", false))
+	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
 
 
 func test_platform_mode_holds_orbit_rate_attitude() -> void:
@@ -51,23 +95,13 @@ func test_retro_att_align_reaches_retro_attitude() -> void:
 func test_retro_sequence_delta_v_and_jettisons() -> void:
 	_align_retro()
 	var m_orbit := rt.dynamics.mass
-	Bus.set_value("ctl.seq.retro_arm", 1)
-	SimClock.advance(0.1)
-	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
+	_arm_retro_path()
 	assert_eq(rt.dynamics.config, "orbit", "arming does not separate anything")
-	Bus.set_value("ctl.seq.sep_adapt", true)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", false)
-	assert_true(Bus.get_value("mission.event.sep_equip"))
-	assert_eq(rt.dynamics.config, "retro")
+	_separate_adapter()
 	assert_lt(rt.dynamics.mass, m_orbit - 500.0, "equipment section gone")
 	var v_before: float = rt.dynamics.orbit.v.length()
 	var m_retro := rt.dynamics.mass
-	Bus.set_value("ctl.seq.retro_fire", 1)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.retro_fire", 0)
-	assert_eq(Bus.get_value("mission.phase"), "retrofire")
-	assert_true(Bus.get_value("retro.motor.retro_1.on"))
+	_start_manual_retro()
 	assert_false(Bus.get_value("retro.motor.retro_3.on"))
 	SimClock.advance(5.6)
 	assert_true(Bus.get_value("retro.motor.retro_3.on"), "Gemini IV motor 3 is second, +5.5 s")
@@ -78,7 +112,6 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	SimClock.advance(15.0)
 	assert_true(Bus.get_value("retro.complete"))
 	var dv: float = Bus.get_value("retro.delta_v_mps")
-	# Rocket equation with the solid propellant actually burned (retro.json Isp).
 	var isp: float = rt.systems["retro"].config["isp_s"]
 	var capacity: float = rt.dynamics.mass_props.data["tanks"]["RETRO"]["capacity_kg"]
 	var burned := capacity - float(Bus.get_value("prop.retro.qty_kg"))
@@ -87,10 +120,6 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	assert_almost_eq(burned, capacity, 2.0, "all four motors consumed their propellant")
 	assert_almost_eq(dv / ideal, 1.0, 0.03)
 	assert_lt(rt.dynamics.mass, m_retro - 100.0, "the burn itself lowered the mass")
-	# Independent order-of-magnitude check: the NASM/secondary total-impulse
-	# cross-check for four TE-385 motors over the mean mass during the burn
-	# (reference/gemini_te385_retro_motor.json). The earlier "~97 m/s" band
-	# had no locator and belonged to a heavier retro condition.
 	var f := FileAccess.open("res://reference/gemini_te385_retro_motor.json", FileAccess.READ)
 	var te385: Dictionary = JSON.parse_string(f.get_as_text())
 	var impulse_cc := 4.0 * float(te385["performance"]["total_impulse_ns_crosscheck"])
@@ -98,10 +127,11 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	gut.p("retro delta-v vs TE-385 total-impulse cross-check: %.1f m/s" % dv_cc)
 	assert_almost_eq(dv / dv_cc, 1.0, 0.03, "four sourced motors over the mean burn mass")
 	assert_almost_eq(v_before - rt.dynamics.orbit.v.length(), dv, 12.0)
-	# MR Table 5.1-X: retroadapter separation at about 46.3 s after motor 1 ignition.
-	SimClock.advance(21.0)
-	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
-	assert_true(Bus.get_value("mission.event.sep_retro"))
+	# The Mission Report supplies ~46.3 s as historical separation timing;
+	# SEDR IV supplies the crew action: the timer illuminates JETT RETRO,
+	# then the Command Pilot presses it. Do not make the historical time an
+	# automatic state reset.
+	_jett_retro_after_cue()
 	assert_eq(rt.dynamics.config, "reentry")
 	assert_almost_eq(m_retro - rt.dynamics.mass, 320.0, 15.0, "retro section gone")
 	assert_false(rt.dynamics.system_available("RETRO"))
@@ -109,16 +139,10 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 
 func test_entry_interface_matches_analytic_prediction() -> void:
 	_align_retro()
-	Bus.set_value("ctl.seq.retro_arm", 1)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", true)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", false)
-	Bus.set_value("ctl.seq.retro_fire", 1)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.retro_fire", 0)
-	SimClock.advance(47.0)
-	assert_eq(Bus.get_value("mission.phase"), "coast_to_entry")
+	_arm_retro_path()
+	_separate_adapter()
+	_start_manual_retro()
+	_jett_retro_after_cue()
 	var el := rt.dynamics.orbit.elements()
 	var r_ei := Orbit.RE + 121920.0
 	var p: float = el["a"] * (1.0 - el["e"] * el["e"])
@@ -151,26 +175,26 @@ static func _mean_anomaly(e: float, nu: float) -> float:
 
 
 func test_auto_retrofire_at_tr_when_armed() -> void:
-	rt.mission.data["retrofire_get_s"] = SimClock.get_seconds + 20.0
-	Bus.set_value("ctl.seq.retro_arm", 1)
-	Bus.set_value("ctl.seq.retro_auto", 1)
+	var tr := SimClock.get_seconds + 20.0
+	rt.mission.data["retrofire_get_s"] = tr
+	_arm_retro_path()
+	# Current GET is already inside the S/C-3/4 TR-30 cue window.
+	SimClock.advance(0.05)
+	assert_eq(int(Bus.get_value("seq.ind.arm_auto_retro", 0)), 1)
+	_pulse("ctl.seq.arm_auto_retro")
+	assert_eq(int(Bus.get_value("seq.ind.arm_auto_retro", 0)), 2)
 	SimClock.advance(10.0)
 	assert_eq(Bus.get_value("mission.phase"), "retro_prep", "not yet TR")
 	SimClock.advance(11.0)
 	assert_eq(Bus.get_value("mission.phase"), "retrofire")
-	assert_almost_eq(Bus.get_value("mission.event_get.retro_1"), rt.mission.data["retrofire_get_s"], 0.1)
+	assert_almost_eq(Bus.get_value("mission.event_get.retro_1"), tr, 0.1)
 
 
 func test_retro_state_survives_checkpoint_mid_burn() -> void:
 	_align_retro()
-	Bus.set_value("ctl.seq.retro_arm", 1)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", true)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", false)
-	Bus.set_value("ctl.seq.retro_fire", 1)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.retro_fire", 0)
+	_arm_retro_path()
+	_separate_adapter()
+	_start_manual_retro()
 	SimClock.advance(8.0)
 	var snap := SimRuntime.to_json(rt.snapshot())
 	SimClock.advance(30.0)
