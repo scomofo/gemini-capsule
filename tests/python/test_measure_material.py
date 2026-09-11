@@ -11,6 +11,9 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import measure_material as mm  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from asset_tree_guard import preserved_tree  # noqa: E402
+
 
 class TransferFunctionTests(unittest.TestCase):
     def test_srgb_to_linear_anchors(self) -> None:
@@ -108,6 +111,11 @@ class CommandLineTests(unittest.TestCase):
 
     def test_writes_a_record_the_validator_accepts(self) -> None:
         # Uses a real unrestricted source and a real file so the run is honest.
+        # Guarded: this writes to a path that now holds a committed declaration.
+        with preserved_tree("art/materials/window_glass"):
+            self._writes_a_record_the_validator_accepts()
+
+    def _writes_a_record_the_validator_accepts(self) -> None:
         r = _run("--asset-id", "PBR_WINDOW_GLASS", "--source-id", "SEDR-DWG",
                  "--source-file", "README.md",
                  "--sample", "name=a;srgb=200,205,210;px=10x10;n=100",

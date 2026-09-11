@@ -79,6 +79,151 @@ So the authoring chain is now complete end to end **except for the readings
 themselves**, which need a human with the image open. That is the real
 remaining gate on all five unblocked PBR sets — not tooling.
 
+## Where the eyedropper method stops
+
+`srgb_eyedropper_v1` assumes a **diffuse** surface. On matte paint it works:
+what the photograph records is mostly the surface's own reflectance under a
+known-ish light. On a specular metal it does not, and the failure is not
+subtle.
+
+Measured over `NASM2022-02298`, which shows the whole exterior against a black
+studio backdrop:
+
+| Region | Patches with a clipped channel | Median per-channel std | Mean red, p10 to p90 |
+|---|---|---|---|
+| Conical section (Rene 41) | **90%** | 35 | 3 to 170 |
+| Cylindrical section (beryllium) | **76%** | 34 | 0 to 140 |
+
+Those numbers are the metal reflecting the softboxes and the black background.
+A reading of 40 there means "currently reflecting the backdrop", not "dark
+metal", and averaging such readings produces a number that is confidently
+wrong rather than merely uncertain. Glass is the same problem in a different
+form: a window has no diffuse albedo to sample, only a reflection and whatever
+is behind it.
+
+So three targets are blocked **on method, not on source**, and their manifest
+rows say so:
+
+- `PBR_BERYLLIUM_SHINGLE` and `PBR_RENE41_CONICAL` need F0 reflectance from
+  published optical data for beryllium and a nickel-steel alloy.
+- `PBR_WINDOW_GLASS` needs index of refraction, transmission and roughness
+  from specification, with base colour near black.
+
+That second method now exists: `tools/declare_material.py` records base colour
+and surface parameters from material identity, in the same shape the validator
+gates on, with the `samples` entries saying where each number came from
+instead of which pixels it was read from. All three targets are declared.
+
+A declaration must say how it is sourced. Give `--citation`, or
+`--pending-citation` to record the debt explicitly; refusing to say is an
+error, because silence is how an unsourced value stops looking unsourced.
+`--list-pending` counts what is outstanding, so the debt is countable rather
+than dissolved into the files:
+
+```
+$ python3 tools/declare_material.py --list-pending
+PBR_BERYLLIUM_SHINGLE
+PBR_RENE41_CONICAL
+PBR_WINDOW_GLASS
+3 declaration(s) awaiting a citation
+```
+
+### Colour space is the trap here
+
+The values were supplied as both a hex and a decimal, and the two are not the
+same colour. `#B6B6B6` is **0.468** linear; the 0.71 quoted beside it is
+182/255, the 8-bit value treated as if already linear. Godot interprets a hex
+albedo as sRGB and converts it, so the hex is authoritative, and following the
+decimal would give a visibly brighter metal. The physics agrees: beryllium
+reflects roughly half of visible light, so 0.468 fits and 0.71 does not. Same
+correction for Rene 41: `#CBCBCB` is 0.597, not 0.80.
+
+| Target | sRGB | Linear | Roughness | Metallic |
+|---|---|---|---|---|
+| `PBR_BERYLLIUM_SHINGLE` | `#B6B6B6` | 0.468 | 0.30 | 1.0 |
+| `PBR_RENE41_CONICAL` | `#CBCBCB` | 0.597 | 0.45 | 1.0 |
+| `PBR_WINDOW_GLASS` | `#050505` | 0.0015 | 0.01 | 0.0, IOR 1.52 |
+
+## Corrugated shingles
+
+The Gemini exterior shingles are corrugated for stiffness against thermal
+load, and that corrugation is **regular**: parallel ridges at a fixed pitch,
+with lap joints between courses. Noise cannot produce it. Cellular or value
+noise gives randomly placed cells, and Godot's `FastNoiseLite` has no axis
+scale with which to stretch them into ridges, so the usual "stretch some
+noise" recipe does not apply.
+
+`tools/corrugation.py` builds the height field directly and
+`make_material_maps.py` turns it into the normal map with the same
+central-difference code it uses for grain, so the two cannot disagree about
+conventions. Albedo and roughness keep the fine grain; only the normal takes
+the corrugation, because ridges are a shape of the panel rather than a
+variation in its surface.
+
+```
+python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
+  --size 1024 --normal-profile corrugated \
+  --ridges 16 --corrugation-profile trapezoid --seams 3 --relief 0.02
+```
+
+`trapezoid` gives flat crests joined by straight flanks, which is closer to
+rolled sheet than a sine. Ridge and seam counts are integers so the tile
+repeats exactly at any UV scale.
+
+### Beryllium is flat
+
+Only the Rene 41 shingles are beaded. The beryllium shingles on the RCS and
+nose sections are flat cross-rolled sheet, unbeaded, and must never be given a
+corrugated normal map. `corrugation.BERYLLIUM_IS_FLAT` records that so the
+distinction survives contact with a future author in a hurry.
+
+### Pitch is now derived, not chosen
+
+A dimensioned bead profile was supplied on 2026-09-11 via secondary sources
+(space1.com, astronautix.com), **not** a McDonnell drawing:
+
+| | |
+|---|---|
+| Pitch, peak to peak | 38.10 mm (1.50 in) |
+| Flat crest, and trough | 12.70 mm (0.50 in) each |
+| Flank horizontal run | 6.35 mm (0.25 in) each |
+| Depth | 6.35 mm (0.25 in) |
+| Skin gauge | 0.41 mm (0.016 in) |
+| Flank angle | 45deg, rise over run |
+
+These close exactly: 12.70 + 12.70 + 2 x 6.35 = 38.10 mm. An earlier version
+gave a 0.75 in bead and a 0.75 in trough in the same 1.50 in pitch, leaving
+zero run for the flanks and describing vertical walls that cannot be pressed
+into 0.016 in sheet. `flat_fraction_of` still refuses such a profile.
+
+**Two magic numbers are now derived.** `--pitch-mm` with `--tile-m` gives the
+ridge count (38.10 mm is 26.2467 ridges per metre) and `--depth-mm` with
+`--tile-m` gives the relief, because relief is simply the bead depth expressed
+in tile widths: the flank run cancels out of the slope. So:
+
+```
+python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
+  --size 1024 --normal-profile corrugated \
+  --corrugation-spec 'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3'
+```
+
+The individual flags still work; the packed spec exists because
+`workflow_dispatch` allows only **ten** inputs and the corrugation options
+alone would blow that. An unknown key in the spec is an error rather than a
+shrug, so a typo cannot silently leave a default in place and render a
+plausible-looking map at the wrong pitch.
+
+The delivered map measures **44.68deg** against the specified 45deg. The
+shortfall is the ridge count rounded from 26.2467 to 26 to keep the tile
+seamless, and the provenance records both figures so it stays visible.
+
+Measure that angle clear of a seam. A seam row is pressed down by
+`seam_depth`, so its slope reads about half the flank angle; checking row 0 of
+a three-seam map gives 21.84deg and means nothing.
+
+This is a dimensioned lead, not drawing authority. It is good enough to derive
+a pitch from and not good enough to call the geometry source-modelled.
+
 ## Source packages
 
 | Source ID | State | Unblocks |

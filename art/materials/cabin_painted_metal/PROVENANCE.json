@@ -1,0 +1,10 @@
+{
+  "asset_id": "PBR_CABIN_PAINTED_METAL",
+  "source_ids": [
+    "NASA-IMG",
+    "NASM"
+  ],
+  "measurement_record": "art/materials/cabin_painted_metal/MEASUREMENT.json",
+  "derived_from_restricted": true,
+  "notes": "Created by tools/measure_material.py alongside the measurement record."
+}

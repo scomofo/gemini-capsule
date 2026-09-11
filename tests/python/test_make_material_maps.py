@@ -199,7 +199,10 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("not a pbr_set", result.stderr)
 
     def test_missing_measurement_is_refused_and_says_why(self) -> None:
-        result = self._run("--asset-id", "PBR_WINDOW_GLASS")
+        # PBR_SEAT_COVERING is blocked_source and genuinely has no measurement.
+        # PBR_WINDOW_GLASS used to serve here and no longer can: it now holds a
+        # declaration, so this run would have succeeded and written real maps.
+        result = self._run("--asset-id", "PBR_SEAT_COVERING")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("measure_material.py", result.stderr)
         self.assertIn("will not invent", result.stderr)
@@ -220,3 +223,46 @@ class DeterminismTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CorrugationSpecTests(unittest.TestCase):
+    """The packed spec exists because workflow_dispatch allows only ten inputs."""
+
+    def test_parses_the_rene41_bead(self) -> None:
+        spec = "pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3"
+        self.assertEqual(mm.parse_corrugation_spec(spec), {
+            "pitch_mm": 38.10, "flat_mm": 12.70, "depth_mm": 6.35,
+            "tile_m": 1.0, "seams": 3,
+        })
+
+    def test_empty_and_whitespace_are_no_ops(self) -> None:
+        for spec in ("", "  ", ";;", " ; "):
+            with self.subTest(spec):
+                self.assertEqual(mm.parse_corrugation_spec(spec), {})
+
+    def test_types_are_applied(self) -> None:
+        parsed = mm.parse_corrugation_spec("ridges=26;seam_depth=0.6;corrugation_profile=sine")
+        self.assertIsInstance(parsed["ridges"], int)
+        self.assertIsInstance(parsed["seam_depth"], float)
+        self.assertEqual(parsed["corrugation_profile"], "sine")
+
+    def test_an_unknown_key_is_refused(self) -> None:
+        """A typo must not silently leave a default and render the wrong pitch."""
+        with self.assertRaises(SystemExit) as caught:
+            mm.parse_corrugation_spec("pitch_mm=38.1;ptich_mm=38.1")
+        self.assertIn("unknown corrugation key", str(caught.exception))
+
+    def test_a_non_numeric_value_is_refused(self) -> None:
+        with self.assertRaises(SystemExit):
+            mm.parse_corrugation_spec("pitch_mm=wide")
+
+    def test_a_bare_token_is_refused(self) -> None:
+        with self.assertRaises(SystemExit) as caught:
+            mm.parse_corrugation_spec("pitch_mm")
+        self.assertIn("not key=value", str(caught.exception))
+
+    def test_every_key_the_workflow_documents_is_accepted(self) -> None:
+        text = (ROOT / ".github/workflows/author-material-maps.yml").read_text(encoding="utf-8")
+        for key in mm.CORRUGATION_KEYS:
+            with self.subTest(key):
+                self.assertIn(key, text, "workflow does not document %s" % key)

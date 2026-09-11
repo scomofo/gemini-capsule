@@ -30,6 +30,8 @@ import zlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corrugation  # noqa: E402
 MANIFEST = REPO_ROOT / "assets/data/art/m5a_asset_manifest.json"
 
 #: Written into PROVENANCE.json so a map can be traced to the authoring rule
@@ -37,6 +39,48 @@ MANIFEST = REPO_ROOT / "assets/data/art/m5a_asset_manifest.json"
 AUTHORING_ID = "flat_measured_plus_value_noise_v1"
 
 VALID_SIZES = (256, 512, 1024, 2048)
+
+#: Corrugation options, packed into one string so a caller with a hard limit on
+#: input count (GitHub workflow_dispatch allows ten) can pass them all.
+CORRUGATION_KEYS = {
+    "ridges": int,
+    "seams": int,
+    "corrugation_profile": str,
+    "seam_width": float,
+    "seam_depth": float,
+    "pitch_mm": float,
+    "tile_m": float,
+    "bead_width_mm": float,
+    "flat_mm": float,
+    "depth_mm": float,
+}
+
+
+def parse_corrugation_spec(spec: str) -> dict:
+    """Parse 'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0'.
+
+    Unknown keys are an error rather than a shrug: a typo in a dimension must
+    not silently leave the default in place and produce a plausible-looking map
+    at the wrong pitch.
+    """
+    out = {}
+    for part in spec.split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        if "=" not in part:
+            raise SystemExit(f"corrugation field {part!r} is not key=value")
+        key, value = (t.strip() for t in part.split("=", 1))
+        if key not in CORRUGATION_KEYS:
+            raise SystemExit(
+                f"unknown corrugation key {key!r}; expected one of "
+                f"{sorted(CORRUGATION_KEYS)}"
+            )
+        try:
+            out[key] = CORRUGATION_KEYS[key](value)
+        except ValueError as exc:
+            raise SystemExit(f"corrugation {key}={value!r}: {exc}") from None
+    return out
 
 
 # --- PNG ---------------------------------------------------------------
@@ -234,7 +278,43 @@ def main(argv=None) -> int:
         "--relief", type=float, default=0.003,
         help="normal-map relief; 0 writes a flat normal map",
     )
+    parser.add_argument(
+        "--normal-profile", choices=("noise", "corrugated"), default="noise",
+        help="shape of the normal map: grain from the value noise, or regular "
+             "corrugation for shingled skin",
+    )
+    parser.add_argument("--ridges", type=int, default=24,
+                        help="corrugation periods across the tile (--normal-profile corrugated)")
+    parser.add_argument("--corrugation-profile", choices=corrugation.PROFILES,
+                        default="trapezoid")
+    parser.add_argument("--seams", type=int, default=0,
+                        help="lap joints across the tile; 0 for none")
+    parser.add_argument("--seam-width", type=float, default=0.02)
+    parser.add_argument("--seam-depth", type=float, default=0.6)
+    parser.add_argument("--pitch-mm", type=float,
+                        help="physical corrugation pitch; with --tile-m this derives "
+                             "the ridge count instead of --ridges guessing it")
+    parser.add_argument("--tile-m", type=float,
+                        help="physical width the tile covers on the article, in metres")
+    parser.add_argument("--flat-mm", type=float,
+                        help="flat crest width in mm; with --pitch-mm this sets the "
+                             "trapezoid crest fraction directly")
+    parser.add_argument("--depth-mm", type=float,
+                        help="bead depth in mm; with --tile-m this derives --relief so "
+                             "the normal map encodes the true flank angle")
+    parser.add_argument("--bead-width-mm", type=float,
+                        help="bead footprint, for deriving the crest fraction")
+    parser.add_argument("--flank-mm", type=float, default=2.0,
+                        help="how much of each side of the bead is sloped rather than flat")
+    parser.add_argument(
+        "--corrugation-spec", default="",
+        help="all corrugation options in one string, e.g. "
+             "'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3'",
+    )
     args = parser.parse_args(argv)
+
+    for key, value in parse_corrugation_spec(args.corrugation_spec).items():
+        setattr(args, key, value)
 
     row = asset_row(args.asset_id)
     record = read_measurement(row)
@@ -244,11 +324,45 @@ def main(argv=None) -> int:
     roughness = float(record["roughness"]["value"])
     source = record.get("source", {})
 
+    relief = args.relief
+    if args.depth_mm and args.tile_m:
+        relief = corrugation.relief_for(args.depth_mm, args.tile_m)
+        print(f"depth {args.depth_mm} mm over a {args.tile_m} m tile derives relief {relief:.6f}")
+    elif args.depth_mm:
+        raise SystemExit("--depth-mm needs --tile-m")
+
     height = height_field(args.size, args.seed, args.octaves)
+    # Albedo and roughness keep the fine grain. The normal map may instead take
+    # a regular corrugation, because shingle ridges are a shape of the panel
+    # rather than a variation in its surface.
+    if args.normal_profile == "corrugated":
+        ridges = args.ridges
+        flat = 0.35
+        if args.pitch_mm and args.tile_m:
+            exact = corrugation.ridges_for(args.pitch_mm, args.tile_m)
+            ridges = max(1, round(exact))
+            print(f"pitch {args.pitch_mm} mm over {args.tile_m} m asks for "
+                  f"{exact:.3f} ridges; using {ridges} so the tile stays seamless")
+        elif bool(args.pitch_mm) != bool(args.tile_m):
+            raise SystemExit("--pitch-mm and --tile-m must be given together")
+        if args.flat_mm:
+            if not args.pitch_mm:
+                raise SystemExit("--flat-mm needs --pitch-mm")
+            flat = corrugation.flat_fraction_of(args.pitch_mm, args.flat_mm)
+        if args.bead_width_mm:
+            if not args.pitch_mm:
+                raise SystemExit("--bead-width-mm needs --pitch-mm")
+            flat = corrugation.flat_fraction(args.pitch_mm, args.bead_width_mm, args.flank_mm)
+        normal_height = corrugation.height_field(
+            args.size, ridges, args.corrugation_profile,
+            args.seams, args.seam_width, args.seam_depth, flat,
+        )
+    else:
+        normal_height = height
     maps = {
         "base_color": base_color_png(args.size, linear_rgb, height, args.grain),
         "roughness": roughness_png(args.size, roughness, height, args.spread),
-        "normal": normal_png(args.size, height, args.relief),
+        "normal": normal_png(args.size, normal_height, relief),
     }
 
     written = []
@@ -276,7 +390,8 @@ def main(argv=None) -> int:
         "octaves": args.octaves,
         "grain": args.grain,
         "roughness_spread": args.spread,
-        "relief": args.relief,
+        "relief": relief,
+        "normal_profile": args.normal_profile,
         "base_color_linear": linear_rgb,
         "roughness": roughness,
         "colour_space": {
@@ -291,6 +406,12 @@ def main(argv=None) -> int:
             "seed reproduces these files byte for byte."
         ),
     }
+    if args.normal_profile == "corrugated":
+        provenance["corrugation"] = corrugation.describe(
+            ridges, args.corrugation_profile, args.seams,
+            args.seam_width, args.seam_depth,
+            args.pitch_mm or 0.0, args.tile_m or 0.0, flat,
+        )
     provenance_path = REPO_ROOT / row["provenance_path"]
     provenance_path.parent.mkdir(parents=True, exist_ok=True)
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")

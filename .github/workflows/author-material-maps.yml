@@ -51,6 +51,22 @@ on:
         required: false
         default: "0.0025"
         type: string
+      normal_profile:
+        description: Normal map shape - noise grain, or regular corrugation for shingled skin
+        required: false
+        default: noise
+        type: choice
+        options: ["noise", "corrugated"]
+      corrugation:
+        description: >-
+          Corrugation options in one string, because workflow_dispatch allows
+          only ten inputs. Keys - ridges, seams, corrugation_profile,
+          seam_width, seam_depth, pitch_mm, tile_m, bead_width_mm, flat_mm,
+          depth_mm. Example for the Rene 41 bead -
+          pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3
+        required: false
+        default: ""
+        type: string
       promote:
         description: Promote the target to runtime_ready if the validator accepts it
         required: false
@@ -78,14 +94,22 @@ jobs:
           GRAIN: ${{ inputs.grain }}
           SPREAD: ${{ inputs.spread }}
           RELIEF: ${{ inputs.relief }}
+          NORMAL_PROFILE: ${{ inputs.normal_profile }}
+          CORRUGATION: ${{ inputs.corrugation }}
         run: |
           set -euo pipefail
+          extra=()
+          if [ -n "${CORRUGATION:-}" ]; then
+            extra+=(--corrugation-spec "$CORRUGATION")
+          fi
           python3 tools/make_material_maps.py \
             --asset-id "$ASSET_ID" \
             --size "$SIZE" \
             --grain "$GRAIN" \
             --spread "$SPREAD" \
-            --relief "$RELIEF"
+            --relief "$RELIEF" \
+            --normal-profile "$NORMAL_PROFILE" \
+            "${extra[@]}"
 
       - name: Promote to runtime_ready
         if: ${{ inputs.promote }}
