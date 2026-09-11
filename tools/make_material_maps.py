@@ -254,6 +254,12 @@ def main(argv=None) -> int:
                              "the ridge count instead of --ridges guessing it")
     parser.add_argument("--tile-m", type=float,
                         help="physical width the tile covers on the article, in metres")
+    parser.add_argument("--flat-mm", type=float,
+                        help="flat crest width in mm; with --pitch-mm this sets the "
+                             "trapezoid crest fraction directly")
+    parser.add_argument("--depth-mm", type=float,
+                        help="bead depth in mm; with --tile-m this derives --relief so "
+                             "the normal map encodes the true flank angle")
     parser.add_argument("--bead-width-mm", type=float,
                         help="bead footprint, for deriving the crest fraction")
     parser.add_argument("--flank-mm", type=float, default=2.0,
@@ -267,6 +273,13 @@ def main(argv=None) -> int:
         raise SystemExit(f"{args.asset_id}: base_color_linear must have three channels")
     roughness = float(record["roughness"]["value"])
     source = record.get("source", {})
+
+    relief = args.relief
+    if args.depth_mm and args.tile_m:
+        relief = corrugation.relief_for(args.depth_mm, args.tile_m)
+        print(f"depth {args.depth_mm} mm over a {args.tile_m} m tile derives relief {relief:.6f}")
+    elif args.depth_mm:
+        raise SystemExit("--depth-mm needs --tile-m")
 
     height = height_field(args.size, args.seed, args.octaves)
     # Albedo and roughness keep the fine grain. The normal map may instead take
@@ -282,6 +295,10 @@ def main(argv=None) -> int:
                   f"{exact:.3f} ridges; using {ridges} so the tile stays seamless")
         elif bool(args.pitch_mm) != bool(args.tile_m):
             raise SystemExit("--pitch-mm and --tile-m must be given together")
+        if args.flat_mm:
+            if not args.pitch_mm:
+                raise SystemExit("--flat-mm needs --pitch-mm")
+            flat = corrugation.flat_fraction_of(args.pitch_mm, args.flat_mm)
         if args.bead_width_mm:
             if not args.pitch_mm:
                 raise SystemExit("--bead-width-mm needs --pitch-mm")
@@ -295,7 +312,7 @@ def main(argv=None) -> int:
     maps = {
         "base_color": base_color_png(args.size, linear_rgb, height, args.grain),
         "roughness": roughness_png(args.size, roughness, height, args.spread),
-        "normal": normal_png(args.size, normal_height, args.relief),
+        "normal": normal_png(args.size, normal_height, relief),
     }
 
     written = []
@@ -323,7 +340,7 @@ def main(argv=None) -> int:
         "octaves": args.octaves,
         "grain": args.grain,
         "roughness_spread": args.spread,
-        "relief": args.relief,
+        "relief": relief,
         "normal_profile": args.normal_profile,
         "base_color_linear": linear_rgb,
         "roughness": roughness,

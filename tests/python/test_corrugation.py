@@ -141,17 +141,19 @@ class PhysicalDimensionTests(unittest.TestCase):
             with self.subTest(pitch=pitch, tile=tile), self.assertRaises(ValueError):
                 co.ridges_for(pitch, tile)
 
-    def test_supplied_widths_leave_no_flank(self) -> None:
-        """bead + trough == pitch exactly, so a literal read is a square wave.
+    def test_a_profile_with_no_flank_run_is_refused(self) -> None:
+        """The first supplied Rene 41 figures had this defect.
 
-        The profile drawing shows sloped flanks, so the two cannot both be
-        right. The tool refuses rather than silently producing vertical walls.
+        A 0.75 in bead and a 0.75 in trough inside a 1.50 in pitch leave zero
+        run for the flanks, describing vertical walls that cannot be pressed
+        into 0.016 in sheet. The corrected figures close properly, but the
+        guard stays: a profile that specifies no flank is refused rather than
+        silently emitting a square wave.
         """
-        spec = co.RENE41_BEAD
-        self.assertAlmostEqual(
-            spec["bead_width_mm"] + spec["trough_width_mm"], spec["pitch_mm"], places=6)
         with self.assertRaises(ValueError):
-            co.flat_fraction(spec["pitch_mm"], spec["bead_width_mm"], 0.0)
+            co.flat_fraction(38.10, 19.05, 0.0)
+        with self.assertRaises(ValueError):
+            co.flat_fraction_of(38.10, 19.05)
 
     def test_flank_allowance_yields_a_usable_crest(self) -> None:
         fraction = co.flat_fraction(38.10, 19.05, 2.0)
@@ -182,3 +184,76 @@ class PhysicalDimensionTests(unittest.TestCase):
 
     def test_beryllium_is_recorded_as_flat(self) -> None:
         self.assertTrue(co.BERYLLIUM_IS_FLAT)
+
+
+class PhysicalReliefTests(unittest.TestCase):
+    """Relief is derived from bead depth, and the map encodes the real angle."""
+
+    SPEC = co.RENE41_BEAD
+
+    def test_corrected_profile_closes_on_the_pitch(self) -> None:
+        s = self.SPEC
+        self.assertAlmostEqual(
+            2 * s["flat_mm"] + 2 * s["flank_run_mm"], s["pitch_mm"], places=6)
+
+    def test_flank_angle_follows_from_rise_over_run(self) -> None:
+        s = self.SPEC
+        angle = math.degrees(math.atan2(s["depth_mm"], s["flank_run_mm"]))
+        self.assertAlmostEqual(angle, s["flank_angle_deg"], places=6)
+
+    def test_flat_fraction_matches_the_stated_thirds(self) -> None:
+        s = self.SPEC
+        self.assertAlmostEqual(co.flat_fraction_of(s["pitch_mm"], s["flat_mm"]), 1 / 3, places=4)
+
+    def test_relief_is_depth_in_tile_widths(self) -> None:
+        self.assertAlmostEqual(co.relief_for(6.35, 1.0), 0.00635, places=9)
+        self.assertAlmostEqual(co.relief_for(6.35, 0.5), 0.01270, places=9)
+
+    def test_bad_relief_inputs_are_refused(self) -> None:
+        for depth, tile in ((0.0, 1.0), (-1.0, 1.0), (6.35, 0.0)):
+            with self.subTest(depth=depth, tile=tile), self.assertRaises(ValueError):
+                co.relief_for(depth, tile)
+
+    def test_flat_fraction_of_refuses_an_impossible_flat(self) -> None:
+        for flat in (0.0, 25.0):
+            with self.subTest(flat=flat), self.assertRaises(ValueError):
+                co.flat_fraction_of(38.10, flat)
+
+    def test_generated_map_encodes_the_specified_flank_angle(self) -> None:
+        """End to end: physical dimensions in, true slope out.
+
+        The ridge count is rounded to keep the tile seamless, which widens the
+        period slightly and so shallows the flank a little. The test allows
+        exactly that and no more.
+        """
+        s = self.SPEC
+        size, tile_m = 512, 1.0
+        ridges = round(co.ridges_for(s["pitch_mm"], tile_m))
+        flat = co.flat_fraction_of(s["pitch_mm"], s["flat_mm"])
+        relief = co.relief_for(s["depth_mm"], tile_m)
+        field = co.height_field(size, ridges, "trapezoid", seams=0, flat=flat)
+        px = png_pixels(mm.normal_png(size, field, relief), 3)
+
+        steepest = 0.0
+        for i in range(0, len(px), 3):
+            nx = px[i] / 255 * 2 - 1
+            nz = px[i + 2] / 255 * 2 - 1
+            steepest = max(steepest, abs(nx) / max(nz, 1e-9))
+        measured = math.degrees(math.atan(steepest))
+
+        period_mm = 1000.0 * tile_m / ridges
+        expected = math.degrees(math.atan2(s["depth_mm"], (1 - 2 * flat) / 2 * period_mm))
+        self.assertAlmostEqual(measured, expected, delta=0.5)
+        self.assertLess(abs(measured - s["flank_angle_deg"]), 1.0,
+                        "rounding the ridge count moved the flank angle more than a degree")
+
+    def test_a_seam_row_is_shallower_and_is_not_the_flank_to_measure(self) -> None:
+        """Guards the mistake made while checking this by hand.
+
+        Row 0 sits on a seam, where the bead is pressed down, so its slope is
+        not the flank angle. Measuring there reads about half the true value.
+        """
+        size = 512
+        flat = co.flat_fraction_of(38.10, 12.70)
+        field = co.height_field(size, 13, "trapezoid", seams=2, seam_depth=0.6, flat=flat)
+        self.assertLess(max(field[0]), max(field[size // 4]))

@@ -185,24 +185,35 @@ A dimensioned bead profile was supplied on 2026-09-11 via secondary sources
 | | |
 |---|---|
 | Pitch, peak to peak | 38.10 mm (1.50 in) |
-| Bead width | 19.05 mm (0.75 in) |
-| Trough width | 19.05 mm (0.75 in) |
+| Flat crest, and trough | 12.70 mm (0.50 in) each |
+| Flank horizontal run | 6.35 mm (0.25 in) each |
 | Depth | 6.35 mm (0.25 in) |
 | Skin gauge | 0.41 mm (0.016 in) |
+| Flank angle | 45deg, rise over run |
 
-Pass `--pitch-mm 38.10 --tile-m <width>` and the ridge count is derived:
-38.10 mm is **26.2467 ridges per metre**. The tool rounds to a whole number so
-the tile stays seamless and records both figures, so the delivered pitch can
-be compared against the specified one instead of the rounding disappearing.
+These close exactly: 12.70 + 12.70 + 2 x 6.35 = 38.10 mm. An earlier version
+gave a 0.75 in bead and a 0.75 in trough in the same 1.50 in pitch, leaving
+zero run for the flanks and describing vertical walls that cannot be pressed
+into 0.016 in sheet. `flat_fraction_of` still refuses such a profile.
 
-**One number in that table cannot be right.** Bead 19.05 plus trough 19.05 is
-38.10, exactly the pitch, which leaves zero width for the flanks the profile
-drawing shows. Read literally it is a square wave with vertical walls, not
-formable in 0.016 in sheet. So the crest flat is taken as the bead width minus
-a flank allowance, `--flank-mm`, and that allowance is an interpretation
-recorded in the provenance. `flat_fraction` refuses a zero flank rather than
-quietly emitting vertical walls. Depth plus skin does reproduce the stated
-6.76 mm total, so the arithmetic is sound elsewhere.
+**Two magic numbers are now derived.** `--pitch-mm` with `--tile-m` gives the
+ridge count (38.10 mm is 26.2467 ridges per metre) and `--depth-mm` with
+`--tile-m` gives the relief, because relief is simply the bead depth expressed
+in tile widths: the flank run cancels out of the slope. So:
+
+```
+python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
+  --size 1024 --normal-profile corrugated \
+  --pitch-mm 38.10 --flat-mm 12.70 --depth-mm 6.35 --tile-m 1.0 --seams 3
+```
+
+The delivered map measures **44.68deg** against the specified 45deg. The
+shortfall is the ridge count rounded from 26.2467 to 26 to keep the tile
+seamless, and the provenance records both figures so it stays visible.
+
+Measure that angle clear of a seam. A seam row is pressed down by
+`seam_depth`, so its slope reads about half the flank angle; checking row 0 of
+a three-seam map gives 21.84deg and means nothing.
 
 This is a dimensioned lead, not drawing authority. It is good enough to derive
 a pitch from and not good enough to call the geometry source-modelled.

@@ -25,17 +25,18 @@ PROFILES = ("sine", "trapezoid")
 #: (space1.com, astronautix.com), not a McDonnell drawing, so it is recorded as
 #: a dimensioned lead rather than as drawing authority.
 RENE41_BEAD = {
-    "pitch_mm": 38.10,          # 1.50 in, peak to peak
-    "bead_width_mm": 19.05,     # 0.75 in
-    "trough_width_mm": 19.05,   # 0.75 in
-    "depth_mm": 6.35,           # 0.25 in
-    "skin_mm": 0.41,            # 0.016 in
+    "pitch_mm": 38.10,        # 1.50 in, peak to peak
+    "flat_mm": 12.70,         # 0.50 in, crest and trough alike
+    "flank_run_mm": 6.35,     # 0.25 in horizontal per flank
+    "depth_mm": 6.35,         # 0.25 in rise
+    "skin_mm": 0.41,          # 0.016 in
+    "flank_angle_deg": 45.0,  # 0.25 in rise over 0.25 in run
     "note": (
-        "bead_width + trough_width equals pitch exactly, which leaves zero width "
-        "for the flanks the profile drawing shows. A literal reading is a square "
-        "wave with vertical walls, not formable in 0.016 in sheet, so the crest "
-        "flat is taken as bead_width minus a flank allowance and that allowance "
-        "is an interpretation, recorded as such."
+        "Revised 2026-09-11. The first figures gave a 0.75 in bead and a 0.75 in "
+        "trough inside a 1.50 in pitch, which leaves zero run for the flanks and "
+        "describes an unformable square wave. These close exactly: "
+        "12.70 + 12.70 + 2 x 6.35 = 38.10 mm, with a 45 degree flank. Still via "
+        "secondary sources rather than a McDonnell drawing."
     ),
 }
 
@@ -51,6 +52,35 @@ def ridges_for(pitch_mm: float, tile_m: float) -> float:
     if tile_m <= 0.0:
         raise ValueError("tile width must be positive")
     return tile_m * 1000.0 / pitch_mm
+
+
+def relief_for(depth_mm: float, tile_m: float) -> float:
+    """The ``relief`` that makes a normal map encode the true flank angle.
+
+    ``make_material_maps.normal_png`` forms the tangent as
+    ``relief * tile_width / flank_run``, and the true slope is
+    ``depth / flank_run``, so the flank run cancels and relief is simply the
+    bead depth expressed in tile widths. That makes relief a derived quantity
+    rather than a number someone liked the look of.
+    """
+    if depth_mm <= 0.0:
+        raise ValueError("depth must be positive")
+    if tile_m <= 0.0:
+        raise ValueError("tile width must be positive")
+    return (depth_mm / 1000.0) / tile_m
+
+
+def flat_fraction_of(pitch_mm: float, flat_mm: float) -> float:
+    """Crest fraction of one period, from a directly stated flat width."""
+    if pitch_mm <= 0.0:
+        raise ValueError("pitch must be positive")
+    fraction = flat_mm / pitch_mm
+    if not 0.0 < fraction < 0.5:
+        raise ValueError(
+            f"flat {flat_mm} mm in a {pitch_mm} mm pitch gives fraction "
+            f"{fraction:.3f}; a period needs a crest, a trough and two flanks"
+        )
+    return fraction
 
 
 def flat_fraction(pitch_mm: float, bead_width_mm: float, flank_mm: float) -> float:
