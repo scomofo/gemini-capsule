@@ -16,7 +16,7 @@ const PROVENANCE := {
 	"panel_unreachable": {"basis": "QA tint for pilot-side plates (M1_ACCEPTANCE.md); never ships", "confidence": "qa_only"},
 	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; cushions and harness are soft goods not yet modelled", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
-	"glass": {"basis": "Multi-pane window read as faintly blue-green with strong edge reflection in EVA photographs (S65-30431 series); no refraction (ART_PIPELINE §7)", "confidence": "estimated"},
+	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE, declared from material identity (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "measured"},
@@ -41,6 +41,7 @@ const DELIVERED := {
 	"rene41_conical": "rene41_conical",
 }
 const MAP_ROOT := "res://assets/textures/materials/"
+const WINDOW_SHADER := "res://src/presentation/shaders/gemini_window_glass.gdshader"
 
 static var _cache: Dictionary = {}
 
@@ -133,18 +134,31 @@ static func _built(role: String) -> Material:
 			# Neutral on purpose. Not a guess at the adapter's real finish.
 			return _std(Color(0.35, 0.35, 0.36), 0.6, 0.2)
 		"glass":
-			var g := StandardMaterial3D.new()
-			g.albedo_color = Color(0.55, 0.72, 0.80, 0.18)
-			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			g.roughness = 0.05
-			g.metallic = 0.0
-			g.specular = 0.8
-			g.rim_enabled = true      # cheap fresnel: brighter edges, clear centre
-			g.rim = 0.7
-			g.rim_tint = 0.2
-			g.cull_mode = BaseMaterial3D.CULL_DISABLED
-			return g
+			return _window_material()
 	return _std(Color(1, 0, 1), 1.0)   # unknown role: magenta, obvious in a capture
+
+
+static func _window_material() -> Material:
+	var sh := load(WINDOW_SHADER) as Shader
+	if sh == null:
+		var g := StandardMaterial3D.new()
+		g.albedo_color = Color(0.55, 0.72, 0.80, 0.18)
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.roughness = 0.05
+		g.metallic = 0.0
+		g.specular = 0.8
+		g.rim_enabled = true
+		g.rim = 0.7
+		g.rim_tint = 0.2
+		g.cull_mode = BaseMaterial3D.CULL_DISABLED
+		return g
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("ior", 1.52)
+	sm.set_shader_parameter("surface_roughness", 0.01)
+	sm.set_shader_parameter("transmission", 0.92)
+	sm.set_shader_parameter("plasma_amount", 0.0)
+	return sm
 
 
 ## Lettering colour for panel labels.
