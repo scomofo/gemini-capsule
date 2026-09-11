@@ -144,6 +144,38 @@ correction for Rene 41: `#CBCBCB` is 0.597, not 0.80.
 | `PBR_RENE41_CONICAL` | `#CBCBCB` | 0.597 | 0.45 | 1.0 |
 | `PBR_WINDOW_GLASS` | `#050505` | 0.0015 | 0.01 | 0.0, IOR 1.52 |
 
+## Corrugated shingles
+
+The Gemini exterior shingles are corrugated for stiffness against thermal
+load, and that corrugation is **regular**: parallel ridges at a fixed pitch,
+with lap joints between courses. Noise cannot produce it. Cellular or value
+noise gives randomly placed cells, and Godot's `FastNoiseLite` has no axis
+scale with which to stretch them into ridges, so the usual "stretch some
+noise" recipe does not apply.
+
+`tools/corrugation.py` builds the height field directly and
+`make_material_maps.py` turns it into the normal map with the same
+central-difference code it uses for grain, so the two cannot disagree about
+conventions. Albedo and roughness keep the fine grain; only the normal takes
+the corrugation, because ridges are a shape of the panel rather than a
+variation in its surface.
+
+```
+python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
+  --size 1024 --normal-profile corrugated \
+  --ridges 16 --corrugation-profile trapezoid --seams 3 --relief 0.02
+```
+
+`trapezoid` gives flat crests joined by straight flanks, which is closer to
+rolled sheet than a sine. Ridge and seam counts are integers so the tile
+repeats exactly at any UV scale.
+
+**Pitch is an authoring choice, not a measurement.** `ridges_per_tile` is
+recorded in the provenance as exactly that. The real shingle pitch needs a
+dimensioned drawing before this geometry can be called source-modelled, and
+the provenance note says so rather than letting a chosen number harden into an
+apparent fact.
+
 ## Source packages
 
 | Source ID | State | Unblocks |

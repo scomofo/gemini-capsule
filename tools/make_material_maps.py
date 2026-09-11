@@ -30,6 +30,8 @@ import zlib
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import corrugation  # noqa: E402
 MANIFEST = REPO_ROOT / "assets/data/art/m5a_asset_manifest.json"
 
 #: Written into PROVENANCE.json so a map can be traced to the authoring rule
@@ -234,6 +236,19 @@ def main(argv=None) -> int:
         "--relief", type=float, default=0.003,
         help="normal-map relief; 0 writes a flat normal map",
     )
+    parser.add_argument(
+        "--normal-profile", choices=("noise", "corrugated"), default="noise",
+        help="shape of the normal map: grain from the value noise, or regular "
+             "corrugation for shingled skin",
+    )
+    parser.add_argument("--ridges", type=int, default=24,
+                        help="corrugation periods across the tile (--normal-profile corrugated)")
+    parser.add_argument("--corrugation-profile", choices=corrugation.PROFILES,
+                        default="trapezoid")
+    parser.add_argument("--seams", type=int, default=0,
+                        help="lap joints across the tile; 0 for none")
+    parser.add_argument("--seam-width", type=float, default=0.02)
+    parser.add_argument("--seam-depth", type=float, default=0.6)
     args = parser.parse_args(argv)
 
     row = asset_row(args.asset_id)
@@ -245,10 +260,20 @@ def main(argv=None) -> int:
     source = record.get("source", {})
 
     height = height_field(args.size, args.seed, args.octaves)
+    # Albedo and roughness keep the fine grain. The normal map may instead take
+    # a regular corrugation, because shingle ridges are a shape of the panel
+    # rather than a variation in its surface.
+    if args.normal_profile == "corrugated":
+        normal_height = corrugation.height_field(
+            args.size, args.ridges, args.corrugation_profile,
+            args.seams, args.seam_width, args.seam_depth,
+        )
+    else:
+        normal_height = height
     maps = {
         "base_color": base_color_png(args.size, linear_rgb, height, args.grain),
         "roughness": roughness_png(args.size, roughness, height, args.spread),
-        "normal": normal_png(args.size, height, args.relief),
+        "normal": normal_png(args.size, normal_height, args.relief),
     }
 
     written = []
@@ -277,6 +302,7 @@ def main(argv=None) -> int:
         "grain": args.grain,
         "roughness_spread": args.spread,
         "relief": args.relief,
+        "normal_profile": args.normal_profile,
         "base_color_linear": linear_rgb,
         "roughness": roughness,
         "colour_space": {
@@ -291,6 +317,11 @@ def main(argv=None) -> int:
             "seed reproduces these files byte for byte."
         ),
     }
+    if args.normal_profile == "corrugated":
+        provenance["corrugation"] = corrugation.describe(
+            args.ridges, args.corrugation_profile, args.seams,
+            args.seam_width, args.seam_depth,
+        )
     provenance_path = REPO_ROOT / row["provenance_path"]
     provenance_path.parent.mkdir(parents=True, exist_ok=True)
     provenance_path.write_text(json.dumps(provenance, indent=2) + "\n", encoding="utf-8")

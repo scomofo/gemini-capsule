@@ -51,6 +51,28 @@ on:
         required: false
         default: "0.0025"
         type: string
+      normal_profile:
+        description: Normal map shape - noise grain, or regular corrugation for shingled skin
+        required: false
+        default: noise
+        type: choice
+        options: ["noise", "corrugated"]
+      ridges:
+        description: Corrugation periods across the tile (corrugated only)
+        required: false
+        default: "24"
+        type: string
+      corrugation_profile:
+        description: Ridge cross-section (corrugated only)
+        required: false
+        default: trapezoid
+        type: choice
+        options: ["trapezoid", "sine"]
+      seams:
+        description: Lap joints across the tile, 0 for none (corrugated only)
+        required: false
+        default: "0"
+        type: string
       promote:
         description: Promote the target to runtime_ready if the validator accepts it
         required: false
@@ -78,6 +100,10 @@ jobs:
           GRAIN: ${{ inputs.grain }}
           SPREAD: ${{ inputs.spread }}
           RELIEF: ${{ inputs.relief }}
+          NORMAL_PROFILE: ${{ inputs.normal_profile }}
+          RIDGES: ${{ inputs.ridges }}
+          CORRUGATION_PROFILE: ${{ inputs.corrugation_profile }}
+          SEAMS: ${{ inputs.seams }}
         run: |
           set -euo pipefail
           python3 tools/make_material_maps.py \
@@ -85,7 +111,11 @@ jobs:
             --size "$SIZE" \
             --grain "$GRAIN" \
             --spread "$SPREAD" \
-            --relief "$RELIEF"
+            --relief "$RELIEF" \
+            --normal-profile "$NORMAL_PROFILE" \
+            --ridges "$RIDGES" \
+            --corrugation-profile "$CORRUGATION_PROFILE" \
+            --seams "$SEAMS"
 
       - name: Promote to runtime_ready
         if: ${{ inputs.promote }}
