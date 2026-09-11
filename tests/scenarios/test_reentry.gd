@@ -202,7 +202,7 @@ func _fly_zero_lift_rolling() -> Dictionary:
 	assert_lte(float(Bus.get_value("dyn.alt_m")), end_alt_m + 1000.0)
 	Bus.set_value("ctl.hand_controller.roll", 0.0)
 	t0 = SimClock.get_seconds
-	while absf(float(Bus.get_value("guid.rate.roll", 0.0)) > 1.0) and SimClock.get_seconds - t0 < 120.0:
+	while absf(float(Bus.get_value("guid.rate.roll", 0.0))) > 1.0 and SimClock.get_seconds - t0 < 120.0:
 		SimClock.advance(1.0)
 	Bus.set_value("ctl.guid.bank_mode", 0)
 	Bus.set_value("ctl.ace.mode", 4)
