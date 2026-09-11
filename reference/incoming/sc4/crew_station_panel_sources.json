@@ -56,11 +56,13 @@
     "report": "SEDR 300 Volume I",
     "title": "Project Gemini Familiarization Manual, Long Range and Modified Configurations",
     "organization": "McDonnell Aircraft Corporation",
-    "status": "staging_only_not_citable",
-    "rights_status": "rights_review_required",
-    "validator_source_package": false,
-    "source_txt_present": false,
+    "status": "source_package_ingested",
+    "rights_status": "review_recorded_in_source_manifest",
+    "validator_source_package": true,
+    "source_txt_present": true,
     "source_txt_expected_while_staging": false,
+    "source_manifest": "reference/FAM-PANEL/SOURCE.txt",
+    "source_pdf": "reference/FAM-PANEL/SEDR300-VOL1.pdf",
     "evidence_role": "configuration_layout_control_topology",
     "metric_installation_authority": false,
     "material_authority": false,
@@ -108,7 +110,7 @@
         "use": "SC-4 left/right/overhead switch-circuit-breaker panels, water-management panel, secondary-O2 controls, abort control and plotting-board configuration evidence."
       }
     ],
-    "promotion_rule": "Figure 3-5 sheets 3-4 are FAM-PANEL staging evidence only. They establish SC-4 configuration, panel identity, control topology and qualitative layout. They are not a dimensioned orthographic installation drawing and do not promote panel-plane position, eye-to-panel distance, tilt, toe-in, design eye point or hatch/window dimensions. Because rights review is unresolved and there is no reference/FAM-PANEL/SOURCE.txt package, they do not satisfy validator source gates. Monochrome/manual line art is not material evidence and must not be used for paint/base colour, metallic response, roughness, wear, gloss, normal detail or other PBR values."
+    "promotion_rule": "Figure 3-5 sheets 3-4 are now citable FAM-PANEL evidence through reference/FAM-PANEL/SOURCE.txt. They establish SC-4 configuration, panel identity, control topology and qualitative layout. They are not a dimensioned orthographic installation drawing and do not promote panel-plane position, eye-to-panel distance, tilt, toe-in, design eye point or hatch/window dimensions. The materialized source package satisfies the validator provenance gate only for those supported evidence roles. Monochrome/manual line art is not material evidence and must not be used for paint/base colour, metallic response, roughness, wear, gloss, normal detail or other PBR values."
   },
   "sc4_as_flown_crosscheck": {
     "source": "Gemini IV Mission Report",
@@ -179,6 +181,6 @@
     "primary_panel_planes_eligible": false,
     "hatch_window_envelope_eligible": false,
     "quantitative_overlay_eligible": false,
-    "reason": "The staged FAM-PANEL figures resolve configuration/layout identity only. Rights review and SOURCE.txt ingestion remain unresolved, and neither metric crew-station datums nor material/PBR properties are established by the line art."
+    "reason": "The FAM-PANEL provenance/source-package gate is now resolved, but its line art establishes configuration, panel identity, control topology and qualitative layout only. It still does not establish metric crew-station datums or material/PBR properties; Report 8635 or an applicable dimensioned installation drawing remains required for quantitative geometry."
   }
 }

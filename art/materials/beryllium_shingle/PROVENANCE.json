@@ -1,0 +1,43 @@
+{
+  "asset_id": "PBR_BERYLLIUM_SHINGLE",
+  "authoring": "flat_measured_plus_value_noise_v1",
+  "authored_by": "tools/make_material_maps.py",
+  "measurement_record": "art/materials/beryllium_shingle/MEASUREMENT.json",
+  "measurement_method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "roughness_method": "weathered flown shingles, owner-supplied range 0.25-0.45, midpoint taken",
+  "source_id": null,
+  "source_file": null,
+  "source_sha256": null,
+  "source_licence": null,
+  "restricted_source": false,
+  "size_px": [
+    1024,
+    1024
+  ],
+  "seed": 1965,
+  "octaves": 4,
+  "grain": 0.05,
+  "roughness_spread": 0.07,
+  "relief": 0.0025,
+  "normal_profile": "noise",
+  "base_color_linear": [
+    0.467784,
+    0.467784,
+    0.467784
+  ],
+  "roughness": 0.3,
+  "colour_space": {
+    "base_color": "sRGB, IEC 61966-2-1",
+    "roughness": "linear, non-colour",
+    "normal": "tangent space, OpenGL +Y"
+  },
+  "maps": [
+    "art/materials/beryllium_shingle/base_color.png",
+    "art/materials/beryllium_shingle/roughness.png",
+    "art/materials/beryllium_shingle/normal.png",
+    "assets/textures/materials/beryllium_shingle/base_color.png",
+    "assets/textures/materials/beryllium_shingle/roughness.png",
+    "assets/textures/materials/beryllium_shingle/normal.png"
+  ],
+  "note": "Values come from the measurement; this tool contributes only the variation around them. Re-running with the same measurement and seed reproduces these files byte for byte."
+}

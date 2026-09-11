@@ -15,7 +15,92 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    # Decides whether a commit can skip the expensive Godot jobs.
+    #
+    # The rule is deliberately one-sided: run everything unless every single
+    # changed file is provably prose. A false "skip" hides a real failure,
+    # while a false "run" only costs minutes, so the list below is an
+    # allowlist of things nothing reads, not a denylist of things that matter.
+    #
+    # Two files under docs/ are not prose and are excluded by name:
+    # COCKPIT_SPEC.md is parsed by src/cabin/cockpit_layout.gd, and
+    # REFERENCE_SOURCES.md is parsed by the validator and the Python suite.
+    # reference/ is never skippable: a dozen GUT tests read data files there.
+    # a diff classification; if it is not done in five minutes it is stuck
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: false
+
+      - name: Classify the change
+        id: classify
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ -n "${BASE_REF:-}" ]; then
+            git fetch --quiet origin "$BASE_REF"
+            range="origin/$BASE_REF...HEAD"
+          elif [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+               && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..${GITHUB_SHA}"
+          else
+            echo "no usable diff range (new branch or force push): running everything"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          files="$(git diff --name-only "$range")"
+          if [ -z "$files" ]; then
+            echo "no changed files: running everything"
+            echo "docs_only=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "changed files:"
+          echo "$files" | sed 's/^/  /'
+
+          docs_only=true
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            # Note: in shell globbing '*' matches '/', so a bare '*.md'
+            # would also match reference/datum_sheet.md, which a dozen GUT
+            # tests read. Markdown outside docs/ is only skippable at the
+            # repository root.
+            case "$f" in
+              docs/COCKPIT_SPEC.md|docs/REFERENCE_SOURCES.md)
+                docs_only=false ;;
+              docs/*.md)
+                ;;
+              *.md)
+                case "$f" in */*) docs_only=false ;; esac ;;
+              .gitignore|LICENSE|LICENSE.*)
+                ;;
+              *)
+                docs_only=false ;;
+            esac
+            if [ "$docs_only" = false ]; then
+              echo "engine-relevant: $f"
+              break
+            fi
+          done <<EOF
+          $files
+          EOF
+
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only"
+
   test:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    # healthy full GUT suite runs about 29 minutes
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,16 +136,24 @@ jobs:
     # Fast end-to-end calibration gate for the overlay/report tooling. Keep it
     # independent of the long-running full GUT suite so geometry-tool failures
     # surface immediately while source acquisition continues.
+    #
+    # Deliberately checks out WITHOUT Git LFS. This gate exercises the
+    # synthetic fixture only, so it must not pay for the reference library's
+    # binaries: fetching them cost 3m09s once the 52-00103/NASM packages
+    # arrived (#66), which alone exceeded the old 3-minute budget and
+    # cancelled every run, and on slower runners the job was seen at
+    # 3m14s-3m44s against a 2m02s pass. Without LFS the whole job is ~30s.
+    # Godot's import tolerates the resulting pointer files; reference imagery
+    # is evidence, not a runtime asset. The harness stays fail-fast via its
+    # in-step `timeout 30s`, and the 5-minute job budget is headroom for
+    # project import. If this gate ever needs real reference bytes, restore
+    # lfs and keep the raised timeout with it.
     runs-on: ubuntu-latest
-    # The harness itself stays fail-fast via the in-step `timeout 30s`; the
-    # job budget additionally has to cover project import, which grew when
-    # the reference library's LFS imagery arrived (#66). 3 min was observed
-    # flaking at 3m14s-3m44s on slower runners vs a 2m02s pass.
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
 
       - name: Cache Godot
         id: cache-godot
@@ -113,8 +206,11 @@ jobs:
           retention-days: 30
 
   screenshots:
+    # renders a fixed set of frames after test
+    timeout-minutes: 30
     runs-on: ubuntu-latest
-    needs: test
+    needs: [changes, test]
+    if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -165,6 +261,10 @@ jobs:
     # Compile/link/package gate only. Headset runtime acceptance remains a
     # physical Quest 3 check; this job catches preset/plugin/Gradle drift.
     # Run in parallel with the full GUT suite so Android failures surface fast.
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    # Android SDK, templates and a Gradle export
+    timeout-minutes: 45
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

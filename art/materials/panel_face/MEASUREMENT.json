@@ -1,0 +1,57 @@
+{
+  "asset_id": "PBR_PANEL_FACE",
+  "method": "srgb_eyedropper_v1: sRGB values read with an image editor eyedropper over a stated pixel region, converted to linear with IEC 61966-2-1 and averaged. Values are scene-referred estimates from photography, not instrumented reflectance.",
+  "measured_utc": "2026-09-11T00:26:12Z",
+  "source": {
+    "source_id": "NASM",
+    "path": "reference/NASM/NASM-A19670209000-PANO.jpg",
+    "sha256": "f3805440b62601e2fbfc47846f1bc6e4f51126c0f7a5f2b1ad0eebd8d890fe57",
+    "licence": "Object-record facts transcribed; Smithsonian marks media 'usage conditions apply' (si.edu/Termsofuse); no photographs ingested",
+    "restricted": true
+  },
+  "samples": [
+    {
+      "name": "plate_lit",
+      "srgb_8bit": [
+        203,
+        201,
+        196
+      ],
+      "linear": [
+        0.597202,
+        0.584078,
+        0.552011
+      ],
+      "pixel": "1760x2944",
+      "pixels_averaged": 4096,
+      "note": "right-hand panel plate between screw heads, even direct light, no specular hit, no clipped channel"
+    },
+    {
+      "name": "plate_lit_2",
+      "srgb_8bit": [
+        188,
+        189,
+        184
+      ],
+      "linear": [
+        0.502886,
+        0.508881,
+        0.47932
+      ],
+      "pixel": "2720x3360",
+      "pixels_averaged": 4096,
+      "note": "panel plate between instrument bezel and switch guard, same lighting regime, marginally less direct"
+    }
+  ],
+  "base_color_linear": [
+    0.550044,
+    0.54648,
+    0.515665
+  ],
+  "sample_spread_linear": 0.094316,
+  "roughness": {
+    "value": 0.35,
+    "method": "estimated from specular lobe width on the panel plates in the panorama: a broad soft sheen, satin rather than gloss, clearly duller than the screw heads and instrument bezels in the same frames. Not an instrumented reflectance measurement."
+  },
+  "notes": "Both samples are 64x64 px box means over flat plate, selected by rejecting any patch with a clipped channel (>245 or <18), any blue-dominant patch (the masked region of the panorama), and any patch with per-channel std above 7, then visually confirmed as panel plate rather than instrument face, placard, tape or structure. Deliberately confined to one illumination regime: a shadowed plate sample at 224x704 reads (138,141,143), but that is dominated by ambient and averaging it with these would give a figure describing neither condition, so it is recorded as the observed illumination range rather than as an albedo sample. These values are scene-referred estimates from a photograph, not reflectance."
+}

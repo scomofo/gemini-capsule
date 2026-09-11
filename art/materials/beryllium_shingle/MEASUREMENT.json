@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "asset_id": "PBR_BERYLLIUM_SHINGLE",
+  "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "declared_utc": "2026-09-11T02:06:27Z",
+  "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
+  "citation": "",
+  "citation_pending": true,
+  "samples": [
+    {
+      "name": "declared_base_color",
+      "srgb_8bit": [
+        182,
+        182,
+        182
+      ],
+      "linear": [
+        0.467784,
+        0.467784,
+        0.467784
+      ],
+      "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
+      "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
+    }
+  ],
+  "base_color_srgb_8bit": [
+    182,
+    182,
+    182
+  ],
+  "base_color_linear": [
+    0.467784,
+    0.467784,
+    0.467784
+  ],
+  "sample_spread_linear": 0.0,
+  "roughness": {
+    "value": 0.3,
+    "method": "weathered flown shingles, owner-supplied range 0.25-0.45, midpoint taken"
+  },
+  "metallic": {
+    "value": 1.0,
+    "method": "beryllium is a metal; Godot metallic workflow uses albedo as F0"
+  },
+  "notes": "The supplying note gave both #B6B6B6 and \"RGB 0.71\". Those are not the same colour: 182/255 = 0.714 is the 8-bit value divided by 255, i.e. treated as already linear, whereas #B6B6B6 converts to 0.468 linear under IEC 61966-2-1. Godot interprets a hex albedo as sRGB, so the hex is authoritative and 0.71 would be a different, brighter metal. The hex is also the physically plausible one: beryllium reflects around half of visible light, so 0.468 fits and 0.71 does not. Applies to the cylindrical section and skin per the NASM A19670209000 object record."
+}

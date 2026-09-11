@@ -1,0 +1,75 @@
+{
+  "id": "M5A-VISUAL-SOURCE-ACQUISITION",
+  "recorded_utc": "2026-09-10",
+  "purpose": "Acquisition plan for the two documents that unblock every remaining blocked visual target in the M5A manifest. Scope is visual assets (materials, geometry, soft goods); crew-station metric geometry is a separate problem tracked in sc4/crew_station_primary_acquisition_targets.json.",
+  "headline": "Two documents unblock all 10 blocked visual targets. NASA TN D-4031 materializes SEAT (5 targets). SEDR 300 Volume I materializes both FAM and FAM-PANEL, because FAM-PANEL is a section of that manual rather than a separate document (5 targets).",
+  "targets": [
+    {
+      "source_id": "SEAT",
+      "document": "NASA TN D-4031, Development and Qualification of Gemini Escape System",
+      "date": "1967-06",
+      "locator": "NTRS citation 19670019706",
+      "url": "https://ntrs.nasa.gov/citations/19670019706",
+      "rights_basis": "NASA technical note; US Government work, public domain",
+      "rights_tier": "unrestricted",
+      "access_status": "publicly downloadable; not reachable from the build sandbox",
+      "contents_relevant": [
+        "egress kit",
+        "harness-release actuator",
+        "mechanical linkage and release harness",
+        "seat-man separator",
+        "rocket catapult",
+        "parachute and ballute figures"
+      ],
+      "unblocks": ["PBR_SEAT_COVERING", "PBR_RESTRAINT_WEBBING", "GEO_SEATS", "SOFT_SEAT_CUSHIONS", "SOFT_RESTRAINTS"],
+      "ingest_command": "python3 tools/ingest_reference.py <downloaded.pdf> --source-id SEAT --asset-id NASA-TN-D-4031 --url 'https://ntrs.nasa.gov/citations/19670019706' --licence 'NASA technical note; US Government work, public domain' --notes 'Gemini escape system; Weber seat, harness, egress kit.'",
+      "caveat": "An escape-system qualification report is strong evidence for seat hardware, harness and webbing identity. It is not guaranteed to carry dimensioned installation geometry for the seat in the cabin; that remains the Purdue print lead below."
+    },
+    {
+      "source_id": "FAM",
+      "also_materializes": "FAM-PANEL",
+      "document": "SEDR 300 Volume I, Project Gemini Familiarization Manual, Long Range and Modified Configurations",
+      "applies_to": "GT-3, GT-4, GT-7 family",
+      "locator": "ibiblio mirror GeminiManualVol1.pdf",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+      "fingerprint": {
+        "sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
+        "pages": 485,
+        "bytes": 20871337,
+        "verified_by": "PR #67"
+      },
+      "rights_basis": "McDonnell manual produced for NASA; the mirror's own redistribution basis is unstated",
+      "rights_tier": "decision required",
+      "access_status": "publicly downloadable; not reachable from the build sandbox; two pages already staged under reference/incoming/sc4/cabin/panels/ by #67",
+      "unblocks": ["GEO_CABIN_STRUCTURE", "GEO_PROPS", "GEO_PANELS", "GEO_CONTROLS_LIBRARY", "GEO_INSTRUMENTS_LIBRARY"],
+      "blocking_decision": "This is not an acquisition problem. The file is identified, fingerprinted and partly staged; what is missing is the same rights call already made for NASM. Under the rights tiers in reference/README.md it can be ingested as unrestricted (McDonnell-via-NASA, the repository's existing convention) or as restricted-reference with the mirror's condition recorded. Either resolves it; leaving it staged does not.",
+      "ingest_command": "python3 tools/ingest_reference.py <downloaded.pdf> --source-id FAM --asset-id SEDR300-VOL1 --url 'https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf' --licence '<per the decision above>' --notes 'SEDR 300 Vol I; Fig 3-5 sheets 3-4 are the SC-4 panel figures.'",
+      "note": "FAM-PANEL needs its own reference/FAM-PANEL/SOURCE.txt to satisfy the validator, even though it is the same physical document. Ingest the same PDF under both source IDs, or the panel figure pages under FAM-PANEL."
+    }
+  ],
+  "cross_checks": [
+    {
+      "source": "NASM object record, Seat, Ejection, Gemini",
+      "locator": "nasm_A19710058000",
+      "url": "https://airandspace.si.edu/collection-objects/seat-ejection-gemini/nasm_A19710058000",
+      "value": "Confirms Weber Aircraft as manufacturer; preserved seat 22 x 55 in (55.9 x 139.7 cm)",
+      "rights_tier": "restricted-reference; usage conditions apply",
+      "use": "Dimensional cross-check against TN D-4031 figures. Not sufficient alone for seat geometry."
+    },
+    {
+      "source": "SEDR 300 Volume II, Rendezvous and Docking Configurations",
+      "locator": "NTRS 20160009472",
+      "use": "Later rendezvous configuration. Cross-check only; not primary for SC-4."
+    }
+  ],
+  "still_open": [
+    {
+      "target": "Dimensioned seat installation geometry",
+      "lead": "McDonnell Print No. 52-87155, Schematic of Gemini Capsule, Bottom View Seat Assembly",
+      "holder": "Purdue University Archives, Neil Armstrong papers",
+      "url": "https://archives.lib.purdue.edu/repositories/2/archival_objects/36856",
+      "access_status": "catalogued, no online full text; archive request or consultation required",
+      "note": "Needed if TN D-4031 turns out to carry no seat installation datums. Does not block authoring the seat materials."
+    }
+  ]
+}

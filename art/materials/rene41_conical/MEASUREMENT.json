@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "asset_id": "PBR_RENE41_CONICAL",
+  "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "declared_utc": "2026-09-11T02:06:27Z",
+  "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
+  "citation": "",
+  "citation_pending": true,
+  "samples": [
+    {
+      "name": "declared_base_color",
+      "srgb_8bit": [
+        203,
+        203,
+        203
+      ],
+      "linear": [
+        0.597202,
+        0.597202,
+        0.597202
+      ],
+      "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
+      "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
+    }
+  ],
+  "base_color_srgb_8bit": [
+    203,
+    203,
+    203
+  ],
+  "base_color_linear": [
+    0.597202,
+    0.597202,
+    0.597202
+  ],
+  "sample_spread_linear": 0.0,
+  "roughness": {
+    "value": 0.45,
+    "method": "corrugated and thermally oxidised shingles, owner-supplied range 0.35-0.55, midpoint taken"
+  },
+  "metallic": {
+    "value": 1.0,
+    "method": "nickel-steel alloy is a metal; Godot metallic workflow uses albedo as F0"
+  },
+  "notes": "Same sRGB-versus-linear correction as PBR_BERYLLIUM_SHINGLE: #CBCBCB is 0.597 linear, not the 0.80 also quoted, which is 203/255 treated as linear. 0.80 linear would put an oxidised nickel superalloy in polished-aluminium territory; nickel F0 is around 0.66 and oxidation lowers it. Applies to the conical section per the NASM A19670209000 object record. The supplying note also assigned Rene 41 to the adapter sections; the object record does not cover the adapter, so no adapter material is declared here."
+}

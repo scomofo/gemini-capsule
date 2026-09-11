@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: FAM-PANEL
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset SEDR300-VOL1]
+Asset ID: SEDR300-VOL1
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf
+Retrieved UTC: 2026-09-11T00:34:27Z
+Licence: NASA public domain, McDonnell SEDR 300 produced under contract NAS 9-170
+Original filename: SEDR300-VOL1.pdf
+Stored filename: SEDR300-VOL1.pdf
+Content type: application/pdf
+Bytes: 20871337
+SHA-256: 4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907
+SHA-512: 25c84ce7fde76ce6290e1408d212622ad2ddc3f63ef74119349ab188984ade55643288a70ecd65c1822eab4c8971c60ced0718dd52ea42ece345af73955a2e40
+Notes: Displays and controls section of the same Volume I document, not a separate publication. Figure 3-5 sheets 3 and 4, S/C 4, printed pp. 3-23 and 3-24 (PDF pp. 65 and 66), verified in PR #67. Supports panel identity, control topology and qualitative layout only; it establishes no metric panel-plane position, design-eye location, tilt or toe-in, and no material or PBR value.

@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_MAP = ROOT / "reference/incoming/sc4/crew_station_panel_sources.json"
 PANEL_DIR = ROOT / "reference/incoming/sc4/cabin/panels"
+SOURCE_PACKAGE = ROOT / "reference/FAM-PANEL/SOURCE.txt"
 M5A_MANIFEST = ROOT / "assets/data/art/m5a_asset_manifest.json"
 
 
@@ -24,22 +25,30 @@ validator = load_module("validate_asset_pipeline_fam_panel", ROOT / "tools/valid
 
 
 class FamPanelStagingBoundaryTests(unittest.TestCase):
-    def test_fam_panel_pages_are_staging_not_validator_sources(self) -> None:
+    def test_fam_panel_metadata_matches_staging_or_ingested_state(self) -> None:
         data = json.loads(SOURCE_MAP.read_text(encoding="utf-8"))
         sedr = data["sedr300_volume1"]
         self.assertEqual(sedr["source_id"], "FAM-PANEL")
-        self.assertEqual(sedr["status"], "staging_only_not_citable")
-        self.assertEqual(sedr["rights_status"], "rights_review_required")
-        self.assertFalse(sedr["validator_source_package"])
-        self.assertFalse(sedr["source_txt_present"])
+
+        if SOURCE_PACKAGE.exists():
+            # After an explicit rights-reviewed ingest, FAM-PANEL is a real
+            # validator source package for the evidence roles the manual can
+            # actually support. That does not promote line art into metric or
+            # material authority.
+            self.assertEqual(sedr["status"], "source_package_ingested")
+            self.assertEqual(sedr["rights_status"], "review_recorded_in_source_manifest")
+            self.assertTrue(sedr["validator_source_package"])
+            self.assertTrue(sedr["source_txt_present"])
+            self.assertEqual(sedr["source_manifest"], "reference/FAM-PANEL/SOURCE.txt")
+        else:
+            self.assertEqual(sedr["status"], "staging_only_not_citable")
+            self.assertEqual(sedr["rights_status"], "rights_review_required")
+            self.assertFalse(sedr["validator_source_package"])
+            self.assertFalse(sedr["source_txt_present"])
+
         self.assertFalse(sedr["source_txt_expected_while_staging"])
         self.assertFalse(sedr["metric_installation_authority"])
         self.assertFalse(sedr["material_authority"])
-
-        # FAM-PANEL is deliberately staged under reference/incoming. It is not
-        # an ingested reference/FAM-PANEL/SOURCE.txt package and therefore
-        # cannot satisfy validate_asset_pipeline.py's authoring source gate.
-        self.assertFalse((ROOT / "reference/FAM-PANEL/SOURCE.txt").exists())
         self.assertFalse((PANEL_DIR / "SOURCE.txt").exists())
         self.assertTrue(
             all(
@@ -104,12 +113,13 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         self.assertIn("NASA-IMG", panel_pbr["source_ids"])
         self.assertIn("NASM", panel_pbr["source_ids"])
 
-        # FAM-PANEL remains relevant to geometry/configuration, but stays
-        # blocked until a citable SOURCE.txt package exists and metric panel
-        # installation geometry is independently sourced.
+        # FAM-PANEL remains relevant to geometry/configuration. Even after a
+        # citable package is ingested, the SC-4 line art is not dimensioned
+        # installation geometry, so GEO_PANELS remains blocked on that metric
+        # source boundary until a suitable drawing/specification is acquired.
         self.assertIn("FAM-PANEL", panel_geo["source_ids"])
         self.assertEqual(panel_geo["state"], "blocked_source")
-        self.assertIn("SOURCE.txt", panel_geo["notes"])
+        self.assertIn("dimensioned installation geometry", panel_geo["notes"])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,57 @@
+{
+  "asset_id": "PBR_CABIN_PAINTED_METAL",
+  "method": "srgb_eyedropper_v1: sRGB values read with an image editor eyedropper over a stated pixel region, converted to linear with IEC 61966-2-1 and averaged. Values are scene-referred estimates from photography, not instrumented reflectance.",
+  "measured_utc": "2026-09-11T01:57:06Z",
+  "source": {
+    "source_id": "NASM",
+    "path": "reference/NASM/NASM-A19670209000-PANO.jpg",
+    "sha256": "f3805440b62601e2fbfc47846f1bc6e4f51126c0f7a5f2b1ad0eebd8d890fe57",
+    "licence": "Object-record facts transcribed; Smithsonian marks media 'usage conditions apply' (si.edu/Termsofuse); no photographs ingested",
+    "restricted": true
+  },
+  "samples": [
+    {
+      "name": "structure_a",
+      "srgb_8bit": [
+        162,
+        164,
+        163
+      ],
+      "linear": [
+        0.361307,
+        0.371238,
+        0.366253
+      ],
+      "pixel": "1098x1428",
+      "pixels_averaged": 4096,
+      "note": "painted structural surface left of the RCS HTR plate, clear of screws and labels"
+    },
+    {
+      "name": "structure_b",
+      "srgb_8bit": [
+        169,
+        171,
+        170
+      ],
+      "linear": [
+        0.396755,
+        0.40724,
+        0.401978
+      ],
+      "pixel": "1274x1476",
+      "pixels_averaged": 4096,
+      "note": "same painted surface about 180 px to the right, clear of the hinge bracket"
+    }
+  ],
+  "base_color_linear": [
+    0.379031,
+    0.389239,
+    0.384115
+  ],
+  "sample_spread_linear": 0.036002,
+  "roughness": {
+    "value": 0.45,
+    "method": "estimated from the absence of any specular lobe on this surface across the panorama: it reads as a matte to semi-matte paint, visibly duller than the anodised panel plates measured for PBR_PANEL_FACE in the same frames. Not an instrumented reflectance measurement."
+  },
+  "notes": "Painted cabin structure, deliberately distinct from PBR_PANEL_FACE: this surface reads slightly cool (blue >= red) where the instrument panel plates read warm, and the two were separated on that basis before sampling. Both samples are 64x64 px box means selected by rejecting clipped channels, blue-dominant patches (the masked region of the panorama) and per-channel std above 6, then confirmed by eye as painted structure rather than panel plate. Limitation: this panorama shows only one substantial area of exposed painted structure, so both samples come from that surface roughly 180 px apart under even illumination (observed range across the area is 162 to 169 in red, so no strong lighting gradient). The tight spread reflects a uniformly lit surface and should not be read as independent corroboration. Scene-referred estimate from photography, not reflectance."
+}
