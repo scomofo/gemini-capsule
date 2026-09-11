@@ -39,17 +39,17 @@ on:
       grain:
         description: Albedo variation as a fraction of the measured colour
         required: false
-        default: "0.05"
+        default: ""
         type: string
       spread:
         description: Roughness variation about the measured value
         required: false
-        default: "0.07"
+        default: ""
         type: string
       relief:
         description: Normal-map relief; 0 writes a flat normal map
         required: false
-        default: "0.0025"
+        default: ""
         type: string
       normal_profile:
         description: Normal map shape - noise grain, or regular corrugation for shingled skin
@@ -99,15 +99,19 @@ jobs:
         run: |
           set -euo pipefail
           extra=()
+          # The tool owns the default values. Passing them only when set keeps
+          # one source of truth: the workflow and the tool previously carried
+          # different "defaults" for spread and relief, so the same nominal
+          # render gave different bytes depending on which one you invoked.
+          [ -n "${GRAIN:-}" ] && extra+=(--grain "$GRAIN")
+          [ -n "${SPREAD:-}" ] && extra+=(--spread "$SPREAD")
+          [ -n "${RELIEF:-}" ] && extra+=(--relief "$RELIEF")
           if [ -n "${CORRUGATION:-}" ]; then
             extra+=(--corrugation-spec "$CORRUGATION")
           fi
           python3 tools/make_material_maps.py \
             --asset-id "$ASSET_ID" \
             --size "$SIZE" \
-            --grain "$GRAIN" \
-            --spread "$SPREAD" \
-            --relief "$RELIEF" \
             --normal-profile "$NORMAL_PROFILE" \
             "${extra[@]}"
 

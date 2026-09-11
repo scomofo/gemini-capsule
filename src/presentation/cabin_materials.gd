@@ -10,9 +10,9 @@ extends RefCounted
 ## Role -> {basis, confidence}. Kept next to the materials so a colour
 ## change has to update its justification (test_cabin_materials.gd).
 const PROVENANCE := {
-	"wall": {"basis": "Grey-green interior finish read from S65-30548/30549 in-flight photographs and the S65-29642 prelaunch view; museum restorations are lighter", "confidence": "estimated"},
-	"bulkhead": {"basis": "Same finish as the wall, darker in the aft shadow", "confidence": "estimated"},
-	"panel_face": {"basis": "Near-black matte instrument panels in every SC-4 cabin photograph (S65-29642, fisheye S65-29650)", "confidence": "estimated"},
+	"wall": {"basis": "PBR_CABIN_PAINTED_METAL, measured off the NASM A19670209000 interior panorama (art/materials/cabin_painted_metal/MEASUREMENT.json); the estimated grey-green from S65-30548/30549 is the fallback when the delivered maps are absent", "confidence": "measured"},
+	"bulkhead": {"basis": "Same delivered material as the wall; the fallback estimate is darker for the aft shadow", "confidence": "measured"},
+	"panel_face": {"basis": "PBR_PANEL_FACE, measured off the NASM A19670209000 interior panorama (art/materials/panel_face/MEASUREMENT.json). This REPLACES the earlier near-black estimate, which read the plates from 1965 film frames where they sit in shadow behind bright windows and conflated the black instrument faces and switch panels with the plate itself. The measured plate is about seven times brighter: 0.550 linear against 0.075", "confidence": "measured"},
 	"panel_unreachable": {"basis": "QA tint for pilot-side plates (M1_ACCEPTANCE.md); never ships", "confidence": "qa_only"},
 	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; cushions and harness are soft goods not yet modelled", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
@@ -21,7 +21,53 @@ const PROVENANCE := {
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 }
 
+## Roles whose look now comes from a delivered M5A material rather than from
+## a colour read off a photograph. The directory is the runtime map set; the
+## values behind it are in art/materials/<dir>/MEASUREMENT.json.
+##
+## Applying a map set REPLACES the estimate, it does not tint it: Godot
+## multiplies albedo_color by albedo_texture, so the placeholder colour is set
+## to white first. Leaving it would darken a measured albedo by the very
+## estimate the measurement was meant to retire.
+const DELIVERED := {
+	"wall": "cabin_painted_metal",
+	"bulkhead": "cabin_painted_metal",
+	"panel_face": "panel_face",
+}
+const MAP_ROOT := "res://assets/textures/materials/"
+
 static var _cache: Dictionary = {}
+
+
+## True when the delivered maps for a role are present and loadable. They are
+## Git LFS objects, so a checkout without them leaves pointer files: the
+## material then keeps its estimated colour rather than failing to build.
+static func delivered(role: String) -> bool:
+	if not DELIVERED.has(role):
+		return false
+	var dir: String = MAP_ROOT + str(DELIVERED[role]) + "/"
+	for map_name in ["base_color", "roughness", "normal"]:
+		if not ResourceLoader.exists(dir + map_name + ".png"):
+			return false
+	return true
+
+
+static func _apply_delivered(m: StandardMaterial3D, role: String) -> bool:
+	if not delivered(role):
+		return false
+	var dir: String = MAP_ROOT + str(DELIVERED[role]) + "/"
+	var albedo := load(dir + "base_color.png") as Texture2D
+	var rough := load(dir + "roughness.png") as Texture2D
+	var normal := load(dir + "normal.png") as Texture2D
+	if albedo == null or rough == null or normal == null:
+		return false
+	m.albedo_color = Color.WHITE          # see DELIVERED: texture, not tint
+	m.albedo_texture = albedo
+	m.roughness = 1.0                     # scalar multiplies the map
+	m.roughness_texture = rough
+	m.normal_enabled = true
+	m.normal_texture = normal
+	return true
 
 
 static func get_material(role: String) -> Material:
@@ -45,6 +91,13 @@ static func _std(albedo: Color, roughness: float, metallic: float = 0.0) -> Stan
 
 
 static func _make(role: String) -> Material:
+	var m := _built(role)
+	if m is StandardMaterial3D and DELIVERED.has(role):
+		_apply_delivered(m, role)
+	return m
+
+
+static func _built(role: String) -> Material:
 	match role:
 		"wall":
 			return _std(Color(0.40, 0.44, 0.40), 0.9)

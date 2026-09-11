@@ -299,11 +299,11 @@ def main(argv=None) -> int:
         help="albedo variation as a fraction of the measured colour",
     )
     parser.add_argument(
-        "--spread", type=float, default=0.06,
+        "--spread", type=float, default=0.07,
         help="roughness variation about the measured value",
     )
     parser.add_argument(
-        "--relief", type=float, default=0.003,
+        "--relief", type=float, default=0.0025,
         help="normal-map relief; 0 writes a flat normal map",
     )
     parser.add_argument(

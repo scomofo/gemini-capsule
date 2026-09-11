@@ -13,11 +13,31 @@ func before_each() -> void:
 	SimClock.reset()
 
 
+func test_delivered_roles_use_the_measured_maps_when_present() -> void:
+	# The delivered maps are Git LFS objects. Where they are checked out the
+	# material must use them; where they are not it must keep its estimated
+	# colour rather than failing to build, so this asserts the branch that
+	# actually applies rather than assuming one.
+	for role in CabinMaterials.DELIVERED:
+		var m := CabinMaterials.get_material(role) as StandardMaterial3D
+		assert_not_null(m, role)
+		if CabinMaterials.delivered(role):
+			assert_not_null(m.albedo_texture, "%s: delivered albedo map" % role)
+			assert_not_null(m.roughness_texture, "%s: delivered roughness map" % role)
+			assert_not_null(m.normal_texture, "%s: delivered normal map" % role)
+			# A tint would multiply the measured albedo back down.
+			assert_almost_eq(m.albedo_color.r, 1.0, 1e-6, "%s: albedo must not tint the map" % role)
+			assert_almost_eq(m.roughness, 1.0, 1e-6, "%s: roughness scalar must not scale the map" % role)
+		else:
+			assert_null(m.albedo_texture, "%s: no map without the LFS object" % role)
+			assert_true(m.albedo_color.r < 1.0, "%s: keeps its estimated colour" % role)
+
+
 func test_every_role_has_provenance_and_a_material() -> void:
 	for role in CabinMaterials.roles():
 		var p: Dictionary = CabinMaterials.PROVENANCE[role]
 		assert_true(p.has("basis") and str(p["basis"]).length() > 20, "%s: basis" % role)
-		assert_true(p["confidence"] in ["estimated", "sourced", "qa_only"], "%s: confidence tag" % role)
+		assert_true(p["confidence"] in ["estimated", "sourced", "measured", "qa_only"], "%s: confidence tag" % role)
 		var m := CabinMaterials.get_material(role)
 		assert_not_null(m, role)
 		assert_true(m == CabinMaterials.get_material(role), "%s: one shared instance" % role)
