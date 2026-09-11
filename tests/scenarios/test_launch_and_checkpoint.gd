@@ -12,7 +12,6 @@ func before_each() -> void:
 	rt = _build()
 
 
-## Build a headless runtime whose nodes GUT frees at the end of the test.
 func _build() -> SimRuntime:
 	var r := SimRuntime.build(self, "", false)
 	autofree(r.dynamics)
@@ -22,8 +21,25 @@ func _build() -> SimRuntime:
 	return r
 
 
+func _pulse(channel: String) -> void:
+	Bus.set_value(channel, true)
+	SimClock.advance(0.02)
+	Bus.set_value(channel, false)
+	SimClock.advance(0.02)
+
+
+func _arm_retro_path() -> void:
+	Bus.set_value("ctl.elec.squib_batt_1", 2)
+	Bus.set_value("ctl.elec.squib_batt_2", 2)
+	Bus.set_value("ctl.elec.squib_batt_3", 1)
+	Bus.set_value("ctl.seq.retro_power_arm", 1)
+	for i in range(1, 5):
+		Bus.set_value("ctl.seq.retro_squib_%d" % i, 1)
+	SimClock.advance(0.05)
+	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
+
+
 func test_ascent_profile_ends_on_documented_insertion_orbit() -> void:
-	# PHYSICS row 6: the scripted state at SECO must be the documented orbit.
 	var s: Dictionary = rt.mission.ascent_state(rt.mission.insertion_get())
 	var el := Orbit.state_to_elements(s["r"], s["v"])
 	var rp: float = el["a"] * (1.0 - el["e"]) - Orbit.RE
@@ -48,7 +64,6 @@ func test_launch_to_insertion_handoff_is_continuous() -> void:
 	assert_true(Bus.get_value("mission.event.beco"))
 	assert_false(Bus.get_value("mission.event.seco", false))
 	assert_gt(Bus.get_value("dyn.accel_g"), 0.0)
-	# Just before SECO: record scripted state; step through the handoff.
 	SimClock.advance(338.0 - 157.0 - 0.02)
 	var r_before: Vec3d = rt.dynamics.orbit.r
 	var v_before: Vec3d = rt.dynamics.orbit.v
@@ -56,16 +71,13 @@ func test_launch_to_insertion_handoff_is_continuous() -> void:
 	assert_eq(Bus.get_value("mission.phase"), "insertion")
 	assert_true(Bus.get_value("mission.event.seco"))
 	assert_false(rt.dynamics.driven, "propagator took over")
-	# Continuity: first propagated state within 0.04 s of motion of the scripted one.
 	var moved: float = rt.dynamics.orbit.r.distance_to(r_before)
 	assert_lt(moved, v_before.length() * 0.05)
 	assert_almost_eq(rt.dynamics.orbit.v.length() / v_before.length(), 1.0, 1e-3)
-	# Coast to orbit_coast; booster separation fired exactly once.
 	SimClock.advance(25.0)
 	assert_eq(Bus.get_value("mission.phase"), "orbit_coast")
 	assert_true(Bus.get_value("mission.event.sep_booster"))
 	assert_eq(rt.dynamics.config, "orbit")
-	# The orbit after handoff is the documented one.
 	assert_almost_eq(rt.dynamics.orbit.altitude() / 1000.0, 162.0, 5.0)
 
 
@@ -73,15 +85,10 @@ func test_one_shot_events_do_not_duplicate_across_restore() -> void:
 	rt.sequencer.start("orbit_coast")
 	var count := {"n": 0}
 	rt.sequencer.event_fired.connect(func(_id): count["n"] += 1)
-	Bus.set_value("ctl.seq.retro_arm", 1)
-	SimClock.advance(0.1)
-	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
-	Bus.set_value("ctl.seq.sep_adapt", true)
-	SimClock.advance(0.1)
-	Bus.set_value("ctl.seq.sep_adapt", false)
+	_arm_retro_path()
+	_pulse("ctl.seq.sep_adapt")
 	assert_true(Bus.get_value("mission.event.sep_equip"))
-	Bus.set_value("ctl.seq.retro_fire", 1)
-	SimClock.advance(0.1)
+	_pulse("ctl.seq.man_fire_retro")
 	assert_eq(Bus.get_value("mission.phase"), "retrofire")
 	assert_eq(rt.dynamics.config, "retro")
 	assert_true(Bus.get_value("mission.event.retro_1"))
@@ -89,7 +96,6 @@ func test_one_shot_events_do_not_duplicate_across_restore() -> void:
 	assert_true(Bus.get_value("mission.event.retro_3"), "motor 3 is second in the sourced Gemini IV firing sequence")
 	var fired_before: int = count["n"]
 	var snap := rt.snapshot()
-	# Restore after motors 1 and 3, then continue through motor 2; prior events must not duplicate.
 	rt.restore(snap)
 	SimClock.advance(6.0)
 	assert_true(Bus.get_value("mission.event.retro_2"))
@@ -97,7 +103,6 @@ func test_one_shot_events_do_not_duplicate_across_restore() -> void:
 
 
 func test_checkpoint_round_trip_and_deterministic_replay() -> void:
-	# PHYSICS row 8.
 	rt.sequencer.start("orbit_coast")
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.ace.power", 1)
@@ -107,11 +112,9 @@ func test_checkpoint_round_trip_and_deterministic_replay() -> void:
 	var snap := rt.snapshot()
 	var text := SimRuntime.to_json(snap)
 	assert_gt(text.length(), 200)
-	# Continue 20 s and record truth.
 	SimClock.advance(20.0)
 	var ref := rt.dynamics.snapshot()
 	var ref_charge: float = rt.systems["electrical"].charge_ah["main_batt_1"]
-	# Fresh runtime, restore from JSON, run the same 20 s.
 	Bus.reset()
 	SimClock.reset()
 	var rt2 := _build()
@@ -129,9 +132,6 @@ func test_checkpoint_round_trip_and_deterministic_replay() -> void:
 
 
 func test_time_acceleration_invariance() -> void:
-	# PHYSICS row 7: at 1000x the coast-step policy takes 1 s steps while the
-	# vehicle reports coast_ok; the result must agree with 1x (0.02 s steps)
-	# within the validated tolerance.
 	rt.sequencer.start("orbit_coast")
 	var r0: Vec3d = rt.dynamics.orbit.r
 	var v0: Vec3d = rt.dynamics.orbit.v
@@ -145,7 +145,7 @@ func test_time_acceleration_invariance() -> void:
 	rt2.sequencer.start("orbit_coast")
 	SimClock.rate = 1000.0
 	for _i in range(20):
-		SimClock.frame(0.03)   # 30 s of mission time per frame, under the step cap
+		SimClock.frame(0.03)
 	assert_almost_eq(SimClock.get_seconds, float(a["r_eci"].size()) * 0.0 + 600.0 + rt2.mission.data["insertion"]["get_s"], 1e-6)
 	var b := rt2.dynamics.snapshot()
 	assert_lt(SimClock.step_count, 1000, "coarse coast steps were used at 1000x (%d steps)" % SimClock.step_count)
@@ -153,8 +153,6 @@ func test_time_acceleration_invariance() -> void:
 	var ra0 := Vec3d.new(float(a["r_eci"][0]), float(a["r_eci"][1]), float(a["r_eci"][2]))
 	gut.p("1000x vs 1x after 600 s: %.3f m apart in %d steps" % [rb.distance_to(ra0), SimClock.step_count])
 	assert_lt(rb.distance_to(ra0), 2.0, "accelerated coast within 2 m of the 1x reference")
-	# The fixed 0.02 s step agrees with a 1 s coast step to sub-metre,
-	# documenting the tolerance available to a coarser coast policy.
 	var o := Orbit.new()
 	o.r = r0
 	o.v = v0
