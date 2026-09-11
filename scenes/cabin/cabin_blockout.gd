@@ -20,6 +20,11 @@ var _unreachable_mat: Material
 var _seat_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
+var _bezel_mat: Material
+
+# Estimated presentation only. Not a drawing dimension.
+const PANEL_LIP_WIDTH := 0.007
+const PANEL_LIP_DEPTH := 0.003
 
 
 func _ready() -> void:
@@ -38,11 +43,16 @@ func _init_materials() -> void:
 		return
 	_bulkhead_mat = CabinMaterials.get_material("bulkhead")
 	_wall_mat.shader = _wall_shader()
-	_wall_mat.set_shader_parameter("albedo", (CabinMaterials.get_material("wall") as StandardMaterial3D).albedo_color)
+	var wall_std := CabinMaterials.get_material("wall") as StandardMaterial3D
+	_wall_mat.set_shader_parameter("albedo", wall_std.albedo_color)
+	if wall_std.albedo_texture != null:
+		_wall_mat.set_shader_parameter("albedo_tex", wall_std.albedo_texture)
+		_wall_mat.set_shader_parameter("use_albedo_tex", 1.0)
 	_panel_mat = CabinMaterials.get_material("panel_face")
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
 	_hatch_mat = CabinMaterials.get_material("hatch")
+	_bezel_mat = CabinMaterials.get_material("bezel")
 	# Each pane gets its own glass instance: cabin_presentation tints it
 	# with the plasma proxy per window.
 	_window_mat = CabinMaterials.get_material("glass")
@@ -174,6 +184,8 @@ render_mode cull_front;
 uniform mat4 window_inv[2];
 uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
+uniform sampler2D albedo_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform float use_albedo_tex = 0.0;
 varying vec3 world_pos;
 void vertex() { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -190,7 +202,11 @@ void fragment() {
 	// the wall reads as structure instead of a flat cone.
 	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
 	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
-	ALBEDO = albedo.rgb * (1.0 - grime) * (1.0 - 0.25 * ring);
+	vec3 base = albedo.rgb;
+	if (use_albedo_tex > 0.5) {
+		base = texture(albedo_tex, world_pos.xz * 0.4).rgb * albedo.rgb;
+	}
+	ALBEDO = base * (1.0 - grime) * (1.0 - 0.25 * ring);
 	ROUGHNESS = 0.85 + 0.1 * grime;
 }
 """
@@ -224,6 +240,20 @@ func _build_panels() -> void:
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
+		_add_panel_lip(mi, p["size"])
+
+
+## Raised bezel around a generated plate. Width and depth are estimated
+## presentation values so the plate reads as a framed panel, not a drawing.
+func _add_panel_lip(plate: MeshInstance3D, size: Vector2) -> void:
+	var w := PANEL_LIP_WIDTH
+	var d := PANEL_LIP_DEPTH
+	var z := 0.01 + d * 0.5
+	_add_box(plate, "LipTop", Vector3(size.x, w, d), Vector3(0.0, size.y * 0.5 - w * 0.5, z), _bezel_mat)
+	_add_box(plate, "LipBottom", Vector3(size.x, w, d), Vector3(0.0, -size.y * 0.5 + w * 0.5, z), _bezel_mat)
+	var side_h := maxf(size.y - 2.0 * w, w)
+	_add_box(plate, "LipLeft", Vector3(w, side_h, d), Vector3(-size.x * 0.5 + w * 0.5, 0.0, z), _bezel_mat)
+	_add_box(plate, "LipRight", Vector3(w, side_h, d), Vector3(size.x * 0.5 - w * 0.5, 0.0, z), _bezel_mat)
 
 
 ## Node under which controls for [param panel_name] should be placed; its

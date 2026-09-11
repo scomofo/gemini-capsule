@@ -33,7 +33,8 @@ var rows: Array[Dictionary] = []
 var channels: Dictionary = {}
 var spec_ids: Dictionary = {}
 var errors: PackedStringArray = []
-var letter_height: float = 0.006
+# 8 mm estimated presentation height. Not a drawing dimension.
+var letter_height: float = 0.008
 
 
 static func load_default() -> CockpitLayout:
@@ -248,12 +249,17 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	l.text = r["label"]
 	l.pixel_size = letter_height / 64.0
 	l.font_size = 64
-	l.outline_size = 10
+	l.outline_size = 14
 	l.outline_modulate = Color(0.02, 0.02, 0.02)
 	l.modulate = CabinMaterials.lettering_colour()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.double_sided = true
+	l.shaded = false
+	l.render_priority = 1
 	var below := 0.024 if r["type"] in ["gauge", "fdai"] else 0.018
 	if r["type"] == "fdai":
 		below = 0.06
-	l.position = node.position + Vector3(0.0, -below - letter_height, 0.002)
+	# Sit just in front of the plate face (plate origin is 10 mm behind the
+	# datum plane) so the glyph is not buried in the box.
+	l.position = node.position + Vector3(0.0, -below - letter_height, 0.012)
 	panel.add_child(l)

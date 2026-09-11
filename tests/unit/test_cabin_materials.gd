@@ -52,11 +52,14 @@ func test_blockout_shares_role_materials_and_ships_without_qa_tint() -> void:
 		var mi := cabin.panel_node(p["name"]) as MeshInstance3D
 		assert_true(mi.material_override == panel_mat, "%s uses the shared panel material" % p["name"])
 	assert_true((cabin.get_node("CommandPilotSeat/Pan") as MeshInstance3D).material_override == CabinMaterials.get_material("seat"))
-	var glass_l := (cabin.get_node("HatchL/Plate/Window") as MeshInstance3D).material_override as StandardMaterial3D
-	var glass_r := (cabin.get_node("HatchR/Plate/Window") as MeshInstance3D).material_override as StandardMaterial3D
+	var glass_l := (cabin.get_node("HatchL/Plate/Window") as MeshInstance3D).material_override
+	var glass_r := (cabin.get_node("HatchR/Plate/Window") as MeshInstance3D).material_override
 	assert_true(glass_l != glass_r, "each pane tints independently")
-	assert_true(glass_l.rim_enabled, "fresnel edge on the glass")
-	assert_lt(glass_l.roughness, 0.1)
+	assert_true(glass_l is ShaderMaterial, "window is the dielectric shader, not a tinted quad")
+	assert_true(glass_r is ShaderMaterial)
+	assert_almost_eq(float((glass_l as ShaderMaterial).get_shader_parameter("ior")), 1.52, 1e-6)
+	assert_almost_eq(float((glass_l as ShaderMaterial).get_shader_parameter("transmission")), 0.92, 1e-6)
+	assert_almost_eq(float((glass_l as ShaderMaterial).get_shader_parameter("surface_roughness")), 0.01, 1e-6)
 
 
 func test_qa_reach_tint_is_opt_in() -> void:
