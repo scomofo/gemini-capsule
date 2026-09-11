@@ -147,10 +147,12 @@ func test_first_step_after_a_command_is_fine_at_1000x() -> void:
 
 
 func test_auto_retrofire_lands_on_its_get_while_coasting_at_1000x() -> void:
-	# The mission-event time is still protected from coarse-step crossing,
-	# but AUTO is now armed through the source-backed RETRO PWR + four rocket
-	# squibs + ARM AUTO RETRO path.
+	# The mission-event time is protected from coarse-step crossing, and the
+	# S/C-4 TR-30 telelight cue is now a hard coast boundary too. AUTO is armed
+	# through the source-backed RETRO PWR + four rocket squibs + ARM AUTO RETRO
+	# path.
 	var tr := SimClock.get_seconds + 130.0
+	var tr30 := tr - 30.0
 	rt.mission.data["retrofire_get_s"] = tr
 	_squibs_on()
 	Bus.set_value("ctl.seq.retro_power_arm", 1)
@@ -158,12 +160,14 @@ func test_auto_retrofire_lands_on_its_get_while_coasting_at_1000x() -> void:
 	SimClock.rate = 1000.0
 	SimClock.advance(1.0)
 	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
-	assert_almost_eq(float(Bus.get_value("seq.next_event_get_s")), tr, 1e-6, "sequencer advertises TR")
+	assert_almost_eq(float(Bus.get_value("seq.next_event_get_s")), tr30, 1e-6, "sequencer advertises TR-30 cue boundary")
 
-	# Coast until the FAM S/C-3/4 TR-30 cue region before pressing the
-	# illuminated ARM AUTO RETRO face.
-	SimClock.advance(100.0)
+	# Accelerated coast must land exactly on TR-30 so the cue is not first
+	# observed up to one coarse step late.
+	SimClock.advance(tr30 - SimClock.get_seconds)
+	assert_almost_eq(SimClock.get_seconds, tr30, 1e-9, "coast lands on TR-30")
 	assert_eq(int(Bus.get_value("seq.ind.arm_auto_retro", 0)), 1, "TR-30 amber cue")
+	assert_almost_eq(float(Bus.get_value("seq.next_event_get_s")), tr, 1e-6, "after TR-30 the next protected boundary is TR")
 	_pulse("ctl.seq.arm_auto_retro")
 	assert_eq(int(Bus.get_value("seq.ind.arm_auto_retro", 0)), 2, "crew press -> green armed")
 
