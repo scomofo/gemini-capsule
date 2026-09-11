@@ -17,6 +17,8 @@ const PROVENANCE := {
 	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; dark head pads and cushion binding qualitatively fitted to NASM2022-02293/02299. Pale padding and webbing use separate delivered photo-sampled materials, with estimated roughness and relief", "confidence": "estimated"},
 	"seat_covering": {"basis": "PBR_SEAT_COVERING: three recorded pixel-region means from NASM2022-02293. Photographic appearance only; roughness and texture relief remain estimated. See art/materials/seat_covering/MEASUREMENT.json", "confidence": "estimated"},
 	"restraint_webbing": {"basis": "PBR_RESTRAINT_WEBBING: three recorded pixel-region means from NASM2022-02293. Photographic appearance only; roughness and texture relief remain estimated. See art/materials/restraint_webbing/MEASUREMENT.json", "confidence": "estimated"},
+	"webbing": {"basis": "Grey Dacron-like restraint webbing on the ejection-seat harness in S65-29642 and the NASM Gemini XII leg-restraint object (A19680265011). Width, path and weave are estimated presentation, not a harness drawing", "confidence": "estimated"},
+	"buckle": {"basis": "Small satin hardware at the lap-belt join in S65-29642 close-ups; finish is estimated, not a part number", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
 	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
@@ -134,6 +136,10 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.51, 0.49, 0.43), 0.98)
 		"restraint_webbing":
 			return _std(Color(0.34, 0.35, 0.32), 1.0)
+		"webbing":
+			return _std(Color(0.40, 0.38, 0.33), 0.88)
+		"buckle":
+			return _std(Color(0.55, 0.54, 0.50), 0.38, 0.55)
 		"hatch":
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":

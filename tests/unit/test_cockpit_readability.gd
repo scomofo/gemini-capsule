@@ -89,6 +89,21 @@ func test_seat_cushion_is_a_child_of_the_pan() -> void:
 	assert_false(cabin.get_node("CommandPilotSeat/DesignEyePoint").visible)
 
 
+func test_seat_webbing_is_on_both_couches() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var web_mat := CabinMaterials.get_material("webbing")
+	var buckle_mat := CabinMaterials.get_material("buckle")
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		var web := cabin.get_node(seat_name + "/Webbing")
+		assert_not_null(web, seat_name)
+		for strap in ["LapBelt", "ShoulderL", "ShoulderR", "ChestStrap", "LegL", "LegR", "StirrupL", "StirrupR"]:
+			var mi := web.get_node_or_null(strap) as MeshInstance3D
+			assert_not_null(mi, "%s/%s" % [seat_name, strap])
+			assert_true(mi.material_override == web_mat, "%s/%s webbing role" % [seat_name, strap])
+		var buckle := web.get_node("Buckle") as MeshInstance3D
+		assert_true(buckle.material_override == buckle_mat, seat_name + " buckle")
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))
