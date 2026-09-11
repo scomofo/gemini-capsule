@@ -36,7 +36,35 @@ MANIFEST = REPO_ROOT / "assets/data/art/m5a_asset_manifest.json"
 
 #: Written into PROVENANCE.json so a map can be traced to the authoring rule
 #: that produced it, not merely to the measurement it used.
-AUTHORING_ID = "flat_measured_plus_value_noise_v1"
+#: The authoring rule is derived rather than fixed, because one constant
+#: cannot describe four combinations. It previously read
+#: "flat_measured_plus_value_noise_v1" on every target, which was wrong twice
+#: over for the declared metals: their values were declared, not measured, and
+#: the Rene 41 normal came from corrugation, not value noise. A provenance
+#: label that quietly misdescribes its own inputs is worse than none, because
+#: it reads as a fact.
+AUTHORING_VERSION = "v1"
+
+#: Method prefixes the two recording tools write. Anything else is named
+#: "unstated" rather than assumed measured: absence of a stated method is not
+#: evidence of measurement, and this label is the one place a reader would
+#: take it for one.
+METHOD_ORIGINS = (
+    ("declared_", "declared"),
+    ("srgb_", "measured"),
+)
+
+
+def authoring_id(measurement: dict, normal_profile: str) -> str:
+    """Name the authoring rule from what actually produced the maps."""
+    method = str(measurement.get("method", ""))
+    origin = "unstated"
+    for prefix, name in METHOD_ORIGINS:
+        if method.startswith(prefix):
+            origin = name
+            break
+    normal = "corrugated_normal" if normal_profile == "corrugated" else "value_noise"
+    return f"{origin}_albedo_plus_{normal}_{AUTHORING_VERSION}"
 
 VALID_SIZES = (256, 512, 1024, 2048)
 
@@ -375,7 +403,7 @@ def main(argv=None) -> int:
 
     provenance = {
         "asset_id": args.asset_id,
-        "authoring": AUTHORING_ID,
+        "authoring": authoring_id(record, args.normal_profile),
         "authored_by": "tools/make_material_maps.py",
         "measurement_record": row["measurement_record"],
         "measurement_method": record.get("method"),
