@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "asset_id": "PBR_WINDOW_GLASS",
+  "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "declared_utc": "2026-09-11T02:08:22Z",
+  "basis": "Owner-supplied material configuration, 2026-09-11. Multi-pane Gemini window, dielectric.",
+  "citation": "",
+  "citation_pending": true,
+  "samples": [
+    {
+      "name": "declared_base_color",
+      "srgb_8bit": [
+        5,
+        5,
+        5
+      ],
+      "linear": [
+        0.001518,
+        0.001518,
+        0.001518
+      ],
+      "basis": "Owner-supplied material configuration, 2026-09-11. Multi-pane Gemini window, dielectric.",
+      "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
+    }
+  ],
+  "base_color_srgb_8bit": [
+    5,
+    5,
+    5
+  ],
+  "base_color_linear": [
+    0.001518,
+    0.001518,
+    0.001518
+  ],
+  "sample_spread_linear": 0.0,
+  "roughness": {
+    "value": 0.01,
+    "method": "polished optical glass"
+  },
+  "metallic": {
+    "value": 0.0,
+    "method": "glass is a dielectric"
+  },
+  "ior": 1.52,
+  "alpha": 0.1,
+  "notes": "Base colour is a body tint, not a transmission term: it must not multiply the transmitted image, or the view out of the window goes black. IOR 1.52 gives F0 = 0.0426. Godot StandardMaterial3D has no true IOR and only approximates it with screen-space refraction."
+}

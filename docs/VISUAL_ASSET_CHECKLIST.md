@@ -109,12 +109,40 @@ rows say so:
 - `PBR_WINDOW_GLASS` needs index of refraction, transmission and roughness
   from specification, with base colour near black.
 
-That means a second measurement method alongside the eyedropper, recording a
-citation instead of pixel samples. `tools/measure_material.py` would need a
-`--method` selector and a matching branch in the validator's expectations; the
-`method` and `samples` fields it already gates on are the right shape for it.
-Not built yet: the point of this section is that the gap is a known one with a
-named fix, not an oversight.
+That second method now exists: `tools/declare_material.py` records base colour
+and surface parameters from material identity, in the same shape the validator
+gates on, with the `samples` entries saying where each number came from
+instead of which pixels it was read from. All three targets are declared.
+
+A declaration must say how it is sourced. Give `--citation`, or
+`--pending-citation` to record the debt explicitly; refusing to say is an
+error, because silence is how an unsourced value stops looking unsourced.
+`--list-pending` counts what is outstanding, so the debt is countable rather
+than dissolved into the files:
+
+```
+$ python3 tools/declare_material.py --list-pending
+PBR_BERYLLIUM_SHINGLE
+PBR_RENE41_CONICAL
+PBR_WINDOW_GLASS
+3 declaration(s) awaiting a citation
+```
+
+### Colour space is the trap here
+
+The values were supplied as both a hex and a decimal, and the two are not the
+same colour. `#B6B6B6` is **0.468** linear; the 0.71 quoted beside it is
+182/255, the 8-bit value treated as if already linear. Godot interprets a hex
+albedo as sRGB and converts it, so the hex is authoritative, and following the
+decimal would give a visibly brighter metal. The physics agrees: beryllium
+reflects roughly half of visible light, so 0.468 fits and 0.71 does not. Same
+correction for Rene 41: `#CBCBCB` is 0.597, not 0.80.
+
+| Target | sRGB | Linear | Roughness | Metallic |
+|---|---|---|---|---|
+| `PBR_BERYLLIUM_SHINGLE` | `#B6B6B6` | 0.468 | 0.30 | 1.0 |
+| `PBR_RENE41_CONICAL` | `#CBCBCB` | 0.597 | 0.45 | 1.0 |
+| `PBR_WINDOW_GLASS` | `#050505` | 0.0015 | 0.01 | 0.0, IOR 1.52 |
 
 ## Source packages
 
