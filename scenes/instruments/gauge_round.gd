@@ -26,7 +26,9 @@ var _powered: bool = true
 
 
 func _ready() -> void:
+	_apply_face()
 	_build_ticks()
+	_build_numerals()
 	if _needle2:
 		_needle2.visible = channel2 != ""
 	if channel != "":
@@ -36,6 +38,40 @@ func _ready() -> void:
 	if power_channel != "":
 		Bus.subscribe(power_channel, _on_power)
 	_update()
+
+
+## Shared bezel, a hub, and a cheap cover glass. Estimated presentation
+## only — not a drawing of any particular McDonnell instrument.
+func _apply_face() -> void:
+	var bezel := get_node_or_null("Bezel") as MeshInstance3D
+	if bezel:
+		bezel.material_override = CabinMaterials.get_material("bezel")
+	var needle_mesh := get_node_or_null("Needle/Mesh") as MeshInstance3D
+	if needle_mesh and needle_mesh.material_override is StandardMaterial3D:
+		var nm := needle_mesh.material_override as StandardMaterial3D
+		nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if has_node("Hub") or has_node("Glass"):
+		return
+	var hub := MeshInstance3D.new()
+	hub.name = "Hub"
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.0028
+	hub_mesh.bottom_radius = 0.0028
+	hub_mesh.height = 0.003
+	hub.mesh = hub_mesh
+	hub.material_override = CabinMaterials.get_material("bezel")
+	hub.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.0085))
+	add_child(hub)
+	var glass := MeshInstance3D.new()
+	glass.name = "Glass"
+	var glass_mesh := CylinderMesh.new()
+	glass_mesh.top_radius = 0.027
+	glass_mesh.bottom_radius = 0.027
+	glass_mesh.height = 0.001
+	glass.mesh = glass_mesh
+	glass.material_override = CabinMaterials.get_material("instrument_glass")
+	glass.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.011))
+	add_child(glass)
 
 
 func _build_ticks() -> void:
@@ -63,6 +99,43 @@ func _build_ticks() -> void:
 		tick.position = Vector3(sin(ang) * r, cos(ang) * r, 0.0)
 		tick.rotation.z = -ang
 		ticks.add_child(tick)
+
+
+func _build_numerals() -> void:
+	if has_node("Numerals"):
+		return
+	var numerals := Node3D.new()
+	numerals.name = "Numerals"
+	numerals.position = Vector3(0.0, 0.0, 0.0076)
+	add_child(numerals)
+	var sweep := max_angle_deg - min_angle_deg
+	# Three major labels: min, mid, max. Generated from the gauge's own
+	# display range so a text change stays data-driven.
+	for i in [0, 5, 10]:
+		var t := i / 10.0
+		var ang := deg_to_rad(min_angle_deg + sweep * t)
+		var display := lerpf(min_value, max_value, t)
+		var l := Label3D.new()
+		l.name = "N%d" % i
+		l.text = _format_tick(display)
+		l.font_size = 28
+		l.pixel_size = 0.00016
+		l.outline_size = 8
+		l.outline_modulate = Color(0.02, 0.02, 0.02)
+		l.modulate = Color(0.94, 0.93, 0.88)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.double_sided = true
+		l.shaded = false
+		l.render_priority = 1
+		var r := 0.0165
+		l.position = Vector3(sin(ang) * r, cos(ang) * r, 0.0)
+		numerals.add_child(l)
+
+
+func _format_tick(v: float) -> String:
+	if absf(v - roundf(v)) < 0.05:
+		return str(int(roundf(v)))
+	return "%.1f" % v
 
 
 func _on_value(v: Variant) -> void:
