@@ -39,17 +39,20 @@ func _ready() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	# Power the cabin so the lamps and cabin light are visible.
-	var panel: Node = main.get_node("CabinBlockout").panel_node("LeftSwitchPanel")
-	panel.get_node("MainBatt1").actuate(1)
-	panel.get_node("MainBatt2").actuate(1)
-	panel.get_node("MainBatt3").actuate(1)
-	panel.get_node("MainBatt2").actuate(1)
-	panel.get_node("SquibBatt1").actuate(1)
-	panel.get_node("CabinLights").actuate(1)
-	panel.get_node("AcePower").actuate(1)
-	panel.get_node("AttControl").actuate(1)
-	panel.get_node("AttControl").actuate(1)
-	panel.get_node("LampTest").press()
+	#
+	# Which panel a control sits on is read from controls.csv rather than
+	# written here. These switches used to be on LeftSwitchPanel together;
+	# the source-backed layout put the batteries on RightSwitchPanel and
+	# AttControl on the Pedestal, and this tool went on asking the old panel
+	# for them until it crashed on a null node. A screenshot tool that
+	# duplicates the panel layout will break every time the layout is
+	# corrected, which is the opposite of what it is for.
+	var cabin_root: Node = main.get_node("CabinBlockout")
+	var panel_of := _control_panels()
+	for entry in [["MainBatt1", 1], ["MainBatt2", 1], ["MainBatt3", 1],
+			["SquibBatt1", 1], ["CabinLights", 1], ["AcePower", 1], ["AttControl", 1]]:
+		_actuate(cabin_root, panel_of, str(entry[0]), int(entry[1]))
+	_press(cabin_root, panel_of, "LampTest")
 	# Move into daylight, fly heads-down (rolled 180) so the hatch windows
 	# face the Earth, then pitch the nose up 25 degrees so the FDAI shows it.
 	var dyn: Dynamics = main.get_node("Dynamics")
@@ -86,3 +89,49 @@ func _ready() -> void:
 	cam.position = Vector3.ZERO
 	cam.fov = eye_fov
 	get_tree().quit()
+
+
+## Control name -> panel name, read from the cockpit data contract so this
+## tool follows the layout instead of restating it.
+func _control_panels() -> Dictionary:
+	var out := {}
+	var f := FileAccess.open("res://assets/data/cockpit/controls.csv", FileAccess.READ)
+	if f == null:
+		push_warning("screenshot: cannot read controls.csv; cabin will be unpowered")
+		return out
+	var first := true
+	while not f.eof_reached():
+		var row := f.get_csv_line()
+		if first:
+			first = false
+			continue
+		if row.size() >= 2 and row[0] != "":
+			out[row[0]] = row[1]
+	f.close()
+	return out
+
+
+func _control_node(cabin: Node, panel_of: Dictionary, control: String) -> Node:
+	if not panel_of.has(control):
+		push_warning("screenshot: %s is not in controls.csv; skipping" % control)
+		return null
+	var panel: Node = cabin.panel_node(str(panel_of[control]))
+	if panel == null:
+		push_warning("screenshot: panel %s not built; skipping %s" % [panel_of[control], control])
+		return null
+	var node := panel.get_node_or_null(NodePath(control))
+	if node == null:
+		push_warning("screenshot: %s not found on %s; skipping" % [control, panel_of[control]])
+	return node
+
+
+func _actuate(cabin: Node, panel_of: Dictionary, control: String, value: int) -> void:
+	var node := _control_node(cabin, panel_of, control)
+	if node != null and node.has_method("actuate"):
+		node.actuate(value)
+
+
+func _press(cabin: Node, panel_of: Dictionary, control: String) -> void:
+	var node := _control_node(cabin, panel_of, control)
+	if node != null and node.has_method("press"):
+		node.press()

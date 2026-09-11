@@ -19,6 +19,10 @@ const PROVENANCE := {
 	"glass": {"basis": "Multi-pane window read as faintly blue-green with strong edge reflection in EVA photographs (S65-30431 series); no refraction (ART_PIPELINE §7)", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
+	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE, declared from material identity (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "measured"},
+	"rene41_conical": {"basis": "PBR_RENE41_CONICAL, declared from material identity (art/materials/rene41_conical/MEASUREMENT.json). The same object record gives the conical section as Rene 41. Corrugated at a 38.10 mm bead pitch", "confidence": "measured"},
+	"heat_shield": {"basis": "The object record names a silicone elastomer heat shield, charred and streaked in NASM2022-02298. No PBR target covers it yet, so this is an estimate from that photograph and not a delivered material", "confidence": "estimated"},
+	"exterior_unsourced": {"basis": "The adapter has no material in the NASM A19670209000 object record. A supplied note put Rene 41 here, but borrowing the cone material would assert something no source says, so this is a deliberately neutral placeholder awaiting a source", "confidence": "estimated"},
 }
 
 ## Roles whose look now comes from a delivered M5A material rather than from
@@ -33,6 +37,8 @@ const DELIVERED := {
 	"wall": "cabin_painted_metal",
 	"bulkhead": "cabin_painted_metal",
 	"panel_face": "panel_face",
+	"beryllium_shingle": "beryllium_shingle",
+	"rene41_conical": "rene41_conical",
 }
 const MAP_ROOT := "res://assets/textures/materials/"
 
@@ -115,6 +121,17 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
 			return _std(Color(0.18, 0.18, 0.2), 0.45, 0.4)
+		"beryllium_shingle":
+			# Fallback only; the delivered maps carry the declared 0.468 albedo.
+			return _std(Color(0.468, 0.468, 0.468), 0.30, 1.0)
+		"rene41_conical":
+			return _std(Color(0.597, 0.597, 0.597), 0.45, 1.0)
+		"heat_shield":
+			# Charred ablator: dark, matte, non-metallic.
+			return _std(Color(0.16, 0.16, 0.17), 0.85)
+		"exterior_unsourced":
+			# Neutral on purpose. Not a guess at the adapter's real finish.
+			return _std(Color(0.35, 0.35, 0.36), 0.6, 0.2)
 		"glass":
 			var g := StandardMaterial3D.new()
 			g.albedo_color = Color(0.55, 0.72, 0.80, 0.18)

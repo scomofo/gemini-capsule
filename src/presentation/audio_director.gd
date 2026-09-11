@@ -20,7 +20,7 @@ const EVENT_SOUNDS := {
 	"sep_booster": "shock", "sep_equip": "shock", "sep_elec": "shock", "sep_retro": "shock",
 	"sep_oams_line": "shock",
 	"retro_1": "retro", "retro_2": "retro", "retro_3": "retro", "retro_4": "retro",
-	"drogue": "shock", "pilot_chute": "shock", "main": "shock",
+	"drogue": "shock", "pilot_chute": "shock", "main": "shock", "para_jett": "shock",
 	"splashdown": "splash",
 }
 ## Events with no structural transient of their own.

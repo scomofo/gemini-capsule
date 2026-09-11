@@ -103,10 +103,19 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("would record a fiction", r.stderr)
 
     def test_rejects_unregistered_source(self) -> None:
-        r = _run("--asset-id", "PBR_SEAT_COVERING", "--source-id", "SEAT",
-                 "--source-file", "README.md", "--sample", "name=a;srgb=1,2,3",
-                 "--sample", "name=b;srgb=4,5,6")
-        self.assertEqual(r.returncode, 1)
+        """A source with no SOURCE.txt is refused.
+
+        This used to name SEAT, which had no package at the time. #70 then
+        ingested one, so the test silently stopped testing refusal and instead
+        ran the tool to completion, writing a real measurement into
+        art/materials/seat_covering/. A synthetic id cannot be invalidated by
+        a future ingest, and the guard makes the blast radius nil either way.
+        """
+        with preserved_tree("art/materials/seat_covering"):
+            r = _run("--asset-id", "PBR_SEAT_COVERING", "--source-id", "NO-SUCH-SOURCE",
+                     "--source-file", "README.md", "--sample", "name=a;srgb=1,2,3",
+                     "--sample", "name=b;srgb=4,5,6")
+        self.assertEqual(r.returncode, 1, r.stderr)
         self.assertIn("SOURCE.txt does not exist", r.stderr)
 
     def test_writes_a_record_the_validator_accepts(self) -> None:
