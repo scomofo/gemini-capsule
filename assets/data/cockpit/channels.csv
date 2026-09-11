@@ -1,267 +1,196 @@
 # Bus channel registry (ARCHITECTURE.md §3). Every channel written or read by
-# a control, instrument or system must be listed; controls.csv rows validate
-# against this file. Wildcards (*) match one path segment.
+# a control, instrument or system must be listed; controls.csv rows are
+# validated against this file. Wildcards (*) match one path segment.
 channel,type,units,writer,description
-# --- SC-4 electrical crew controls (FAM V) ---
-ctl.elec.main_batt_1,int,position,control,MAIN BATT 1 0 OFF / 1 ON / 2 TEST
-ctl.elec.main_batt_2,int,position,control,MAIN BATT 2 0 OFF / 1 ON / 2 TEST
-ctl.elec.main_batt_3,int,position,control,MAIN BATT 3 0 OFF / 1 ON / 2 TEST
-ctl.elec.main_batt_4,int,position,control,MAIN BATT 4 0 OFF / 1 ON / 2 TEST
-ctl.elec.squib_batt_1,int,position,control,SQUIB BATT 1 0 UMB / 1 OFF / 2 ON
-ctl.elec.squib_batt_2,int,position,control,SQUIB BATT 2 0 UMB / 1 OFF / 2 ON
-ctl.elec.squib_batt_3,int,position,control,SQUIB BATT 3 0 OFF / 1 ON
-ctl.elec.bus_tie_1,int,position,control,BUS-TIE 1 connects Main Bus to OAMS Squib Bus 1
-ctl.elec.bus_tie_2,int,position,control,BUS-TIE 2 connects Main Bus to OAMS Squib Bus 2
-ctl.elec.sect1_pwr,int,position,control,SECT 1 PWR controls SC-4 adapter battery section 1
-ctl.elec.sect1_cntl,int,position,control,SECT 1 CNTL controls SC-4 adapter battery section 1
-ctl.elec.sect2_pwr,int,position,control,SECT 2 PWR controls SC-4 adapter battery section 2
-ctl.elec.sect2_cntl,int,position,control,SECT 2 CNTL controls SC-4 adapter battery section 2
-ctl.elec.stack_1a,int,position,control,Stack 1A adapter battery control 0 OFF / 1 ON
-ctl.elec.stack_1b,int,position,control,Stack 1B adapter battery control 0 OFF / 1 ON
-ctl.elec.stack_1c,int,position,control,Stack 1C adapter battery control 0 OFF / 1 ON
-ctl.elec.stack_2a,int,position,control,Stack 2A adapter battery control 0 OFF / 1 ON
-ctl.elec.stack_2b,int,position,control,Stack 2B adapter battery control 0 OFF / 1 ON
-ctl.elec.stack_2c,int,position,control,Stack 2C adapter battery control 0 OFF / 1 ON
-# Deprecated command names retained so old checkpoint files can be read safely.
-ctl.elec.adapter_batt_1,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.adapter_batt_2,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.adapter_batt_3,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.adapter_batt_4,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.adapter_batt_5,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.adapter_batt_6,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
-ctl.elec.bus_tie,int,position,checkpoint_compat,Deprecated pre-source Main/Common bus tie
-ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS binary proxy
-ctl.elec.meter_sel,int,position,control,Combined runtime VOLT/AMP selector proxy
-ctl.elec.cb.*,bool,closed,control,Circuit breakers closed=true
-# --- computer / comms / ACE controls ---
+ctl.elec.main_batt_1,int,position,control,MAIN BATT 1 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_2,int,position,control,MAIN BATT 2 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_3,int,position,control,MAIN BATT 3 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.main_batt_4,int,position,control,MAIN BATT 4 (re-entry main battery) switch 0 OFF / 1 ON
+ctl.elec.squib_batt_1,int,position,control,SQUIB BATT 1 switch
+ctl.elec.squib_batt_2,int,position,control,SQUIB BATT 2 switch
+ctl.elec.squib_batt_3,int,position,control,SQUIB BATT 3 switch
+ctl.elec.adapter_batt_1,int,position,control,ADAPT BATT 1 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_2,int,position,control,ADAPT BATT 2 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_3,int,position,control,ADAPT BATT 3 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_4,int,position,control,ADAPT BATT 4 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_5,int,position,control,ADAPT BATT 5 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.adapter_batt_6,int,position,control,ADAPT BATT 6 (adapter-module battery) switch; leaves with the equipment section
+ctl.elec.bus_tie,int,position,control,BUS TIE switch parallels Main Bus and Common Control Bus
+ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS switch
+ctl.elec.meter_sel,int,position,control,VOLT/AMP meter selector
+ctl.elec.cb.*,bool,closed,control,Circuit breakers (closed = true)
 ctl.comp.on,int,position,control,COMPUTER ON/OFF
-ctl.comp.mode,int,position,control,COMPUTER MODE 0 PRE-LN / 1 ASC / 2 CTCH-UP / 3 RNDZ / 4 RE-ENT
+ctl.comp.mode,int,position,control,COMPUTER MODE selector 0 PRE-LN / 1 ASC / 2 CTCH-UP / 3 RNDZ / 4 RE-ENT
 ctl.comp.start,bool,-,control,START COMP pushbutton
-ctl.platform.on,int,position,control,PLATFORM power proxy
-ctl.comms.uhf.on,int,position,control,UHF transceiver binary VCC proxy
+ctl.platform.on,int,position,control,PLATFORM power
+ctl.comms.uhf.on,int,position,control,UHF transceiver on
 ctl.ace.power,int,position,control,ACE POWER switch
-ctl.ace.mode,int,position,control,ATT CONTROL 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 HORIZ SCAN / 6 PLATFORM
-ctl.ace.source,int,position,control,ATT CONTROL SOURCE proxy 0 OAMS / 1 RCS
-ctl.prop.rcs_a,int,position,control,RCS ring A enabled proxy
-ctl.prop.rcs_b,int,position,control,RCS ring B enabled proxy
+ctl.ace.mode,int,position,control,ATT CONTROL selector 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 PLATFORM
+ctl.ace.source,int,position,control,ATT CONTROL SOURCE 0 OAMS / 1 RCS
+ctl.prop.rcs_a,int,position,control,RCS ring A enabled
+ctl.prop.rcs_b,int,position,control,RCS ring B enabled
+seq.config,string,-,sequencer,Vehicle configuration: orbit / retro / reentry
+guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for RE-ENT mode
+guid.roll_deg,float,deg,dynamics,Roll (bank) angle relative to LVLH
+ace.systems,string,-,ace,Thruster systems the ACE is using
+prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off
+prop.*.press_pa,float,Pa,dynamics,Tank regulated pressure
+dyn.cg_x_m,float,m,dynamics,CG station
 ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection
 ctl.hand_controller.yaw,float,-1..1,input,Attitude hand controller yaw deflection
 ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflection
-ctl.guid.retro_align,int,position,control,Platform target proxy 0 ORB RATE / 1 RETRO
-ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HALF / 2 LIFT DOWN
-# --- source-backed sequence panel / arm controls (FAM IV) ---
-ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED & GREEN
-ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
-ctl.seq.boost_insert_arm,int,position,control,BOOST-INSERT 0 SAFE / 1 ARM
-ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
-ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
-ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM
-ctl.seq.retro_squib_1,int,position,control,RETRO ROCKET SQUIB 1 0 SAFE / 1 ARM
-ctl.seq.retro_squib_2,int,position,control,RETRO ROCKET SQUIB 2 0 SAFE / 1 ARM
-ctl.seq.retro_squib_3,int,position,control,RETRO ROCKET SQUIB 3 0 SAFE / 1 ARM
-ctl.seq.retro_squib_4,int,position,control,RETRO ROCKET SQUIB 4 0 SAFE / 1 ARM
-ctl.seq.ind_retro_att,bool,-,control,IND RETRO ATT telelight/switch press
-ctl.seq.o2_hi_rate,bool,-,control,O2 HI RATE telelight/switch press
-ctl.seq.rcs_activate,bool,-,control,RCS telelight/switch press
-ctl.seq.sep_oams,bool,-,control,SEP OAMS LINES telelight/switch press
-ctl.seq.sep_elec,bool,-,control,SEP ELECT telelight/switch press
-ctl.seq.sep_adapt,bool,-,control,SEP ADAPT telelight/switch press
-ctl.seq.arm_auto_retro,bool,-,control,ARM AUTO RETRO telelight/switch press
-ctl.seq.man_fire_retro,bool,-,control,MAN FIRE RETRO pushbutton
-ctl.seq.jett_retro,bool,-,control,JETT RETRO telelight/switch press
-ctl.seq.hi_alt_drogue,bool,-,control,HI ALT DROGUE pushbutton
-ctl.seq.para,bool,-,control,PARA pushbutton
-ctl.seq.landing_att,bool,-,control,LDG ATT pushbutton
-ctl.seq.para_jett,bool,-,control,PARA JETT pushbutton
-ctl.seq.emerg_drogue,bool,-,control,EMERG 10.6K DROGUE pushbutton
-ctl.seq.abort_handle,int,position,control,Abort Control Handle 0 NORMAL / 1 SHUTDOWN / 2 ABORT (dynamics not yet implemented)
-# Deprecated sequence controls retained only for old checkpoint compatibility.
-ctl.seq.retro_arm,int,position,checkpoint_compat,Deprecated generic retro arm
-ctl.seq.retro_fire,bool,-,checkpoint_compat,Deprecated generic retro fire
-ctl.seq.retro_auto,int,position,checkpoint_compat,Deprecated generic retro auto
-ctl.seq.chute_auto,int,position,checkpoint_compat,Deprecated generic chute auto
-ctl.seq.drogue,bool,-,checkpoint_compat,Deprecated generic drogue control
-# --- accepted sequence commands and indications ---
-seq.cmd.sep_oams,bool,-,sequence_control,Power/interlock-qualified OAMS line separation command
-seq.cmd.sep_elec,bool,-,sequence_control,Power/interlock-qualified electrical separation command
-seq.cmd.sep_adapt,bool,-,sequence_control,Power/interlock-qualified adapter separation command
-seq.cmd.retro_fire,bool,-,sequence_control,Power/interlock-qualified manual retrofire start
-seq.auto_retro_armed,bool,-,sequence_control,ARM AUTO RETRO selected with RETRO PWR and all four rocket squibs effectively armed
-seq.cmd.sep_retro,bool,-,sequence_control,Power/interlock-qualified retro section jettison command
-seq.cmd.drogue,bool,-,sequence_control,Power/interlock-qualified high-altitude drogue command
-seq.cmd.para,bool,-,sequence_control,Power/interlock-qualified parachute deploy command
-seq.cmd.landing_att,bool,-,sequence_control,Power/interlock-qualified two-point suspension command
-seq.cmd.para_jett,bool,-,sequence_control,Power/interlock-qualified post-splashdown main parachute jettison command
-seq.cmd.emerg_drogue,bool,-,sequence_control,Power/interlock-qualified emergency 10.6K pilot-chute command
-seq.ind.ind_retro_att,int,state,sequence_control,IND RETRO ATT 0 dark / 1 amber / 2 green
-seq.ind.o2_hi_rate,int,state,sequence_control,O2 HI RATE 0 dark / 1 amber / 2 green
-seq.ind.btry_pwr,int,state,sequence_control,BTRY PWR 0 dark / 1 amber / 2 green
-seq.ind.rcs,int,state,sequence_control,RCS 0 dark / 1 amber / 2 green
-seq.ind.sep_oams,int,state,sequence_control,SEP OAMS LINES 0 dark / 1 amber / 2 green
-seq.ind.sep_elec,int,state,sequence_control,SEP ELECT 0 dark / 1 amber / 2 green
-seq.ind.sep_adapt,int,state,sequence_control,SEP ADAPT 0 dark / 1 amber / 2 green
-seq.ind.arm_auto_retro,int,state,sequence_control,ARM AUTO RETRO 0 dark / 1 amber / 2 green
-seq.ind.jett_retro,int,state,sequence_control,JETT RETRO 0 dark / 1 amber
-seq.ind.40k,bool,-,sequence_control,40K FT landing cue only
-seq.ind.10_6k,bool,-,sequence_control,10.6K FT landing cue only
-seq.retro_bias_selected,bool,-,sequence_control,IND RETRO ATT crew selection latched
-seq.o2_hi_rate_selected,bool,-,sequence_control,O2 HI RATE crew selection latched; ECS effect pending
-seq.rcs_activated,bool,-,sequence_control,RCS isolation-squib activation selected
-# --- mission / timer ---
-seq.config,string,-,sequencer,Vehicle configuration launch / orbit / retro / reentry
-seq.next_event_get_s,float,s,sequencer,GET of next scheduled mission event or transition
-mission.phase,string,-,sequencer,Current mission phase
-mission.phase_get_s,float,s,sequencer,GET at phase entry
-mission.retrofire_get_s,float,s,sequencer,Mission retrofire GET used by sequence cues and Time Reference AUTO contact
-mission.event.*,bool,-,sequencer,Latched one-shot mission event
-mission.event_get.*,float,s,sequencer,GET at which a one-shot event fired
-ctl.timer.start,bool,-,control,EVENT TIMER start
-ctl.timer.stop,bool,-,control,EVENT TIMER stop
-ctl.timer.reset,bool,-,control,EVENT TIMER reset
-ctl.timer.count_down,int,position,control,EVENT TIMER direction 0 up / 1 down
-ctl.timer.preset_s,float,s,control,EVENT TIMER preset headless override
-ctl.timer.set_min,int,position,control,EVENT TIMER minutes thumbwheel 0-9
-ctl.timer.set_sec10,int,position,control,EVENT TIMER tens-of-seconds thumbwheel 0-5
-time.get_s,float,s,clock,Ground elapsed time
-time.event_timer_s,float,s,event_timer,EVENT TIMER value
-time.event_timer_running,bool,-,event_timer,EVENT TIMER running
-# --- electrical truth ---
-elec.bus.*.volts,float,V,electrical,Bus voltage main/common_control/oams_squib_1/oams_squib_2
+sys.lamp_test,bool,-,control,Press-to-test lights every lamp
+elec.bus.*.volts,float,V,electrical,Bus voltage (main / common_control)
 elec.bus.*.amps,float,A,electrical,Bus load current
 elec.bus.*.powered,bool,-,electrical,Bus above minimum voltage
-elec.bus.*.undervolt,bool,-,electrical,Bus below undervoltage warning level
-elec.ind.*,bool,-,electrical,Bus powered indicator alias
+elec.bus.*.undervolt,bool,-,electrical,Bus below the undervoltage warning level
+elec.ind.*,bool,-,electrical,Bus powered indicator lamp (alias of elec.bus.*.powered)
 elec.source.*.volts,float,V,electrical,Battery open-circuit voltage
 elec.source.*.amps,float,A,electrical,Battery current
 elec.source.*.charge,float,fraction,electrical,Battery charge remaining
-elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
-elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
+elec.load.*.powered,bool,-,electrical,Load connected and its bus above minimum
+elec.cabin_lights.on,bool,-,electrical,Cabin floodlights energised
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
 elec.meter.amps,float,A,electrical,Selected ammeter reading
-# --- ACE / guidance truth ---
 ace.active,bool,-,ace,ACE powered and enabled
-ace.systems,string,-,ace,Thruster systems the ACE is using
-ace.mode_implemented,bool,-,ace,Selected ATT CONTROL detent has implemented law
-ace.autonomous,bool,-,ace,ACE can fire without new crew input
-sys.lamp_test,bool,-,control,Development lamp-test helper retained for non-sequence lamps
-guid.platform.target,quaternion,-,guidance,Platform target attitude relative to LVLH
-guid.retro_att_ok,bool,-,guidance,Spacecraft attitude within retro-target tolerance; not the IND RETRO ATT lamp
-guid.att_error_deg,float,deg,guidance,Angle to retro attitude
-guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
-guid.comp.running,bool,-,guidance,START COMP latched while powered
-guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law
-guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for dev RE-ENT mode
-guid.bank_deg,float,deg,dynamics,Aerodynamic bank
-guid.bank_roll_sign,float,-,dynamics,Sign from body roll rate to bank
-guid.roll_deg,float,deg,dynamics,Roll angle relative to LVLH
-guid.rate.roll,float,deg/s,dynamics,Body roll rate
-guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
-guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
-guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
-# --- propulsion / dynamics ---
+ace.mode_implemented,bool,-,ace,Selected ATT CONTROL detent has an implemented control law (HORIZ SCAN does not)
+ace.autonomous,bool,-,ace,ACE can fire without a new crew input (PLATFORM or RE-ENT while powered); blocks coarse coast steps
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
-prop.thruster.*.duty,float,fraction,ace,Valve-open fraction commanded by ACE
-prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off
-prop.thruster.*.on,bool,-,dynamics,Thruster actually firing
-prop.*.press_pa,float,Pa,dynamics,Tank regulated pressure
-dyn.cg_x_m,float,m,dynamics,CG station
+prop.thruster.*.duty,float,fraction,ace,Valve-open fraction of the step commanded by the ACE (sub-step timing)
+prop.thruster.*.on,bool,-,dynamics,Thruster actually firing (propellant available)
 prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
-prop.oams.qty_pct,float,percent,dynamics,OAMS propellant percent
+prop.oams.qty_pct,float,percent,dynamics,OAMS propellant remaining as a percentage of tank capacity (C_OAMS_QTY)
+prop.rcs_a.qty_pct,float,percent,dynamics,RCS ring A propellant remaining as a percentage of tank capacity
+prop.rcs_b.qty_pct,float,percent,dynamics,RCS ring B propellant remaining as a percentage of tank capacity
+prop.retro.qty_kg,float,kg,dynamics,Retro-motor solid propellant remaining
+prop.retro.qty_pct,float,percent,dynamics,Retro-motor solid propellant remaining as a percentage
+prop.retro.press_pa,float,Pa,dynamics,Unused for solid motors (0)
+retro.mass_flow_kg_s,float,kg/s,retro,Solid propellant leaving the vehicle during the burn
+seq.next_event_get_s,float,s,mission,GET of the next scheduled mission event or transition (-1 none); coarse coast steps never cross it
 prop.rcs_a.qty_kg,float,kg,dynamics,RCS ring A propellant remaining
 prop.rcs_b.qty_kg,float,kg,dynamics,RCS ring B propellant remaining
-prop.rcs_a.qty_pct,float,percent,dynamics,RCS ring A propellant percent
-prop.rcs_b.qty_pct,float,percent,dynamics,RCS ring B propellant percent
-prop.retro.qty_kg,float,kg,dynamics,Retro solid propellant remaining
-prop.retro.qty_pct,float,percent,dynamics,Retro solid propellant percent
-prop.retro.press_pa,float,Pa,dynamics,Unused for solid motors
-retro.motor.*.on,bool,-,retro,Retro motor burning
-retro.thrust_n,float,N,retro,Total retro thrust
-retro.force_body,vector3,N,retro,Retro force in body axes
-retro.mass_flow_kg_s,float,kg/s,retro,Solid propellant mass flow
-retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
-retro.complete,bool,-,retro,All four motors burned out
-dyn.alt_m,float,m,dynamics,Geocentric altitude above equatorial radius
+dyn.alt_m,float,m,dynamics,Geocentric altitude above the equatorial radius
 dyn.speed_mps,float,m/s,dynamics,Inertial speed
 dyn.mass_kg,float,kg,dynamics,Vehicle mass
 dyn.lat_deg,float,deg,dynamics,Geodetic latitude
 dyn.lon_deg,float,deg,dynamics,Longitude
-dyn.pos_ecef,vector3,m,dynamics,Vehicle position in ECEF
-dyn.accel_g,float,g,dynamics,Sensed axial acceleration
-dyn.landed,bool,-,dynamics,Splashdown reached
-# --- aero / recovery ---
+guid.rate.roll,float,deg/s,dynamics,Body roll rate
+guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
+guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
+guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
+comms.pass.in_window,bool,-,comms,Historical mission-audio pass exists at current GET
+comms.cue.active,bool,-,comms,Historical cue is eligible through the powered UHF path
+comms.cue.id,string,-,comms,Current historical cue identifier
+comms.cue.offset_s,float,s,comms,Offset into current cue derived from GET
+comms.cue.asset_ready,bool,-,comms,Local provenance-checked audio asset exists
+comms.cue.asset_path,string,-,comms,Runtime resource path for the provenance-checked historical cue
+comms.cue.source_ref,string,-,comms,Reference source identifier for current cue
+comms.cue.source_file,string,-,comms,Archive source filename for current cue
+comms.cue.transcript_ref,string,-,comms,Transcript source identifier for current cue
+comms.cue.transcript_page,int,page,comms,Physical transcript page associated with current cue
+comms.cue.alignment,string,-,comms,Alignment confidence pass_aligned line_aligned or sample_aligned
+comms.cue.event,string,-,comms,Semantic event tag for current historical cue
+comms.line.id,string,-,comms,Current transcript-aligned exchange identifier within a historical pass
+comms.line.event,string,-,comms,Semantic event tag for current transcript-aligned exchange
+comms.line.alignment,string,-,comms,Alignment confidence for current exchange line_aligned or sample_aligned
+player.rig,string,-,main,Active rig: xr / desktop
+player.xr_session,bool,-,presentation,OpenXR session running (false on the desktop rig)
+player.xr_focus,bool,-,presentation,OpenXR session has input focus (headset on and app in front)
+player.xr_refresh_hz,float,Hz,presentation,Headset display refresh reported by the runtime
+player.recenter_count,int,-,presentation,Number of seated recenters performed by the XR rig
+player.touch_actuations,int,-,interaction,Count of control actuations caused by a fingertip crossing (not far-field click or script)
+player.last_touch_channel,string,-,interaction,Channel of the control most recently actuated by a fingertip crossing
+mission.phase,string,-,sequencer,Current mission phase
+mission.phase_get_s,float,s,sequencer,GET at entry to the current phase
+mission.event.*,bool,-,sequencer,Latched one-shot mission event
+ctl.seq.retro_arm,int,position,control,RETRO ROCKET ARM
+ctl.seq.retro_fire,int,position,control,RETRO FIRE
+ctl.timer.start,bool,-,control,EVENT TIMER start
+ctl.timer.stop,bool,-,control,EVENT TIMER stop
+ctl.timer.reset,bool,-,control,EVENT TIMER reset
+ctl.timer.count_down,int,position,control,EVENT TIMER direction 0 up / 1 down
+ctl.timer.preset_s,float,s,control,EVENT TIMER preset (headless override of the thumbwheels)
+ctl.timer.set_min,int,position,control,EVENT TIMER minutes thumbwheel 0-9
+ctl.timer.set_sec10,int,position,control,EVENT TIMER tens-of-seconds thumbwheel 0-5
+time.get_s,float,s,clock,Ground elapsed time (L_GET)
+time.event_timer_s,float,s,event_timer,EVENT TIMER value
+time.event_timer_running,bool,-,event_timer,EVENT TIMER running
+guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
+guid.comp.running,bool,-,guidance,START COMP latched while the computer is powered
+guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law (none do yet)
+dyn.accel_g,float,g,dynamics,Sensed axial acceleration (scripted ascent)
+ctl.seq.retro_auto,int,position,control,RETRO SEQ 0 MANUAL / 1 AUTO (fire at retrofire_get_s when armed)
+ctl.guid.retro_align,int,position,control,Platform target 0 ORB RATE / 1 RETRO attitude
+guid.platform.target,quaternion,-,guidance,Platform target attitude relative to LVLH-aligned body
+guid.retro_att_ok,bool,-,guidance,Attitude within tolerance of the retro attitude
+guid.att_error_deg,float,deg,guidance,Angle to the retro attitude
+mission.event_get.*,float,s,sequencer,GET at which a one-shot event fired
+retro.motor.*.on,bool,-,retro,Retro motor burning
+retro.thrust_n,float,N,retro,Total retro thrust
+retro.force_body,vector3,N,retro,Retro force on the vehicle in body axes
+retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
+retro.complete,bool,-,retro,All four motors burned out
+ctl.seq.chute_auto,int,position,control,CHUTE SEQ 0 MANUAL / 1 AUTO backup deployment
+ctl.seq.drogue,bool,-,control,DROGUE deploy button
+ctl.seq.para,bool,-,control,PARA (pilot/main) deploy button
+ctl.seq.landing_att,bool,-,control,LANDING ATT (two-point suspension) button
+ctl.guid.bank_mode,int,position,control,RE-ENT BANK 0 LIFT UP / 1 HALF / 2 LIFT DOWN
+dyn.landed,bool,-,dynamics,Splashdown reached; state frozen
 aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure
 aero.heating_proxy,float,-,dynamics,sqrt(rho) v^3 heating proxy
-aero.rho,float,kg/m3,dynamics,Atmospheric density
-aero.blackout,bool,-,dynamics,Communications blackout
-aero.alpha_deg,float,deg,dynamics,Angle of attack
-aero.lift_to_drag,float,-,dynamics,Instantaneous lift/drag
-aero.plasma,float,-,dynamics,Plasma glow intensity
+aero.rho,float,kg/m3,dynamics,Atmospheric density at the vehicle
+aero.blackout,bool,-,dynamics,Communications blackout (heating proxy above threshold)
+aero.alpha_deg,float,deg,dynamics,Angle of attack from the heat-shield-forward axis
+aero.lift_to_drag,float,-,dynamics,Instantaneous lift/drag of the trimmed body (derived; 0 under canopy)
+aero.plasma,float,-,dynamics,Plasma glow intensity for presentation
 recovery.cd_s,float,m2,recovery,Parachute drag area currently inflated
-recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle or null
+recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle (null before landing attitude)
 recovery.drogue,bool,-,recovery,Drogue deployed and carrying
 recovery.main,bool,-,recovery,Main parachute deployed
-recovery.landing_att,bool,-,recovery,Landing attitude two-point selected
-recovery.splashdown_get_s,float,s,recovery,GET of splashdown
-# --- comms ---
-comms.pass.in_window,bool,-,comms,Historical mission-audio pass exists at GET
-comms.cue.active,bool,-,comms,Historical cue eligible through powered UHF path
-comms.cue.id,string,-,comms,Current historical cue identifier
-comms.cue.offset_s,float,s,comms,Offset into current cue
-comms.cue.asset_ready,bool,-,comms,Provenance-checked audio asset exists
-comms.cue.asset_path,string,-,comms,Runtime resource path for current cue
-comms.cue.source_ref,string,-,comms,Reference source identifier
-comms.cue.source_file,string,-,comms,Archive source filename
-comms.cue.transcript_ref,string,-,comms,Transcript source identifier
-comms.cue.transcript_page,int,page,comms,Transcript page
-comms.cue.alignment,string,-,comms,Alignment confidence
-comms.cue.event,string,-,comms,Semantic event tag
-comms.line.id,string,-,comms,Current transcript-aligned exchange
-comms.line.event,string,-,comms,Exchange event tag
-comms.line.alignment,string,-,comms,Exchange alignment confidence
-comms.station,string,-,comms,Ground station in view
-comms.in_coverage,bool,-,comms,Ground station above mask
-comms.capcom.text,string,-,comms,Last CAPCOM call text
-comms.capcom.who,string,-,comms,Last CAPCOM speaker
-comms.capcom.get_s,float,s,comms,GET of last CAPCOM call
-comms.calls_delivered,int,-,comms,Number of delivered script calls
-# --- player / presentation / UI ---
-player.rig,string,-,main,Active rig xr / desktop
-player.xr_session,bool,-,presentation,OpenXR session running
-player.xr_focus,bool,-,presentation,OpenXR input focus
-player.xr_refresh_hz,float,Hz,presentation,Headset refresh
-player.recenter_count,int,-,presentation,Seated recenters
-player.touch_actuations,int,-,interaction,Fingertip control actuation count
-player.last_touch_channel,string,-,interaction,Most recent fingertip-actuated channel
-player.eye_height_offset_m,float,m,presentation,Seated-height calibration
-audio.events,dictionary,-,presentation,Synthesized sound counters
-audio.last,string,-,presentation,Last sound kind
-audio.rumble_gain,float,0..1,presentation,Continuous rumble gain
-audio.fan_gain,float,0..1,presentation,Suit-fan hum gain
-audio.breath_gain,float,0..1,presentation,Breathing-effort layer
+recovery.landing_att,bool,-,recovery,Landing attitude (two-point) selected
+recovery.splashdown_get_s,float,s,recovery,GET of splashdown (-1 before)
+guid.bank_deg,float,deg,dynamics,Aerodynamic bank: body lift vector about the relative velocity from up
+guid.bank_roll_sign,float,-,dynamics,+1 nose along the airflow / -1 blunt end forward: sign from body roll rate to bank
+ctl.seq.sep_oams,bool,-,control,SEP OAMS LINE button
+ctl.seq.sep_elec,bool,-,control,SEP ELECT button
+ctl.seq.sep_adapt,bool,-,control,SEP ADAPT (equipment section) button
+comms.station,string,-,comms,Ground station in view (id) or empty
+comms.in_coverage,bool,-,comms,A station is above the elevation mask
+comms.capcom.text,string,-,comms,Last CAPCOM call delivered
+comms.capcom.who,string,-,comms,Speaker of the last call
+comms.capcom.get_s,float,s,comms,GET of the last call
+comms.calls_delivered,int,-,comms,Number of script calls delivered so far
+dyn.pos_ecef,vector3,m,dynamics,Vehicle position in ECEF
+audio.events,dictionary,-,presentation,Counters of synthesised sounds played (tests)
+audio.last,string,-,presentation,Last sound kind played
+audio.rumble_gain,float,0..1,presentation,Continuous rumble layer gain
+audio.fan_gain,float,0..1,presentation,Suit-fan hum layer gain (follows the suit fan load)
+audio.breath_gain,float,0..1,presentation,Breathing-effort layer gain above BREATH_G during launch and entry
 present.backlight,bool,-,presentation,Instrument lettering lit
-present.plasma,float,-,presentation,Window plasma glow
-present.thruster_flicker,bool,-,presentation,Any thruster firing
-present.comfort.vignette,float,0..1,presentation,Vignette amount
-present.comfort.horizon,bool,-,presentation,Stabilized horizon aid shown
-present.comfort.authentic,bool,-,presentation,Authentic mode
+present.plasma,float,-,presentation,Window plasma glow intensity
+present.thruster_flicker,bool,-,presentation,Any thruster firing (window flicker)
+sys.controls_locked,bool,-,clock,Interactive controls locked above the interactive time-acceleration limit
+present.comfort.vignette,float,0..1,presentation,Window vignette amount
+present.comfort.horizon,bool,-,presentation,Stabilised horizon aid shown
+present.comfort.authentic,bool,-,presentation,Authentic mode (all aids off)
 present.menu.visible,bool,-,presentation,Wrist/palm menu shown
-present.tooltip.control,string,-,presentation,Gaze tooltip control
-present.tooltip.text,string,-,presentation,Gaze tooltip text
-present.checklist.highlight,bool,-,presentation,Next-control highlight shown
-present.checklist.highlight_enabled,bool,-,presentation,Checklist highlight allowed
-present.checklist.id,string,-,presentation,Procedure id
-present.checklist.step,int,-,presentation,Next step number
-present.checklist.total,int,-,presentation,Procedure steps
-present.checklist.next_control,string,-,presentation,Next cockpit id
-present.checklist.text,string,-,presentation,Checklist prompt
+present.tooltip.control,string,-,presentation,Cockpit node the gaze tooltip is showing for (empty when hidden)
+present.tooltip.text,string,-,presentation,Gaze tooltip text: control label and current position
+present.checklist.highlight,bool,-,presentation,Next-control highlight shown in the cabin (off in authentic mode)
+present.checklist.highlight_enabled,bool,-,presentation,Checklist highlight allowed (wrist menu HILITE)
+player.eye_height_offset_m,float,m,presentation,Seated-height calibration applied on recenter
+present.checklist.id,string,-,presentation,Procedure being followed
+present.checklist.step,int,-,presentation,Next step number (1-based)
+present.checklist.total,int,-,presentation,Steps in the procedure
+present.checklist.next_control,string,-,presentation,Cockpit id of the control to operate next
+present.checklist.text,string,-,presentation,Checklist prompt text
 present.checklist.done,bool,-,presentation,Procedure complete
 perf.frame_ms,float,ms,presentation,Last render frame time
-perf.frame_ms_max,float,ms,presentation,Worst frame in last 90
+perf.frame_ms_max,float,ms,presentation,Worst frame in the last 90
 perf.fps,float,Hz,presentation,Frames per second
-perf.draw_calls,int,-,presentation,Draw calls
-perf.primitives,int,-,presentation,Primitives
-perf.over_budget,bool,-,presentation,ART_PIPELINE budget exceeded
-perf.memory_mb,float,MB,presentation,Static memory use
-perf.sim_ms_per_step,float,ms,presentation,Last fixed-step wall cost
-sys.controls_locked,bool,-,clock,Interactive controls locked at high time acceleration
-sys.coast_ok,bool,-,dynamics,Coarse coast step allowed
+perf.draw_calls,int,-,presentation,Draw calls in the last frame
+perf.primitives,int,-,presentation,Primitives in the last frame
+perf.over_budget,bool,-,presentation,A ART_PIPELINE budget is exceeded
+perf.memory_mb,float,MB,presentation,Static memory in use
+perf.sim_ms_per_step,float,ms,presentation,Wall-clock cost of the last fixed simulation step
+sys.coast_ok,bool,-,dynamics,Coarse coast step allowed (no thrust, no aero, propagator active)

@@ -1,19 +1,24 @@
 ## Electrical power system (ROADMAP M3D). Topology is data in
-## assets/data/spacecraft/electrical.json. The S/C-4 source-backed topology
-## includes Main Bus, Common Control Bus and two OAMS squib buses; BUS-TIE
-## switches connect Main Bus to the OAMS squib buses, not to Common Control.
+## assets/data/spacecraft/electrical.json: sources feed buses through
+## switches, ties parallel buses, loads hang off buses through breakers and
+## switches. Each tick solves a simple lumped model: paralleled battery
+## sources with internal resistance under the connected load current.
 ##
-## A physical battery may feed more than one protected bus. Sources therefore
-## accept either `bus` or `buses`, and a crew-controlled source may require a
-## single switch (optionally with explicit connected positions) or `switches_all`.
-## This is still a lumped electrical model: source internal resistance and load
-## currents remain tagged tuning values in electrical.json.
+## Reads:  every source/tie/load switch and breaker channel from the JSON,
+##         ctl.elec.meter_sel (int), seq.config (sources carried by configuration)
+## Writes: elec.bus.<bus>.volts, elec.bus.<bus>.amps, elec.bus.<bus>.undervolt,
+##         elec.bus.<bus>.powered, elec.load.<id>.powered,
+##         elec.source.<id>.volts, elec.source.<id>.amps, elec.source.<id>.charge,
+##         elec.meter.volts, elec.meter.amps
+##
+## Compatibility aliases kept for instruments: elec.ind.main_bus,
+## elec.ind.common_control, elec.cabin_lights.on.
 extends Node
 
 const DEFAULT_PATH := "res://assets/data/spacecraft/electrical.json"
 
 var config: Dictionary = {}
-var charge_ah: Dictionary = {}
+var charge_ah: Dictionary = {}   # source id -> Ah remaining
 
 
 func _ready() -> void:
@@ -43,36 +48,13 @@ static func _on(channel: String, default: bool = false) -> bool:
 	return bool(v) if v is bool else int(v) != 0
 
 
+## Breakers default closed (pre-flight configuration) until pulled.
 static func _closed(channel: String) -> bool:
 	return _on(channel, true)
 
 
-static func _position_is(channel: String, positions: Array, default: int = 0) -> bool:
-	var value := int(Bus.get_value(channel, default))
-	return positions.has(value)
-
-
-func _source_switch_on(s: Dictionary) -> bool:
-	if s.has("switches_all"):
-		for channel in s["switches_all"]:
-			if not _position_is(String(channel), [1]):
-				return false
-		return true
-	var channel := String(s.get("switch", ""))
-	if channel == "":
-		return true
-	var positions: Array = s.get("on_positions", [1])
-	return _position_is(channel, positions)
-
-
-static func _source_buses(s: Dictionary) -> Array:
-	if s.has("buses"):
-		return s["buses"]
-	return [s["bus"]]
-
-
 func tick(dt: float) -> void:
-	# 1. Group buses joined by closed crew-operated ties into islands.
+	# 1. Group buses joined by closed ties into islands.
 	var island_of := {}
 	for b in config["buses"]:
 		island_of[b] = b
@@ -80,43 +62,29 @@ func tick(dt: float) -> void:
 		if _on(t["switch"]):
 			var a: String = island_of[t["a"]]
 			var b: String = island_of[t["b"]]
-			if a != b:
-				for k in island_of:
-					if island_of[k] == b:
-						island_of[k] = a
-
-	# 2. Collect sources and loads in each island. A multi-bus source is
-	# inserted only once per island even when a tie joins two of its outputs.
+			for k in island_of:
+				if island_of[k] == b:
+					island_of[k] = a
+	# 2. Per island: connected sources and load current.
 	var islands := {}
 	for b in config["buses"]:
 		var isl: String = island_of[b]
 		if not islands.has(isl):
-			islands[isl] = {"sources": [], "source_ids": {}, "amps": 0.0}
+			islands[isl] = {"sources": [], "amps": 0.0}
 	var vehicle_config: String = str(Bus.get_value("seq.config", ""))
 	for s in config["sources"]:
-		if not _source_switch_on(s) or charge_ah[s["id"]] <= 0.0 or not source_carried(s, vehicle_config):
-			continue
-		for bus in _source_buses(s):
-			var isl: String = island_of[String(bus)]
-			if not islands[isl]["source_ids"].has(s["id"]):
-				islands[isl]["sources"].append(s)
-				islands[isl]["source_ids"][s["id"]] = true
-
+		if _on(s["switch"]) and charge_ah[s["id"]] > 0.0 and source_carried(s, vehicle_config):
+			islands[island_of[s["bus"]]]["sources"].append(s)
 	var load_connected := {}
 	for l in config["loads"]:
 		var connected := _closed(l["breaker"]) and _on(l["switch"])
 		load_connected[l["id"]] = connected
 		if connected:
 			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])
-
-	# 3. Solve each island as parallel Thevenin sources. Source current is
-	# accumulated across independent output buses, then charge is decremented
-	# once per source at the end of the solve.
+	# 3. Solve each island: parallel Thevenin sources.
 	var bus_volts := {}
 	var bus_amps := {}
 	var source_amps := {}
-	for s in config["sources"]:
-		source_amps[s["id"]] = 0.0
 	for isl in islands:
 		var srcs: Array = islands[isl]["sources"]
 		var i_total: float = islands[isl]["amps"]
@@ -131,64 +99,50 @@ func tick(dt: float) -> void:
 			v = maxf((gv_sum - i_total) / g_sum, 0.0)
 			for s in srcs:
 				var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
-				source_amps[s["id"]] = float(source_amps[s["id"]]) + i_s
+				source_amps[s["id"]] = i_s
+				charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
 		for b in config["buses"]:
 			if island_of[b] == isl:
 				bus_volts[b] = v
 				bus_amps[b] = i_total if b == isl else 0.0
-	for s in config["sources"]:
-		var i_s := float(source_amps[s["id"]])
-		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
-
-	# 4. Publish buses, sources and loads.
+	# 4. Publish.
 	var min_v := float(config["min_volts"])
 	for b in config["buses"]:
-		Bus.set_value("elec.bus.%s.volts" % b, bus_volts.get(b, 0.0))
-		Bus.set_value("elec.bus.%s.amps" % b, bus_amps.get(b, 0.0))
-		Bus.set_value("elec.bus.%s.powered" % b, float(bus_volts.get(b, 0.0)) >= min_v)
-		Bus.set_value("elec.bus.%s.undervolt" % b, float(bus_volts.get(b, 0.0)) > 0.0 and float(bus_volts.get(b, 0.0)) < float(config["undervolt_volts"]))
-		Bus.set_value("elec.ind.%s" % b, float(bus_volts.get(b, 0.0)) >= min_v)
+		Bus.set_value("elec.bus.%s.volts" % b, bus_volts[b])
+		Bus.set_value("elec.bus.%s.amps" % b, bus_amps[b])
+		Bus.set_value("elec.bus.%s.powered" % b, bus_volts[b] >= min_v)
+		Bus.set_value("elec.bus.%s.undervolt" % b, bus_volts[b] > 0.0 and bus_volts[b] < float(config["undervolt_volts"]))
+		Bus.set_value("elec.ind.%s" % b, bus_volts[b] >= min_v)
 	for s in config["sources"]:
 		Bus.set_value("elec.source.%s.volts" % s["id"], _open_circuit(s))
 		Bus.set_value("elec.source.%s.amps" % s["id"], source_amps.get(s["id"], 0.0))
 		Bus.set_value("elec.source.%s.charge" % s["id"], charge_ah[s["id"]] / float(s["capacity_ah"]))
 	for l in config["loads"]:
-		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
+		var powered: bool = load_connected[l["id"]] and bus_volts[l["bus"]] >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
-	_publish_meter(bus_volts, bus_amps, source_amps)
-
-
-func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Dictionary) -> void:
+	# Meter selector.
+	var sel := int(Bus.get_value("ctl.elec.meter_sel", 0))
 	var positions: Array = config["meter_positions"]
-	var sel := clampi(int(Bus.get_value("ctl.elec.meter_sel", 0)), 0, positions.size() - 1)
-	var pick: String = positions[sel]
+	var pick: String = positions[clampi(sel, 0, positions.size() - 1)]
 	if bus_volts.has(pick):
 		Bus.set_value("elec.meter.volts", bus_volts[pick])
 		Bus.set_value("elec.meter.amps", bus_amps[pick])
-		return
-	if pick == "battery_test":
-		for i in range(1, 5):
-			if int(Bus.get_value("ctl.elec.main_batt_%d" % i, 0)) == 2:
-				var id := "main_batt_%d" % i
-				Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % id, 0.0))
-				# The manual establishes test-current indication but not the test
-				# load value in this source set; do not invent one.
-				Bus.set_value("elec.meter.amps", 0.0)
-				return
-		Bus.set_value("elec.meter.volts", 0.0)
-		Bus.set_value("elec.meter.amps", 0.0)
-		return
-	Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
-	Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
+	else:
+		Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
+		Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
 
 
+## A source listing 'configurations' is physically present only while the
+## vehicle is in one of them (adapter batteries leave with the equipment
+## section). An empty vehicle configuration (no sequencer) carries everything.
 static func source_carried(s: Dictionary, vehicle_config: String) -> bool:
 	if not s.has("configurations") or vehicle_config == "":
 		return true
 	return s["configurations"].has(vehicle_config)
 
 
+## Open-circuit voltage: flat, falling over the last 20% of charge.
 func _open_circuit(s: Dictionary) -> float:
 	var frac: float = charge_ah[s["id"]] / float(s["capacity_ah"])
 	return float(s["volts_oc"]) * clampf(frac / 0.2, 0.6, 1.0)
@@ -207,5 +161,4 @@ func snapshot() -> Dictionary:
 
 func restore(d: Dictionary) -> void:
 	for k in d["charge_ah"]:
-		if charge_ah.has(k):
-			charge_ah[k] = float(d["charge_ah"][k])
+		charge_ah[k] = float(d["charge_ah"][k])
