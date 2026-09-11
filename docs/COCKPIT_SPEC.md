@@ -1,153 +1,186 @@
 # Cockpit Specification
 
-This is the human-readable master list of controls and displays, cited by
-source. Placement lives in `assets/data/cockpit/controls.csv`, whose rows
-carry a `spec_id` pointing at an id in this document (or `-` for a row
-not yet specified here); CI fails if a `spec_id` is not found below. Bus
-channels used by either file must be registered in
-`assets/data/cockpit/channels.csv`. Panels are generated from the CSV by
-`CockpitLayout`; nothing is placed by hand.
+Human-readable SC-4 cockpit inventory. Runtime placement is generated from
+`assets/data/cockpit/controls.csv`; every historical/proxy row carries a
+`spec_id` from this document. Geometry remains placeholder/confidence D until
+dimensioned crew-station installation evidence is available.
 
-Configuration baseline: **Spacecraft 4 (Gemini IV)**. Differences for other
-spacecraft are recorded in a `variant` column. Gemini 3 (batteries, no
-fuel cells, simpler panel) and Gemini 8+ (docking, radar) panels differ
-materially.
+Configuration baseline: **Spacecraft 4 (Gemini IV)**. Source locators below
+refer to the reviewed SEDR 300 Volume I copy unless another source ID is named.
+The uploaded Volume I explicitly omits the detailed Section VIII guidance and
+control supplement, so selector identity and mission use may be source-backed
+while ACE gains/deadbands/control-law scaling remain source-pending.
 
-Each row: `id | panel | type | label | positions/range | bus channel | source | confidence`.
+Confidence: `A` dimensioned drawing, `B` drawing/manual/photo, `C` inferred,
+`D` placeholder/guess.
 
-Confidence: `A` drawing with dimensions, `B` drawing without dimensions or
-clear photo, `C` inferred from description or partial photo, `D` guess.
+## Panel regions
 
-## Panel regions (from FAM-PANEL, spacecraft 4)
+SEDR 300 Figure 3-5 (S/C 4 sheets 3/5 and 4/5) establishes panel identity and
+qualitative topology. Section IV p. 4-41 further states that the **Sequence
+Panel is on the left side of the Center Panel**. Metric panel planes are not
+established by these figures.
 
-```
-              ┌───────────── Overhead ─────────────┐
-   Left      ┌──────┐   Centre   ┌──────┐     Right
- (Cmd Pilot) │ Left │ ┌────────┐ │Right │   (Pilot)
-   Panel     │ Sw.  │ │ Centre │ │ Sw.  │    Panel
-             │Panel │ │ Panel  │ │Panel │
-             └──────┘ └────────┘ └──────┘
-        ┌── Left ──┐  ┌ Pedestal ┐  ┌── Right ──┐
-        │ Console  │  │  Panel   │  │  Console  │
-        └──────────┘  └──────────┘  └───────────┘
-```
+Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
+`CentreInstrumentPanel`, `RightSwitchPanel`, `RightInstrumentPanel`,
+`OverheadPanel`, `Pedestal`, `LeftConsole`, `RightConsole`,
+`LeftCircuitBreakerPanel`, `RightCircuitBreakerPanel`, and
+`WaterManagementPanel`.
 
-Model each as a separate scene keyed by name: `OverheadPanel`,
-`LeftInstrumentPanel`, `LeftSwitchPanel`, `CentreInstrumentPanel`,
-`RightSwitchPanel`, `RightInstrumentPanel`, `LeftConsole`, `Pedestal`,
-`RightConsole`, plus `LeftCircuitBreakerPanel`, `RightCircuitBreakerPanel`
-(on the side walls), and `WaterManagementPanel` (right side).
-
-## Left instrument panel (command pilot) — displays
+## Command-pilot instruments
 
 | id | type | label | range / notes | channel | src | conf |
 |---|---|---|---|---|---|---|
-| L_FDAI | fdai | FLIGHT DIRECTOR ATTITUDE INDICATOR | 8-ball, 3 rate needles, 3 error needles | guid.att.*, guid.rate.*, guid.err.* | FAM §5 | B |
-| L_ARI | attitude_rate | RATE | ±10°/s pitch/yaw, ±20°/s roll (scale to confirm) | guid.rate.* | FAM §5 | C |
-| L_ALT | gauge_round | ALTITUDE | 0–100,000 ft ×1000 (barometric, re-entry) | env.alt_baro | FAM §5 | B |
-| L_ACCEL | gauge_round | ACCELEROMETER | −2 to +12 g | dyn.accel_x | FAM §5 | B |
-| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | 3-axis ft/s counters | guid.ivi.* | FAM §5 | B |
-| L_EVT_TIMER | event_timer | EVENT TIMER | mm:ss up/down | time.event_timer | FAM §5 | B |
-| L_GET | elapsed_time | ELAPSED TIME | hhh:mm:ss | time.get | FAM §5 | B |
-| L_ABORT | lamp | ABORT | red, from ground command | seq.abort_lamp | FAM §5 | B |
-| L_SEQ_LIGHTS | lamp[] | Sequence indicator column (e.g. SEP OAMS LINE, SEP ELECT, SEP ADAPT, ARM AUTO RETRO, RETRO ATT, IND RETRO ATT, SEP RETRO...) | amber/green, with press-to-test | seq.ind.* | FAM §5, FAM-PANEL | B |
-| L_CLOCK | clock | GMT/ mission clock | | time.gmt | FAM §5 | C |
+| L_FDAI | fdai | FLIGHT DIRECTOR ATTITUDE INDICATOR | 8-ball plus rate/error needles; detailed Section VIII behavior source-pending | guid.att.*, guid.rate.*, guid.err.* | FAM VIII supplement missing | C |
+| L_ARI | attitude_rate | RATE | historical cross-pointer family; exact scale/source locator still pending | guid.rate.* | FAM | C |
+| L_ALT | gauge_round | ALTITUDE | standard aircraft altimeter used during landing | dyn.alt_m | FAM IV 4-59 | B |
+| L_ACCEL | gauge_round | LONG ACCEL | −6 to +16 g, positive/negative memory pointers | dyn.accel_g | FAM IV 4-51 | B |
+| L_EVT_TIMER | event_timer | EVENT TIMER | starts from liftoff; current extra set/start/stop controls remain structural until exact panel operation is located | time.event_timer | FAM IV 4-42..4-43 | C |
+| L_GET | elapsed_time | ELAPSED TIME | mission elapsed display | time.get | FAM | C |
+| L_ABORT | lamp | ABORT | two red indicators, one per pilot, illuminate on abort command | seq.abort_lamp | FAM IV 4-50 | B |
+| L_40K | lamp | 40K FT | amber cue from 40,000-ft barostat when landing control/light circuits are armed | seq.ind.40k | FAM IV 4-59 | B |
+| L_10_6K | lamp | 10.6K FT | amber cue from 10,600-ft barostat; cue only, does not deploy a chute | seq.ind.10_6k | FAM IV 4-59 | B |
+| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | three-axis ft/s counters | guid.ivi.* | FAM | B |
 
-## Centre instrument panel — displays and controls
+## Center panel — Sequence Panel (SC-4)
+
+SEDR 300 IV pp. 4-53..4-56 describes the following crew-visible behavior.
+`telelight_switch` means the illuminated face is also the crew push control;
+amber is a cue and green is confirmation only where the source says so.
+
+| id | type | label | behavior | channel | src | conf |
+|---|---|---|---|---|---|---|
+| C_IND_RETRO_ATT | telelight_switch | IND RETRO ATT | TR−5 amber on S/C 3/4; press selects retro FDI bias; green confirms selection | ctl.seq.ind_retro_att / seq.ind.ind_retro_att | FAM IV 4-53..4-54 | B |
+| C_O2_HI_RATE | telelight_switch | O2 HI RATE | TR−5 amber; press opens secondary O2 high-rate path; green | ctl.seq.o2_hi_rate / seq.ind.o2_hi_rate | FAM IV 4-54 | B |
+| C_BTRY_PWR | telelight | BTRY PWR | TR−5 amber; green only when all four MAIN BATTERIES switches are ON | seq.ind.btry_pwr | FAM IV 4-54; V 5-14 | B |
+| C_RCS | telelight_switch | RCS | TR−5 amber; press fires RCS isolation squibs; green indicates activation | ctl.seq.rcs_activate / seq.ind.rcs | FAM IV 4-54 | B |
+| C_SEP_OAMS | telelight_switch | SEP OAMS LINES | TR−30 amber; press seals/severs propellant lines and lower wiring; green | ctl.seq.sep_oams / seq.ind.sep_oams | FAM IV 4-55 | B |
+| C_SEP_ELEC | telelight_switch | SEP ELECT | TR−30 amber; press fires upper wire guillotines; green | ctl.seq.sep_elec / seq.ind.sep_elec | FAM IV 4-55 | B |
+| C_SEP_ADAPT | telelight_switch | SEP ADAPT | TR−30 amber; press fires adapter separation pyros; green after 2-of-3 separation sensing | ctl.seq.sep_adapt / seq.ind.sep_adapt | FAM IV 4-55 | B |
+| C_ARM_AUTO_RETRO | telelight_switch | ARM AUTO RETRO | TR−30 amber; press arms electronic-timer retrofire path; green | ctl.seq.arm_auto_retro / seq.ind.arm_auto_retro | FAM IV 4-55..4-56 | B |
+| C_MAN_FIRE_RETRO | pushbutton | MAN FIRE RETRO | redundant manual start of retro sequence when retro buses/rocket squibs are armed | ctl.seq.man_fire_retro | FAM IV 4-56 | B |
+| C_JETT_RETRO | telelight_switch | JETT RETRO | amber after 45-s timer; press severs/jettisons retro section and scanner heads and removes retro-bias indications | ctl.seq.jett_retro / seq.ind.jett_retro | FAM IV 4-56 | B |
+
+SEDR 300 p. 4-41 says the sequence system has two pushbuttons, eight
+telelight/switches and one telelight, while the detailed pp. 4-53..4-56 text
+names more illuminated functions across the Main Instrument Panel. Until the
+exact SC-4 panel figure is transcribed control-by-control, do **not** use that
+count to delete a named function or claim exact ordering.
+
+## Center/right system instruments
 
 | id | type | label | range / notes | channel | src | conf |
 |---|---|---|---|---|---|---|
-| C_OAMS_PRESS | gauge_dual | OAMS FUEL / OXID PRESS | 0–600 psia | prop.oams.press_* | FAM §7 | B |
-| C_OAMS_QTY | gauge_round | OAMS PROP QTY | 0–100 % | prop.oams.qty_pct | FAM §7 | B |
-| C_RCS_PRESS | gauge_dual | RCS A / B PRESS | psia | prop.rcs_*.press | FAM §7 | B |
-| C_ECS_CABIN_PRESS | gauge_round | CABIN PRESS | 0–15 psia | ecs.cabin.press | FAM §9 | B |
-| C_ECS_O2 | gauge_dual | O2 QTY / PRESS | | ecs.o2.* | FAM §9 | B |
-| C_ELEC_VOLTS | gauge_round | MAIN BUS VOLTS | 0–35 V, selectable | elec.meter.volts | FAM §8 | B |
-| C_ELEC_AMPS | gauge_round | MAIN BUS AMPS | 0–100 A, selectable | elec.meter.amps | FAM §8 | B |
-| C_METER_SEL | rotary_switch | VOLT/AMP select | positions: MAIN A, MAIN B, FC1..., BATT... | elec.meter.sel | FAM §8 | B |
-| C_ATT_MODE | rotary_switch | ATTITUDE CONTROL MODE | DIRECT, PULSE, RATE CMD, RE-ENT RATE CMD, RE-ENT, HORIZ SCAN, PLATFORM | ctl.ace.mode | FAM §6 | B |
-| C_MDIU | mdiu | MANUAL DATA INSERTION UNIT | keyboard 0–9, CLEAR, ENTER, READ OUT; 7-digit readout; address selector | guid.mdiu.* | FAM §6 | B |
-| C_COMP_MODE | rotary_switch | COMPUTER MODE | PRE-LN, ASC, CTCH-UP, RNDZ, RE-ENT | guid.comp.mode | FAM §6 | B |
-| C_COMP_ON | toggle_switch | COMPUTER ON/OFF | | guid.comp.on | FAM §6 | B |
-| C_START_COMP | pushbutton | START COMP | momentary, lamp | guid.comp.start | FAM §6 | B |
-| C_MAL_LIGHTS | lamp[] | MALFUNCTION lights (e.g. FUEL CELL ΔP, O2 HI RATE, CABIN PRESS...) | | sys.mal.* | FAM §5 | C |
+| C_OAMS_PRESS | gauge_dual | OAMS FUEL / OXID PRESS | 0–600 psia | prop.oams.press_* | FAM | C |
+| C_OAMS_QTY | gauge_round | OAMS PROP QTY | 0–100 % | prop.oams.qty_pct | FAM X | B |
+| C_RCS_PRESS | gauge_dual | RCS A / B PRESS | psia | prop.rcs_*.press | FAM | C |
+| C_ECS_CABIN_PRESS | gauge_round | CABIN PRESS | 0–15 psia | ecs.cabin.press | FAM VI | B |
+| C_ECS_O2 | gauge_dual | O2 QTY / PRESS | | ecs.o2.* | FAM VI | B |
+| C_ELEC_VOLTS | gauge_round | VOLTMETER | S/C 3/4 main/common-control/OAMS-squib buses; BT plus MAIN BATTERY TEST; adapter 1A–2C | elec.meter.volts | FAM V 5-18 | B |
+| C_ELEC_AMPS | gauge_round | AMMETER | S/C 3/4 battery/adapter monitoring; selector is separate historically | elec.meter.amps | FAM V 5-15..5-18 | B |
+| C_METER_SEL | rotary_switch | VOLT/AMP SELECT (proxy) | one runtime selector proxies the historically separate associated selectors | ctl.elec.meter_sel | FAM V 5-15..5-18 | C |
+| C_MDIU | mdiu | MANUAL DATA INSERTION UNIT | detailed behavior requires Section VIII or equivalent source | guid.mdiu.* | FAM VIII supplement missing | C |
+| C_COMP_MODE | rotary_switch | COMPUTER MODE | PRE-LN / ASC / CTCH-UP / RNDZ / RE-ENT; detailed behavior source-pending | ctl.comp.mode | FAM VIII supplement missing | C |
+| C_COMP_ON | toggle_switch | COMPUTER | ON / OFF | ctl.comp.on | FAM IV 4-22 (re-entry OFF action) | C |
+| C_START_COMP | pushbutton | START COMP | momentary lamped control; detailed computer behavior source-pending | ctl.comp.start | FAM IV 4-22 | C |
 
-## Right instrument panel (pilot) — displays
+## Attitude / propulsion controls
 
-Mirror of key flight instruments plus systems monitoring; v1.0 models
-these as displays only. List to be completed from FAM-PANEL for spacecraft
-4: FDAI (right), rate indicator, ECS suit/cabin temperature, propellant
-temperature, electrical (fuel cell stack meters, Gemini 5+), radar
-displays (Gemini 6+, variant).
+| id | panel | type | label | positions / notes | channel | src | conf |
+|---|---|---|---|---|---|---|---|
+| C_ATT_MODE | Pedestal | rotary_switch | ATTITUDE CONTROL | DIRECT / PULSE / RATE CMD / RE-ENT RATE CMD / RE-ENT / HORIZ SCAN / PLATFORM | ctl.ace.mode | FAM IV 4-22; X 10-26 | B |
+| L_ACE_PWR | TBD | toggle_switch | ACE POWER | ON / OFF; placement source-pending | ctl.ace.power | FAM VIII supplement missing | C |
+| L_RCS_A, L_RCS_B | TBD | toggle_switch | RCS RING A/B | exact crew-control nomenclature/placement still requires Section VIII/panel transcription | ctl.prop.rcs_* | FAM VIII supplement missing | C |
+| L_ATT_HAND_CTL | pedestal | hand_controller | ATTITUDE HAND CONTROLLER | 3-axis; detailed scaling source-pending | ctl.hand_controller.* | FAM X 10-32 crew-control telemetry; VIII supplement missing | C |
+| L_MANEUVER_CTL | command station | translation_controller | MANEUVER CONTROLLER | 3-axis; detailed mapping source-pending | ctl.maneuver.* | FAM VIII supplement missing | C |
 
-## Left switch panel and left console (command pilot) — controls
+## S/C-4 electrical crew controls
 
-| id | type | label | positions | channel | src | conf |
+Section V establishes the **crew switching topology**, not just battery count.
+
+| id | panel | type | label | positions / behavior | channel | src | conf |
+|---|---|---|---|---|---|---|---|
+| R_MAIN_BATTERIES | right switch/CB panel | toggle[] | MAIN BATTERIES 1–4 | OFF / ON / TEST; TEST works with meter BT selection; all four ON makes BTRY PWR green | ctl.elec.main_batt_1..4 | FAM V 5-7; 5-14..5-18 | B |
+| R_SQUIB_BATTERIES | right switch/CB panel | toggle[] | SQUIB BATTERIES | No.1/2 include UMB for prelaunch external squib-bus power; batteries remain ON through mission until landing | ctl.elec.squib_batt_1..3 | FAM V 5-10..5-13 | B |
+| R_BUS_TIES | right switch/CB panel | toggle[] | BUS-TIE | normally OFF; each provides Main Bus power to an OAMS squib bus when required | ctl.elec.bus_tie_1/2 | FAM V 5-12 | B |
+| R_ADAPTER_POWER | right instrument panel | toggle[] | SECT 1/2 PWR, CNTL, stacks 1A–2C | on S/C 3/4 these fuel-cell-labelled controls switch the six adapter-module batteries; stack released=ON, depressed=OFF | ctl.elec.sect* / ctl.elec.stack_* | FAM V 5-7; 5-11..5-13 | B |
+
+The runtime may retain estimated internal resistance/load currents, but it must
+not expose one invented cockpit toggle per adapter battery.
+
+## Left switch/circuit-breaker panel — sequence power and squib arming
+
+| id | type | label | positions / behavior | channel | src | conf |
 |---|---|---|---|---|---|---|
-| L_ATT_HAND_CTL | hand_controller | ATTITUDE HAND CONTROLLER | 3-axis, mounted on the centre pedestal between crew | ctl.hand_controller.* | FAM §6 | B |
-| L_MANEUVER_CTL | translation_controller | MANEUVER CONTROLLER | 3-axis T-handle, left side | ctl.maneuver.* | FAM §6 | B |
-| L_ACE_PWR | toggle_switch | ACE POWER | ON / OFF | ctl.ace.power | FAM §6 | B |
-| L_RCS_A, L_RCS_B | toggle_switch | RCS RING A/B | ON / OFF (with SQUIB arm) | prop.rcs_a.enable | FAM §7 | B |
-| L_OAMS_ENABLE | toggle_switch | OAMS | ON/OFF | prop.oams.enable | FAM §7 | B |
-| L_RETRO_ARM | toggle_switch (guarded) | RETRO ROCKET ARM | AUTO / OFF / MANUAL | seq.retro.arm | FAM §10 | B |
-| L_RETRO_FIRE | pushbutton (guarded) | RETRO FIRE | momentary | seq.retro.fire_manual | FAM §10 | B |
-| L_SEP_OAMS | pushbutton | SEP OAMS LINE | | seq.sep_oams | FAM §10 | B |
-| L_SEP_ELEC | pushbutton | SEP ELECT | | seq.sep_elec | FAM §10 | B |
-| L_SEP_ADAPT | pushbutton | SEP ADAPT | | seq.sep_adapter | FAM §10 | B |
-| L_SEP_RETRO | pushbutton | JETT RETRO | | seq.sep_retro | FAM §10 | B |
-| L_DROGUE | pushbutton | DROGUE | | seq.chute.drogue | FAM §10 | B |
-| L_PARA | pushbutton | PARA | | seq.chute.main | FAM §10 | B |
-| L_LANDING_ATT | pushbutton | LANDING ATT | two-point suspension | seq.chute.landing_att | FAM §10 | B |
-| L_LANDING_SQUIB | toggle_switch | LANDING SQUIB | ARM/SAFE | seq.landing_squib_arm | FAM §10 | B |
-| L_BOOST_INSERT | toggle_switch | BOOST-INSERT | (sequence panel) | seq.boost_insert | FAM §10 | C |
-| L_ABORT_HANDLE | d_ring | EJECTION D-RING | between the knees | seq.eject | SEAT | B |
-| L_CABIN_LIGHTS | rotary/thumbwheel | CABIN / PANEL LIGHTING | 0–100 | cabin.lights.* | FAM §8 | C |
-| L_VOX | rotary | UHF VOL / VOX sensitivity | | comms.* | FAM §11 | C |
-| L_UHF_SEL | rotary_switch | UHF | OFF / T-R / RCV ... | comms.uhf.mode | FAM §11 | C |
+| L_SEQ_LIGHT_TEST | toggle_switch | SEQ LIGHTS TEST | AMBER / OFF / RED & GREEN | ctl.seq.lights_test | FAM IV 4-46 | B |
+| L_SEQ_LIGHT_BRIGHT | toggle_switch | SEQ LIGHTS | BRIGHT / DIM | ctl.seq.lights_bright | FAM IV 4-46..4-47 | B |
+| L_BOOST_INSERT_ARM | toggle_switch | BOOST-INSERT | SAFE / ARM | ctl.seq.boost_insert_arm | FAM IV 4-47 | B |
+| L_RETRO_PWR_ARM | toggle_switch | RETRO PWR | SAFE / ARM; arms retro common-control and retro squib paths | ctl.seq.retro_power_arm | FAM IV 4-47 | B |
+| L_RETRO_JETT_ARM | toggle_switch | RETRO JETT | SAFE / ARM; jettison interlock | ctl.seq.retro_jett_arm | FAM IV 4-48; V 5-13 | B |
+| L_LANDING_ARM | toggle_switch | LANDING | SAFE / ARM; powers landing common-control and squib buses | ctl.seq.landing_arm | FAM IV 4-48; XII 12-2 | B |
+| L_RETRO_SQUIB_ARM | toggle_switch[] | RETRO ROCKET SQUIB 1–4 | SAFE / ARM individually | ctl.seq.retro_squib_1..4 | FAM IV 4-48 | B |
 
-## Overhead panel
+## Landing sequence controls
 
-Electrical power: fuel cell / battery selection, main bus ties, squib
-bus arm, common control bus; plus ECS and water management switches.
-Full row list to be extracted from FAM §8/§9 panel drawings.
+| id | panel | type | label | behavior | channel | src | conf |
+|---|---|---|---|---|---|---|---|
+| P_HI_ALT_DROGUE | Pedestal | pushbutton | HI ALT DROGUE | fires drogue relays/mortar and cabin-air-inlet relays | ctl.seq.hi_alt_drogue | FAM IV 4-58 | B |
+| P_PARA | Pedestal | pushbutton | PARA | disconnects drogue; starts 2.5-s delay before R&R/main-deploy pyros | ctl.seq.para | FAM IV 4-58 | B |
+| P_LDG_ATT | Pedestal | pushbutton | LDG ATT | fires single-point release to establish two-point suspension; extends descent/recovery antennas | ctl.seq.landing_att | FAM IV 4-58 | B |
+| P_PARA_JETT | Pedestal | pushbutton | PARA JETT | fires main-chute jettison and recovery-release pyros | ctl.seq.para_jett | FAM IV 4-59 | B |
+| L_EMERG_DROGUE | command-pilot panel | pushbutton | EMERG 10.6K DROGUE | backup used if drogue fails; deploys pilot chute | ctl.seq.emerg_drogue | FAM IV 4-59 | B |
 
-## Pedestal
+There is no source-backed normal `CHUTE AUTO` cockpit mode in these S/C-4
+landing controls. The 40K and 10.6K indicators are crew cues, not automatic
+parachute commands.
 
-Attitude hand controller mount, IMU/platform controls (PLATFORM: ALIGN /
-ORB RATE / FREE; CAGE), horizon-sensor switches, sequence bus arms, water
-gun, and the abort-mode switches on some spacecraft.
+## Abort controls — keep the two mechanisms separate
 
-## Right switch panel and right console (pilot)
+| id | type | label | behavior | channel | src | conf |
+|---|---|---|---|---|---|---|
+| L_EJECT_D_RING | d_ring | EJECTION D-RING | one on each seat; initiates Mode I seat ejection below the applicable altitude | seq.eject.* | FAM IV 4-52; SEAT | B |
+| L_ABORT_CONTROL | abort_handle | ABORT CONTROL HANDLE | NORMAL / SHUTDOWN / ABORT; SHUTDOWN commands LV engine cutoff, ABORT separates at adapter/retro interface and fires retros for applicable abort modes | ctl.seq.abort_handle | FAM IV 4-52 | B |
 
-Fuel cell controls (5+), cryogenic O2/H2 quantity readouts, biomed
-recorder, experiment switches, radar (6+). Visual-only in v1.0 except
-where a checklist item requires the pilot to operate it, in which case the
-command pilot may reach it in the sim if the seat spacing permits (check
-reach in blockout).
+The D-rings and Abort Control Handle are not the same control.
 
-## Circuit breaker panels
+## Cabin lighting
 
-Left wall (command pilot) and right wall (pilot) hold the majority of the
-~100+ circuit breakers, grouped by system. Model all breakers as
-`circuit_breaker` instances with the electrical system treating each as a
-gate. Exact breaker list from FAM §8 schematics; label text from FAM-PANEL
-photographs. Confidence C until photos are cross-checked.
+SEDR 300 III p. 3-20 establishes three incandescent floodlights with rheostat
+intensity control. Hatch-mounted panel lights have WHITE–OFF–RED selectors;
+the center WHITE–OFF–RED selector is in the forward row of the overhead panel.
+The current single `CabinLights` toggle remains a **proxy**, not historical.
 
-## Non-panel interactables
+| id | type | label | notes | channel | src | conf |
+|---|---|---|---|---|---|---|
+| L_CABIN_LIGHTS | proxy | CABIN LIGHTS | current binary stand-in for three rheostats / WHITE-OFF-RED selectors | ctl.elec.cabin_lights | FAM III 3-20 | C |
 
-| id | type | notes |
-|---|---|---|
-| HATCH_L / HATCH_R | hatch_handle | Locking handle, hinge, opening in pad/post-landing phases only |
-| SEAT_L_ADJ | seat_adjust | Seat position (limited) for eye-point calibration |
-| WINDOW_L / WINDOW_R | static | Three-pane window with correct frame and the outer pane's optical distortion effect; the left window was the primary one for the command pilot |
-| WATER_GUN | grab | Drinking water dispenser (cosmetic v1.0) |
-| CHECKLIST | grab | Flight-plan book, page-turn, mounted on the panel with velcro |
-| SUN_FILTER | grab | Window sun shade (cosmetic) |
+## Communications
 
-## Open questions (to resolve from sources before modelling)
+S/C 3/4 use the center-panel Voice Control Center: dual AUDIO groups with
+MODE selectors (RCD/UHF/INT/HF/HF-DF), thumbwheel volume controls, central
+KEYING selector (PTT/VOX/CONT INT-PTT), HF/UHF selects and squelch controls
+(FAM IX pp. 9-55..9-61). The existing two-position runtime UHF control is a
+proxy and must not count as VCC completeness.
 
-1. Exact centre-panel angle and distance to design eye point (SEDR-DWG).
-2. Which sequence-light labels and order were flown on SC-4 vs later.
-3. Range and calibration of the accelerometer and altitude gauges.
-4. FDAI ball markings and the colour convention on the Gemini ball (grey/black hemispheres with a different marking scheme from Apollo).
-5. Whether the MDIU readout used electroluminescent digits or mechanical drums (affects the instrument prefab).
+| id | type | label | notes | channel | src | conf |
+|---|---|---|---|---|---|---|
+| L_UHF_SEL | proxy | UHF | binary runtime stand-in only | ctl.comms.uhf.on | FAM IX 9-55..9-61 | C |
+
+## Circuit breakers
+
+The current small breaker bank remains a software/electrical fixture. Section
+IV does provide exact sequence breaker names/functions (electronic timer,
+event timer, retro auto/manual, TR-5, sequence lights power/control, parachute
+control, retro/landing sequence control, attitude-indicate control), but the
+full SC-4 breaker schedule, ratings and metric placement are not yet
+transcribed. No generic breaker row should be promoted solely from a guessed
+rating.
+
+## Open source gates
+
+1. Metric center/side/overhead/pedestal panel planes and design-eye distance.
+2. Exact SC-4 Figure 3-5 control ordering and label transcription across every panel.
+3. Section VIII-equivalent primary source for ACE controller breakout, gains, deadbands, pulse/minimum-impulse behavior and platform/horizon laws.
+4. Full SC-4 Voice Control Center runtime inventory.
+5. ECS/cooling runtime controls and indications.
+6. Dedicated mechanical prefabs for the Abort Control Handle and ejection D-rings.
