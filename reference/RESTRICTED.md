@@ -27,7 +27,7 @@ a brake: the work proceeds, and this is what a future public release checks.
 
 | Asset | Derived from | Notes |
 |---|---|---|
-| _none yet_ | | |
+| `PBR_PANEL_FACE` | NASM `NASM-A19670209000-PANO.jpg` | Base colour and roughness measured off the interior panorama (`art/materials/panel_face/MEASUREMENT.json`); the six delivered maps are authored from those values. The measurement itself is a fact and carries no restriction; these PNGs do. |
 
 The panel-face material set (`PBR_PANEL_FACE`) is the first expected entry:
 its appearance sources include the NASM panorama, so maps authored from it
