@@ -204,8 +204,14 @@ in tile widths: the flank run cancels out of the slope. So:
 ```
 python3 tools/make_material_maps.py --asset-id PBR_RENE41_CONICAL \
   --size 1024 --normal-profile corrugated \
-  --pitch-mm 38.10 --flat-mm 12.70 --depth-mm 6.35 --tile-m 1.0 --seams 3
+  --corrugation-spec 'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3'
 ```
+
+The individual flags still work; the packed spec exists because
+`workflow_dispatch` allows only **ten** inputs and the corrugation options
+alone would blow that. An unknown key in the spec is an error rather than a
+shrug, so a typo cannot silently leave a default in place and render a
+plausible-looking map at the wrong pitch.
 
 The delivered map measures **44.68deg** against the specified 45deg. The
 shortfall is the ridge count rounded from 26.2467 to 26 to keep the tile

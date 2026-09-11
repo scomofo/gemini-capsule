@@ -57,34 +57,13 @@ on:
         default: noise
         type: choice
         options: ["noise", "corrugated"]
-      ridges:
-        description: Corrugation periods across the tile (corrugated only)
-        required: false
-        default: "24"
-        type: string
-      corrugation_profile:
-        description: Ridge cross-section (corrugated only)
-        required: false
-        default: trapezoid
-        type: choice
-        options: ["trapezoid", "sine"]
-      seams:
-        description: Lap joints across the tile, 0 for none (corrugated only)
-        required: false
-        default: "0"
-        type: string
-      pitch_mm:
-        description: Physical corrugation pitch in mm; with tile_m this derives the ridge count
-        required: false
-        default: ""
-        type: string
-      tile_m:
-        description: Physical width the tile covers on the article, in metres
-        required: false
-        default: ""
-        type: string
-      bead_width_mm:
-        description: Bead footprint in mm, for deriving the crest fraction
+      corrugation:
+        description: >-
+          Corrugation options in one string, because workflow_dispatch allows
+          only ten inputs. Keys - ridges, seams, corrugation_profile,
+          seam_width, seam_depth, pitch_mm, tile_m, bead_width_mm, flat_mm,
+          depth_mm. Example for the Rene 41 bead -
+          pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3
         required: false
         default: ""
         type: string
@@ -116,18 +95,13 @@ jobs:
           SPREAD: ${{ inputs.spread }}
           RELIEF: ${{ inputs.relief }}
           NORMAL_PROFILE: ${{ inputs.normal_profile }}
-          RIDGES: ${{ inputs.ridges }}
-          CORRUGATION_PROFILE: ${{ inputs.corrugation_profile }}
-          SEAMS: ${{ inputs.seams }}
-          PITCH_MM: ${{ inputs.pitch_mm }}
-          TILE_M: ${{ inputs.tile_m }}
-          BEAD_WIDTH_MM: ${{ inputs.bead_width_mm }}
+          CORRUGATION: ${{ inputs.corrugation }}
         run: |
           set -euo pipefail
           extra=()
-          [ -n "${PITCH_MM:-}" ] && extra+=(--pitch-mm "$PITCH_MM")
-          [ -n "${TILE_M:-}" ] && extra+=(--tile-m "$TILE_M")
-          [ -n "${BEAD_WIDTH_MM:-}" ] && extra+=(--bead-width-mm "$BEAD_WIDTH_MM")
+          if [ -n "${CORRUGATION:-}" ]; then
+            extra+=(--corrugation-spec "$CORRUGATION")
+          fi
           python3 tools/make_material_maps.py \
             --asset-id "$ASSET_ID" \
             --size "$SIZE" \
@@ -135,9 +109,6 @@ jobs:
             --spread "$SPREAD" \
             --relief "$RELIEF" \
             --normal-profile "$NORMAL_PROFILE" \
-            --ridges "$RIDGES" \
-            --corrugation-profile "$CORRUGATION_PROFILE" \
-            --seams "$SEAMS" \
             "${extra[@]}"
 
       - name: Promote to runtime_ready

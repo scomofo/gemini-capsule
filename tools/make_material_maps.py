@@ -40,6 +40,48 @@ AUTHORING_ID = "flat_measured_plus_value_noise_v1"
 
 VALID_SIZES = (256, 512, 1024, 2048)
 
+#: Corrugation options, packed into one string so a caller with a hard limit on
+#: input count (GitHub workflow_dispatch allows ten) can pass them all.
+CORRUGATION_KEYS = {
+    "ridges": int,
+    "seams": int,
+    "corrugation_profile": str,
+    "seam_width": float,
+    "seam_depth": float,
+    "pitch_mm": float,
+    "tile_m": float,
+    "bead_width_mm": float,
+    "flat_mm": float,
+    "depth_mm": float,
+}
+
+
+def parse_corrugation_spec(spec: str) -> dict:
+    """Parse 'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0'.
+
+    Unknown keys are an error rather than a shrug: a typo in a dimension must
+    not silently leave the default in place and produce a plausible-looking map
+    at the wrong pitch.
+    """
+    out = {}
+    for part in spec.split(";"):
+        part = part.strip()
+        if not part:
+            continue
+        if "=" not in part:
+            raise SystemExit(f"corrugation field {part!r} is not key=value")
+        key, value = (t.strip() for t in part.split("=", 1))
+        if key not in CORRUGATION_KEYS:
+            raise SystemExit(
+                f"unknown corrugation key {key!r}; expected one of "
+                f"{sorted(CORRUGATION_KEYS)}"
+            )
+        try:
+            out[key] = CORRUGATION_KEYS[key](value)
+        except ValueError as exc:
+            raise SystemExit(f"corrugation {key}={value!r}: {exc}") from None
+    return out
+
 
 # --- PNG ---------------------------------------------------------------
 
@@ -264,7 +306,15 @@ def main(argv=None) -> int:
                         help="bead footprint, for deriving the crest fraction")
     parser.add_argument("--flank-mm", type=float, default=2.0,
                         help="how much of each side of the bead is sloped rather than flat")
+    parser.add_argument(
+        "--corrugation-spec", default="",
+        help="all corrugation options in one string, e.g. "
+             "'pitch_mm=38.10;flat_mm=12.70;depth_mm=6.35;tile_m=1.0;seams=3'",
+    )
     args = parser.parse_args(argv)
+
+    for key, value in parse_corrugation_spec(args.corrugation_spec).items():
+        setattr(args, key, value)
 
     row = asset_row(args.asset_id)
     record = read_measurement(row)
