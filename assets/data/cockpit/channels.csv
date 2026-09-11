@@ -85,12 +85,13 @@ ctl.seq.drogue,bool,-,checkpoint_compat,Deprecated generic drogue control
 seq.cmd.sep_oams,bool,-,sequence_control,Power/interlock-qualified OAMS line separation command
 seq.cmd.sep_elec,bool,-,sequence_control,Power/interlock-qualified electrical separation command
 seq.cmd.sep_adapt,bool,-,sequence_control,Power/interlock-qualified adapter separation command
-seq.cmd.retro_fire,bool,-,sequence_control,Power/interlock-qualified manual/automatic retrofire start
+seq.cmd.retro_fire,bool,-,sequence_control,Power/interlock-qualified manual retrofire start
+seq.auto_retro_armed,bool,-,sequence_control,ARM AUTO RETRO selected with RETRO PWR and all four rocket squibs effectively armed
 seq.cmd.sep_retro,bool,-,sequence_control,Power/interlock-qualified retro section jettison command
 seq.cmd.drogue,bool,-,sequence_control,Power/interlock-qualified high-altitude drogue command
 seq.cmd.para,bool,-,sequence_control,Power/interlock-qualified parachute deploy command
 seq.cmd.landing_att,bool,-,sequence_control,Power/interlock-qualified two-point suspension command
-seq.cmd.para_jett,bool,-,sequence_control,Power/interlock-qualified main parachute jettison command
+seq.cmd.para_jett,bool,-,sequence_control,Power/interlock-qualified post-splashdown main parachute jettison command
 seq.cmd.emerg_drogue,bool,-,sequence_control,Power/interlock-qualified emergency 10.6K pilot-chute command
 seq.ind.ind_retro_att,int,state,sequence_control,IND RETRO ATT 0 dark / 1 amber / 2 green
 seq.ind.o2_hi_rate,int,state,sequence_control,O2 HI RATE 0 dark / 1 amber / 2 green
@@ -111,7 +112,7 @@ seq.config,string,-,sequencer,Vehicle configuration launch / orbit / retro / ree
 seq.next_event_get_s,float,s,sequencer,GET of next scheduled mission event or transition
 mission.phase,string,-,sequencer,Current mission phase
 mission.phase_get_s,float,s,sequencer,GET at phase entry
-mission.retrofire_get_s,float,s,sequencer,Mission retrofire GET used by sequence cues/auto retro arm
+mission.retrofire_get_s,float,s,sequencer,Mission retrofire GET used by sequence cues and Time Reference AUTO contact
 mission.event.*,bool,-,sequencer,Latched one-shot mission event
 mission.event_get.*,float,s,sequencer,GET at which a one-shot event fired
 ctl.timer.start,bool,-,control,EVENT TIMER start
@@ -163,6 +164,7 @@ prop.thruster.*.duty,float,fraction,ace,Valve-open fraction commanded by ACE
 prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off
 prop.thruster.*.on,bool,-,dynamics,Thruster actually firing
 prop.*.press_pa,float,Pa,dynamics,Tank regulated pressure
+dyn.cg_x_m,float,m,dynamics,CG station
 prop.oams.qty_kg,float,kg,dynamics,OAMS propellant remaining
 prop.oams.qty_pct,float,percent,dynamics,OAMS propellant percent
 prop.rcs_a.qty_kg,float,kg,dynamics,RCS ring A propellant remaining
@@ -178,7 +180,6 @@ retro.force_body,vector3,N,retro,Retro force in body axes
 retro.mass_flow_kg_s,float,kg/s,retro,Solid propellant mass flow
 retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
 retro.complete,bool,-,retro,All four motors burned out
-dyn.cg_x_m,float,m,dynamics,CG station
 dyn.alt_m,float,m,dynamics,Geocentric altitude above equatorial radius
 dyn.speed_mps,float,m/s,dynamics,Inertial speed
 dyn.mass_kg,float,kg,dynamics,Vehicle mass
