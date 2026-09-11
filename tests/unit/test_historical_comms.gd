@@ -65,7 +65,10 @@ func test_line_manifest_is_inside_parent_passes_and_offsets_match_get() -> void:
 		assert_false(parent.is_empty(), "every exchange must reference a scheduled pass")
 		assert_gte(float(exchange["start_get_s"]), float(parent["start_get_s"]))
 		assert_lte(float(exchange["end_get_s"]), float(parent["end_get_s"]))
-		assert_almost_eq(float(exchange["clip_offset_s"]), float(exchange["start_get_s"]) - float(parent["start_get_s"]), 0.001)
+		assert_almost_eq(
+			float(exchange["clip_offset_s"]),
+			float(exchange["start_get_s"]) - float(parent["start_get_s"]),
+			0.001)
 		assert_gte(float(exchange["start_get_s"]), previous_end, "line-aligned exchanges must not overlap")
 		previous_end = float(exchange["end_get_s"])
 	comms.free()
@@ -140,6 +143,8 @@ func test_late_radio_power_uses_get_derived_clip_offset() -> void:
 	var comms := _scheduler()
 	var state := comms.evaluate_at(START_GET + 83.25, true)
 	assert_almost_eq(state["offset_s"], 83.25, 1e-9)
+	# GT4_CRO_28 is the first promoted cue (assets/audio/comms/gemini_4,
+	# via Git LFS), so the scheduler now reports its recording as ready.
 	assert_eq(state["asset_path"], "res://assets/audio/comms/gemini_4/GT4_CRO_28.ogg")
 	assert_true(state["asset_ready"], "first promoted CAPCOM cue resolves to its runtime asset")
 	comms.free()
@@ -195,6 +200,8 @@ func test_tick_publishes_pass_and_line_metadata_to_bus() -> void:
 	comms.free()
 
 
+# --- runtime wiring: the scheduler is a SimRuntime system ---
+
 func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	var host := Node.new()
 	add_child_autofree(host)
@@ -202,22 +209,24 @@ func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	assert_true(rt.systems.has("historical_comms"))
 	rt.sequencer.start("orbit_coast")
 	SimClock.get_seconds = START_GET + 30.0
-	# Power UHF from the source-correct S/C-4 adapter-module section/stack
-	# controls. One section is enough for this electrical wiring test.
-	for c in ["sect1_pwr", "sect1_cntl", "stack_1a", "stack_1b", "stack_1c"]:
-		Bus.set_value("ctl.elec." + c, 1)
+	for i in range(1, 4):
+		Bus.set_value("ctl.elec.adapter_batt_%d" % i, 1)
 	Bus.set_value("ctl.comms.uhf.on", 1)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("comms.pass.in_window"), "File 28 pass at GET 097:00:39")
 	assert_true(Bus.get_value("comms.cue.active"), "audible through the powered UHF")
 	assert_eq(Bus.get_value("comms.cue.id"), "GT4_CRO_28")
 	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.1, 0.05)
+	# Derived state survives a checkpoint round trip: nothing is stored, and
+	# the restored runtime republishes the same cue at the same offset.
 	var snap := rt.snapshot()
 	assert_eq(snap["systems"]["historical_comms"], {})
 	var host2 := Node.new()
 	add_child_autofree(host2)
 	var rt2 := SimRuntime.build(host2, "res://assets/data/missions/gemini_4/mission.json", false)
 	rt2.restore(snap)
+	# Restore phase 2 republishes everything with no time advance: the cue,
+	# the electrical buses and the recovery/retro state are all readable now.
 	assert_eq(Bus.get_value("comms.cue.id"), "GT4_CRO_28")
 	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.1, 0.05)
 	assert_true(Bus.get_value("comms.cue.active"))
@@ -226,6 +235,7 @@ func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	assert_true(Bus.has_channel("recovery.cd_s"))
 	SimClock.advance(0.02)
 	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.12, 0.05)
+	# Pulling the UHF breaker mutes the pass without erasing it.
 	Bus.set_value("ctl.elec.cb.uhf", false)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("comms.pass.in_window"))

@@ -4,27 +4,21 @@
 ## configuration. One-shot events are latched so a restore around a phase
 ## boundary can never duplicate a separation or a retro firing.
 ##
-## Reads: crew-qualified seq.cmd.* controls named in the phase table, dyn.alt_m
-## Writes: mission.phase, mission.phase_get_s, mission.retrofire_get_s,
+## Reads:  ctl.seq.* controls named in the phase table, dyn.alt_m
+## Writes: mission.phase, mission.phase_get_s (GET at entry),
 ##         mission.event.<id> (bool, latched), seq.config, dyn.accel_g via
-##         Dynamics during the scripted ascent.
+##         Dynamics during the scripted ascent
 class_name MissionSequencer
 extends Node
 
 signal phase_changed(from: String, to: String)
 signal event_fired(id: String)
 
-## SEDR 300 Vol I §IV: S/C 3/4 sequence-panel preparation cues occur at
-## TR-5 minutes and TR-30 seconds. SequenceControl owns the amber/green state;
-## these offsets only tell SimClock that those cue instants are hard coast
-## boundaries so accelerated time cannot first observe them one coarse step late.
-const SC34_RETRO_CUE_OFFSETS_S := [300.0, 30.0]
-
 var mission: Mission
 var dynamics: Dynamics
 var phase: String = "prelaunch"
 var phase_entry_get: float = 0.0
-var fired: Dictionary = {}
+var fired: Dictionary = {}     # event id -> true
 var _pending_liftoff: bool = false
 
 
@@ -38,6 +32,8 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
+## Start the mission at [param start_phase]: "prelaunch" (on the pad) or
+## "orbit_coast" (direct orbit start).
 func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
 	fired.clear()
 	if start_phase == "prelaunch":
@@ -50,6 +46,7 @@ func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
 	_publish()
 
 
+## Automatic-event injection point (ground command, booster timeline).
 func inject_event(id: String) -> void:
 	if id == "liftoff" and phase == "prelaunch":
 		_fire("liftoff")
@@ -69,7 +66,8 @@ func _enter(p: String) -> void:
 		if dynamics.mass_props.has_configuration(spec["config"]):
 			dynamics.set_configuration(spec["config"])
 	if p == "insertion" and dynamics:
-		dynamics.driven = false
+		dynamics.driven = false      # propagator takes over from the scripted state
+	# One-shot events are part of the transaction of entering the phase.
 	for id in spec.get("one_shot", []):
 		_fire(id)
 	phase_changed.emit(from, p)
@@ -88,6 +86,7 @@ func _fire(id: String) -> void:
 func tick(_dt: float) -> void:
 	var spec: Dictionary = mission.phases().get(phase, {})
 	var t := SimClock.get_seconds
+	# Scripted ascent drives the truth state.
 	if phase == "launch" and dynamics:
 		var s := mission.ascent_state(t)
 		dynamics.set_state_eci(s["r"], s["v"], s["q"])
@@ -95,6 +94,8 @@ func tick(_dt: float) -> void:
 	elif dynamics and dynamics.accel_g != 0.0 and phase != "launch":
 		dynamics.accel_g = 0.0
 	_timed_events(spec, t)
+	# Crew-latched events within the phase, and configuration changes tied
+	# to events (e.g. SEP ADAPT -> equipment section gone).
 	for id in spec.get("events_on_control", {}):
 		if int(Bus.get_value(spec["events_on_control"][id], 0)) == 1:
 			_fire(id)
@@ -102,13 +103,17 @@ func tick(_dt: float) -> void:
 		if fired.has(id) and dynamics and dynamics.config != spec["event_config"][id]:
 			Bus.set_value("seq.config", spec["event_config"][id])
 			dynamics.set_configuration(spec["event_config"][id])
+	# Transition.
 	if spec.has("on") and spec.get("next", "") != "":
 		if _condition_met(spec["on"], t):
 			_enter(spec["next"])
+			# Events due at entry (e.g. retro_1 at 0 s) fire in this same step.
 			_timed_events(mission.phases().get(phase, {}), t)
 	_publish()
 
 
+## Timed one-shot events within the phase (relative to phase entry;
+## absolute GET during launch).
 func _timed_events(spec: Dictionary, t: float) -> void:
 	for id in spec.get("events", {}):
 		var at := float(spec["events"][id])
@@ -129,6 +134,7 @@ func _condition_met(on: Dictionary, t: float) -> bool:
 				return false
 		return true
 	if on.has("mission_get"):
+		# A GET stored in mission.json (e.g. retrofire_get_s); missing = never.
 		var key: String = on["mission_get"]
 		return mission.data.has(key) and t >= float(mission.data[key])
 	if on.has("event"):
@@ -151,10 +157,12 @@ func _condition_met(on: Dictionary, t: float) -> bool:
 func _publish() -> void:
 	Bus.set_value("mission.phase", phase)
 	Bus.set_value("mission.phase_get_s", phase_entry_get)
-	Bus.set_value("mission.retrofire_get_s", float(mission.data.get("retrofire_get_s", -1.0)))
 	Bus.set_value("seq.next_event_get_s", next_scheduled_get())
 
 
+## GET of the earliest scheduled (time-keyed) event or transition in the
+## current phase that has not happened yet, or -1. SimClock never lets a
+## coarse coast step cross it.
 func next_scheduled_get() -> float:
 	var spec: Dictionary = mission.phases().get(phase, {})
 	var soonest := -1.0
@@ -166,19 +174,6 @@ func next_scheduled_get() -> float:
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	for get_at in _scheduled_gets(spec.get("on", {})):
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
-
-	# SequenceControl derives the S/C 3/4 TR-5 and TR-30 telelight cues from
-	# mission.retrofire_get_s. Advertise those instants to SimClock too so a
-	# 1000x coast lands exactly on the cue boundary rather than crossing it with
-	# a one-second coast step. They are not mission events and are not latched.
-	if int(mission.data.get("spacecraft", 0)) in [3, 4] and mission.data.has("retrofire_get_s"):
-		var tr := float(mission.data["retrofire_get_s"])
-		var now := SimClock.get_seconds
-		for offset_s in SC34_RETRO_CUE_OFFSETS_S:
-			var get_at := tr - float(offset_s)
-			if get_at <= now:
-				continue
-			soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	return soonest
 
 
