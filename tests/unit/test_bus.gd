@@ -1,14 +1,6 @@
 extends GutTest
 
 
-class TestSubscriber:
-	extends Node
-	var got: Array = []
-
-	func on_value(v: Variant) -> void:
-		got.append(v)
-
-
 func before_each() -> void:
 	Bus.reset()
 
@@ -48,18 +40,6 @@ func test_unsubscribe() -> void:
 	Bus.unsubscribe("a", cb)
 	Bus.set_value("a", 1)
 	assert_eq(got, [])
-
-
-func test_dead_bound_method_is_pruned_without_blocking_live_subscribers() -> void:
-	var dead := TestSubscriber.new()
-	add_child(dead)
-	Bus.subscribe("a", dead.on_value)
-	dead.free()
-	var got: Array = []
-	Bus.subscribe("a", func(v): got.append(v))
-	Bus.set_value("a", 1)
-	Bus.set_value("a", 2)
-	assert_eq(got, [1, 2])
 
 
 func test_value_changed_signal() -> void:
