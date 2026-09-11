@@ -25,6 +25,11 @@ var _seat_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
 var _panel_mounts: Dictionary = {}
+var _bezel_mat: Material
+
+# Estimated presentation only. Not a drawing dimension.
+const PANEL_LIP_WIDTH := 0.007
+const PANEL_LIP_DEPTH := 0.003
 
 
 func _ready() -> void:
@@ -54,6 +59,7 @@ func _init_materials() -> void:
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
 	_hatch_mat = CabinMaterials.get_material("hatch")
+	_bezel_mat = CabinMaterials.get_material("bezel")
 	# Each pane gets its own glass instance: cabin_presentation tints it
 	# with the plasma proxy per window.
 	_window_mat = CabinMaterials.get_material("glass")
@@ -275,6 +281,20 @@ func _build_panels() -> void:
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
 	_create_panel_mounts()
+		_add_panel_lip(mi, p["size"])
+
+
+## Raised bezel around a generated plate. Width and depth are estimated
+## presentation values so the plate reads as a framed panel, not a drawing.
+func _add_panel_lip(plate: MeshInstance3D, size: Vector2) -> void:
+	var w := PANEL_LIP_WIDTH
+	var d := PANEL_LIP_DEPTH
+	var z := 0.01 + d * 0.5
+	_add_box(plate, "LipTop", Vector3(size.x, w, d), Vector3(0.0, size.y * 0.5 - w * 0.5, z), _bezel_mat)
+	_add_box(plate, "LipBottom", Vector3(size.x, w, d), Vector3(0.0, -size.y * 0.5 + w * 0.5, z), _bezel_mat)
+	var side_h := maxf(size.y - 2.0 * w, w)
+	_add_box(plate, "LipLeft", Vector3(w, side_h, d), Vector3(-size.x * 0.5 + w * 0.5, 0.0, z), _bezel_mat)
+	_add_box(plate, "LipRight", Vector3(w, side_h, d), Vector3(size.x * 0.5 - w * 0.5, 0.0, z), _bezel_mat)
 
 
 func _try_instance_panels_glb() -> bool:
