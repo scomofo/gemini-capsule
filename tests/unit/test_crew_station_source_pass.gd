@@ -1,6 +1,7 @@
 extends GutTest
 
 const PASS := "res://reference/incoming/sc4/crew_station_source_pass.json"
+const PASS_MD := "res://reference/incoming/sc4/crew_station_source_pass.md"
 const SHEET := "res://reference/datum_sheet.md"
 
 
@@ -10,9 +11,9 @@ func _json() -> Dictionary:
 	return JSON.parse_string(f.get_as_text())
 
 
-func _sheet() -> String:
-	var f := FileAccess.open(SHEET, FileAccess.READ)
-	assert_not_null(f, "open datum sheet")
+func _text(path: String) -> String:
+	var f := FileAccess.open(path, FileAccess.READ)
+	assert_not_null(f, "open " + path)
 	return f.get_as_text()
 
 
@@ -63,10 +64,10 @@ func test_copilot_pane_thickness_is_not_window_clear_opening() -> void:
 	assert_true(found)
 
 
-func test_datum_sheet_still_marks_design_eye_estimated() -> void:
-	var text := _sheet()
-	assert_true(text.contains("Design eye point, command pilot"))
-	assert_true(text.contains("2026-09-11 crew-station source pass"))
+func test_pass_ledger_and_blocked_datum_rows() -> void:
+	var md := _text(PASS_MD)
+	assert_true(md.contains("2026-09-11 crew-station source pass"))
+	var text := _text(SHEET)
 	assert_true(text.contains("| Design eye point, command pilot, relative to seat reference | TBD |"))
 	assert_true(text.contains("| Seat back angle | TBD |"))
 	assert_true(text.contains("| Distance eye point to centre panel plane | TBD |"))
