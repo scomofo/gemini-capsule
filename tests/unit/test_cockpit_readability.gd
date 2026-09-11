@@ -37,8 +37,8 @@ func test_gauge_grows_tick_marks() -> void:
 	var layout := CockpitLayout.load_default()
 	var made := layout.build(cabin)
 	var gauge: Node3D = made["PitchRate"]
-	assert_not_null(gauge.get_node_or_null("Ticks"))
-	assert_eq(gauge.get_node("Ticks").get_child_count(), 11)
+	assert_not_null(gauge.get_node_or_null("ScaleMarks"))
+	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 11)
 
 
 func test_window_uses_the_dielectric_shader() -> void:
