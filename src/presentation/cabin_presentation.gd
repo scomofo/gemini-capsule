@@ -15,6 +15,7 @@ var _windows: Array = []
 var _labels: Array = []
 var _plasma_light: OmniLight3D
 var _fill_light: OmniLight3D
+var _probe: ReflectionProbe
 var _panel_lights: Array[SpotLight3D] = []
 var _thrusters_on: int = 0
 
@@ -38,6 +39,17 @@ func _ready() -> void:
 	_fill_light.shadow_enabled = false
 	_fill_light.position = Vector3(0.0, 0.35, 0.15)
 	add_child(_fill_light)
+	# Interior probe so bezels and instrument glass pick up the cabin
+	# rather than the sky. Metals in this cabin are reflection-driven.
+	_probe = ReflectionProbe.new()
+	_probe.name = "CabinProbe"
+	_probe.size = Vector3(2.2, 2.0, 2.6)
+	_probe.position = Vector3(0.0, 0.25, -0.15)
+	_probe.box_projection = true
+	_probe.interior = true
+	_probe.enable_shadows = false
+	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	add_child(_probe)
 	# Panel floods: two warm spots above the instrument panels, on with the
 	# instrument-lighting load. Cheap (no shadows) and the reason the
 	# panels read at all with the cabin lights off.

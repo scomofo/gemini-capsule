@@ -14,9 +14,11 @@ const PROVENANCE := {
 	"bulkhead": {"basis": "Same delivered material as the wall; the fallback estimate is darker for the aft shadow", "confidence": "measured"},
 	"panel_face": {"basis": "PBR_PANEL_FACE, measured off the NASM A19670209000 interior panorama (art/materials/panel_face/MEASUREMENT.json). This REPLACES the earlier near-black estimate, which read the plates from 1965 film frames where they sit in shadow behind bright windows and conflated the black instrument faces and switch panels with the plate itself. The measured plate is about seven times brighter: 0.550 linear against 0.075", "confidence": "measured"},
 	"panel_unreachable": {"basis": "QA tint for pilot-side plates (M1_ACCEPTANCE.md); never ships", "confidence": "qa_only"},
-	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; cushions and harness are soft goods not yet modelled", "confidence": "estimated"},
+	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; the covering is the separate seat_cushion role", "confidence": "estimated"},
+	"seat_cushion": {"basis": "Dark olive-grey fabric covering on the seat pan and back in S65-29642 / S65-30548. Thickness and seam layout are estimated presentation, not a soft-goods drawing", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
+	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE, declared from material identity (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "measured"},
@@ -118,10 +120,14 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.16, 0.12, 0.12), 0.55, 0.15)
 		"seat":
 			return _std(Color(0.22, 0.22, 0.24), 0.95)
+		"seat_cushion":
+			return _std(Color(0.28, 0.26, 0.22), 0.97)
 		"hatch":
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
 			return _std(Color(0.18, 0.18, 0.2), 0.45, 0.4)
+		"instrument_glass":
+			return _instrument_glass()
 		"beryllium_shingle":
 			# Fallback only; the delivered maps carry the declared 0.468 albedo.
 			return _std(Color(0.468, 0.468, 0.468), 0.30, 1.0)
@@ -136,6 +142,17 @@ static func _built(role: String) -> Material:
 		"glass":
 			return _window_material()
 	return _std(Color(1, 0, 1), 1.0)   # unknown role: magenta, obvious in a capture
+
+
+static func _instrument_glass() -> StandardMaterial3D:
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(0.78, 0.84, 0.88, 0.10)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.roughness = 0.05
+	g.metallic = 0.0
+	g.specular = 0.7
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return g
 
 
 static func _window_material() -> Material:
