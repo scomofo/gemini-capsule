@@ -19,6 +19,7 @@ const PROVENANCE := {
 	"restraint_webbing": {"basis": "PBR_RESTRAINT_WEBBING: three recorded pixel-region means from NASM2022-02293. Photographic appearance only; roughness and texture relief remain estimated. See art/materials/restraint_webbing/MEASUREMENT.json", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
+	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Owner decision 2026-09-28: the dark, oxidised finish the flown article shows, not bright metal. Base colour is the sRGB median (88 / 77 / 72) of the RCS section in NASM-GT4-OWNER-02, -04 and -07 under museum lighting; roughness 0.60 and metallic 0.40 are read from the highlights. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "estimated"},
@@ -137,6 +138,8 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
 			return _std(Color(0.18, 0.18, 0.2), 0.45, 0.4)
+		"instrument_glass":
+			return _instrument_glass()
 		"beryllium_shingle":
 			# Dark oxidised flown finish [estimated], sRGB median 88 / 77 / 72
 			# of NASM-GT4-OWNER-02/-04/-07 (was declared bright metal, 0.468
@@ -157,6 +160,17 @@ static func _built(role: String) -> Material:
 		"glass":
 			return _window_material()
 	return _std(Color(1, 0, 1), 1.0)   # unknown role: magenta, obvious in a capture
+
+
+static func _instrument_glass() -> StandardMaterial3D:
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(0.78, 0.84, 0.88, 0.10)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.roughness = 0.05
+	g.metallic = 0.0
+	g.specular = 0.7
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return g
 
 
 static func _window_material() -> Material:

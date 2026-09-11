@@ -41,6 +41,29 @@ func test_gauge_grows_tick_marks() -> void:
 	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 11)
 
 
+func test_gauge_has_glass_hub_and_three_numerals() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var layout := CockpitLayout.load_default()
+	var made := layout.build(cabin)
+	var gauge: Node3D = made["PitchRate"]
+	assert_not_null(gauge.get_node_or_null("Glass"))
+	assert_not_null(gauge.get_node_or_null("Hub"))
+	assert_not_null(gauge.get_node_or_null("Numerals"))
+	assert_eq(gauge.get_node("Numerals").get_child_count(), 3)
+	var glass_mat := (gauge.get_node("Glass") as MeshInstance3D).material_override
+	assert_true(glass_mat == CabinMaterials.get_material("instrument_glass"))
+
+
+func test_fdai_has_case_furniture() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var layout := CockpitLayout.load_default()
+	var made := layout.build(cabin)
+	var fdai: Node3D = made["FDAI"]
+	assert_not_null(fdai.get_node_or_null("MaskRing"))
+	assert_not_null(fdai.get_node_or_null("Aircraft/Wings"))
+	assert_not_null(fdai.get_node_or_null("Glass"))
+
+
 func test_window_uses_the_dielectric_shader() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var glass := cabin.get_node("HatchL/Plate/Window") as MeshInstance3D
@@ -49,7 +72,30 @@ func test_window_uses_the_dielectric_shader() -> void:
 	assert_almost_eq(float((mat as ShaderMaterial).get_shader_parameter("ior")), 1.52, 1e-6)
 
 
+func test_hatch_window_has_a_frame() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var plate := cabin.get_node("HatchL/Plate")
+	assert_not_null(plate.get_node_or_null("WinFrameFwd"))
+	assert_not_null(plate.get_node_or_null("WinFrameAft"))
+	assert_not_null(plate.get_node_or_null("WinFrameOut"))
+	assert_not_null(plate.get_node_or_null("WinFrameIn"))
+
+
+func test_seat_cushion_is_a_child_of_the_pan() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var cush := cabin.get_node("CommandPilotSeat/Pan/Cushion") as MeshInstance3D
+	assert_not_null(cush)
+	assert_true(cush.material_override == CabinMaterials.get_material("seat_covering"))
+	assert_false(cabin.get_node("CommandPilotSeat/DesignEyePoint").visible)
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))
 	assert_not_null(sw.get_node_or_null("Flange"))
+
+
+func test_rotary_grows_detent_lettering() -> void:
+	var rot: Node3D = add_child_autofree(preload("res://scenes/controls/rotary_switch.tscn").instantiate())
+	assert_not_null(rot.get_node_or_null("Detents"))
+	assert_gt(rot.get_node("Detents").get_child_count(), 0)
