@@ -1,125 +1,42 @@
 {
- "id": "G4-PRELAUNCH-POWER-001",
- "mission": "gemini_4",
- "phase": "prelaunch",
- "fidelity": "structural",
- "sources": [
-  {
-   "id": "CREW-MAN",
-   "locator": "TODO: Gemini IV prelaunch checklist, electrical power-up"
-  },
-  {
-   "id": "FAM",
-   "locator": "TODO: SEDR 300 \u00a78 electrical"
-  }
- ],
- "_note": "SC-4 source inventory (SC4_ELECTRICAL_EVIDENCE.md): the six adapter-module batteries carry the Main Bus from the pad; the re-entry main batteries stay off the bus until retrofire minus five minutes (MR electrical performance). Switch grouping and the exact checklist sequence are not yet sourced, so this is structural, not historical.",
- "start": "prelaunch",
- "preconditions": [
-  {
-   "expect": "phase",
-   "equals": "prelaunch"
-  },
-  {
-   "expect": "channel",
-   "target": "elec.bus.main.powered",
-   "is_true": false
-  }
- ],
- "steps": [
-  {
-   "action": "set_control",
-   "target": "AdapterBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AdapterBatt2",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AdapterBatt3",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AdapterBatt4",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AdapterBatt5",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AdapterBatt6",
-   "value": "ON"
-  },
-  {
-   "expect": "channel",
-   "target": "elec.bus.main.volts",
-   "gt": 27.0,
-   "within_s": 0.1
-  },
-  {
-   "expect": "channel",
-   "target": "elec.ind.main",
-   "is_true": true
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt2",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt3",
-   "value": "ON"
-  },
-  {
-   "expect": "channel",
-   "target": "elec.bus.common_control.powered",
-   "is_true": true,
-   "within_s": 0.1
-  },
-  {
-   "expect": "channel",
-   "target": "elec.load.ace.powered",
-   "is_true": false
-  },
-  {
-   "action": "set_control",
-   "target": "AcePower",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "UhfSel",
-   "value": "T-R"
-  },
-  {
-   "expect": "channel",
-   "target": "ace.active",
-   "is_true": true,
-   "within_s": 0.1
-  },
-  {
-   "action": "press_control",
-   "target": "LampTest"
-  },
-  {
-   "expect": "channel",
-   "target": "sys.lamp_test",
-   "is_true": false,
-   "within_s": 0.1
-  }
- ],
- "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710); causality here follows programme descriptions, not a sourced checklist."
+  "id": "G4-PRELAUNCH-POWER-001",
+  "mission": "gemini_4",
+  "phase": "prelaunch",
+  "fidelity": "structural",
+  "sources": [
+    {"id": "FAM", "locator": "SEDR 300 Vol I V pp. 5-7, 5-10..5-12; IV p. 4-46"},
+    {"id": "CREW-MAN", "locator": "Gemini IV exact prelaunch checklist still to be acquired"}
+  ],
+  "_note": "SEDR 300 establishes the SC-4 switching topology: the adapter-module batteries are controlled by SECT 1/2 PWR+CNTL and stack controls 1A-2C; SQUIB BATTERIES 1/2 have UMB positions for external prelaunch power and all battery/section/stack controls are ON before launch. External umbilical power itself is not yet modeled, so this simulator power-up remains structural rather than a claim of exact Gemini IV checklist order.",
+  "start": "prelaunch",
+  "preconditions": [
+    {"expect": "phase", "equals": "prelaunch"},
+    {"expect": "channel", "target": "elec.bus.main.powered", "is_true": false}
+  ],
+  "steps": [
+    {"action": "set_control", "target": "Sect1Pwr", "value": "ON"},
+    {"action": "set_control", "target": "Sect1Cntl", "value": "ON"},
+    {"action": "set_control", "target": "Stack1A", "value": "ON"},
+    {"action": "set_control", "target": "Stack1B", "value": "ON"},
+    {"action": "set_control", "target": "Stack1C", "value": "ON"},
+    {"action": "set_control", "target": "Sect2Pwr", "value": "ON"},
+    {"action": "set_control", "target": "Sect2Cntl", "value": "ON"},
+    {"action": "set_control", "target": "Stack2A", "value": "ON"},
+    {"action": "set_control", "target": "Stack2B", "value": "ON"},
+    {"action": "set_control", "target": "Stack2C", "value": "ON"},
+    {"expect": "channel", "target": "elec.bus.main.volts", "gt": 27.0, "within_s": 0.1},
+    {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt2", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt3", "value": "ON"},
+    {"expect": "channel", "target": "elec.bus.common_control.powered", "is_true": true, "within_s": 0.1},
+    {"expect": "channel", "target": "elec.bus.oams_squib_1.powered", "is_true": true},
+    {"expect": "channel", "target": "elec.bus.oams_squib_2.powered", "is_true": true},
+    {"action": "set_control", "target": "SeqLightsTest", "value": "AMBER"},
+    {"expect": "channel", "target": "ctl.seq.lights_test", "equals": 0},
+    {"action": "set_control", "target": "SeqLightsTest", "value": "OFF"},
+    {"action": "set_control", "target": "AcePower", "value": "ON"},
+    {"action": "set_control", "target": "UhfSel", "value": "T-R"},
+    {"expect": "channel", "target": "ace.active", "is_true": true, "within_s": 0.1}
+  ],
+  "_fidelity_note": "Source-backed control topology and sequence-light test semantics; external-power representation and exact Gemini IV checklist ordering remain structural."
 }
