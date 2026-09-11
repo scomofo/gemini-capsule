@@ -26,6 +26,7 @@ var _powered: bool = true
 
 
 func _ready() -> void:
+	_build_ticks()
 	if _needle2:
 		_needle2.visible = channel2 != ""
 	if channel != "":
@@ -35,6 +36,33 @@ func _ready() -> void:
 	if power_channel != "":
 		Bus.subscribe(power_channel, _on_power)
 	_update()
+
+
+func _build_ticks() -> void:
+	if has_node("Ticks"):
+		return
+	var ticks := Node3D.new()
+	ticks.name = "Ticks"
+	ticks.position = Vector3(0.0, 0.0, 0.0072)
+	add_child(ticks)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.92, 0.92, 0.90)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var sweep := max_angle_deg - min_angle_deg
+	for i in range(11):
+		var t := i / 10.0
+		var ang := deg_to_rad(min_angle_deg + sweep * t)
+		var major := i % 5 == 0
+		var tick := MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.0012, 0.004 if major else 0.0024, 0.0006)
+		tick.mesh = box
+		tick.material_override = mat
+		# Straight up is +Y; clockwise is negative Z rotation, matching the needle.
+		var r := 0.023
+		tick.position = Vector3(sin(ang) * r, cos(ang) * r, 0.0)
+		tick.rotation.z = -ang
+		ticks.add_child(tick)
 
 
 func _on_value(v: Variant) -> void:
