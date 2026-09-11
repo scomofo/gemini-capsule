@@ -22,6 +22,7 @@ var _bulkhead_mat: Material
 var _panel_mat: Material
 var _unreachable_mat: Material
 var _seat_mat: Material
+var _cushion_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
 var _panel_mounts: Dictionary = {}
@@ -30,6 +31,9 @@ var _bezel_mat: Material
 # Estimated presentation only. Not a drawing dimension.
 const PANEL_LIP_WIDTH := 0.007
 const PANEL_LIP_DEPTH := 0.003
+const WINDOW_FRAME_WIDTH := 0.008
+const WINDOW_FRAME_DEPTH := 0.006
+const CUSHION_THICKNESS := 0.016
 
 
 func _ready() -> void:
@@ -58,6 +62,7 @@ func _init_materials() -> void:
 	_panel_mat = CabinMaterials.get_material("panel_face")
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
+	_cushion_mat = CabinMaterials.get_material("seat_covering")
 	_hatch_mat = CabinMaterials.get_material("hatch")
 	_bezel_mat = CabinMaterials.get_material("bezel")
 	# Each pane gets its own glass instance: cabin_presentation tints it
@@ -133,16 +138,20 @@ func _build_seats() -> void:
 		add_child(seat)
 		var pan := BoxMesh.new()
 		pan.size = datum.seat_pan
-		_add_mesh(seat, "Pan", pan, Transform3D(Basis.IDENTITY, datum.seat_pan_centre), _seat_mat)
+		var pan_mi := _add_mesh(seat, "Pan", pan, Transform3D(Basis.IDENTITY, datum.seat_pan_centre), _seat_mat)
+		_add_cushion(pan_mi, datum.seat_pan)
 		var back := BoxMesh.new()
 		back.size = datum.seat_back
 		var back_basis := Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
-		_add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
+		var back_mi := _add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
+		_add_cushion(back_mi, datum.seat_back)
 		CabinSeatStructure.build(seat, datum)
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
 		eye_marker.height = 0.03
-		_add_mesh(seat, "DesignEyePoint", eye_marker, Transform3D.IDENTITY, _window_mat)
+		# Datum marker for tools; hidden in the shipped look (ART_PIPELINE QA).
+		var eye_n := _add_mesh(seat, "DesignEyePoint", eye_marker, Transform3D.IDENTITY, _seat_mat)
+		eye_n.visible = false
 
 
 func _build_hatches() -> void:
@@ -181,6 +190,7 @@ func _build_hatches() -> void:
 		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat.duplicate())
 		glass.set_meta("narrow_sign", datum.window_narrow_sign(side[1]))
 		glass.add_to_group("window")
+		_add_window_frame(plate, side[1], ww, wl, wz)
 
 
 func _add_box(parent: Node, name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -375,6 +385,26 @@ func _create_panel_mounts() -> void:
 		mount.global_transform = global_transform * CabinDatum.panel_transform(p)
 		mount.set_meta("reachable", p["reachable"])
 		_panel_mounts[p["name"]] = mount
+
+
+## Soft-good slab on a seat pan or back. Thickness is estimated presentation.
+func _add_cushion(host: MeshInstance3D, size: Vector3) -> void:
+	var cush := BoxMesh.new()
+	cush.size = Vector3(size.x * 0.92, CUSHION_THICKNESS, size.z * 0.92)
+	var y := size.y * 0.5 + CUSHION_THICKNESS * 0.5
+	_add_mesh(host, "Cushion", cush, Transform3D(Basis.IDENTITY, Vector3(0.0, y, 0.0)), _cushion_mat)
+
+
+## Darker lip around the hatch window so the pane reads as a framed opening.
+## Width and depth are estimated; the opening size comes from the existing datum.
+func _add_window_frame(plate: Node3D, side_sign: float, ww: float, wl: float, wz: float) -> void:
+	var w := WINDOW_FRAME_WIDTH
+	var d := WINDOW_FRAME_DEPTH
+	var y := 0.018
+	_add_box(plate, "WinFrameFwd", Vector3(ww + 2.0 * w, d, w), Vector3(0.0, y, wz - wl * 0.5 - w * 0.5), _bezel_mat)
+	_add_box(plate, "WinFrameAft", Vector3(ww + 2.0 * w, d, w), Vector3(0.0, y, wz + wl * 0.5 + w * 0.5), _bezel_mat)
+	_add_box(plate, "WinFrameOut", Vector3(w, d, wl), Vector3(side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
+	_add_box(plate, "WinFrameIn", Vector3(w, d, wl), Vector3(-side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
 
 
 ## Stable attachment frame: local X/Y are panel coordinates and +Z faces
