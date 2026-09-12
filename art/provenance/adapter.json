@@ -1,0 +1,38 @@
+{
+  "asset_id": "GEO_ADAPTER",
+  "source_id": "SEDR-DWG",
+  "source_sheet": "McDonnell 52-00103 Rev B",
+  "transcription": "reference/datum_sheet.md#52-00103-rev-b-transcription-gross-envelope",
+  "units": "legacy McDonnell Z station, inches; diameters in inches",
+  "body_frame": "body X (m) = station (in) * 0.0254; see src/core/gemini_frame.gd",
+  "length_in": 90.0,
+  "max_diameter_in": 120.0,
+  "confidence": [
+    "derived",
+    "drawing"
+  ],
+  "points": [
+    {
+      "station_in": 103.44,
+      "diameter_in": 88.3,
+      "confidence": "drawing",
+      "note": "adapter forward diameter, 1.70 in inboard of the heat shield base"
+    },
+    {
+      "station_in": 68.44,
+      "diameter_in": 100.628,
+      "confidence": "derived",
+      "note": "retrograde/equipment section boundary, interpolated on the printed cone"
+    },
+    {
+      "station_in": 13.44,
+      "diameter_in": 120.0,
+      "confidence": "drawing",
+      "note": "adapter maximum diameter at the line of booster separation"
+    }
+  ],
+  "segments": 96,
+  "blend_path": "art/adapter.blend",
+  "glb_path": "assets/models/adapter.glb",
+  "built_by": "tools/blender/build_oml.py"
+}
