@@ -174,6 +174,24 @@ func test_map_case_is_on_both_couches() -> void:
 		assert_not_null(case.get_node_or_null("Card"))
 
 
+func test_periscope_shroud_has_an_eyepiece() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var p := cabin.get_node("PeriscopeShroud")
+	assert_not_null(p.get_node_or_null("Tube"))
+	assert_not_null(p.get_node_or_null("Hood"))
+	assert_not_null(p.get_node_or_null("Eyepiece"))
+	assert_not_null(p.get_node_or_null("Lens"))
+	assert_true((p.get_node("Lens") as MeshInstance3D).material_override == CabinMaterials.get_material("instrument_glass"))
+
+
+func test_flight_plan_clip_is_on_the_pedestal() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var h := cabin.get_node("ManeuverHandle")
+	assert_not_null(h.get_node_or_null("Clip"))
+	assert_not_null(h.get_node_or_null("Sheet"))
+	assert_true((h.get_node("Sheet") as MeshInstance3D).material_override == CabinMaterials.get_material("webbing"))
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))
