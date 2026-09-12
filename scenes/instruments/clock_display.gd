@@ -42,6 +42,38 @@ func _apply_face() -> void:
 	bezel.material_override = CabinMaterials.get_material("bezel")
 	bezel.position = Vector3(0.0, 0.0, 0.0005)
 	add_child(bezel)
+	var case := MeshInstance3D.new()
+	case.name = "Case"
+	var case_box := BoxMesh.new()
+	case_box.size = Vector3(0.088, 0.034, 0.010)
+	case.mesh = case_box
+	case.material_override = CabinMaterials.get_material("bezel")
+	case.position = Vector3(0.0, 0.0, -0.004)
+	add_child(case)
+	var glass := MeshInstance3D.new()
+	glass.name = "Glass"
+	var glass_box := BoxMesh.new()
+	glass_box.size = Vector3(0.072, 0.018, 0.002)
+	glass.mesh = glass_box
+	glass.material_override = CabinMaterials.get_material("instrument_glass")
+	glass.position = Vector3(0.0, 0.0, 0.005)
+	add_child(glass)
+	_add_knob("KnobL", Vector3(-0.048, 0.0, 0.004))
+	_add_knob("KnobR", Vector3(0.048, 0.0, 0.004))
+
+
+func _add_knob(name_: String, pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = name_
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.005
+	cyl.bottom_radius = 0.006
+	cyl.height = 0.010
+	cyl.radial_segments = 10
+	mi.mesh = cyl
+	mi.material_override = CabinMaterials.get_material("buckle")
+	mi.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), pos)
+	add_child(mi)
 
 
 func _on_value(v: Variant) -> void:
