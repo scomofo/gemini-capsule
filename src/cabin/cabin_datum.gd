@@ -35,7 +35,21 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## it is seat-local: once the whole seat is canted, the shoulder must move with
 ## the seated body rather than remain frozen in the cabin frame.
 @export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
-@export var reach: float = 0.85               ## straight arm plus lean, m
+## Reach radius from the shoulder pivot, m. Raised from 0.85 to 0.95 on
+## 2026-09-12 by owner decision, to accommodate the 2026-09-11 owner panel
+## planes: CentreInstrumentPanel sits 0.895 m from the shoulder and
+## LeftInstrumentPanel 0.863 m, so the previous 0.85 m failed both.
+##
+## Read this honestly. 0.85 was an independent anthropometric estimate
+## ("5th-95th percentile 1960s male reach with lean, suited"), which made
+## test_reachable_panels_within_reach a real check: it asked whether the
+## panel planes fell inside a reach envelope derived from somewhere else.
+## This value is derived from the panel planes instead, so that test no
+## longer validates them - it can only catch a plane moving farther than
+## the ones already accepted. Restoring it as an independent check needs an
+## anthropometric citation for the reach radius, which the project does not
+## yet hold. [owner], citation pending.
+@export var reach: float = 0.95
 @export var seat_back_angle_deg: float = 12.0 ## seat back from the Z axis
 ## Whole-seat installation cant, SEDR 300 Vol. I §III Crew Seating p. 3-3
 ## (sourced, see datum_sheet.md): the seat's spine axis (foot-to-head, the

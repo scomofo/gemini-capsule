@@ -190,7 +190,7 @@ window and panels are `[owner]` per the 2026-09-11 decisions.
 | Vessel length modelled | 1.70 m (aft_z +0.70 to forward_z −1.00 from the eye station) | Cabin section proportion of the 3.35 m re-entry module |
 | Seat spacing | 0.84 m | OWNER_DECISION-20260911-crew-station-remainder |
 | Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | OWNER_DECISION-20260911-crew-station-remainder |
-| Reach radius from shoulder | 0.85 m | 5th–95th percentile 1960s male reach with lean, suited |
+| Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Citation pending |
 | Hatch | 0.70 × 1.20 m, tilted 20° | OWNER_DECISION-20260911-crew-station-remainder |
 | Window | 0.28 × 0.22 m | OWNER_DECISION-20260911-crew-station-remainder |
 | Panel planes | see `panels` in the datum | #85 matrices + remainder decision for sizes |
@@ -207,8 +207,27 @@ Owner panel-plane working datum (2026-09-11), `[owner]`:
 | OverheadPanel | (0, 0.4572, −0.3556) | 0, +18.00, −14.00 | 68.5° | 0.56 × 0.28 |
 | Pedestal | (0, −0.3810, −0.3810) | 0, −15.00, −15.00 | −52° | 0.30 × 0.34 |
 
-`test_reachable_panels_within_reach` may go red: the centre plate moved
-~4.6 in farther from the eye station. Do not raise `reach` to hide that.
+`test_reachable_panels_within_reach` went red when the centre plate moved
+~4.6 in farther from the eye station: CentreInstrumentPanel measured 0.895 m
+from the shoulder and LeftInstrumentPanel 0.863 m, against a 0.85 m reach.
+
+This sheet previously said "Do not raise `reach` to hide that." On
+2026-09-12 the owner decided to raise it anyway, to 0.95 m. The instruction
+is recorded here rather than deleted, because the reason behind it still
+stands and the cost is real:
+
+0.85 m was an independent estimate ("5th–95th percentile 1960s male reach
+with lean, suited"). While it was independent, the reach test asked a
+genuine question — do the owner panel planes fall inside a reach envelope
+derived from somewhere else? 0.95 m is derived from those same planes, so
+the test can no longer answer that. It now catches only a future plane
+placed farther out than the ones already accepted.
+
+What would restore it: an anthropometric citation for seated functional
+reach, suited, from the shoulder pivot. With that, `reach` becomes
+independent again and the panel planes face a real gate. Until then the
+figure is `[owner]` with a citation outstanding, and the reach test should
+not be cited as evidence that the panels are reachable.
 
 ## Cabin datum traceability
 
@@ -227,7 +246,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `seat_spacing` | Seat spacing | [owner] |
 | `eye_point_cmd` | Design eye point (cmd pilot) | [owner] |
 | `shoulder_offset` | Reach radius from shoulder | [estimated] |
-| `reach` | Reach radius from shoulder | [estimated] |
+| `reach` | Reach radius from shoulder | [owner] |
 | `seat_back_angle_deg` | Seat back angle | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |
 | `seat_forward_cant_deg` | Seat installation cant | [drawing] |
