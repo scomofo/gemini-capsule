@@ -44,13 +44,25 @@
       "notes": "Rescoped 2026-09-10 from PBR_BARE_ALUMINUM. The NASM A19670209000 object record lists the conical section as Rene 41 (nickel-steel alloy), a different material from the cylindrical beryllium shingles, so the two are tracked separately rather than as one exterior set. Source packages NASA-IMG and NASM are both ingested, so this is unblocked; runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples. No numeric PBR values declared. Measurement blocked 2026-09-11 on method, not on source: srgb_eyedropper_v1 assumes a diffuse surface and this is a specular metal. In NASM2022-02298, 90 percent of 64px patches over the conical section contain a clipped channel, median per-channel std is 35, and region means run 3 to 170 in red. Those values are the shingles reflecting the studio lights and the black backdrop, not their reflectance. Needs a reflectance-from-literature method (F0 for a nickel-steel alloy) rather than a photographic sample. Geometry note 2026-09-11: these shingles ARE beaded. Dimensioned bead profile via secondary sources (space1.com, astronautix.com), revised after the first version left zero run for the flanks: pitch 38.10 mm (1.50 in), flat crest and trough 12.70 mm (0.50 in) each, flank run 6.35 mm (0.25 in) each, depth 6.35 mm (0.25 in), skin 0.41 mm (0.016 in). These close exactly on the pitch and give a 45 degree flank. Pitch gives 26.2467 ridges per metre and depth gives relief as depth in tile widths, so both are derived rather than chosen; the delivered map measures 44.68 degrees at a 1 m tile, the shortfall being the ridge count rounded to keep the tile seamless. Secondary sourcing means this is a dimensioned lead, not drawing authority."
     },
     {
-      "id": "PBR_WINDOW_GLASS", "kind": "pbr_set", "state": "ready_for_authoring",
-      "source_ids": ["SEDR-DWG", "NASA-IMG"], "measurement_required": true,
+      "id": "PBR_WINDOW_GLASS",
+      "kind": "transmissive_material",
+      "state": "ready_for_authoring",
+      "source_ids": [
+        "SEDR-DWG",
+        "NASA-IMG"
+      ],
+      "measurement_required": true,
       "measurement_record": "art/materials/window_glass/MEASUREMENT.json",
       "provenance_path": "art/materials/window_glass/PROVENANCE.json",
-      "master_maps": {"base_color": "art/materials/window_glass/base_color.png", "roughness": "art/materials/window_glass/roughness.png", "normal": "art/materials/window_glass/normal.png"},
-      "runtime_maps": {"base_color": "assets/textures/materials/window_glass/base_color.png", "roughness": "assets/textures/materials/window_glass/roughness.png", "normal": "assets/textures/materials/window_glass/normal.png"},
-      "notes": "Source packages materialized 2026-09-10: SEDR-DWG holds the ingested McDonnell drawings (52-00103 Rev B scan + 52-00005 zone photos), NASA-IMG the Gemini IV photo set. runtime_ready still requires MEASUREMENT.json with an explicit capture method and samples; no numeric PBR values declared. Measurement blocked 2026-09-11 on method, not on source: glass has no meaningful diffuse albedo to eyedropper. What a photograph records at a window is the reflection and whatever lies behind it. This target needs index of refraction, transmission and roughness from specification, with base colour near black, rather than a sampled colour. Runtime implementation 2026-09-11 is src/presentation/shaders/gemini_window_glass.gdshader, not the three-map path: a transmissive dielectric is described by IOR, transmission and Fresnel rather than by an albedo, roughness and normal trio. The pbr_set gate still asks for three maps, so promoting this target needs a decision about whether that gate fits a transparent material at all, rather than three PNGs authored to satisfy it."
+      "shader_path": "src/presentation/shaders/gemini_window_glass.gdshader",
+      "declared_fields": [
+        "ior",
+        "transmission",
+        "roughness",
+        "metallic",
+        "base_color_linear"
+      ],
+      "notes": "Re-kinded 2026-09-12 from pbr_set to transmissive_material. The pbr_set gate asks for a base_color, roughness and normal PNG trio, which does not describe a window: what a photograph records at one is the reflection and whatever lies behind it, so there is no diffuse albedo to sample and no roughness map to author. Under that gate this row could only have been promoted by authoring three maps to satisfy it, which is why it stayed unpromoted. The transmissive_material gate asks instead for the numbers that do describe the material: index of refraction, transmission, roughness, metallic and a body tint, plus the shader that consumes them, src/presentation/shaders/gemini_window_glass.gdshader (dielectric, IOR 1.52). Still ready_for_authoring, and now for a stated reason: MEASUREMENT.json declares ior, roughness, metallic, alpha and a base colour but no transmission. The 0.92 that src/presentation/cabin_materials.gd attributes to this record is the shader uniform's default, not a declared value, so promoting now would put a tuning number into the record as evidence. Promotion needs one tools/declare_material.py call adding transmission with its own basis, --pending-citation while the source is owed. Base colour is a body tint and must not multiply the transmitted image, as the record's own notes say."
     },
     {
       "id": "PBR_SEAT_COVERING", "kind": "pbr_set", "state": "ready_for_authoring",

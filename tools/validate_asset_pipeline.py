@@ -21,7 +21,8 @@ DEFAULT_MANIFEST = Path("assets/data/art/m5a_asset_manifest.json")
 VALID_STATES = {"blocked_source", "ready_for_authoring", "authoring", "runtime_ready", "release_ready"}
 STATE_RANK = {"blocked_source": 0, "ready_for_authoring": 1, "authoring": 2, "runtime_ready": 3, "release_ready": 4}
 AUDIO_STATES = VALID_STATES | {"synthetic_allowed"}
-VALID_KINDS = {"pbr_set", "soft_goods", "sampled_audio_library", "capcom_collection", "blender_geometry"}
+VALID_KINDS = {"pbr_set", "transmissive_material", "soft_goods", "sampled_audio_library",
+               "capcom_collection", "blender_geometry"}
 PBR_MAPS = {"base_color", "roughness", "normal"}
 CAPCOM_PROVENANCE_COLUMNS = {
     "source_ref",
@@ -151,6 +152,77 @@ def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
                     errors.append(f"{aid}: {exc}")
     if len(sizes) > 1:
         errors.append(f"{aid}: all delivered PBR maps must share one pixel size, got {sorted(sizes)}")
+
+
+TRANSMISSIVE_FIELDS = ("ior", "transmission", "roughness", "metallic", "base_color_linear")
+
+
+def _validate_transmissive(root: Path, asset: dict, errors: list[str]) -> None:
+    """Gate for a material defined by how light passes through it.
+
+    A pbr_set is described by three maps. A transmissive dielectric is not:
+    what a photograph records at a window is the reflection and whatever lies
+    behind it, so there is no diffuse albedo to sample and no roughness map to
+    author. Asking for three PNGs here would only be satisfiable by inventing
+    them, which is why PBR_WINDOW_GLASS sat unpromoted under the pbr_set gate
+    rather than being promoted against evidence it did not have.
+
+    This kind asks for the numbers that do describe the material - index of
+    refraction, transmission, roughness, metallic and a body tint - plus the
+    shader that consumes them.
+    """
+    aid, state = asset["id"], asset["state"]
+    for banned in ("master_maps", "runtime_maps"):
+        if banned in asset:
+            errors.append(f"{aid}: transmissive_material must not carry {banned}; it is not a map set")
+    shader = str(asset.get("shader_path", ""))
+    if not shader:
+        errors.append(f"{aid}: transmissive_material requires shader_path")
+    else:
+        try:
+            _repo_path(root, shader)
+        except AssetValidationError as exc:
+            errors.append(f"{aid}: shader_path: {exc}")
+    if STATE_RANK[state] < STATE_RANK["runtime_ready"]:
+        return
+    _require_file(root, aid, "shader_path", shader, errors)
+    _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
+    measurement = _require_file(root, aid, "measurement_record", asset.get("measurement_record", ""), errors)
+    if not measurement:
+        return
+    try:
+        record = _load_json(measurement)
+    except AssetValidationError as exc:
+        errors.append(f"{aid}: {exc}")
+        return
+    if record.get("asset_id") != aid:
+        errors.append(f"{aid}: measurement_record asset_id must match")
+    if not record.get("method"):
+        errors.append(f"{aid}: measurement_record requires method")
+    if not record.get("samples"):
+        errors.append(f"{aid}: measurement_record requires non-empty samples")
+    for field in TRANSMISSIVE_FIELDS:
+        if field not in record:
+            errors.append(
+                f"{aid}: measurement_record must declare {field!r}; runtime_ready for a "
+                f"transmissive material means the optical values are recorded, not that "
+                f"maps exist"
+            )
+            continue
+        value = record[field]
+        if isinstance(value, dict):
+            value = value.get("value")
+        if field == "base_color_linear":
+            if not (isinstance(value, list) and len(value) == 3 and all(isinstance(c, (int, float)) for c in value)):
+                errors.append(f"{aid}: base_color_linear must be three linear channels")
+            continue
+        if not isinstance(value, (int, float)):
+            errors.append(f"{aid}: {field} must be numeric, got {value!r}")
+            continue
+        if field == "ior" and not 1.0 < float(value) <= 3.0:
+            errors.append(f"{aid}: ior {value} is outside the dielectric range 1.0 < n <= 3.0")
+        if field in ("transmission", "roughness", "metallic") and not 0.0 <= float(value) <= 1.0:
+            errors.append(f"{aid}: {field} {value} is outside 0..1")
 
 
 def _validate_glb(path: Path) -> None:
@@ -498,6 +570,8 @@ def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tup
         _check_sources(root, asset, registered, errors)
         if kind == "pbr_set":
             _validate_pbr(root, asset, errors)
+        elif kind == "transmissive_material":
+            _validate_transmissive(root, asset, errors)
         elif kind == "blender_geometry":
             _validate_geometry(root, asset, errors)
         elif kind == "soft_goods":
