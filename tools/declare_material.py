@@ -169,7 +169,11 @@ def main(argv=None) -> int:
                 "give --citation, or --pending-citation to record the debt explicitly. "
                 "Declining to say which would hide an unsourced value."
             )
-        target = manifest_target(args.asset_id)
+        # Declaring is the method a transmissive material needs, not one it is
+        # excluded from: glass has no diffuse surface to photograph, which is
+        # why measure_material refuses it and why this tool exists. The default
+        # in manifest_target stays pbr_set so that refusal is unaffected.
+        target = manifest_target(args.asset_id, kinds=("pbr_set", "transmissive_material"))
         rgb = parse_srgb(args.srgb)
         record = build_record(args, rgb)
 

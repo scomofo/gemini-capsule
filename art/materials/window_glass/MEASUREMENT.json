@@ -2,8 +2,8 @@
   "schema": 1,
   "asset_id": "PBR_WINDOW_GLASS",
   "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
-  "declared_utc": "2026-09-11T02:08:22Z",
-  "basis": "Owner-supplied material configuration, 2026-09-11. Multi-pane Gemini window, dielectric.",
+  "declared_utc": "2026-09-12T03:41:22Z",
+  "basis": "Owner-supplied material configuration, 2026-09-11, with transmission declared 2026-09-12. Multi-pane Gemini window, dielectric. Transmission 0.92 is the value the runtime shader already uses as its uniform default; it is recorded here so the number the render depends on lives in the record rather than only in the code, NOT because a source supplies it.",
   "citation": "",
   "citation_pending": true,
   "samples": [
@@ -19,7 +19,7 @@
         0.001518,
         0.001518
       ],
-      "basis": "Owner-supplied material configuration, 2026-09-11. Multi-pane Gemini window, dielectric.",
+      "basis": "Owner-supplied material configuration, 2026-09-11, with transmission declared 2026-09-12. Multi-pane Gemini window, dielectric. Transmission 0.92 is the value the runtime shader already uses as its uniform default; it is recorded here so the number the render depends on lives in the record rather than only in the code, NOT because a source supplies it.",
       "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
     }
   ],
@@ -43,6 +43,7 @@
     "method": "glass is a dielectric"
   },
   "ior": 1.52,
+  "transmission": 0.92,
   "alpha": 0.1,
-  "notes": "Base colour is a body tint, not a transmission term: it must not multiply the transmitted image, or the view out of the window goes black. IOR 1.52 gives F0 = 0.0426. Godot StandardMaterial3D has no true IOR and only approximates it with screen-space refraction."
+  "notes": "Transmission 0.92 is in tension with this record's own basis. By Fresnel at normal incidence from the declared IOR 1.52, F0 = 0.0426, so transmission through k air-glass interfaces is (1-0.0426)^k: one pane (2 surfaces) gives 0.9167, two panes 0.8403, three panes 0.7702. 0.92 is therefore a single-pane figure while the basis describes a multi-pane window. The citation owed here must settle the pane count, not only the transmission: two panes would be about 0.84 and three about 0.77, both materially darker than what the cabin renders today. Recorded at 0.92 to match the shipped shader default rather than silently changing the render."
 }

@@ -62,24 +62,73 @@ class TransmissiveKindTests(unittest.TestCase):
             "authoring three PNGs must not become a way past this gate: %s" % errors,
         )
 
-    def test_promotion_is_blocked_on_the_undeclared_transmission(self) -> None:
-        # The value the runtime uses, 0.92, is the shader uniform's default.
-        # Until it is declared with its own basis, promoting would enter a
-        # tuning number into the record as evidence.
-        row = dict(_row("PBR_WINDOW_GLASS"))
-        row["state"] = "runtime_ready"
-        errors: list[str] = []
-        validator._validate_transmissive(ROOT, row, errors)
-        self.assertTrue(
-            any("must declare 'transmission'" in e for e in errors),
-            "runtime_ready must require a declared transmission: %s" % errors,
-        )
+    def test_runtime_ready_requires_a_declared_transmission(self) -> None:
+        # Pins the gate, not the current contents of the record. Written first
+        # against the live record while transmission was still missing, which
+        # made it pass for a reason that evaporated the moment the value was
+        # declared. A gate test has to supply its own input.
+        record = json.loads((ROOT / "art/materials/window_glass/MEASUREMENT.json").read_text())
+        record.pop("transmission", None)
+        probe_path = ROOT / "art/materials/window_glass/MEASUREMENT.gate_probe.json"
+        probe_path.write_text(json.dumps(record), encoding="utf-8")
+        try:
+            row = dict(_row("PBR_WINDOW_GLASS"))
+            row["state"] = "runtime_ready"
+            row["measurement_record"] = "art/materials/window_glass/MEASUREMENT.gate_probe.json"
+            errors: list[str] = []
+            validator._validate_transmissive(ROOT, row, errors)
+            self.assertTrue(
+                any("must declare 'transmission'" in e for e in errors),
+                "a record without transmission must not reach runtime_ready: %s" % errors,
+            )
+        finally:
+            probe_path.unlink(missing_ok=True)
+
+    def test_out_of_range_optical_values_are_refused(self) -> None:
+        record = json.loads((ROOT / "art/materials/window_glass/MEASUREMENT.json").read_text())
+        record["ior"] = 0.8          # below 1.0 is not a dielectric
+        record["transmission"] = 1.4  # outside 0..1
+        probe_path = ROOT / "art/materials/window_glass/MEASUREMENT.range_probe.json"
+        probe_path.write_text(json.dumps(record), encoding="utf-8")
+        try:
+            row = dict(_row("PBR_WINDOW_GLASS"))
+            row["state"] = "runtime_ready"
+            row["measurement_record"] = "art/materials/window_glass/MEASUREMENT.range_probe.json"
+            errors: list[str] = []
+            validator._validate_transmissive(ROOT, row, errors)
+            self.assertTrue(any("dielectric range" in e for e in errors), errors)
+            self.assertTrue(any("outside 0..1" in e for e in errors), errors)
+        finally:
+            probe_path.unlink(missing_ok=True)
 
     def test_declared_values_are_range_checked(self) -> None:
         record = json.loads((ROOT / "art/materials/window_glass/MEASUREMENT.json").read_text())
         self.assertGreater(record["ior"], 1.0)
         self.assertLessEqual(record["ior"], 3.0)
         self.assertEqual(record["metallic"]["value"], 0.0, "glass is a dielectric")
+
+    def test_declare_material_accepts_a_transmissive_target(self) -> None:
+        # The counterpart to the refusal below, and the reason the two tools
+        # need different answers. Re-kinding the row without this made the one
+        # tool that can record a window's values refuse to, which would have
+        # left the kind unable to reach runtime_ready by any route.
+        import importlib.util as _il
+        spec = _il.spec_from_file_location("measure_material_kinds", ROOT / "tools/measure_material.py")
+        mm = _il.module_from_spec(spec)
+        spec.loader.exec_module(mm)
+        target = mm.manifest_target("PBR_WINDOW_GLASS", kinds=("pbr_set", "transmissive_material"))
+        self.assertEqual(target["kind"], "transmissive_material")
+        with self.assertRaises(mm.MeasureError):
+            mm.manifest_target("PBR_WINDOW_GLASS")  # default stays pbr_set-only
+
+    def test_transmission_is_declared_with_its_tension_recorded(self) -> None:
+        record = json.loads((ROOT / "art/materials/window_glass/MEASUREMENT.json").read_text())
+        self.assertIn("transmission", record)
+        self.assertTrue(record.get("citation_pending"), "the source is still owed")
+        # 0.92 is a single-pane figure by Fresnel from the declared IOR, while
+        # the basis calls the window multi-pane. The record must say so rather
+        # than let the number pass as settled.
+        self.assertIn("pane", str(record.get("notes", "")).lower())
 
     def test_measure_material_refuses_a_transmissive_target(self) -> None:
         # The refusal this kind exists to make permanent: an eyedropper reading
