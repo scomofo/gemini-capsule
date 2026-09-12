@@ -13,9 +13,12 @@ class_name CabinDatum
 extends Resource
 
 ## Panel plate definition. tilt_deg rotates about local X (positive leans the
-## top of the plate back toward the crew); toe_deg rotates about Y (positive
-## turns the plate's face toward +X, so a plate on the left wall facing the
-## command pilot has toe_deg = +90).
+## top of the plate back toward the crew); toe_deg rotates about local Y
+## (positive turns the plate's face toward +X, so a plate on the left wall
+## facing the command pilot has toe_deg = +90).
+## Godot composition is Ry(toe) * Rx(tilt). That matches the owner matrices
+## on plates with toe_deg == 0. Plates with both tilt and toe keep the Godot
+## order; do not silently swap it to Rx * Ry.
 ## reachable marks plates the command pilot could touch from the seat.
 const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachable"]
 
@@ -55,14 +58,18 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
 # --- panels: Array of Dictionaries with PANEL_FIELDS ---
+# Centres / tilts for the six forward plates + overhead + pedestal were
+# refreshed 2026-09-11 from owner-supplied 4x4 matrices (inch conversions).
+# Still [estimated]: no Report 8635 / drawing locator. Sizes unchanged.
+# Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
-	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.40, 0.20, -0.55), "size": Vector2(0.36, 0.40), "tilt_deg": 15.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.20, -0.10, -0.53), "size": Vector2(0.18, 0.34), "tilt_deg": 15.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "CentreInstrumentPanel","centre": Vector3(0.00, 0.16, -0.60),  "size": Vector2(0.36, 0.46), "tilt_deg": 15.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "RightSwitchPanel",     "centre": Vector3(0.20, -0.10, -0.53), "size": Vector2(0.18, 0.34), "tilt_deg": 15.0, "toe_deg": 0.0,   "reachable": false},
-	{"name": "RightInstrumentPanel", "centre": Vector3(0.40, 0.20, -0.55),  "size": Vector2(0.36, 0.40), "tilt_deg": 15.0, "toe_deg": 0.0,   "reachable": false},
-	{"name": "OverheadPanel",        "centre": Vector3(0.00, 0.50, -0.30),  "size": Vector2(0.56, 0.28), "tilt_deg": 70.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "Pedestal",             "centre": Vector3(0.00, -0.32, -0.30), "size": Vector2(0.30, 0.34), "tilt_deg": -55.0,"toe_deg": 0.0,   "reachable": true},
+	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3302,  0.0406, -0.6858), "size": Vector2(0.36, 0.40), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
+	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.1905, -0.2286, -0.6350), "size": Vector2(0.18, 0.34), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
+	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 0.46), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
+	{"name": "RightSwitchPanel",     "centre": Vector3( 0.1905, -0.2286, -0.6350), "size": Vector2(0.18, 0.34), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": false},
+	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3302,  0.0406, -0.6858), "size": Vector2(0.36, 0.40), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": false},
+	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.4572, -0.3556), "size": Vector2(0.56, 0.28), "tilt_deg": 68.5, "toe_deg": 0.0,   "reachable": true},
+	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
 	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.72, 0.06, 0.05), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},

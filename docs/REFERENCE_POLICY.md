@@ -13,9 +13,10 @@ Use the most specific source that directly describes the exact spacecraft/config
 5. Photograph with recoverable camera geometry or known scale.
 6. General programme documentation describing multiple Gemini vehicles.
 7. Secondary reference used only to locate or cross-check primary material.
-8. Engineering estimate used only when no better source exists.
+8. Recorded owner decision (`[owner]`) used as a working datum when no better source is in hand.
+9. Engineering estimate used only when no better source exists.
 
-A newer source does not automatically outrank an older one; configuration specificity wins.
+A newer source does not automatically outrank an older one; configuration specificity wins. An `[owner]` value is outranked by any item 1–7 that actually supplies the same quantity.
 
 ## 2. Required citation locator
 
@@ -28,7 +29,18 @@ Examples:
 - `FAM | SEDR 300 Vol I rev X | §7 p. 7-42 Fig. 7-18 | SC-4 | OAMS attitude thrust 25 lbf | drawing`
 - `MR | Gemini IV Mission Report | trajectory table X | Gemini IV | insertion inclination 32.53 deg | measured`
 
-If a locator cannot be supplied, the value must not graduate above `[estimated]` or confidence C.
+If a locator cannot be supplied, the value must not graduate to `[drawing]`, `[measured]`, or `[derived]`.
+
+### Owner-decision exception
+
+A value may graduate from `[estimated]` to `[owner]` without a document locator when all of the following are true:
+
+- the project owner records the decision in `reference/` with date, fields, numbers, frame, and what still supersedes it;
+- the value is not presented as a McDonnell/NASA printed dimension;
+- dependent runtime fields and the datum-sheet tag change in the same change;
+- a later drawing, report, or measurement that supplies the same quantity replaces it.
+
+`[owner]` is a working-datum tag. It is not confidence A and does not unblock a historical-accuracy claim.
 
 ## 3. Confidence vocabulary
 
@@ -39,11 +51,12 @@ Use the same vocabulary across datum sheets, cockpit data, physics tables, and a
 | `[measured]` | Direct measurement, telemetry, or calibrated museum measurement | Acceptance baseline |
 | `[drawing]` | Explicit value from a dimensioned engineering drawing/table | Acceptance baseline |
 | `[derived]` | Computed only from accepted measured/drawing values; derivation recorded | Acceptance baseline if derivation is reproducible |
+| `[owner]` | Project-owner working datum recorded in an owner-decision note; no document locator | Working geometry; not a historical-accuracy claim |
 | `[photo]` | Recovered from a photo with known scale/camera assumptions | Provisional geometry; requires cross-check for confidence-A use |
 | `[described]` | Qualitative/ordinal behaviour from manuals/checklists without a direct numeric value | Functional implementation, not numeric calibration |
 | `[estimated]` | Engineering placeholder or inferred value | Prototype only; must stay visibly flagged |
 
-Cockpit confidence letters map as follows: A = measured/drawing/verified derived, B = clear source but incomplete dimensional certainty, C = photo/description/inference, D = estimate.
+Cockpit confidence letters map as follows: A = measured/drawing/verified derived, B = clear source but incomplete dimensional certainty, C = photo/description/inference/owner, D = estimate.
 
 ## 4. Conflict resolution
 
@@ -57,9 +70,11 @@ When two credible sources disagree:
 
 Never average conflicting engineering values unless the model explicitly represents a range or tolerance.
 
+An `[owner]` value in conflict with a drawing, report, measurement, or photo-fit of the same quantity yields to that source. Do not average them.
+
 ## 5. Graduation rule
 
-A provisional value may become an accepted simulation datum only when all of the following are true:
+A provisional value may become an accepted simulation datum (`[drawing]` / `[measured]` / `[derived]`) only when all of the following are true:
 
 - a source locator is recorded;
 - spacecraft/configuration applicability is explicit;
@@ -68,7 +83,9 @@ A provisional value may become an accepted simulation datum only when all of the
 - any derivation can be reproduced;
 - dependent tests/overlays pass.
 
-Changing an accepted datum must trigger review of every dependent geometry, system, physics, and acceptance test.
+A provisional value may become a working datum (`[owner]`) under the exception in §2. That path does not satisfy milestone language that requires sourced P0 geometry.
+
+Changing an accepted or owner datum must trigger review of every dependent geometry, system, physics, and acceptance test.
 
 ## 6. Traceability chain
 
@@ -97,17 +114,19 @@ For every new primary document or measurement:
 - tag confidence immediately;
 - update dependent datum/spec rows in the same change where practical.
 
+For an owner decision: write the decision note first, then change the datum tag.
+
 ## 8. Acceptance impact classes
 
 Classify extracted values by impact so research effort goes to the right places first.
 
 | Class | Examples | Rule |
 |---|---|---|
-| P0 | design eye, panel planes, window edges, body axes, thruster direction, mass/CG, mission epoch | Must be sourced before milestone acceptance that depends on it |
+| P0 | design eye, panel planes, window edges, body axes, thruster direction, mass/CG, mission epoch | Must be sourced (`[drawing]`/`[measured]`/`[derived]`) before a historical-accuracy milestone that depends on it. `[owner]` unblocks working geometry only. |
 | P1 | gauge scales, switch labels/order, breaker topology, controller travel/deadband | Must be sourced before subsystem is called historically accurate |
 | P2 | materials, fastener detail, wear, minor labels not used in procedures | May remain provisional through functional milestones |
 | P3 | cosmetic unseen detail | Polish backlog |
 
 ## 9. No silent placeholder rule
 
-Any estimate that reaches runtime must be identifiable from code/data comments or metadata. Placeholder values must not be presented in documentation, UI, tests, or PR descriptions as historically verified facts.
+Any estimate that reaches runtime must be identifiable from code/data comments or metadata. Placeholder values must not be presented in documentation, UI, tests, or PR descriptions as historically verified facts. An `[owner]` tag is the visible flag for an owner-accepted working datum; do not rewrite it as `[drawing]`.
