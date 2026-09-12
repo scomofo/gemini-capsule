@@ -74,8 +74,11 @@ def _add_plate(panel: dict):
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     loc = blender_location(panel)
     mat = _basis_to_matrix(blender_basis_columns(panel))
-    mat.translation = loc
-    obj.matrix_world = mat
+    # Do not assign matrix_world: after factory-settings + transform_apply
+    # Blender 4.2 drops that write on save. Location + quaternion persist.
+    obj.rotation_mode = "QUATERNION"
+    obj.rotation_quaternion = mat.to_quaternion()
+    obj.location = loc
     obj["reachable"] = bool(panel["reachable"])
     obj["source"] = "OWNER_DECISION-20260911-panel-planes"
     return obj
@@ -88,10 +91,20 @@ def main() -> int:
     eye.empty_display_type = "SPHERE"
     eye.empty_display_size = 0.02
     for panel in PANELS:
-        _add_plate(panel)
+        obj = _add_plate(panel)
+        loc = tuple(round(v, 4) for v in obj.location)
+        print(f"  {obj.name:28s} loc={loc}")
+    bpy.context.view_layer.update()
+    centre = bpy.data.objects.get("CentreInstrumentPanel")
+    if centre is None or centre.location.length < 0.5:
+        raise SystemExit(
+            "CentreInstrumentPanel did not keep its world location; "
+            "refusing to write a stacked-at-origin blend"
+        )
     BLEND_PATH.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(BLEND_PATH))
     print(f"wrote {BLEND_PATH.relative_to(ROOT)} with {len(PANELS)} plates + DATUM_ROOT")
+    print("expected world box is metres across the cabin, not ±0.28 m at the origin")
     return 0
 
 
