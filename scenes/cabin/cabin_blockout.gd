@@ -91,6 +91,7 @@ func rebuild() -> void:
 	_build_vessel()
 	_build_seats()
 	_build_centerline_stowage()
+	_build_flood_cans()
 	_build_hatches()
 	CabinHatchStructure.build(self, datum)
 	_build_panels()
@@ -206,6 +207,7 @@ func _build_hatches() -> void:
 		glass.set_meta("narrow_sign", datum.window_narrow_sign(side[1]))
 		glass.add_to_group("window")
 		_add_window_frame(plate, side[1], ww, wl, wz)
+		_add_hatch_fasteners(plate, ww, wl, wz)
 
 
 func _add_box(parent: Node, name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -441,6 +443,16 @@ func _add_restraint_webbing(seat: Node3D) -> void:
 	var z_stir := pan_c.z - pan.z * 0.48
 	_add_box(web, "StirrupL", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(-0.10, y_stir, z_stir), _webbing_mat)
 	_add_box(web, "StirrupR", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(0.10, y_stir, z_stir), _webbing_mat)
+func _add_attitude_handle(seat: Node3D, inboard: float) -> void:
+	var h := Node3D.new()
+	h.name = "AttitudeHandle"
+	h.position = Vector3(inboard * 0.22, -0.28, -0.06)
+	h.rotation_degrees = Vector3(-22.0, inboard * 10.0, 0.0)
+	seat.add_child(h)
+	_add_box(h, "Base", Vector3(0.05, 0.028, 0.05), Vector3.ZERO, _bezel_mat)
+	_add_tube(h, "Shaft", Vector3(0.0, 0.014, 0.0), Vector3(0.0, 0.09, -0.02), 0.011, _bezel_mat)
+	_add_box(h, "Grip", Vector3(0.036, 0.11, 0.042), Vector3(0.0, 0.15, -0.03), _seat_mat)
+	_add_box(h, "Trigger", Vector3(0.012, 0.028, 0.016), Vector3(0.0, 0.125, -0.052), _buckle_mat)
 
 
 ## Thin box from [param a] to [param b] in seat-local space. Length follows
@@ -492,6 +504,7 @@ func _add_seat_furniture(seat: Node3D, side_sign: float) -> void:
 	_add_hose_run(hoses, "O2Hose", [chest, drape, drop, couple], HOSE_R, _hose_mat)
 	_add_hose_run(hoses, "CommLine", [chest + Vector3(0.02, -0.02, 0.02), drape + Vector3(0.03, -0.01, 0.01), drop + Vector3(0.03, 0.0, 0.02), couple + Vector3(0.03, 0.01, 0.02)], CABLE_R, _cable_mat)
 	_add_box(hoses, "O2Coupler", Vector3(0.028, 0.028, 0.036), couple, _buckle_mat)
+	_add_attitude_handle(seat, inboard)
 
 
 ## Segmented tube along [param points]. Radii and waypoints are estimated.
@@ -531,6 +544,28 @@ func _build_centerline_stowage() -> void:
 	_add_box(bin, "Lid", Vector3(0.22, 0.012, 0.36), Vector3(0.0, 0.086, 0.0), _bezel_mat)
 	_add_box(bin, "StrapFwd", Vector3(0.20, WEB_T, WEB_W * 0.7), Vector3(0.0, 0.096, -0.10), _webbing_mat)
 	_add_box(bin, "StrapAft", Vector3(0.20, WEB_T, WEB_W * 0.7), Vector3(0.0, 0.096, 0.10), _webbing_mat)
+func _build_flood_cans() -> void:
+	var root := Node3D.new()
+	root.name = "FloodCans"
+	add_child(root)
+	for pair in [["FloodL", -0.35], ["FloodR", 0.35]]:
+		var can := Node3D.new()
+		can.name = pair[0]
+		root.add_child(can)
+		can.position = Vector3(pair[1], 0.52, -0.12)
+		can.look_at(Vector3(pair[1], 0.15, -0.55), Vector3.UP)
+		var body := CylinderMesh.new()
+		body.top_radius = 0.028
+		body.bottom_radius = 0.034
+		body.height = 0.055
+		body.radial_segments = 12
+		_add_mesh(can, "Can", body, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.02)), _bezel_mat)
+		var lens := CylinderMesh.new()
+		lens.top_radius = 0.022
+		lens.bottom_radius = 0.022
+		lens.height = 0.008
+		lens.radial_segments = 12
+		_add_mesh(can, "Lens", lens, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -0.01)), _buckle_mat)
 
 
 ## Darker lip around the hatch window so the pane reads as a framed opening.
@@ -543,6 +578,29 @@ func _add_window_frame(plate: Node3D, side_sign: float, ww: float, wl: float, wz
 	_add_box(plate, "WinFrameAft", Vector3(ww + 2.0 * w, d, w), Vector3(0.0, y, wz + wl * 0.5 + w * 0.5), _bezel_mat)
 	_add_box(plate, "WinFrameOut", Vector3(w, d, wl), Vector3(side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
 	_add_box(plate, "WinFrameIn", Vector3(w, d, wl), Vector3(-side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
+func _add_hatch_fasteners(plate: Node3D, ww: float, wl: float, wz: float) -> void:
+	var group := Node3D.new()
+	group.name = "Fasteners"
+	plate.add_child(group)
+	var y := 0.022
+	var inset := 0.018
+	var pts: Array[Vector3] = [
+		Vector3(-ww * 0.25, y, wz - wl * 0.5 - inset),
+		Vector3(ww * 0.25, y, wz - wl * 0.5 - inset),
+		Vector3(-ww * 0.25, y, wz + wl * 0.5 + inset),
+		Vector3(ww * 0.25, y, wz + wl * 0.5 + inset),
+		Vector3(-ww * 0.5 - inset, y, wz - wl * 0.25),
+		Vector3(-ww * 0.5 - inset, y, wz + wl * 0.25),
+		Vector3(ww * 0.5 + inset, y, wz - wl * 0.25),
+		Vector3(ww * 0.5 + inset, y, wz + wl * 0.25),
+	]
+	for i in range(pts.size()):
+		var cap := CylinderMesh.new()
+		cap.top_radius = 0.004
+		cap.bottom_radius = 0.004
+		cap.height = 0.006
+		cap.radial_segments = 8
+		_add_mesh(group, "Fastener%d" % i, cap, Transform3D(Basis.IDENTITY, pts[i]), _bezel_mat)
 
 
 ## Stable attachment frame: local X/Y are panel coordinates and +Z faces
