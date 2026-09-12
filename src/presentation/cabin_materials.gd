@@ -18,6 +18,8 @@ const PROVENANCE := {
 	"seat_cushion": {"basis": "Dark olive-grey fabric covering on the seat pan and back in S65-29642 / S65-30548. Thickness and seam layout are estimated presentation, not a soft-goods drawing", "confidence": "estimated"},
 	"webbing": {"basis": "Grey Dacron-like restraint webbing on the ejection-seat harness in S65-29642 and the NASM Gemini XII leg-restraint object (A19680265011). Width, path and weave are estimated presentation, not a harness drawing", "confidence": "estimated"},
 	"buckle": {"basis": "Small satin hardware at the lap-belt join in S65-29642 close-ups; finish is estimated, not a part number", "confidence": "estimated"},
+	"hose": {"basis": "Grey-green oxygen supply hose draping the command-pilot couch in S65-29642 and the Gemini 8 seat/hose photograph at the Neil Armstrong museum. Diameter and drape are estimated presentation, not a plumbing drawing", "confidence": "estimated"},
+	"cable": {"basis": "Darker comm / biomedical line running with the oxygen hose in the same seat-view photographs. Gauge and path are estimated", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
 	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
@@ -128,6 +130,10 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.40, 0.38, 0.33), 0.88)
 		"buckle":
 			return _std(Color(0.55, 0.54, 0.50), 0.38, 0.55)
+		"hose":
+			return _std(Color(0.34, 0.36, 0.30), 0.72)
+		"cable":
+			return _std(Color(0.12, 0.12, 0.13), 0.65)
 		"hatch":
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
