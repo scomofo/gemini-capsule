@@ -110,8 +110,17 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         # FAM-PANEL is layout/topology only. Working install planes come from
         # the owner decisions, so authoring is open; the line art still is not
         # metric authority.
+        #
+        # A floor rather than an equality. What this test guards is that
+        # authoring is OPEN - that FAM-PANEL being non-metric did not leave the
+        # row blocked. Pinning the exact state made the row unable to move
+        # forward without editing a test about a different subject, which is
+        # how a boundary test ends up gating unrelated progress.
         self.assertIn("FAM-PANEL", panel_geo["source_ids"])
-        self.assertEqual(panel_geo["state"], "ready_for_authoring")
+        self.assertGreaterEqual(
+            validator.STATE_RANK[panel_geo["state"]],
+            validator.STATE_RANK["ready_for_authoring"],
+        )
         self.assertIn("owner working install", panel_geo["notes"])
         self.assertFalse(sedr["metric_installation_authority"])
 
