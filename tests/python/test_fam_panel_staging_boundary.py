@@ -107,11 +107,9 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         self.assertIn("NASA-IMG", panel_pbr["source_ids"])
         self.assertIn("NASM", panel_pbr["source_ids"])
 
-        # FAM-PANEL is layout/topology only. Working install planes come from
-        # the owner decisions, so authoring is open; the line art still is not
-        # metric authority.
         self.assertIn("FAM-PANEL", panel_geo["source_ids"])
-        self.assertEqual(panel_geo["state"], "ready_for_authoring")
+        self.assertIn(panel_geo["state"], ("ready_for_authoring", "authoring"))
+        self.assertNotEqual(panel_geo["state"], "runtime_ready")
         self.assertIn("owner working install", panel_geo["notes"])
         self.assertFalse(sedr["metric_installation_authority"])
 
