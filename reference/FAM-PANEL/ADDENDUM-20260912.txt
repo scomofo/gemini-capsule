@@ -1,0 +1,9 @@
+Addendum to FAM-PANEL package, 2026-09-12
+=========================================
+
+Same physical document and same owner call as reference/FAM/ADDENDUM-20260912.txt:
+unrestricted, McDonnell-via-NASA, contract NAS 9-170.
+
+FAM-PANEL remains the displays-and-controls section of that volume
+(Fig. 3-5 sheets 3 and 4, S/C 4). The call does not make those figures
+metric installation authority or PBR evidence.

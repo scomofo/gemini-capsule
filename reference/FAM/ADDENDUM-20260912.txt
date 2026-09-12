@@ -1,0 +1,22 @@
+Addendum to FAM package, 2026-09-12
+====================================
+
+Owner rights call: A — unrestricted.
+
+SEDR 300 Volume I (McDonnell, contract NAS 9-170) is treated as
+McDonnell-via-NASA public-domain material under reference/README.md.
+ibiblio hosted the fetch copy only; the mirror states no redistribution
+licence, and that silence is not treated as a restriction on the work.
+
+The reviewed bytes are unchanged:
+  SHA-256 4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907
+  20,871,337 bytes, 485 pages, PR #67 fingerprint.
+
+Permitted: keep the PDF through a future public distribution; author
+cabin, prop, control and instrument geometry from it without listing
+those meshes on reference/RESTRICTED.md.
+
+Not granted by this call: metric panel-plane position, design eye, tilt
+or toe-in. Figure 3-5 remains configuration/layout evidence only.
+GEO_PANELS stays blocked_source until Report 8635 or an installation
+drawing is acquired.
