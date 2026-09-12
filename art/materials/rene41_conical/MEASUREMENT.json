@@ -4,35 +4,19 @@
   "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
   "declared_utc": "2026-09-11T02:06:27Z",
   "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
-  "citation": "",
-  "citation_pending": true,
+  "citation": "Alloy identity: Rene 41, UNS N07041 / AMS 5545 (Ni balance, Cr 18-20, Co 10-12, Mo 9-10.5). No published n,k table for Rene 41 itself was found. Visible F0 is proxied from nickel, the majority element (~52 wt%): Palik, Handbook of Optical Constants of Solids, nickel chapter; typical Ni visible reflectance sits near 0.6. Declared 0.597 linear is that proxy after oxidation/roughness, not a digit from a Rene 41 spectrum.",
+  "citation_pending": false,
   "samples": [
     {
       "name": "declared_base_color",
-      "srgb_8bit": [
-        203,
-        203,
-        203
-      ],
-      "linear": [
-        0.597202,
-        0.597202,
-        0.597202
-      ],
+      "srgb_8bit": [203, 203, 203],
+      "linear": [0.597202, 0.597202, 0.597202],
       "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
       "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
     }
   ],
-  "base_color_srgb_8bit": [
-    203,
-    203,
-    203
-  ],
-  "base_color_linear": [
-    0.597202,
-    0.597202,
-    0.597202
-  ],
+  "base_color_srgb_8bit": [203, 203, 203],
+  "base_color_linear": [0.597202, 0.597202, 0.597202],
   "sample_spread_linear": 0.0,
   "roughness": {
     "value": 0.45,

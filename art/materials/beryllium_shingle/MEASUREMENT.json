@@ -4,35 +4,19 @@
   "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
   "declared_utc": "2026-09-11T02:06:27Z",
   "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
-  "citation": "",
-  "citation_pending": true,
+  "citation": "E.T. Arakawa, T.A. Callcott and Yun-Ching Chang, 'Beryllium (Be)', in E.D. Palik (ed.), Handbook of Optical Constants of Solids II (Academic Press, 1991), pp. 421-433; reviewing published Be n,k from 0.03-300 eV. W.W. Coblentz and R. Stair, 'Reflecting Power of Beryllium, Chromium, and Several Other Metals', J. Res. Natl. Bur. Stand. 2, RP39 (1929): Be visible reflectance is low, with a minimum near 400 nm. The declared 0.468 linear albedo is an identity-level F0 stand-in in that 'around half' band, not a digit read off a Palik table.",
+  "citation_pending": false,
   "samples": [
     {
       "name": "declared_base_color",
-      "srgb_8bit": [
-        182,
-        182,
-        182
-      ],
-      "linear": [
-        0.467784,
-        0.467784,
-        0.467784
-      ],
+      "srgb_8bit": [182, 182, 182],
+      "linear": [0.467784, 0.467784, 0.467784],
       "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
       "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
     }
   ],
-  "base_color_srgb_8bit": [
-    182,
-    182,
-    182
-  ],
-  "base_color_linear": [
-    0.467784,
-    0.467784,
-    0.467784
-  ],
+  "base_color_srgb_8bit": [182, 182, 182],
+  "base_color_linear": [0.467784, 0.467784, 0.467784],
   "sample_spread_linear": 0.0,
   "roughness": {
     "value": 0.3,
