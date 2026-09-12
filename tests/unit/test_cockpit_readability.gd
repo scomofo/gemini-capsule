@@ -144,6 +144,7 @@ func test_flood_cans_exist() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	assert_not_null(cabin.get_node_or_null("FloodCans/FloodL/Can"))
 	assert_not_null(cabin.get_node_or_null("FloodCans/FloodR/Can"))
+	assert_not_null(cabin.get_node_or_null("FloodCans/FloodOver/Can"))
 	assert_true((cabin.get_node("FloodCans/FloodL/Can") as MeshInstance3D).material_override == CabinMaterials.get_material("bezel"))
 
 
@@ -152,6 +153,25 @@ func test_hatch_fasteners_ring_the_window() -> void:
 	var fast := cabin.get_node("HatchL/Plate/Fasteners")
 	assert_gte(fast.get_child_count(), 8)
 	assert_true((fast.get_child(0) as MeshInstance3D).material_override == CabinMaterials.get_material("bezel"))
+
+
+func test_maneuver_handle_is_a_t_bar() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var h := cabin.get_node("ManeuverHandle")
+	assert_not_null(h.get_node_or_null("Pedestal"))
+	assert_not_null(h.get_node_or_null("Shaft"))
+	assert_not_null(h.get_node_or_null("Bar"))
+	assert_not_null(h.get_node_or_null("KnobL"))
+	assert_not_null(h.get_node_or_null("KnobR"))
+
+
+func test_map_case_is_on_both_couches() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		var case := cabin.get_node(seat_name + "/MapCase")
+		assert_not_null(case.get_node_or_null("Box"))
+		assert_not_null(case.get_node_or_null("Lid"))
+		assert_not_null(case.get_node_or_null("Card"))
 
 
 func test_toggle_has_a_bat_handle_tip() -> void:
