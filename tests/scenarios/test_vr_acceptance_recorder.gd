@@ -26,7 +26,16 @@ func before_each() -> void:
 func test_desktop_rig_records_s1_fail_and_scripted_batt_not_by_touch() -> void:
 	assert_eq(_rec.record["rig"], "desktop")
 	assert_eq(int(_rec.record["reference_space"]), 1, "LOCAL reference space configured")
-	# The orbit start already switched MAIN BATT 1 on through the control object.
+	# The scripted flip is performed here rather than leaned on as a side
+	# effect of the orbit start. mission.json's orbit_start_controls follow
+	# the SC-4 adapter-module topology (SEDR 300 V 5-7/5-11): the Main Bus is
+	# carried by SECT 1/2 PWR+CNTL and the stack controls, and the four
+	# re-entry MAIN BATTERIES stay conserved until retro preparation. A test
+	# of the recorder should not depend on a battery being on at orbit start,
+	# because historically it is not.
+	var scripted: ControlBase = _main._controls["MainBatt1"]
+	scripted.set_position_index(1)
+	await get_tree().process_frame
 	assert_gte(float(_rec.record["main_batt_1"]["on_at_s"]), 0.0)
 	assert_false(bool(_rec.record["main_batt_1"]["by_touch"]))
 	var md := _rec.markdown()
