@@ -93,6 +93,7 @@ func rebuild() -> void:
 	_build_centerline_stowage()
 	_build_maneuver_handle()
 	_build_periscope()
+	_build_rear_view()
 	_build_flood_cans()
 	_build_hatches()
 	CabinHatchStructure.build(self, datum)
@@ -616,6 +617,17 @@ func _build_periscope() -> void:
 	glass.height = 0.004
 	glass.radial_segments = 12
 	_add_mesh(p, "Lens", glass, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.01, 0.132)), CabinMaterials.get_material("instrument_glass"))
+
+
+func _build_rear_view() -> void:
+	var m := Node3D.new()
+	m.name = "RearView"
+	m.position = Vector3(0.0, 0.42, -0.38)
+	m.rotation_degrees = Vector3(38.0, 0.0, 0.0)
+	add_child(m)
+	_add_box(m, "Frame", Vector3(0.16, 0.08, 0.008), Vector3.ZERO, _bezel_mat)
+	_add_box(m, "Glass", Vector3(0.14, 0.064, 0.003), Vector3(0.0, 0.0, 0.006), CabinMaterials.get_material("instrument_glass"))
+	_add_box(m, "Bracket", Vector3(0.03, 0.02, 0.04), Vector3(0.0, 0.05, -0.02), _bezel_mat)
 
 
 func _add_map_case(seat: Node3D, side_sign: float) -> void:
