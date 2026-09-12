@@ -6,8 +6,9 @@ as given in the source. Station numbers (Sta.) are inches along the
 spacecraft X axis as used in the McDonnell drawings.
 
 Confidence: `[measured]` from a museum object, `[drawing]` from a
-dimensioned drawing, `[derived]` computed from other rows, `[estimated]`
-placeholder to be replaced.
+dimensioned drawing, `[derived]` computed from other rows, `[owner]`
+working datum from a recorded owner decision, `[estimated]` placeholder
+to be replaced.
 
 ## Overall
 
@@ -97,7 +98,8 @@ geometry without effectivity reconciliation.
 
 No numeric seat, design-eye, hatch, window or panel dimensions are
 legible in any photographed zone at the available reproduction; the
-crew-station rows below therefore remain `[estimated]`/`TBD`.
+crew-station rows below therefore remain `[estimated]`/`TBD` except the
+owner working datum for the forward panel planes.
 
 ### Recorded envelope conflicts (unresolved)
 
@@ -115,9 +117,9 @@ crew-station rows below therefore remain `[estimated]`/`TBD`.
 | Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG | [estimated] |
 | Seat back angle | TBD | SEAT | [estimated] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
-| Distance eye point to centre panel plane | TBD | SEDR-DWG | [estimated] |
-| Centre panel tilt from vertical | TBD | FAM-PANEL | [estimated] |
-| Left/right panel tilt and toe-in | TBD | FAM-PANEL | [estimated] |
+| Distance eye point to centre panel plane | centre plate at z = −0.7176 m (28.25 in), tilt 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
+| Centre panel tilt from vertical | 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
+| Left/right panel tilt and toe-in | 16° / 0° on the instrument plates | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Hatch window, clear opening | TBD | SEDR-DWG | [estimated] |
 
 Note (2026-09-10): 52-00103 Rev B is an external arrangement and the six
@@ -184,12 +186,11 @@ profile.
 | Inclination | 32.53° | MR | [drawing] |
 | Liftoff | 1965-06-03 15:15:59 UTC | MR | [drawing] |
 
-## Cabin blockout v0 (all `[estimated]`)
+## Cabin blockout v0
 
-The values in `src/cabin/cabin_datum.gd` are placeholders chosen to be
-consistent with the overall dimensions above and with cabin photographs.
-They exist so the reach test and the interaction work can proceed; each row
-must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
+The values in `src/cabin/cabin_datum.gd` are working numbers. Most remain
+`[estimated]`. The forward panel planes are `[owner]` per
+`reference/OWNER_DECISION-20260911-panel-planes.md`.
 
 | Item | v0 value | Basis |
 |---|---|---|
@@ -200,9 +201,9 @@ must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
 | Reach radius from shoulder | 0.85 m | 5th–95th percentile 1960s male reach with lean, suited |
 | Hatch | 0.70 × 1.20 m, tilted 20° | Photographs of the open hatch relative to the seated crew |
 | Window | 0.28 × 0.22 m | Photographs; the real window was a trapezoid |
-| Panel planes | see `panels` in the datum | Owner-supplied 4x4 matrices 2026-09-11 for the six forward plates + overhead + pedestal (inch conversions; still no 8635 locator). Consoles and breaker panels unchanged. |
+| Panel planes | see `panels` in the datum | Owner-supplied 4x4 matrices 2026-09-11 for the six forward plates + overhead + pedestal. Consoles and breaker panels unchanged. |
 
-Owner panel-plane refresh (2026-09-11), still `[estimated]`:
+Owner panel-plane working datum (2026-09-11), `[owner]`:
 
 | Plate | Centre (m) | inch decode | tilt |
 |---|---|---|---|
@@ -214,10 +215,9 @@ Owner panel-plane refresh (2026-09-11), still `[estimated]`:
 | OverheadPanel | (0, 0.4572, −0.3556) | 0, +18.00, −14.00 | 68.5° |
 | Pedestal | (0, −0.3810, −0.3810) | 0, −15.00, −15.00 | −52° |
 
-These do **not** graduate the crew-station TBD rows. Plate *sizes* were not
-in the matrices and stay at the previous estimates. `test_reachable_panels_within_reach`
-may go red: the centre plate moved ~4.6 in farther from the eye station.
-Do not raise `reach` to hide that.
+Plate *sizes* were not in the matrices and stay `[estimated]`.
+`test_reachable_panels_within_reach` may go red: the centre plate moved
+~4.6 in farther from the eye station. Do not raise `reach` to hide that.
 
 ## Cabin datum traceability
 
@@ -250,4 +250,4 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
 | `window_size` | Window | [estimated] |
 | `window_offset_along` | Window | [estimated] |
-| `panels` | Panel planes | [estimated] |
+| `panels` | Panel planes | [owner] |
