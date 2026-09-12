@@ -1,0 +1,15 @@
+Godot must not scan this tree.
+
+art/ holds authoring masters, not runtime content: material masters whose
+delivered copies live under assets/textures/, provenance records read by the
+Python tooling, and the .blend sources for the exterior geometry. Nothing in
+the project loads res://art/ - the runtime reads assets/.
+
+Without this marker, `godot --headless --import` HANGS. Godot sees art/*.blend
+and tries to import them through Blender, which is not installed on the CI
+runners; the import never returns and the job dies at its timeout with an
+orphaned godot process. That took out m3c-panel-qa (a 5-minute budget that had
+been finishing in 23 seconds) the moment the .blend files were committed.
+
+Keeping art/ out of the scan also stops Godot importing the master PNGs a
+second time and keeps them out of the exported APK.

@@ -89,10 +89,8 @@ func _ready() -> void:
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
 	_runtime = SimRuntime.from_nodes(mission, _dynamics, _sequencer,
-		{"electrical": $Systems/Electrical, "sequence_control": $Systems/SequenceControl,
-		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
-		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
-		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
+		{"electrical": $Systems/Electrical, "guidance": $Systems/Guidance, "ace": $Systems/ACE,
+		"retro": $Systems/Retro, "recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork, "historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
 	_sequencer.start(start_phase)
 	if start_phase != "prelaunch":
 		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))

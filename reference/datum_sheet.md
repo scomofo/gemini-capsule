@@ -6,8 +6,9 @@ as given in the source. Station numbers (Sta.) are inches along the
 spacecraft X axis as used in the McDonnell drawings.
 
 Confidence: `[measured]` from a museum object, `[drawing]` from a
-dimensioned drawing, `[derived]` computed from other rows, `[estimated]`
-placeholder to be replaced.
+dimensioned drawing, `[derived]` computed from other rows, `[owner]`
+working datum from a recorded owner decision, `[estimated]` placeholder
+to be replaced.
 
 ## Overall
 
@@ -96,8 +97,9 @@ geometry without effectivity reconciliation.
 | Re-entry module envelope, baseline (Z239.00 − Z104.50) | 134.50 in | [derived] |
 
 No numeric seat, design-eye, hatch, window or panel dimensions are
-legible in any photographed zone at the available reproduction; the
-crew-station rows below therefore remain `[estimated]`/`TBD`.
+legible in any photographed zone at the available reproduction. Working
+crew-station rows are `[owner]` per the 2026-09-11 owner decisions; 8635
+still supersedes them.
 
 ### Recorded envelope conflicts (unresolved)
 
@@ -112,31 +114,23 @@ crew-station rows below therefore remain `[estimated]`/`TBD`.
 
 | Item | Value | Source | Confidence |
 |---|---|---|---|
-| Design eye point, command pilot, relative to seat reference | TBD | SEDR-DWG | [estimated] |
-| Seat back angle | TBD | SEAT | [estimated] |
+| Design eye point, command pilot | (−0.42, +0.20, 0) m; SRP := same point | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
+| Seat back angle | 12° from cabin Z | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
-| Distance eye point to centre panel plane | TBD | SEDR-DWG | [estimated] |
-| Centre panel tilt from vertical | TBD | FAM-PANEL | [estimated] |
-| Left/right panel tilt and toe-in | TBD | FAM-PANEL | [estimated] |
-| Hatch window, clear opening | TBD | SEDR-DWG | [estimated] |
-
-Note (2026-09-10): 52-00103 Rev B is an external arrangement and the six
-photographed 52-00005 zones carry no legible numeric crew-station
-dimensions, so none of the rows in this section could be graduated from
-those two sources. The next leads are McDonnell Report 8635 (Revised
-April 1964) and the SEDR 300 crew-station/panel figures; see
-`reference/incoming/sc4/cabin_geometry_intake.json`.
-
-Placeholder used in code until filled: `design_eye_height = 1.05 m` above
-the cabin floor anchor (`scenes/player/*.gd`).
+| Distance eye point to centre panel plane | centre plate at z = −0.7176 m (28.25 in), tilt 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
+| Centre panel tilt from vertical | 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
+| Left/right panel tilt and toe-in | 16° / 0° on the instrument plates | OWNER_DECISION-20260911-panel-planes | [owner] |
+| Hatch clear opening | 0.70 × 1.20 m, tilt 20°, centre (−0.42, 0.72, −0.05) | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
+| Window clear opening | 0.28 × 0.22 m, offset −0.30 m along hatch | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
 
 The seat cant is applied by `CabinDatum.seat_installation_basis()` about
-the seat reference point, which is still the estimated design eye point.
-The manual gives the two angles but not their pivot, so the cant row is
-sourced while the seat position stays `[estimated]`. The axis reading
-(outboard = about the longitudinal axis, forward = about the lateral axis,
-head end moving) is the project's interpretation of the manual's wording
-and is recorded in `reference/gemini_cabin_geometry_sources.json`.
+the owner design-eye / SRP. The manual gives the two angles but not their
+pivot. The axis reading (outboard = about the longitudinal axis, forward =
+about the lateral axis, head end moving) is the project's interpretation of
+the manual's wording and is recorded in `reference/gemini_cabin_geometry_sources.json`.
+
+`design_eye_height = 1.05 m` above the cabin floor anchor in `scenes/player/*.gd`
+is a separate player-rig number and is not this datum field.
 
 ## Mass properties (Gemini IV)
 
@@ -184,23 +178,37 @@ profile.
 | Inclination | 32.53° | MR | [drawing] |
 | Liftoff | 1965-06-03 15:15:59 UTC | MR | [drawing] |
 
-## Cabin blockout v0 (all `[estimated]`)
+## Cabin blockout
 
-The values in `src/cabin/cabin_datum.gd` are placeholders chosen to be
-consistent with the overall dimensions above and with cabin photographs.
-They exist so the reach test and the interaction work can proceed; each row
-must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
+Working numbers live in `src/cabin/cabin_datum.gd`. Vessel radii, vessel
+length, shoulder offset and reach stay `[estimated]`. Eye, seat, hatch,
+window and panels are `[owner]` per the 2026-09-11 decisions.
 
-| Item | v0 value | Basis |
+| Item | value | Basis |
 |---|---|---|
 | Pressure vessel inner radius, aft / forward | 1.00 m / 0.65 m | Heat-shield OML 1.143 m less structure and insulation; forward bulkhead diameter from cutaway proportions |
 | Vessel length modelled | 1.70 m (aft_z +0.70 to forward_z −1.00 from the eye station) | Cabin section proportion of the 3.35 m re-entry module |
-| Seat spacing | 0.84 m | Shoulder-to-shoulder seating in photographs |
-| Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | Seat spacing; head above the spacecraft axis |
+| Seat spacing | 0.84 m | OWNER_DECISION-20260911-crew-station-remainder |
+| Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | OWNER_DECISION-20260911-crew-station-remainder |
 | Reach radius from shoulder | 0.85 m | 5th–95th percentile 1960s male reach with lean, suited |
-| Hatch | 0.70 × 1.20 m, tilted 20° | Photographs of the open hatch relative to the seated crew |
-| Window | 0.28 × 0.22 m | Photographs; the real window was a trapezoid |
-| Panel planes | see `panels` in the datum | Panel diagram proportions in FAM-PANEL; distance set so all command-pilot panels satisfy the reach test |
+| Hatch | 0.70 × 1.20 m, tilted 20° | OWNER_DECISION-20260911-crew-station-remainder |
+| Window | 0.28 × 0.22 m | OWNER_DECISION-20260911-crew-station-remainder |
+| Panel planes | see `panels` in the datum | #85 matrices + remainder decision for sizes |
+
+Owner panel-plane working datum (2026-09-11), `[owner]`:
+
+| Plate | Centre (m) | inch decode | tilt | size (m) |
+|---|---|---|---|---|
+| LeftInstrumentPanel | (−0.3302, 0.0406, −0.6858) | −13.00, +1.60, −27.00 | 16° | 0.36 × 0.40 |
+| LeftSwitchPanel | (−0.1905, −0.2286, −0.6350) | −7.50, −9.00, −25.00 | 16° | 0.18 × 0.34 |
+| CentreInstrumentPanel | (0, 0.0254, −0.7176) | 0, +1.00, −28.25 | 16° | 0.36 × 0.46 |
+| RightSwitchPanel | (0.1905, −0.2286, −0.6350) | +7.50, −9.00, −25.00 | 16° | 0.18 × 0.34 |
+| RightInstrumentPanel | (0.3302, 0.0406, −0.6858) | +13.00, +1.60, −27.00 | 16° | 0.36 × 0.40 |
+| OverheadPanel | (0, 0.4572, −0.3556) | 0, +18.00, −14.00 | 68.5° | 0.56 × 0.28 |
+| Pedestal | (0, −0.3810, −0.3810) | 0, −15.00, −15.00 | −52° | 0.30 × 0.34 |
+
+`test_reachable_panels_within_reach` may go red: the centre plate moved
+~4.6 in farther from the eye station. Do not raise `reach` to hide that.
 
 ## Cabin datum traceability
 
@@ -216,21 +224,21 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `forward_radius` | Pressure vessel inner radius, forward | [estimated] |
 | `aft_z` | Vessel length modelled | [estimated] |
 | `forward_z` | Vessel length modelled | [estimated] |
-| `seat_spacing` | Seat spacing | [estimated] |
-| `eye_point_cmd` | Design eye point (cmd pilot) | [estimated] |
+| `seat_spacing` | Seat spacing | [owner] |
+| `eye_point_cmd` | Design eye point (cmd pilot) | [owner] |
 | `shoulder_offset` | Reach radius from shoulder | [estimated] |
 | `reach` | Reach radius from shoulder | [estimated] |
-| `seat_back_angle_deg` | Seat back angle | [estimated] |
+| `seat_back_angle_deg` | Seat back angle | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |
 | `seat_forward_cant_deg` | Seat installation cant | [drawing] |
-| `seat_pan` | Seat spacing (pan width from seat pitch) | [estimated] |
-| `seat_pan_centre` | Design eye point (cmd pilot) | [estimated] |
-| `seat_back` | Seat back angle | [estimated] |
-| `seat_back_centre` | Seat back angle | [estimated] |
-| `hatch_size` | Hatch | [estimated] |
-| `hatch_centre_cmd` | Hatch | [estimated] |
-| `hatch_tilt_deg` | Hatch | [estimated] |
+| `seat_pan` | Seat spacing (pan width from seat pitch) | [owner] |
+| `seat_pan_centre` | Design eye point (cmd pilot) | [owner] |
+| `seat_back` | Seat back angle | [owner] |
+| `seat_back_centre` | Seat back angle | [owner] |
+| `hatch_size` | Hatch | [owner] |
+| `hatch_centre_cmd` | Hatch | [owner] |
+| `hatch_tilt_deg` | Hatch | [owner] |
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
-| `window_size` | Window | [estimated] |
-| `window_offset_along` | Window | [estimated] |
-| `panels` | Panel planes | [estimated] |
+| `window_size` | Window | [owner] |
+| `window_offset_along` | Window | [owner] |
+| `panels` | Panel planes | [owner] |

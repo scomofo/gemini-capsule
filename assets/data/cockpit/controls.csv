@@ -1,102 +1,86 @@
-# Authoritative cockpit inventory/placeholder placement (ROADMAP M3B).
-# Geometry remains confidence D: FAM-PANEL supports identity/topology but not metric panel planes.
-# role: historical = source-correct control/display family; proxy = useful wrong type/scale;
-# untraced = plausible helper without a spec row; dev = development-only.
+# Authoritative cockpit layout (ROADMAP M3B). One row per control or display.
+# panel: a panel name from CabinDatum. x_mm/y_mm: offset from the panel centre in
+# the panel plane (+x toward the pilot's seat, +y up). rot_deg: rotation about the
+# panel normal. type: a prefab key in CockpitLayout.TYPES. params: key=value pairs
+# separated by ';' (lists with '|'). spec_id: the COCKPIT_SPEC.md row this control
+# realises, or '-' if it is not yet in the spec. confidence: A drawing with
+# dimensions, B drawing/photo, C inferred, D placeholder placement. spacecraft: applicability
+# (4, 5-7, 8-12, all). status: placeholder / implemented / validated (COCKPIT_DATA_CONTRACT.md §7).
+# role (SC4_PANEL_EVIDENCE.md reconciliation): historical = realises its spec row and counts toward
+# inventory completeness; proxy = stands in for its spec row with a different instrument/control type
+# or scale and must not count; untraced = plausible SC-4 function with no spec row yet; dev =
+# development-only helper, never historical panel content.
 id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence,spacecraft,status,role
-# --- S/C-4 electrical controls: right switch/CB panel (FAM V 5-7..5-18) ---
-MainBatt1,RightSwitchPanel,toggle,MAIN BATT 1,-67,150,0,ctl.elec.main_batt_1,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt2,RightSwitchPanel,toggle,MAIN BATT 2,-22,150,0,ctl.elec.main_batt_2,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt3,RightSwitchPanel,toggle,MAIN BATT 3,22,150,0,ctl.elec.main_batt_3,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt4,RightSwitchPanel,toggle,MAIN BATT 4,67,150,0,ctl.elec.main_batt_4,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-SquibBatt1,RightSwitchPanel,toggle,SQUIB BATT 1,-67,110,0,ctl.elec.squib_batt_1,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,FAM V 5-10,D,4,placeholder,historical
-SquibBatt2,RightSwitchPanel,toggle,SQUIB BATT 2,-22,110,0,ctl.elec.squib_batt_2,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,FAM V 5-10,D,4,placeholder,historical
-SquibBatt3,RightSwitchPanel,toggle,SQUIB BATT 3,22,110,0,ctl.elec.squib_batt_3,labels=OFF|ON,R_SQUIB_BATTERIES,FAM V 5-12,D,4,placeholder,historical
-BusTie1,RightSwitchPanel,toggle,BUS TIE 1,-45,70,0,ctl.elec.bus_tie_1,labels=OFF|ON,R_BUS_TIES,FAM V 5-12,D,4,placeholder,historical
-BusTie2,RightSwitchPanel,toggle,BUS TIE 2,45,70,0,ctl.elec.bus_tie_2,labels=OFF|ON,R_BUS_TIES,FAM V 5-12,D,4,placeholder,historical
-# Adapter-module batteries are operated through the fuel-cell-labelled section/stack controls on S/C 3/4.
-Sect1Pwr,RightInstrumentPanel,toggle,SECT 1 PWR,-150,175,0,ctl.elec.sect1_pwr,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Sect1Cntl,RightInstrumentPanel,toggle,SECT 1 CNTL,-105,175,0,ctl.elec.sect1_cntl,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack1A,RightInstrumentPanel,toggle,1A,-60,175,0,ctl.elec.stack_1a,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack1B,RightInstrumentPanel,toggle,1B,-15,175,0,ctl.elec.stack_1b,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack1C,RightInstrumentPanel,toggle,1C,30,175,0,ctl.elec.stack_1c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Sect2Pwr,RightInstrumentPanel,toggle,SECT 2 PWR,-150,130,0,ctl.elec.sect2_pwr,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Sect2Cntl,RightInstrumentPanel,toggle,SECT 2 CNTL,-105,130,0,ctl.elec.sect2_cntl,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack2A,RightInstrumentPanel,toggle,2A,-60,130,0,ctl.elec.stack_2a,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack2B,RightInstrumentPanel,toggle,2B,-15,130,0,ctl.elec.stack_2b,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-Stack2C,RightInstrumentPanel,toggle,2C,30,130,0,ctl.elec.stack_2c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
-# --- source-pending / proxy general controls ---
-CabinLights,LeftSwitchPanel,toggle,CABIN LIGHTS,-45,145,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM III 3-20,D,4,placeholder,proxy
-AcePower,LeftSwitchPanel,toggle,ACE POWER,0,145,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-ComputerOn,LeftSwitchPanel,toggle,COMPUTER,45,145,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
-PlatformOn,LeftSwitchPanel,toggle,PLATFORM,-45,105,0,ctl.platform.on,labels=OFF|ON,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
-AceSource,LeftSwitchPanel,rotary,ATT CONTROL SOURCE,45,105,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
-RcsRingA,LeftSwitchPanel,toggle,RCS A,-45,65,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-RcsRingB,LeftSwitchPanel,toggle,RCS B,45,65,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-# ATTITUDE CONTROL is explicitly on the Pedestal Panel during re-entry (FAM IV 4-22).
-AttControl,Pedestal,rotary,ATT CONTROL,100,120,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM IV 4-22/X 10-26,D,4,placeholder,historical
-RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-100,120,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
-# --- command-pilot instruments ---
-GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-105,175,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM,D,4,placeholder,historical
-EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,80,175,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.bus.main.volts,L_EVT_TIMER,FAM IV 4-42,D,4,placeholder,historical
-TimerDir,LeftInstrumentPanel,toggle,UP/DOWN,155,175,0,ctl.timer.count_down,labels=UP|DOWN,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-TimerStart,LeftInstrumentPanel,pushbutton,START,35,135,0,ctl.timer.start,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-TimerStop,LeftInstrumentPanel,pushbutton,STOP,75,135,0,ctl.timer.stop,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-TimerReset,LeftInstrumentPanel,pushbutton,RESET,115,135,0,ctl.timer.reset,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,-145,130,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,-95,130,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,45,0,guid.att.lvlh,,L_FDAI,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
-AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT,-105,-55,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM IV 4-59,D,4,placeholder,historical
-PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,95,-60,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,STRUCTURAL,D,4,placeholder,proxy
-GLoad,LeftInstrumentPanel,gauge,LONG ACCEL,95,-145,0,dyn.accel_g,min_value=-6;max_value=16;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM IV 4-51,D,4,placeholder,historical
-Alt40K,LeftInstrumentPanel,lamp,40K FT,150,-105,0,seq.ind.40k,,L_40K,FAM IV 4-59,D,4,placeholder,historical
-Alt106K,LeftInstrumentPanel,lamp,10.6K FT,150,-150,0,seq.ind.10_6k,,L_10_6K,FAM IV 4-59,D,4,placeholder,historical
-EmergDrogue,LeftInstrumentPanel,pushbutton,EMERG 10.6K DROGUE,-145,-155,0,ctl.seq.emerg_drogue,,L_EMERG_DROGUE,FAM IV 4-59,D,4,placeholder,historical
-# --- center-panel instruments and SC-4 Sequence Panel strip ---
-MainBusVolts,CentreInstrumentPanel,gauge,VOLTS,-75,160,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM V 5-18,D,4,placeholder,historical
-MainBusAmps,CentreInstrumentPanel,gauge,AMPS,0,160,0,elec.meter.amps,min_value=0;max_value=50,C_ELEC_AMPS,FAM V 5-15,D,4,placeholder,historical
-MeterSel,CentreInstrumentPanel,rotary,VOLT/AMP SEL,75,160,0,ctl.elec.meter_sel,positions=11;labels=MAIN|CCB|OAMS SQ1|OAMS SQ2|BT|1A|1B|1C|2A|2B|2C;detent_deg=20;start_angle_deg=-100,C_METER_SEL,FAM V 5-15..5-18,D,4,placeholder,proxy
-OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,80,95,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts,C_OAMS_QTY,FAM X,D,4,placeholder,historical
-CompMode,CentreInstrumentPanel,rotary,COMPUTER MODE,65,35,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-StartComp,CentreInstrumentPanel,pushbutton,START COMP,125,35,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical
-IndRetroAtt,CentreInstrumentPanel,telelight_switch,IND RETRO ATT,-160,190,0,ctl.seq.ind_retro_att,state_channel=seq.ind.ind_retro_att,C_IND_RETRO_ATT,FAM IV 4-53,D,4,placeholder,historical
-O2HiRate,CentreInstrumentPanel,telelight_switch,O2 HI RATE,-160,150,0,ctl.seq.o2_hi_rate,state_channel=seq.ind.o2_hi_rate,C_O2_HI_RATE,FAM IV 4-54,D,4,placeholder,historical
-BtryPwr,CentreInstrumentPanel,telelight_indicator,BTRY PWR,-160,110,0,seq.ind.btry_pwr,,C_BTRY_PWR,FAM IV 4-54/V 5-14,D,4,placeholder,historical
-RcsActivate,CentreInstrumentPanel,telelight_switch,RCS,-160,70,0,ctl.seq.rcs_activate,state_channel=seq.ind.rcs,C_RCS,FAM IV 4-54,D,4,placeholder,historical
-SepOamsLine,CentreInstrumentPanel,telelight_switch,SEP OAMS LINES,-160,30,0,ctl.seq.sep_oams,state_channel=seq.ind.sep_oams,C_SEP_OAMS,FAM IV 4-55,D,4,placeholder,historical
-SepElec,CentreInstrumentPanel,telelight_switch,SEP ELECT,-160,-10,0,ctl.seq.sep_elec,state_channel=seq.ind.sep_elec,C_SEP_ELEC,FAM IV 4-55,D,4,placeholder,historical
-SepAdapt,CentreInstrumentPanel,telelight_switch,SEP ADAPT,-160,-50,0,ctl.seq.sep_adapt,state_channel=seq.ind.sep_adapt,C_SEP_ADAPT,FAM IV 4-55,D,4,placeholder,historical
-ArmAutoRetro,CentreInstrumentPanel,telelight_switch,ARM AUTO RETRO,-160,-90,0,ctl.seq.arm_auto_retro,state_channel=seq.ind.arm_auto_retro,C_ARM_AUTO_RETRO,FAM IV 4-55,D,4,placeholder,historical
-ManFireRetro,CentreInstrumentPanel,pushbutton,MAN FIRE RETRO,-160,-130,0,ctl.seq.man_fire_retro,,C_MAN_FIRE_RETRO,FAM IV 4-56,D,4,placeholder,historical
-JettRetro,CentreInstrumentPanel,telelight_switch,JETT RETRO,-160,-170,0,ctl.seq.jett_retro,state_channel=seq.ind.jett_retro,C_JETT_RETRO,FAM IV 4-56,D,4,placeholder,historical
-# --- left switch/CB panel sequence controls; breaker rows below remain structural fixture ---
-CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,110,0,ctl.elec.cb.ace,rated_amps=7.5,-,STRUCTURAL,D,4,placeholder,untraced
-CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-155,110,0,ctl.elec.cb.att_ind,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-110,110,0,ctl.elec.cb.instr,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-65,110,0,ctl.elec.cb.cabin_lights,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-20,110,0,ctl.elec.cb.computer,rated_amps=10,-,STRUCTURAL,D,4,placeholder,untraced
-CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,25,110,0,ctl.elec.cb.platform,rated_amps=10,-,STRUCTURAL,D,4,placeholder,untraced
-CbUhf,LeftCircuitBreakerPanel,breaker,UHF,70,110,0,ctl.elec.cb.uhf,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,115,110,0,ctl.elec.cb.suit_fan,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,160,110,0,ctl.elec.cb.sequencer,rated_amps=2,-,STRUCTURAL,D,4,placeholder,untraced
-SeqLightsTest,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS TEST,-200,55,0,ctl.seq.lights_test,positions=3;labels=AMBER|OFF|RED & GREEN;initial_position=1,L_SEQ_LIGHT_TEST,FAM IV 4-46,D,4,placeholder,historical
-SeqLightsBright,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS,-145,55,0,ctl.seq.lights_bright,labels=DIM|BRIGHT;initial_position=1,L_SEQ_LIGHT_BRIGHT,FAM IV 4-46,D,4,placeholder,historical
-BoostInsertArm,LeftCircuitBreakerPanel,toggle,BOOST-INSERT,-90,55,0,ctl.seq.boost_insert_arm,labels=SAFE|ARM,L_BOOST_INSERT_ARM,FAM IV 4-47,D,4,placeholder,historical
-RetroPowerArm,LeftCircuitBreakerPanel,toggle,RETRO PWR,-35,55,0,ctl.seq.retro_power_arm,labels=SAFE|ARM,L_RETRO_PWR_ARM,FAM IV 4-47,D,4,placeholder,historical
-RetroJettArm,LeftCircuitBreakerPanel,toggle,RETRO JETT,20,55,0,ctl.seq.retro_jett_arm,labels=SAFE|ARM,L_RETRO_JETT_ARM,FAM IV 4-48,D,4,placeholder,historical
-LandingArm,LeftCircuitBreakerPanel,toggle,LANDING,75,55,0,ctl.seq.landing_arm,labels=SAFE|ARM,L_LANDING_ARM,FAM IV 4-48,D,4,placeholder,historical
-RetroSquib1,LeftCircuitBreakerPanel,toggle,RETRO SQUIB 1,-165,5,0,ctl.seq.retro_squib_1,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
-RetroSquib2,LeftCircuitBreakerPanel,toggle,RETRO SQUIB 2,-75,5,0,ctl.seq.retro_squib_2,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
-RetroSquib3,LeftCircuitBreakerPanel,toggle,RETRO SQUIB 3,15,5,0,ctl.seq.retro_squib_3,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
-RetroSquib4,LeftCircuitBreakerPanel,toggle,RETRO SQUIB 4,105,5,0,ctl.seq.retro_squib_4,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
-# --- landing controls on pedestal ---
-HiAltDrogue,Pedestal,pushbutton,HI ALT DROGUE,-105,45,0,ctl.seq.hi_alt_drogue,,P_HI_ALT_DROGUE,FAM IV 4-58,D,4,placeholder,historical
-Para,Pedestal,pushbutton,PARA,-35,45,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,placeholder,historical
-LandingAtt,Pedestal,pushbutton,LDG ATT,35,45,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
-ParaJett,Pedestal,pushbutton,PARA JETT,105,45,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
-RetroDeltaV,Pedestal,numeric,RETRO DV FT/S,0,-45,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,STRUCTURAL,D,4,placeholder,proxy
-# --- development / still-source-pending helpers ---
-BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS 3.4,D,4,placeholder,dev
-BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS 3.4,D,4,placeholder,dev
-AbortHandle,LeftConsole,toggle,ABORT CONTROL,100,40,0,ctl.seq.abort_handle,positions=3;labels=NORMAL|SHUTDOWN|ABORT;detent_deg=35,L_ABORT_CONTROL,FAM IV 4-52,D,4,placeholder,proxy
-UhfSel,LeftConsole,rotary,UHF,-155,40,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM IX 9-55..9-61,D,4,placeholder,proxy
+# Battery switches: one per source-backed SC-4 battery (4 re-entry main, 3 squib, 6 adapter; SC4_ELECTRICAL_EVIDENCE.md).
+# The crew switch/contactor grouping is NOT sourced (SC4_PANEL_EVIDENCE.md 'inventory-blocked'); positions are placeholders.
+MainBatt1,LeftSwitchPanel,toggle,MAIN BATT 1,-67,150,0,ctl.elec.main_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+MainBatt2,LeftSwitchPanel,toggle,MAIN BATT 2,-22,150,0,ctl.elec.main_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+MainBatt3,LeftSwitchPanel,toggle,MAIN BATT 3,22,150,0,ctl.elec.main_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+MainBatt4,LeftSwitchPanel,toggle,MAIN BATT 4,67,150,0,ctl.elec.main_batt_4,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+SquibBatt1,LeftSwitchPanel,toggle,SQUIB BATT 1,-67,110,0,ctl.elec.squib_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+SquibBatt2,LeftSwitchPanel,toggle,SQUIB BATT 2,-22,110,0,ctl.elec.squib_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+SquibBatt3,LeftSwitchPanel,toggle,SQUIB BATT 3,22,110,0,ctl.elec.squib_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+BusTie,LeftSwitchPanel,toggle,BUS TIE,67,110,0,ctl.elec.bus_tie,labels=OFF|ON,-,FAM §8,D,all,placeholder,untraced
+MainBusLamp,LeftSwitchPanel,lamp,MAIN BUS,-70,75,0,elec.ind.main,,-,FAM §8,D,all,placeholder,untraced
+CcbLamp,LeftSwitchPanel,lamp,CCB,70,75,0,elec.ind.common_control,,-,FAM §8,D,all,placeholder,untraced
+AdapterBatt1,RightSwitchPanel,toggle,ADAPT BATT 1,-67,150,0,ctl.elec.adapter_batt_1,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+AdapterBatt2,RightSwitchPanel,toggle,ADAPT BATT 2,-22,150,0,ctl.elec.adapter_batt_2,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+AdapterBatt3,RightSwitchPanel,toggle,ADAPT BATT 3,22,150,0,ctl.elec.adapter_batt_3,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+AdapterBatt4,RightSwitchPanel,toggle,ADAPT BATT 4,67,150,0,ctl.elec.adapter_batt_4,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+AdapterBatt5,RightSwitchPanel,toggle,ADAPT BATT 5,-22,110,0,ctl.elec.adapter_batt_5,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+AdapterBatt6,RightSwitchPanel,toggle,ADAPT BATT 6,22,110,0,ctl.elec.adapter_batt_6,labels=OFF|ON,-,FAM §8,D,4,placeholder,untraced
+CabinLights,LeftSwitchPanel,toggle,CABIN LIGHTS,-40,45,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM §8,D,all,placeholder,proxy
+CabinLightsLamp,LeftSwitchPanel,lamp,CABIN LIGHTS,40,45,0,elec.cabin_lights.on,,-,FAM §8,D,all,placeholder,dev
+AcePower,LeftSwitchPanel,toggle,ACE POWER,-40,0,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM §6,D,all,placeholder,historical
+AcePowerLamp,LeftSwitchPanel,lamp,ACE,40,0,0,ace.active,,-,FAM §6,D,all,placeholder,dev
+ComputerOn,LeftSwitchPanel,toggle,COMPUTER,-40,-45,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM §6,D,all,placeholder,historical
+PlatformOn,LeftSwitchPanel,toggle,PLATFORM,40,-45,0,ctl.platform.on,labels=OFF|ON,-,FAM §6,D,all,placeholder,untraced
+AceSource,LeftSwitchPanel,rotary,ATT CONTROL SOURCE,40,-150,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,-,FAM §6,D,all,placeholder,untraced
+RcsRingA,LeftSwitchPanel,toggle,RCS A,-70,-150,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM §7,D,all,placeholder,historical
+RcsRingB,LeftSwitchPanel,toggle,RCS B,-35,-150,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM §7,D,all,placeholder,historical
+AttControl,LeftSwitchPanel,rotary,ATT CONTROL,-30,-105,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM §6,D,all,placeholder,historical
+LampTest,LeftSwitchPanel,pushbutton,LAMP TEST,40,-105,0,sys.lamp_test,lamp_channel=sys.lamp_test,-,FAM §5,D,all,placeholder,dev
+GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-100,170,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM §5,D,all,placeholder,historical
+EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,90,170,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.bus.main.volts,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerDir,LeftInstrumentPanel,toggle,UP/DOWN,160,170,0,ctl.timer.count_down,labels=UP|DOWN,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerStart,LeftInstrumentPanel,pushbutton,START,40,125,0,ctl.timer.start,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerStop,LeftInstrumentPanel,pushbutton,STOP,80,125,0,ctl.timer.stop,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerReset,LeftInstrumentPanel,pushbutton,RESET,120,125,0,ctl.timer.reset,,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,-140,120,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,-90,120,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,FAM §5,D,all,placeholder,historical
+CompMode,CentreInstrumentPanel,rotary,COMPUTER MODE,80,60,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM §6,D,all,placeholder,historical
+StartComp,CentreInstrumentPanel,pushbutton,START COMP,140,60,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM §6,D,all,placeholder,historical
+FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,0,50,0,guid.att.lvlh,,L_FDAI,FAM §5,D,all,placeholder,historical
+FdaiOffFlag,LeftInstrumentPanel,flag,OFF,50,80,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM §5,D,all,placeholder,historical
+AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT x1000,-100,-60,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM §5,D,all,placeholder,historical
+PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,100,-80,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,FAM §5,D,all,placeholder,proxy
+MainBusVolts,CentreInstrumentPanel,gauge,VOLTS,-100,140,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM §8,D,all,placeholder,historical
+MainBusAmps,CentreInstrumentPanel,gauge,AMPS,-30,140,0,elec.meter.amps,min_value=0;max_value=100,C_ELEC_AMPS,FAM §8,D,all,placeholder,historical
+MeterSel,CentreInstrumentPanel,rotary,VOLT/AMP SEL,-65,80,0,ctl.elec.meter_sel,positions=15;labels=MAIN|CCB|MAIN 1|MAIN 2|MAIN 3|MAIN 4|SQUIB 1|SQUIB 2|SQUIB 3|ADAPT 1|ADAPT 2|ADAPT 3|ADAPT 4|ADAPT 5|ADAPT 6;detent_deg=20;start_angle_deg=-140,C_METER_SEL,FAM §8,D,all,placeholder,proxy
+OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,80,140,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts,C_OAMS_QTY,FAM §7,D,all,placeholder,historical
+CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,100,0,ctl.elec.cb.ace,rated_amps=7.5,-,FAM §8,D,all,placeholder,untraced
+CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-160,100,0,ctl.elec.cb.att_ind,rated_amps=5,-,FAM §8,D,all,placeholder,untraced
+CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-120,100,0,ctl.elec.cb.instr,rated_amps=5,-,FAM §8,D,all,placeholder,untraced
+CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-80,100,0,ctl.elec.cb.cabin_lights,rated_amps=5,-,FAM §8,D,all,placeholder,untraced
+CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-40,100,0,ctl.elec.cb.computer,rated_amps=10,-,FAM §8,D,all,placeholder,untraced
+CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,0,100,0,ctl.elec.cb.platform,rated_amps=10,-,FAM §8,D,all,placeholder,untraced
+CbUhf,LeftCircuitBreakerPanel,breaker,UHF,40,100,0,ctl.elec.cb.uhf,rated_amps=5,-,FAM §8,D,all,placeholder,untraced
+CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,80,100,0,ctl.elec.cb.suit_fan,rated_amps=5,-,FAM §8,D,all,placeholder,untraced
+CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,120,100,0,ctl.elec.cb.sequencer,rated_amps=2,-,FAM §10,D,all,placeholder,untraced
+RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-90,120,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,-,FAM §6,D,all,placeholder,untraced
+RetroAttLamp,Pedestal,lamp,RETRO ATT,-30,120,0,guid.retro_att_ok,,L_SEQ_LIGHTS,FAM §5,D,all,placeholder,historical
+RetroAuto,Pedestal,toggle,RETRO SEQ,30,120,0,ctl.seq.retro_auto,labels=MANUAL|AUTO,-,FAM §10,D,all,placeholder,untraced
+RetroArm,Pedestal,toggle,RETRO ROCKET ARM,-60,40,0,ctl.seq.retro_arm,labels=SAFE|ARM;guarded=true,L_RETRO_ARM,FAM §10,D,all,placeholder,historical
+RetroFire,Pedestal,pushbutton,RETRO FIRE,30,40,0,ctl.seq.retro_fire,,L_RETRO_FIRE,FAM §10,D,all,placeholder,historical
+RetroDeltaV,Pedestal,numeric,RETRO DV FT/S,0,-60,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,FAM §5,D,all,placeholder,proxy
+ChuteAuto,LeftConsole,toggle,CHUTE SEQ,-140,40,0,ctl.seq.chute_auto,labels=MANUAL|AUTO,-,FAM §10,D,all,placeholder,untraced
+Drogue,LeftConsole,pushbutton,DROGUE,-70,40,0,ctl.seq.drogue,,L_DROGUE,FAM §10,D,all,placeholder,historical
+Para,LeftConsole,pushbutton,PARA,0,40,0,ctl.seq.para,,L_PARA,FAM §10,D,all,placeholder,historical
+LandingAtt,LeftConsole,pushbutton,LANDING ATT,70,40,0,ctl.seq.landing_att,,L_LANDING_ATT,FAM §10,D,all,placeholder,historical
+BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS §3.4,D,all,placeholder,dev
+BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS §3.4,D,all,placeholder,dev
+GLoad,LeftConsole,gauge,ACCEL G,100,-40,0,dyn.accel_g,min_value=-2;max_value=12;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM §5,D,all,placeholder,historical
+SepOamsLine,Pedestal,pushbutton,SEP OAMS LINE,-100,-120,0,ctl.seq.sep_oams,,L_SEP_OAMS,FAM §10,D,all,placeholder,historical
+SepElec,Pedestal,pushbutton,SEP ELECT,-40,-120,0,ctl.seq.sep_elec,,L_SEP_ELEC,FAM §10,D,all,placeholder,historical
+SepAdapt,Pedestal,pushbutton,SEP ADAPT,20,-120,0,ctl.seq.sep_adapt,,L_SEP_ADAPT,FAM §10,D,all,placeholder,historical
+UhfSel,LeftConsole,rotary,UHF,-160,-40,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM §11,D,all,placeholder,historical

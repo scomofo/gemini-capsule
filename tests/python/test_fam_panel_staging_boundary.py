@@ -31,10 +31,6 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         self.assertEqual(sedr["source_id"], "FAM-PANEL")
 
         if SOURCE_PACKAGE.exists():
-            # After an explicit rights-reviewed ingest, FAM-PANEL is a real
-            # validator source package for the evidence roles the manual can
-            # actually support. That does not promote line art into metric or
-            # material authority.
             self.assertEqual(sedr["status"], "source_package_ingested")
             self.assertEqual(sedr["rights_status"], "review_recorded_in_source_manifest")
             self.assertTrue(sedr["validator_source_package"])
@@ -106,20 +102,18 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         panel_pbr = assets["PBR_PANEL_FACE"]
         panel_geo = assets["GEO_PANELS"]
 
-        # Paint/reflectance comes from material/photo evidence and later
-        # measurements, never from the monochrome FAM-PANEL line art.
         self.assertNotIn("FAM-PANEL", panel_pbr["source_ids"])
         self.assertTrue(panel_pbr["measurement_required"])
         self.assertIn("NASA-IMG", panel_pbr["source_ids"])
         self.assertIn("NASM", panel_pbr["source_ids"])
 
-        # FAM-PANEL remains relevant to geometry/configuration. Even after a
-        # citable package is ingested, the SC-4 line art is not dimensioned
-        # installation geometry, so GEO_PANELS remains blocked on that metric
-        # source boundary until a suitable drawing/specification is acquired.
+        # FAM-PANEL is layout/topology only. Working install planes come from
+        # the owner decisions, so authoring is open; the line art still is not
+        # metric authority.
         self.assertIn("FAM-PANEL", panel_geo["source_ids"])
-        self.assertEqual(panel_geo["state"], "blocked_source")
-        self.assertIn("dimensioned installation geometry", panel_geo["notes"])
+        self.assertEqual(panel_geo["state"], "ready_for_authoring")
+        self.assertIn("owner working install", panel_geo["notes"])
+        self.assertFalse(sedr["metric_installation_authority"])
 
 
 if __name__ == "__main__":

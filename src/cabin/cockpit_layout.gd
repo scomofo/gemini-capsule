@@ -9,6 +9,9 @@ const CHANNELS_PATH := "res://assets/data/cockpit/channels.csv"
 const SPEC_PATH := "res://docs/COCKPIT_SPEC.md"
 
 const COLUMNS := ["id", "panel", "type", "label", "x_mm", "y_mm", "rot_deg", "channel", "params", "spec_id", "source", "confidence", "spacecraft", "status", "role"]
+## Inventory role (SC4_PANEL_EVIDENCE.md): only "historical" rows count toward
+## spec completeness; "proxy" rows stand in for a spec row with the wrong
+## type/scale; "untraced" rows have no spec row yet; "dev" rows are helpers.
 const ROLES := ["historical", "proxy", "untraced", "dev"]
 const STATUS := ["placeholder", "implemented", "validated"]
 const CONFIDENCE := ["A", "B", "C", "D"]
@@ -18,10 +21,8 @@ const TYPES := {
 	"toggle": {"scene": "res://scenes/controls/toggle_switch.tscn", "kind": "control"},
 	"rotary": {"scene": "res://scenes/controls/rotary_switch.tscn", "kind": "control"},
 	"pushbutton": {"scene": "res://scenes/controls/pushbutton.tscn", "kind": "control"},
-	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
 	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
-	"telelight_indicator": {"scene": "res://scenes/instruments/telelight_indicator.tscn", "kind": "display"},
 	"gauge": {"scene": "res://scenes/instruments/gauge_round.tscn", "kind": "display"},
 	"numeric": {"scene": "res://scenes/instruments/numeric_display.tscn", "kind": "display"},
 	"clock": {"scene": "res://scenes/instruments/clock_display.tscn", "kind": "display"},
@@ -30,10 +31,11 @@ const TYPES := {
 }
 
 var rows: Array[Dictionary] = []
-var channels: Dictionary = {}
-var spec_ids: Dictionary = {}
+var channels: Dictionary = {}       # channel -> row
+var spec_ids: Dictionary = {}       # ids found in COCKPIT_SPEC.md
 var errors: PackedStringArray = []
-# 8 mm estimated presentation height. Not a drawing dimension.
+## Label lettering height in metres. 8 mm estimated presentation height,
+## not a drawing dimension.
 var letter_height: float = 0.008
 
 
@@ -73,6 +75,8 @@ func load_channels(path: String) -> void:
 		channels[r["channel"]] = r
 
 
+## Collect `| ID |` ids from the spec's markdown tables, so rows can be
+## traced back to it. Optional: skipped if the docs are not shipped.
 func load_spec_ids(path: String) -> void:
 	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
@@ -90,6 +94,7 @@ func load_controls(path: String) -> void:
 	rows = _read_csv(path)
 
 
+## Does [param channel] match a registry entry (with * wildcards)?
 func channel_known(channel: String) -> bool:
 	if channels.has(channel):
 		return true
@@ -108,6 +113,9 @@ func channel_known(channel: String) -> bool:
 	return false
 
 
+## Validate against the datum's panels, the type table, the channel registry,
+## the spec, and each prefab's properties. Returns true when clean; details in
+## [member errors].
 func validate(datum: CabinDatum) -> bool:
 	errors.clear()
 	var panels := {}
@@ -131,7 +139,7 @@ func validate(datum: CabinDatum) -> bool:
 		if r.get("channel", "") == "" or not channel_known(r["channel"]):
 			errors.append("%s: channel '%s' not in channels.csv" % [where, r.get("channel", "")])
 		if panels.has(r.get("panel", "")):
-			var half: Vector2 = panels[r["panel"]]["size"] * 500.0
+			var half: Vector2 = panels[r["panel"]]["size"] * 500.0  # mm
 			var x := float(r.get("x_mm", "0"))
 			var y := float(r.get("y_mm", "0"))
 			if absf(x) > half.x or absf(y) > half.y:
@@ -163,6 +171,9 @@ func validate(datum: CabinDatum) -> bool:
 	return errors.is_empty()
 
 
+## Inventory completeness (COCKPIT_DATA_CONTRACT.md §9): spec rows realised
+## by historical rows, spec rows only proxied, spec rows with no row at all,
+## plus the untraced/dev row counts. Proxies never count as complete.
 func coverage() -> Dictionary:
 	var historical := {}
 	var proxy := {}
@@ -192,6 +203,7 @@ static func _has_property(node: Object, name: String) -> bool:
 	return false
 
 
+## "a=1;b=x|y" -> {"a": "1", "b": "x|y"} (values coerced at assignment).
 static func parse_params(text: String) -> Dictionary:
 	var out := {}
 	for kv in text.split(";", false):
@@ -201,6 +213,7 @@ static func parse_params(text: String) -> Dictionary:
 	return out
 
 
+## Coerce a CSV string to the type of the node's existing property value.
 static func coerce(node: Object, prop: String, text: String) -> Variant:
 	var current = node.get(prop)
 	match typeof(current):
@@ -217,6 +230,8 @@ static func coerce(node: Object, prop: String, text: String) -> Variant:
 	return text
 
 
+## Instantiate every row under its panel node of [param cabin]. Returns the
+## created nodes by id. Call validate() first.
 func build(cabin: Node3D) -> Dictionary:
 	var made := {}
 	for r in rows:
@@ -228,9 +243,8 @@ func build(cabin: Node3D) -> Dictionary:
 		node.set("channel", r["channel"])
 		if _has_property(node, "label"):
 			node.set("label", r["label"])
-		var params := parse_params(r["params"])
-		for k in params:
-			node.set(k, coerce(node, k, params[k]))
+		for k in parse_params(r["params"]):
+			node.set(k, coerce(node, k, parse_params(r["params"])[k]))
 		node.position = Vector3(float(r["x_mm"]) / 1000.0, float(r["y_mm"]) / 1000.0, 0.0)
 		node.rotation.z = deg_to_rad(float(r["rot_deg"]))
 		node.set_meta("row", r)
@@ -241,12 +255,17 @@ func build(cabin: Node3D) -> Dictionary:
 	return made
 
 
+## Engraved-style lettering under the control (ART_PIPELINE §3 bakes these
+## to a texture later; a Label3D is the data-driven stand-in).
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
-	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator"]:
+	if r["label"] == "" or r["type"] in ["lamp", "flag"]:
 		return
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
 	l.text = r["label"]
+	# Rendered at 64 px per letter height so the glyphs stay crisp at
+	# headset resolution (ART_PIPELINE §10), with a dark outline for
+	# contrast against the plate.
 	l.pixel_size = letter_height / 64.0
 	l.font_size = 64
 	l.outline_size = 14

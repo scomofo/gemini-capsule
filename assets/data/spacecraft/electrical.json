@@ -1,54 +1,288 @@
 {
-  "_note": "Spacecraft 4 electrical power system. Source-backed topology and crew semantics from SEDR 300 Vol I Section V: four 45 Ah re-entry main batteries; three 15 Ah squib batteries; six 400 Ah adapter-module batteries; Main Bus, Common Control Bus, OAMS Squib Bus #1/#2; two BUS-TIE paths from Main Bus to the OAMS squib buses. S/C 3/4 adapter batteries are controlled by SECT 1/2 PWR and CNTL plus stack controls 1A-2C. Internal resistance, load currents, undervoltage thresholds and test-load current remain estimated/tuning values.",
-  "_provenance": {
-    "source": "FAM",
-    "locator": "SEDR 300 Vol I Section V pp. 5-7 to 5-18; Gemini IV Mission Report MSC-G-R-65-3 electrical performance",
-    "retrieved": "2026-09-10",
-    "families": {
-      "reentry_main": {"quantity": 4, "capacity_ah": 45, "cells": 16, "volts_oc_range": [28.8, 29.9], "wet_weight_lb": 17},
-      "squib": {"quantity": 3, "capacity_ah": 15, "cells": 16, "volts_oc_range": [28.8, 29.9], "wet_weight_lb": 8, "_note": "holds 18 V for 1 s at 75 A"},
-      "adapter": {"quantity": 6, "capacity_ah": 400, "cells": 16, "volts_oc_range": [28.8, 29.9], "wet_weight_lb": 118}
-    },
-    "flight_bounds": {
-      "squib_transient_min_volts": 20.75,
-      "mission_margin_ah": [300, 400],
-      "reentry_batt_on_bus": "retrofire minus 5 min through post-landing"
-    }
+ "_note": "Spacecraft 4 electrical power system. Source inventory, capacities, cell count and open-circuit range are source-backed (SEDR 300 Vol I electrical section, docs/SC4_ELECTRICAL_EVIDENCE.md): four 45 Ah silver-zinc re-entry main batteries and six 400 Ah adapter-module batteries feed the Main Bus; three 15 Ah squib batteries feed the Common Control Bus; a bus tie parallels the buses. Adapter batteries leave the network with the adapter equipment section ('configurations' lists the vehicle configurations that carry them). Internal resistance, load currents, undervoltage thresholds and the per-battery crew switch grouping are [estimated] tuning values (SC4_ELECTRICAL_EVIDENCE.md 'values that remain unresolved').",
+ "_provenance": {
+  "source": "FAM",
+  "locator": "SEDR 300 Vol I, Electrical Power System, system-unit data (SC-3/SC-4); Gemini IV Mission Report MSC-G-R-65-3 electrical performance",
+  "retrieved": "2026-09-09",
+  "families": {
+   "reentry_main": {
+    "quantity": 4,
+    "capacity_ah": 45,
+    "cells": 16,
+    "volts_oc_range": [
+     28.8,
+     29.9
+    ],
+    "wet_weight_lb": 17
+   },
+   "squib": {
+    "quantity": 3,
+    "capacity_ah": 15,
+    "cells": 16,
+    "volts_oc_range": [
+     28.8,
+     29.9
+    ],
+    "wet_weight_lb": 8,
+    "_note": "holds 18 V for 1 s at 75 A"
+   },
+   "adapter": {
+    "quantity": 6,
+    "capacity_ah": 400,
+    "cells": 16,
+    "volts_oc_range": [
+     28.8,
+     29.9
+    ],
+    "wet_weight_lb": 118
+   }
   },
-  "buses": ["main", "common_control", "oams_squib_1", "oams_squib_2"],
-  "sources": [
-    {"id": "main_batt_1", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_1", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
-    {"id": "main_batt_2", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_2", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
-    {"id": "main_batt_3", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_3", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
-    {"id": "main_batt_4", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_4", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
-
-    {"id": "squib_batt_1", "family": "squib", "buses": ["common_control", "oams_squib_1"], "switch": "ctl.elec.squib_batt_1", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_2", "family": "squib", "buses": ["common_control", "oams_squib_2"], "switch": "ctl.elec.squib_batt_2", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_3", "family": "squib", "bus": "common_control", "switch": "ctl.elec.squib_batt_3", "on_positions": [1], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-
-    {"id": "adapter_batt_1", "family": "adapter", "stack": "1A", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_2", "family": "adapter", "stack": "1B", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_3", "family": "adapter", "stack": "1C", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_4", "family": "adapter", "stack": "2A", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_5", "family": "adapter", "stack": "2B", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_6", "family": "adapter", "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
-  ],
-  "ties": [
-    {"id": "bus_tie_1", "switch": "ctl.elec.bus_tie_1", "a": "main", "b": "oams_squib_1"},
-    {"id": "bus_tie_2", "switch": "ctl.elec.bus_tie_2", "a": "main", "b": "oams_squib_2"}
-  ],
-  "loads": [
-    {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "ctl.ace.power", "amps": 4.0},
-    {"id": "att_ind", "bus": "main", "breaker": "ctl.elec.cb.att_ind", "switch": "", "amps": 1.5},
-    {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
-    {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},
-    {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
-    {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.on", "amps": 5.0},
-    {"id": "uhf", "bus": "main", "breaker": "ctl.elec.cb.uhf", "switch": "ctl.comms.uhf.on", "amps": 2.5},
-    {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "amps": 3.0},
-    {"id": "sequencer", "bus": "common_control", "breaker": "ctl.elec.cb.sequencer", "switch": "", "amps": 0.5}
-  ],
-  "min_volts": 22.0,
-  "undervolt_volts": 24.0,
-  "meter_positions": ["main", "common_control", "oams_squib_1", "oams_squib_2", "battery_test", "adapter_batt_1", "adapter_batt_2", "adapter_batt_3", "adapter_batt_4", "adapter_batt_5", "adapter_batt_6"]
+  "flight_bounds": {
+   "squib_transient_min_volts": 20.75,
+   "mission_margin_ah": [
+    300,
+    400
+   ],
+   "reentry_batt_on_bus": "retrofire minus 5 min through post-landing"
+  }
+ },
+ "buses": [
+  "main",
+  "common_control"
+ ],
+ "sources": [
+  {
+   "id": "main_batt_1",
+   "family": "reentry_main",
+   "bus": "main",
+   "switch": "ctl.elec.main_batt_1",
+   "capacity_ah": 45,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.05
+  },
+  {
+   "id": "main_batt_2",
+   "family": "reentry_main",
+   "bus": "main",
+   "switch": "ctl.elec.main_batt_2",
+   "capacity_ah": 45,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.05
+  },
+  {
+   "id": "main_batt_3",
+   "family": "reentry_main",
+   "bus": "main",
+   "switch": "ctl.elec.main_batt_3",
+   "capacity_ah": 45,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.05
+  },
+  {
+   "id": "main_batt_4",
+   "family": "reentry_main",
+   "bus": "main",
+   "switch": "ctl.elec.main_batt_4",
+   "capacity_ah": 45,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.05
+  },
+  {
+   "id": "squib_batt_1",
+   "family": "squib",
+   "bus": "common_control",
+   "switch": "ctl.elec.squib_batt_1",
+   "capacity_ah": 15,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.08
+  },
+  {
+   "id": "squib_batt_2",
+   "family": "squib",
+   "bus": "common_control",
+   "switch": "ctl.elec.squib_batt_2",
+   "capacity_ah": 15,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.08
+  },
+  {
+   "id": "squib_batt_3",
+   "family": "squib",
+   "bus": "common_control",
+   "switch": "ctl.elec.squib_batt_3",
+   "capacity_ah": 15,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.08
+  },
+  {
+   "id": "adapter_batt_1",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_1",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  },
+  {
+   "id": "adapter_batt_2",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_2",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  },
+  {
+   "id": "adapter_batt_3",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_3",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  },
+  {
+   "id": "adapter_batt_4",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_4",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  },
+  {
+   "id": "adapter_batt_5",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_5",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  },
+  {
+   "id": "adapter_batt_6",
+   "family": "adapter",
+   "bus": "main",
+   "switch": "ctl.elec.adapter_batt_6",
+   "capacity_ah": 400,
+   "volts_oc": 29.3,
+   "r_int_ohm": 0.03,
+   "configurations": [
+    "launch",
+    "orbit"
+   ]
+  }
+ ],
+ "ties": [
+  {
+   "id": "bus_tie",
+   "switch": "ctl.elec.bus_tie",
+   "a": "main",
+   "b": "common_control"
+  }
+ ],
+ "loads": [
+  {
+   "id": "ace",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.ace",
+   "switch": "ctl.ace.power",
+   "amps": 4.0
+  },
+  {
+   "id": "att_ind",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.att_ind",
+   "switch": "",
+   "amps": 1.5
+  },
+  {
+   "id": "instr",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.instr",
+   "switch": "",
+   "amps": 2.0
+  },
+  {
+   "id": "cabin_lights",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.cabin_lights",
+   "switch": "ctl.elec.cabin_lights",
+   "amps": 1.0
+  },
+  {
+   "id": "computer",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.computer",
+   "switch": "ctl.comp.on",
+   "amps": 6.0
+  },
+  {
+   "id": "platform",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.platform",
+   "switch": "ctl.platform.on",
+   "amps": 5.0
+  },
+  {
+   "id": "uhf",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.uhf",
+   "switch": "ctl.comms.uhf.on",
+   "amps": 2.5
+  },
+  {
+   "id": "suit_fan",
+   "bus": "main",
+   "breaker": "ctl.elec.cb.suit_fan",
+   "switch": "",
+   "amps": 3.0
+  },
+  {
+   "id": "sequencer",
+   "bus": "common_control",
+   "breaker": "ctl.elec.cb.sequencer",
+   "switch": "",
+   "amps": 0.5
+  }
+ ],
+ "min_volts": 22.0,
+ "undervolt_volts": 24.0,
+ "meter_positions": [
+  "main",
+  "common_control",
+  "main_batt_1",
+  "main_batt_2",
+  "main_batt_3",
+  "main_batt_4",
+  "squib_batt_1",
+  "squib_batt_2",
+  "squib_batt_3",
+  "adapter_batt_1",
+  "adapter_batt_2",
+  "adapter_batt_3",
+  "adapter_batt_4",
+  "adapter_batt_5",
+  "adapter_batt_6"
+ ]
 }

@@ -18,8 +18,27 @@ func test_lettering_is_double_sided_and_uses_the_row_label() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var layout := CockpitLayout.load_default()
 	layout.build(cabin)
-	var label := cabin.panel_node("RightSwitchPanel").get_node_or_null("MainBatt1Label") as Label3D
-	assert_not_null(label)
+	# Read the panel from the layout rather than restating it. Which panel a
+	# control sits on is controls.csv's fact, and a test that hardcodes it
+	# breaks every time the layout is corrected - the same way the screenshot
+	# tool did before it was taught to follow the CSV.
+	var row := {}
+	for r in layout.rows:
+		if String(r["id"]) == "MainBatt1":
+			row = r
+			break
+	assert_false(row.is_empty(), "controls.csv has a MainBatt1 row")
+	if row.is_empty():
+		return
+	var plate := cabin.panel_node(String(row["panel"]))
+	assert_not_null(plate, "panel %s exists" % row["panel"])
+	if plate == null:
+		return
+	var label := plate.get_node_or_null("MainBatt1Label") as Label3D
+	assert_not_null(label, "MainBatt1Label on %s" % row["panel"])
+	if label == null:
+		return
+	assert_eq(label.text, String(row["label"]), "lettering comes from controls.csv")
 	assert_true(label.double_sided)
 	assert_false(label.shaded)
 	assert_gt(layout.letter_height, 0.006)
