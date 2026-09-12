@@ -1,3 +1,72 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:307997c402c3cc3b4864637ed85264e25ee41cfe82b077ecf22f8acaa6223fc8
-size 2934
+{
+  "schema": 1,
+  "status": "staging_only_not_citable",
+  "promotion_eligible": false,
+  "rights_status": "rights_review_required",
+  "document": {
+    "title": "Project Gemini Familiarization Manual, Long Range and Modified Configurations",
+    "report": "SEDR 300 Volume I",
+    "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+    "source_sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907",
+    "source_bytes": 20871337,
+    "source_pdf_pages": 485,
+    "author": "McDonnell Aircraft Corporation"
+  },
+  "figures": [
+    {
+      "figure": "3-5",
+      "sheet": "3 of 5",
+      "spacecraft": "S/C 4",
+      "caption": "Instrument Panels and Controls",
+      "printed_page": "3-23",
+      "pdf_page": 65,
+      "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png",
+      "verified_content": [
+        "command astronaut's panel",
+        "center panel",
+        "second astronaut's panel",
+        "pedestal panel",
+        "center console"
+      ]
+    },
+    {
+      "figure": "3-5",
+      "sheet": "4 of 5",
+      "spacecraft": "S/C 4",
+      "caption": "Instrument Panels and Controls",
+      "printed_page": "3-24",
+      "pdf_page": 66,
+      "staged_file": "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png",
+      "verified_content": [
+        "left switch/circuit breaker panel",
+        "right switch/circuit breaker panel",
+        "overhead switch/circuit breaker panel",
+        "water management panel",
+        "secondary O2 control handles",
+        "abort control handle",
+        "plotting board"
+      ]
+    }
+  ],
+  "extraction": {
+    "tool": "pdftoppm",
+    "resolution_dpi": 300,
+    "command": "pdftoppm -png -r 300 -f 65 -l 66 GeminiManualVol1.pdf sedr300-sc4",
+    "transformation": "page rasterization only; no geometry inference, perspective correction, cropping, or rescaling beyond renderer DPI"
+  },
+  "decision_boundary": "These FAM-PANEL sheets establish SC-4 panel identity, arrangement, control topology, and qualitative layout only. They are staging_only_not_citable with rights_review_required and no reference/FAM-PANEL/SOURCE.txt package, so they cannot satisfy validator source gates. They do not source metric panel-plane location, eye-to-panel distance, tilt, toe-in, design eye point, or hatch/window dimensions. Monochrome/manual line art is not material authority and must not source paint/base colour, metallic response, roughness, wear, gloss, normal detail, or other PBR values.",
+  "source_id": "FAM-PANEL",
+  "validator_source_package": false,
+  "source_txt_present": false,
+  "evidence_role": "configuration_layout_control_topology",
+  "metric_installation_authority": false,
+  "material_authority": false,
+  "material_claims_disallowed": [
+    "paint/base_color",
+    "metallic_response",
+    "roughness",
+    "wear",
+    "gloss",
+    "normal_detail"
+  ]
+}

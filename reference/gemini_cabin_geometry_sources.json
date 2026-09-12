@@ -1,3 +1,132 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:3f5e0d68b1fcfe8568630421f9361763ae44b4b74790c92c61484a969c4e5a08
-size 7246
+{
+  "id": "GEMINI-SC4-CABIN-GEOMETRY-SOURCES",
+  "purpose": "Separate cabin geometry facts that are already source-backed from M1C/M3C dimensions and placements that still require drawing extraction and SC-4 effectivity reconciliation.",
+  "seat_orientation": {
+    "status": "sourced",
+    "source_id": "SEDR300-VOL1",
+    "document": "Project Gemini Familiarization Manual, SEDR 300, Volume I, Long Range and Modified Configurations",
+    "locator": "Section III Cabin Interior Arrangement, Crew Seating, p. 3-3",
+    "outboard_cant_deg": 12.0,
+    "forward_cant_deg": 8.0,
+    "applies_to": "Gemini crew-seat installation family described for the long-range/modified configuration manual used as the GT-3/GT-4-family starting source",
+    "runtime_use": "Seat installation orientation angles may graduate from estimate status independently of the still-pending seat structural reference point/rail coordinates."
+  },
+  "runtime_semantic_warning": {
+    "current_field": "CabinDatum.seat_back_angle_deg",
+    "current_value_deg": 12.0,
+    "current_semantics": "seat-back rotation about cabin X used when building only the back mesh",
+    "same_as_sedr_outboard_cant": false,
+    "same_as_sedr_forward_cant": false,
+    "reason": "The numerical coincidence at 12 degrees is not source agreement: SEDR's 12 degrees describes whole-seat outboard installation cant, while the current field rotates the seat back about a different axis and does not orient the seat node or pan.",
+    "implementation_requirement": "Add explicit whole-seat installation orientation fields/transforms for 12-degree outboard and 8-degree forward cant. Keep seat-back geometry as a separate datum until its own source is found.",
+    "implementation_status": "implemented",
+    "implemented_fields": [
+      "CabinDatum.seat_outboard_cant_deg",
+      "CabinDatum.seat_forward_cant_deg"
+    ],
+    "implemented_transform": "CabinDatum.seat_installation_basis(side): rotation about cabin Z (outboard, head end moves away from the centreline) then about cabin X (forward, head end moves toward the nose), applied to the whole seat node about the seat reference point",
+    "axis_reading_is_interpretation": true,
+    "pivot_status": "seat reference point still the estimated design eye point"
+  },
+  "drawing_52_00005": {
+    "drawing": "52-00005",
+    "title": "Interior Arrangement ‘Gemini’ Spacecraft (Inboard Profile)",
+    "date": "1962-01-29",
+    "archive": "Project Gemini, NASA Johnson Space Center History Archive, Entry 205D, National Archives Fort Worth",
+    "access_status": "photographed_zones_publicly_indexed_and_ingested_2026-09-10; stations transcribed; no legible numeric crew-station dimensions at available reproduction",
+    "configuration_authority": "early_1962_baseline_not_sc4_as_flown",
+    "captured_views": [
+      {
+        "tag": "IMG_4781",
+        "view": "front lower zones 14-17",
+        "use": "lower-cabin structure / station cross-check"
+      },
+      {
+        "tag": "IMG_4782",
+        "view": "front upper zones 14-17 with crew in seats",
+        "use": "seat spacing / crew-panel relationship"
+      },
+      {
+        "tag": "IMG_4783",
+        "view": "front upper zones 14-17 with paraglider-control lines",
+        "use": "early-configuration context only"
+      },
+      {
+        "tag": "IMG_4785",
+        "view": "side view with landing gear and equipment",
+        "use": "longitudinal station relationships"
+      },
+      {
+        "tag": "IMG_4788",
+        "view": "side view with abort/retrograde separation joint",
+        "use": "module boundary / datum cross-check"
+      },
+      {
+        "tag": "IMG_4791",
+        "view": "side view with nose gear and docking latches",
+        "use": "early-design context only"
+      }
+    ],
+    "promotion_rule": "A dimension may be used as baseline structural geometry only after the photographed drawing is inspected at readable resolution, its datum/station convention is recorded, and the feature is checked for later SC-4 changes."
+  },
+  "drawing_52_00103": {
+    "drawing": "52-00103",
+    "title": "General Arrangement",
+    "revision": "B",
+    "date": "1964-04-01",
+    "access_status": "scanned_single_sheet_ingested_2026-09-10_and_transcribed_to_datum_sheet",
+    "known_numeric_observation": {
+      "heatshield_base_wider_than_adjacent_adapter_in": 1.7,
+      "provenance": "archive index description of explicit drawing dimension",
+      "verified_on_drawing": "2026-09-10: heat shield base 90.00 DIA at Z103.44 vs adapter forward 88.30 DIA (sheet 1, upper view)"
+    },
+    "use": "Later dimensioned general-arrangement cross-check for external envelope/module boundaries and station datum. It does not by itself source cockpit panel planes or the design eye point."
+  },
+  "crew_station_specification": {
+    "report": "8635",
+    "title": "Gemini Spacecraft-Crew Station System Specification",
+    "author_reference": "F. E. Jones",
+    "original_issue": "1962-02-20",
+    "known_early_revision": "1962-07-13",
+    "later_revision_reference": "Revised April 1964",
+    "later_revision_evidence": "NASA Contractor Report reference cites McDonnell Report No. 8635 under NAS 9-170 as Revised April 1964.",
+    "access_status": "bibliographic_metadata_verified_readable_report_not_located",
+    "priority": "high",
+    "use": "Primary acquisition target for crew integration, display/control responsibility and likely ergonomic/crew-station requirements closer to SC-4 build era than the early 1962 inboard drawing. Treat as specification authority; use dimensions only if the acquired revision actually contains them."
+  },
+  "sc4_configuration_overlays": {
+    "source": "NARA drawing index / Gemini IV mission configuration evidence",
+    "examples": [
+      {
+        "drawing": "52-00001 4M5",
+        "date": "1965-05-19",
+        "effectivity": "SC 4",
+        "change": "adapter exterior tape width"
+      },
+      {
+        "drawing": "52-00001 4M7",
+        "date": "1965-05-21",
+        "effectivity": "SC 4",
+        "change": "window silk-screen markings"
+      }
+    ],
+    "rule": "SC-4-effective drawings/FCNs override conflicting early-baseline details for the feature they modify."
+  },
+  "m1c_m3c_gate": {
+    "seat_orientation_eligible": true,
+    "existing_seat_back_angle_promotable_from_this_source": false,
+    "seat_structural_reference_point_eligible": false,
+    "command_pilot_design_eye_point_eligible": false,
+    "primary_panel_planes_eligible": false,
+    "hatch_window_envelope_eligible": false,
+    "pressure_vessel_inner_envelope_eligible": false,
+    "quantitative_overlay_eligible": false,
+    "remaining_requirements": [
+      "crew-station dimensions from Report 8635 / SEDR 300 panel figures (52-00103 and the photographed 52-00005 zones were extracted 2026-09-10 and contain only envelope/station content)",
+      "SC-4 effectivity/supersession reconciliation for every promoted geometry row",
+      "source-backed design eye point and primary panel-plane anchors/angles",
+      "tested transform from each drawing's station/datum convention into GeminiFrame",
+      "resolution of the two recorded envelope-length conflicts (GSFC-NEWS 132/228 in vs 52-00103 station arithmetic 135.53/225.53 in)"
+    ]
+  }
+}
