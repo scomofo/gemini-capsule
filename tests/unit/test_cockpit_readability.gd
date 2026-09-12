@@ -104,6 +104,32 @@ func test_seat_webbing_is_on_both_couches() -> void:
 		assert_true(buckle.material_override == buckle_mat, seat_name + " buckle")
 
 
+func test_seat_furniture_and_hoses() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var hose_mat := CabinMaterials.get_material("hose")
+	var cable_mat := CabinMaterials.get_material("cable")
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		assert_not_null(cabin.get_node_or_null(seat_name + "/Headrest"))
+		assert_not_null(cabin.get_node_or_null(seat_name + "/ArmrestOut"))
+		assert_not_null(cabin.get_node_or_null(seat_name + "/ArmrestIn"))
+		assert_not_null(cabin.get_node_or_null(seat_name + "/ArmRestraint"))
+		var o2 := cabin.get_node(seat_name + "/Hoses/O2Hose")
+		var comm := cabin.get_node(seat_name + "/Hoses/CommLine")
+		assert_gt(o2.get_child_count(), 2)
+		assert_gt(comm.get_child_count(), 2)
+		assert_true((o2.get_child(0) as MeshInstance3D).material_override == hose_mat)
+		assert_true((comm.get_child(0) as MeshInstance3D).material_override == cable_mat)
+
+
+func test_centerline_stowage_has_webbing() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var bin := cabin.get_node("CenterlineStowage")
+	assert_not_null(bin.get_node_or_null("Bay"))
+	assert_not_null(bin.get_node_or_null("StrapFwd"))
+	assert_not_null(bin.get_node_or_null("StrapAft"))
+	assert_true((bin.get_node("StrapFwd") as MeshInstance3D).material_override == CabinMaterials.get_material("webbing"))
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))

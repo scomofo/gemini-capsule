@@ -21,6 +21,8 @@ var _seat_mat: Material
 var _cushion_mat: Material
 var _webbing_mat: Material
 var _buckle_mat: Material
+var _hose_mat: Material
+var _cable_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
 var _bezel_mat: Material
@@ -33,6 +35,8 @@ const WINDOW_FRAME_DEPTH := 0.006
 const CUSHION_THICKNESS := 0.016
 const WEB_W := 0.038
 const WEB_T := 0.004
+const HOSE_R := 0.014
+const CABLE_R := 0.005
 
 
 func _ready() -> void:
@@ -62,6 +66,8 @@ func _init_materials() -> void:
 	_cushion_mat = CabinMaterials.get_material("seat_cushion")
 	_webbing_mat = CabinMaterials.get_material("webbing")
 	_buckle_mat = CabinMaterials.get_material("buckle")
+	_hose_mat = CabinMaterials.get_material("hose")
+	_cable_mat = CabinMaterials.get_material("cable")
 	_hatch_mat = CabinMaterials.get_material("hatch")
 	_bezel_mat = CabinMaterials.get_material("bezel")
 	# Each pane gets its own glass instance: cabin_presentation tints it
@@ -76,6 +82,7 @@ func rebuild() -> void:
 		c.queue_free()
 	_build_vessel()
 	_build_seats()
+	_build_centerline_stowage()
 	_build_hatches()
 	_build_panels()
 	call_deferred("_update_window_cutouts")
@@ -140,6 +147,7 @@ func _build_seats() -> void:
 		var back_mi := _add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
 		_add_cushion(back_mi, datum.seat_back)
 		_add_restraint_webbing(seat)
+		_add_seat_furniture(seat, float(side[1]))
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
 		eye_marker.height = 0.03
@@ -330,6 +338,78 @@ func _add_strap(parent: Node, name: String, a: Vector3, b: Vector3, width: float
 	var box := BoxMesh.new()
 	box.size = Vector3(width, WEB_T, length)
 	return _add_mesh(parent, name, box, Transform3D(Basis(x_axis, y_axis, z_axis), (a + b) * 0.5), _webbing_mat)
+
+
+## Headrest, armrests, outboard arm loop, and draped suit lines. All sizes
+## and paths are estimated presentation so the couch reads as occupied
+## hardware, not a sourced crew-station drawing.
+func _add_seat_furniture(seat: Node3D, side_sign: float) -> void:
+	var pan := datum.seat_pan
+	var pan_c := datum.seat_pan_centre
+	var back := datum.seat_back
+	var back_c := datum.seat_back_centre
+	var inboard := -side_sign
+	_add_box(seat, "Headrest", Vector3(0.28, 0.09, 0.10), Vector3(0.0, back_c.y + back.y * 0.42, back_c.z - 0.02), _cushion_mat)
+	var arm_y := pan_c.y + pan.y * 0.55
+	var arm_z := pan_c.z - 0.04
+	_add_box(seat, "ArmrestOut", Vector3(0.05, 0.035, 0.30), Vector3(side_sign * pan.x * 0.48, arm_y, arm_z), _seat_mat)
+	_add_box(seat, "ArmrestIn", Vector3(0.05, 0.035, 0.30), Vector3(inboard * pan.x * 0.48, arm_y, arm_z), _seat_mat)
+	var loop := TorusMesh.new()
+	loop.inner_radius = 0.052
+	loop.outer_radius = 0.060
+	loop.rings = 14
+	loop.ring_segments = 10
+	var loop_xf := Transform3D(Basis(Vector3.FORWARD, PI / 2.0), Vector3(side_sign * pan.x * 0.50, arm_y + 0.04, arm_z - 0.02))
+	_add_mesh(seat, "ArmRestraint", loop, loop_xf, _buckle_mat)
+	var hoses := Node3D.new()
+	hoses.name = "Hoses"
+	seat.add_child(hoses)
+	var chest := Vector3(inboard * 0.08, -0.16, 0.04)
+	var drape := Vector3(inboard * 0.18, -0.28, -0.02)
+	var drop := Vector3(inboard * 0.22, -0.40, 0.08)
+	var couple := Vector3(inboard * 0.20, -0.46, 0.16)
+	_add_hose_run(hoses, "O2Hose", [chest, drape, drop, couple], HOSE_R, _hose_mat)
+	_add_hose_run(hoses, "CommLine", [chest + Vector3(0.02, -0.02, 0.02), drape + Vector3(0.03, -0.01, 0.01), drop + Vector3(0.03, 0.0, 0.02), couple + Vector3(0.03, 0.01, 0.02)], CABLE_R, _cable_mat)
+	_add_box(hoses, "O2Coupler", Vector3(0.028, 0.028, 0.036), couple, _buckle_mat)
+
+
+## Segmented tube along [param points]. Radii and waypoints are estimated.
+func _add_hose_run(parent: Node, name: String, points: Array, radius: float, mat: Material) -> void:
+	var run := Node3D.new()
+	run.name = name
+	parent.add_child(run)
+	for i in range(points.size() - 1):
+		_add_tube(run, "Seg%d" % i, points[i], points[i + 1], radius, mat)
+
+
+func _add_tube(parent: Node, name: String, a: Vector3, b: Vector3, radius: float, mat: Material) -> MeshInstance3D:
+	var delta := b - a
+	var length := maxf(delta.length(), 0.008)
+	var y_axis := delta.normalized() if delta.length() > 0.001 else Vector3.UP
+	var x_axis := y_axis.cross(Vector3.FORWARD)
+	if x_axis.length() < 0.08:
+		x_axis = y_axis.cross(Vector3.RIGHT)
+	x_axis = x_axis.normalized()
+	var z_axis := x_axis.cross(y_axis).normalized()
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = radius
+	cyl.bottom_radius = radius
+	cyl.height = length
+	cyl.radial_segments = 10
+	return _add_mesh(parent, name, cyl, Transform3D(Basis(x_axis, y_axis, z_axis), (a + b) * 0.5), mat)
+
+
+## Soft-goods bin on the cabin centreline between the two couches. Size is
+## estimated from the empty gap, not a stowage drawing.
+func _build_centerline_stowage() -> void:
+	var bin := Node3D.new()
+	bin.name = "CenterlineStowage"
+	bin.position = Vector3(0.0, -0.22, 0.12)
+	add_child(bin)
+	_add_box(bin, "Bay", Vector3(0.22, 0.16, 0.36), Vector3.ZERO, _seat_mat)
+	_add_box(bin, "Lid", Vector3(0.22, 0.012, 0.36), Vector3(0.0, 0.086, 0.0), _bezel_mat)
+	_add_box(bin, "StrapFwd", Vector3(0.20, WEB_T, WEB_W * 0.7), Vector3(0.0, 0.096, -0.10), _webbing_mat)
+	_add_box(bin, "StrapAft", Vector3(0.20, WEB_T, WEB_W * 0.7), Vector3(0.0, 0.096, 0.10), _webbing_mat)
 
 
 ## Darker lip around the hatch window so the pane reads as a framed opening.
