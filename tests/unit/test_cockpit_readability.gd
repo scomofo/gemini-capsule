@@ -130,6 +130,30 @@ func test_centerline_stowage_has_webbing() -> void:
 	assert_true((bin.get_node("StrapFwd") as MeshInstance3D).material_override == CabinMaterials.get_material("webbing"))
 
 
+func test_attitude_handle_has_a_grip() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		var h := cabin.get_node(seat_name + "/AttitudeHandle")
+		assert_not_null(h.get_node_or_null("Base"))
+		assert_not_null(h.get_node_or_null("Shaft"))
+		assert_not_null(h.get_node_or_null("Grip"))
+		assert_not_null(h.get_node_or_null("Trigger"))
+
+
+func test_flood_cans_exist() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	assert_not_null(cabin.get_node_or_null("FloodCans/FloodL/Can"))
+	assert_not_null(cabin.get_node_or_null("FloodCans/FloodR/Can"))
+	assert_true((cabin.get_node("FloodCans/FloodL/Can") as MeshInstance3D).material_override == CabinMaterials.get_material("bezel"))
+
+
+func test_hatch_fasteners_ring_the_window() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var fast := cabin.get_node("HatchL/Plate/Fasteners")
+	assert_gte(fast.get_child_count(), 8)
+	assert_true((fast.get_child(0) as MeshInstance3D).material_override == CabinMaterials.get_material("bezel"))
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))
