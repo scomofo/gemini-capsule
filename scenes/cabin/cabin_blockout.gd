@@ -78,6 +78,7 @@ func rebuild() -> void:
 	_build_seats()
 	_build_centerline_stowage()
 	_build_maneuver_handle()
+	_build_periscope()
 	_build_flood_cans()
 	_build_hatches()
 	_build_panels()
@@ -448,6 +449,24 @@ func _build_maneuver_handle() -> void:
 	_add_box(h, "Bar", Vector3(0.14, 0.018, 0.022), Vector3(0.0, 0.12, 0.0), _seat_mat)
 	_add_box(h, "KnobL", Vector3(0.022, 0.022, 0.022), Vector3(-0.07, 0.12, 0.0), _buckle_mat)
 	_add_box(h, "KnobR", Vector3(0.022, 0.022, 0.022), Vector3(0.07, 0.12, 0.0), _buckle_mat)
+	_add_box(h, "Clip", Vector3(0.028, 0.008, 0.012), Vector3(0.0, 0.038, 0.05), _buckle_mat)
+	_add_box(h, "Sheet", Vector3(0.10, 0.002, 0.16), Vector3(0.0, 0.034, 0.12), _webbing_mat)
+
+
+func _build_periscope() -> void:
+	var p := Node3D.new()
+	p.name = "PeriscopeShroud"
+	p.position = Vector3(0.0, 0.10, -0.50)
+	add_child(p)
+	_add_tube(p, "Tube", Vector3(0.0, 0.0, 0.06), Vector3(0.0, 0.02, -0.10), 0.028, _bezel_mat)
+	_add_box(p, "Hood", Vector3(0.08, 0.05, 0.06), Vector3(0.0, 0.01, 0.08), _seat_mat)
+	_add_tube(p, "Eyepiece", Vector3(0.0, 0.01, 0.10), Vector3(0.0, 0.01, 0.13), 0.018, _buckle_mat)
+	var glass := CylinderMesh.new()
+	glass.top_radius = 0.014
+	glass.bottom_radius = 0.014
+	glass.height = 0.004
+	glass.radial_segments = 12
+	_add_mesh(p, "Lens", glass, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.01, 0.132)), CabinMaterials.get_material("instrument_glass"))
 
 
 func _add_map_case(seat: Node3D, side_sign: float) -> void:
