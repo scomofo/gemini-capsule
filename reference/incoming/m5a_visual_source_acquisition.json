@@ -38,13 +38,20 @@
         "bytes": 20871337,
         "verified_by": "PR #67"
       },
-      "rights_basis": "McDonnell manual produced for NASA; the mirror's own redistribution basis is unstated",
-      "rights_tier": "decision required",
-      "access_status": "publicly downloadable; not reachable from the build sandbox; two pages already staged under reference/incoming/sc4/cabin/panels/ by #67",
-      "unblocks": ["GEO_CABIN_STRUCTURE", "GEO_PROPS", "GEO_PANELS", "GEO_CONTROLS_LIBRARY", "GEO_INSTRUMENTS_LIBRARY"],
-      "blocking_decision": "This is not an acquisition problem. The file is identified, fingerprinted and partly staged; what is missing is the same rights call already made for NASM. Under the rights tiers in reference/README.md it can be ingested as unrestricted (McDonnell-via-NASA, the repository's existing convention) or as restricted-reference with the mirror's condition recorded. Either resolves it; leaving it staged does not.",
-      "ingest_command": "python3 tools/ingest_reference.py <downloaded.pdf> --source-id FAM --asset-id SEDR300-VOL1 --url 'https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf' --licence '<per the decision above>' --notes 'SEDR 300 Vol I; Fig 3-5 sheets 3-4 are the SC-4 panel figures.'",
-      "note": "FAM-PANEL needs its own reference/FAM-PANEL/SOURCE.txt to satisfy the validator, even though it is the same physical document. Ingest the same PDF under both source IDs, or the panel figure pages under FAM-PANEL."
+      "rights_basis": "McDonnell SEDR 300 produced under NASA contract NAS 9-170; McDonnell-via-NASA convention",
+      "rights_tier": "unrestricted",
+      "rights_decision": {
+        "option": "A",
+        "utc": "2026-09-12",
+        "record": "reference/FAM/ADDENDUM-20260912.txt",
+        "note": "Owner treated the work as NASA public domain. ibiblio is the fetch path only and states no redistribution licence."
+      },
+      "access_status": "ingested under reference/FAM and reference/FAM-PANEL with SOURCE.txt",
+      "unblocks": ["GEO_CABIN_STRUCTURE", "GEO_PROPS", "GEO_CONTROLS_LIBRARY", "GEO_INSTRUMENTS_LIBRARY"],
+      "still_blocked_after_rights": ["GEO_PANELS"],
+      "blocking_decision": "Resolved 2026-09-12 option A. GEO_PANELS remains blocked_source because Figure 3-5 is not dimensioned installation geometry.",
+      "ingest_command": "already ingested; licence line is 'NASA public domain, McDonnell SEDR 300 produced under contract NAS 9-170'",
+      "note": "FAM-PANEL has its own reference/FAM-PANEL/SOURCE.txt for the same PDF bytes."
     }
   ],
   "cross_checks": [
@@ -70,6 +77,11 @@
       "url": "https://archives.lib.purdue.edu/repositories/2/archival_objects/36856",
       "access_status": "catalogued, no online full text; archive request or consultation required",
       "note": "Needed if TN D-4031 turns out to carry no seat installation datums. Does not block authoring the seat materials."
+    },
+    {
+      "target": "Metric panel-plane installation",
+      "lead": "McDonnell Report 8635, Gemini Spacecraft-Crew Station System Specification",
+      "note": "Still required before GEO_PANELS can leave blocked_source. FAM-PANEL line art is not that drawing."
     }
   ]
 }
