@@ -129,6 +129,49 @@ def build_record(args, rgb: list[int]) -> dict:
     return record
 
 
+def build_transmissive_provenance(args, target: dict, record: dict) -> dict:
+    """Provenance for a material that has no maps to author.
+
+    tools/make_material_maps.py writes PROVENANCE.json for a pbr_set as a
+    by-product of rendering its three maps, and records the authoring
+    parameters that produced them. A transmissive material has no maps, so
+    that route cannot reach it and the row would sit without provenance
+    forever - not because nothing is known about it, but because the only
+    writer was attached to a step it does not have.
+
+    What is worth recording here is different in kind: not how pixels were
+    generated, but which declared numbers the runtime reads and what consumes
+    them. There is deliberately no source_id/source_file/source_sha256 trio.
+    A declaration has no source image, and emitting empty fields would read as
+    a missing source rather than an absent one.
+    """
+    return {
+        "asset_id": args.asset_id,
+        "authoring": METHOD_ID,
+        "authored_by": "tools/declare_material.py",
+        "measurement_record": target["measurement_record"],
+        "measurement_method": record["method"],
+        "consumed_by": target.get("shader_path", ""),
+        "declared_values": {
+            key: record[key]
+            for key in ("base_color_linear", "roughness", "metallic", "ior", "transmission", "alpha")
+            if key in record
+        },
+        "colour_space": {
+            "base_color": "linear; a body tint, not a transmission term",
+        },
+        "basis": record["basis"],
+        "citation": record["citation"],
+        "citation_pending": record["citation_pending"],
+        "no_source_image": (
+            "Declared, not sampled. A photograph of a window records the reflection "
+            "and the view through it, so there is no source frame to cite here. The "
+            "citation this record still owes is to a specification, not to an image."
+        ),
+        "note": record.get("notes", ""),
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -182,11 +225,27 @@ def main(argv=None) -> int:
             raise MeasureError(f"{target['measurement_record']} exists; pass --force to replace it")
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+
+        # Only for the kind with no map-authoring step. A pbr_set's
+        # PROVENANCE.json is make_material_maps.py's to write, and it carries
+        # the authoring parameters; overwriting it from here would drop them.
+        provenance_out = None
+        if target.get("kind") == "transmissive_material":
+            declared = str(target.get("provenance_path", ""))
+            if declared:
+                provenance_out = ROOT / declared
+                provenance_out.parent.mkdir(parents=True, exist_ok=True)
+                provenance_out.write_text(
+                    json.dumps(build_transmissive_provenance(args, target, record), indent=2) + "\n",
+                    encoding="utf-8",
+                )
     except MeasureError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
 
     print(f"wrote {target['measurement_record']}")
+    if provenance_out is not None:
+        print(f"wrote {target['provenance_path']}")
     print(f"  base_color sRGB:   {record['base_color_srgb_8bit']}")
     print(f"  base_color linear: {record['base_color_linear']}")
     if record["citation_pending"]:

@@ -1,0 +1,34 @@
+{
+  "asset_id": "PBR_WINDOW_GLASS",
+  "authoring": "declared_reflectance_v1",
+  "authored_by": "tools/declare_material.py",
+  "measurement_record": "art/materials/window_glass/MEASUREMENT.json",
+  "measurement_method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
+  "consumed_by": "src/presentation/shaders/gemini_window_glass.gdshader",
+  "declared_values": {
+    "base_color_linear": [
+      0.001518,
+      0.001518,
+      0.001518
+    ],
+    "roughness": {
+      "value": 0.01,
+      "method": "polished optical glass"
+    },
+    "metallic": {
+      "value": 0.0,
+      "method": "glass is a dielectric"
+    },
+    "ior": 1.52,
+    "transmission": 0.92,
+    "alpha": 0.1
+  },
+  "colour_space": {
+    "base_color": "linear; a body tint, not a transmission term"
+  },
+  "basis": "Owner-supplied material configuration, 2026-09-11, with transmission declared 2026-09-12. Multi-pane Gemini window, dielectric. Transmission 0.92 is the value the runtime shader already uses as its uniform default; it is recorded here so the number the render depends on lives in the record rather than only in the code, NOT because a source supplies it.",
+  "citation": "",
+  "citation_pending": true,
+  "no_source_image": "Declared, not sampled. A photograph of a window records the reflection and the view through it, so there is no source frame to cite here. The citation this record still owes is to a specification, not to an image.",
+  "note": "Transmission 0.92 is in tension with this record's own basis. By Fresnel at normal incidence from the declared IOR 1.52, F0 = 0.0426, so transmission through k air-glass interfaces is (1-0.0426)^k: one pane (2 surfaces) gives 0.9167, two panes 0.8403, three panes 0.7702. 0.92 is therefore a single-pane figure while the basis describes a multi-pane window. The citation owed here must settle the pane count, not only the transmission: two panes would be about 0.84 and three about 0.77, both materially darker than what the cabin renders today. Recorded at 0.92 to match the shipped shader default rather than silently changing the render."
+}

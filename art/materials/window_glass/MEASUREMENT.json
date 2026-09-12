@@ -2,7 +2,7 @@
   "schema": 1,
   "asset_id": "PBR_WINDOW_GLASS",
   "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
-  "declared_utc": "2026-09-12T03:41:22Z",
+  "declared_utc": "2026-09-12T03:44:29Z",
   "basis": "Owner-supplied material configuration, 2026-09-11, with transmission declared 2026-09-12. Multi-pane Gemini window, dielectric. Transmission 0.92 is the value the runtime shader already uses as its uniform default; it is recorded here so the number the render depends on lives in the record rather than only in the code, NOT because a source supplies it.",
   "citation": "",
   "citation_pending": true,

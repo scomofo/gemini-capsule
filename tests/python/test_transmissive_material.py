@@ -14,7 +14,11 @@ import json
 import subprocess
 import sys
 import unittest
+
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from asset_tree_guard import preserved_tree  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "assets/data/art/m5a_asset_manifest.json"
@@ -129,6 +133,41 @@ class TransmissiveKindTests(unittest.TestCase):
         # the basis calls the window multi-pane. The record must say so rather
         # than let the number pass as settled.
         self.assertIn("pane", str(record.get("notes", "")).lower())
+
+    def test_provenance_is_emitted_for_the_kind_with_no_maps(self) -> None:
+        # make_material_maps.py writes PROVENANCE.json as a by-product of
+        # rendering three maps. A transmissive material has none, so without
+        # this the row could never reach runtime_ready: not for want of
+        # evidence, but because the only writer hung off a step it lacks.
+        row = _row("PBR_WINDOW_GLASS")
+        provenance = ROOT / row["provenance_path"]
+        self.assertTrue(provenance.is_file(), "declare_material.py must emit provenance here")
+        d = json.loads(provenance.read_text())
+        self.assertEqual(d["asset_id"], "PBR_WINDOW_GLASS")
+        self.assertEqual(d["authored_by"], "tools/declare_material.py")
+        self.assertEqual(d["consumed_by"], row["shader_path"])
+        self.assertIn("transmission", d["declared_values"])
+        # A declaration has no source frame. Saying so beats empty source
+        # fields, which read as a missing source rather than an absent one.
+        self.assertNotIn("source_file", d)
+        self.assertIn("no_source_image", d)
+
+    def test_declaring_a_pbr_set_does_not_clobber_its_map_provenance(self) -> None:
+        # A pbr_set's PROVENANCE.json belongs to make_material_maps.py and
+        # carries the authoring parameters that produced its maps. Emitting
+        # from here for every kind would silently drop them.
+        target = ROOT / "art/materials/beryllium_shingle"
+        before = (target / "PROVENANCE.json").read_bytes()
+        with preserved_tree("art/materials/beryllium_shingle"):
+            subprocess.run(
+                [sys.executable, str(ROOT / "tools/declare_material.py"),
+                 "--asset-id", "PBR_BERYLLIUM_SHINGLE", "--srgb", "182,182,182",
+                 "--roughness", "0.30", "--metallic", "1.0",
+                 "--basis", "guard test", "--pending-citation", "--force"],
+                capture_output=True, text=True, cwd=ROOT,
+            )
+            after = (target / "PROVENANCE.json").read_bytes()
+        self.assertEqual(before, after, "a pbr_set's map provenance must be left alone")
 
     def test_measure_material_refuses_a_transmissive_target(self) -> None:
         # The refusal this kind exists to make permanent: an eyedropper reading
