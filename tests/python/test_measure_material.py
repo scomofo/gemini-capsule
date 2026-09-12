@@ -82,7 +82,7 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("not in the M5A manifest", r.stderr)
 
     def test_rejects_single_sample(self) -> None:
-        r = _run("--asset-id", "PBR_WINDOW_GLASS", "--source-id", "NASA-IMG",
+        r = _run("--asset-id", "PBR_SEAT_COVERING", "--source-id", "NASA-IMG",
                  "--source-file", "README.md", "--sample", "name=a;srgb=1,2,3")
         self.assertEqual(r.returncode, 1)
         self.assertIn("one reading is not a measurement", r.stderr)
@@ -121,22 +121,22 @@ class CommandLineTests(unittest.TestCase):
     def test_writes_a_record_the_validator_accepts(self) -> None:
         # Uses a real unrestricted source and a real file so the run is honest.
         # Guarded: this writes to a path that now holds a committed declaration.
-        with preserved_tree("art/materials/window_glass"):
+        with preserved_tree("art/materials/seat_covering"):
             self._writes_a_record_the_validator_accepts()
 
     def _writes_a_record_the_validator_accepts(self) -> None:
-        r = _run("--asset-id", "PBR_WINDOW_GLASS", "--source-id", "SEDR-DWG",
+        r = _run("--asset-id", "PBR_SEAT_COVERING", "--source-id", "SEDR-DWG",
                  "--source-file", "README.md",
                  "--sample", "name=a;srgb=200,205,210;px=10x10;n=100",
                  "--sample", "name=b;srgb=190,195,200;px=20x20;n=100",
                  "--roughness", "0.08", "--roughness-method", "specular lobe",
                  "--force")
         self.assertEqual(r.returncode, 0, r.stderr)
-        record_path = ROOT / "art" / "materials" / "window_glass" / "MEASUREMENT.json"
+        record_path = ROOT / "art" / "materials" / "seat_covering" / "MEASUREMENT.json"
         try:
             record = json.loads(record_path.read_text())
             # Exactly the fields tools/validate_asset_pipeline.py gates on.
-            self.assertEqual(record["asset_id"], "PBR_WINDOW_GLASS")
+            self.assertEqual(record["asset_id"], "PBR_SEAT_COVERING")
             self.assertTrue(record["method"])
             self.assertTrue(record["samples"])
             self.assertEqual(len(record["samples"]), 2)

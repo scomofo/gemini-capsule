@@ -208,7 +208,11 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("will not invent", result.stderr)
 
     def test_bad_size_is_refused(self) -> None:
-        result = self._run("--asset-id", "PBR_WINDOW_GLASS", "--size", "777")
+        # A real pbr_set, so the refusal is about the size and not about the
+        # kind. PBR_WINDOW_GLASS served here until it became a
+        # transmissive_material, at which point it would have failed this
+        # assertion for the wrong reason and still looked green.
+        result = self._run("--asset-id", "PBR_PANEL_FACE", "--size", "777")
         self.assertNotEqual(result.returncode, 0)
 
 

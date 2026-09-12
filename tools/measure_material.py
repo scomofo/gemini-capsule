@@ -133,7 +133,7 @@ def is_restricted(licence: str) -> bool:
     return not any(token in low for token in UNRESTRICTED)
 
 
-def manifest_target(asset_id: str) -> dict:
+def manifest_target(asset_id: str, kinds: tuple[str, ...] = ("pbr_set",)) -> dict:
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
     def walk(node):
@@ -150,8 +150,9 @@ def manifest_target(asset_id: str) -> dict:
     if not found:
         raise MeasureError(f"{asset_id} is not in the M5A manifest")
     target = found[0]
-    if target.get("kind") != "pbr_set":
-        raise MeasureError(f"{asset_id} is a {target.get('kind')}, not a pbr_set")
+    if target.get("kind") not in kinds:
+        wanted = " or ".join(sorted(kinds))
+        raise MeasureError(f"{asset_id} is a {target.get('kind')}, not a {wanted}")
     return target
 
 
