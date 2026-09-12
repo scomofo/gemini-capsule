@@ -77,6 +77,7 @@ func rebuild() -> void:
 	_build_vessel()
 	_build_seats()
 	_build_centerline_stowage()
+	_build_maneuver_handle()
 	_build_flood_cans()
 	_build_hatches()
 	_build_panels()
@@ -345,6 +346,7 @@ func _add_seat_furniture(seat: Node3D, side_sign: float) -> void:
 	_add_hose_run(hoses, "CommLine", [chest + Vector3(0.02, -0.02, 0.02), drape + Vector3(0.03, -0.01, 0.01), drop + Vector3(0.03, 0.0, 0.02), couple + Vector3(0.03, 0.01, 0.02)], CABLE_R, _cable_mat)
 	_add_box(hoses, "O2Coupler", Vector3(0.028, 0.028, 0.036), couple, _buckle_mat)
 	_add_attitude_handle(seat, inboard)
+	_add_map_case(seat, side_sign)
 
 
 func _add_attitude_handle(seat: Node3D, inboard: float) -> void:
@@ -417,6 +419,45 @@ func _build_flood_cans() -> void:
 		lens.height = 0.008
 		lens.radial_segments = 12
 		_add_mesh(can, "Lens", lens, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -0.01)), _buckle_mat)
+	var over := Node3D.new()
+	over.name = "FloodOver"
+	root.add_child(over)
+	over.position = Vector3(0.0, 0.62, -0.18)
+	over.look_at(Vector3(0.0, 0.20, -0.50), Vector3.UP)
+	var obody := CylinderMesh.new()
+	obody.top_radius = 0.030
+	obody.bottom_radius = 0.036
+	obody.height = 0.060
+	obody.radial_segments = 12
+	_add_mesh(over, "Can", obody, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.02)), _bezel_mat)
+	var olens := CylinderMesh.new()
+	olens.top_radius = 0.024
+	olens.bottom_radius = 0.024
+	olens.height = 0.008
+	olens.radial_segments = 12
+	_add_mesh(over, "Lens", olens, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, -0.01)), _buckle_mat)
+
+
+func _build_maneuver_handle() -> void:
+	var h := Node3D.new()
+	h.name = "ManeuverHandle"
+	h.position = Vector3(0.0, -0.26, -0.22)
+	add_child(h)
+	_add_box(h, "Pedestal", Vector3(0.08, 0.06, 0.08), Vector3.ZERO, _bezel_mat)
+	_add_tube(h, "Shaft", Vector3(0.0, 0.03, 0.0), Vector3(0.0, 0.11, 0.0), 0.010, _bezel_mat)
+	_add_box(h, "Bar", Vector3(0.14, 0.018, 0.022), Vector3(0.0, 0.12, 0.0), _seat_mat)
+	_add_box(h, "KnobL", Vector3(0.022, 0.022, 0.022), Vector3(-0.07, 0.12, 0.0), _buckle_mat)
+	_add_box(h, "KnobR", Vector3(0.022, 0.022, 0.022), Vector3(0.07, 0.12, 0.0), _buckle_mat)
+
+
+func _add_map_case(seat: Node3D, side_sign: float) -> void:
+	var c := Node3D.new()
+	c.name = "MapCase"
+	c.position = Vector3(side_sign * 0.30, -0.12, 0.06)
+	seat.add_child(c)
+	_add_box(c, "Box", Vector3(0.04, 0.18, 0.22), Vector3.ZERO, _seat_mat)
+	_add_box(c, "Lid", Vector3(0.006, 0.17, 0.21), Vector3(-side_sign * 0.022, 0.0, 0.0), _bezel_mat)
+	_add_box(c, "Card", Vector3(0.002, 0.14, 0.16), Vector3(-side_sign * 0.028, 0.0, 0.0), _webbing_mat)
 
 
 func _add_hatch_fasteners(plate: Node3D, ww: float, wl: float, wz: float) -> void:
