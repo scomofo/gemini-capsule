@@ -4,6 +4,8 @@
 @tool
 extends Node3D
 
+const PANELS_GLB := "res://assets/models/panels.glb"
+
 @export var datum: CabinDatum:
 	set(value):
 		datum = value
@@ -76,8 +78,6 @@ func _build_vessel() -> void:
 	add_child(vessel)
 	var length := datum.aft_z - datum.forward_z
 	var cone := CylinderMesh.new()
-	# CylinderMesh axis is +Y; "top" is +Y. After rotating +Y to -Z the top is
-	# the forward end.
 	cone.top_radius = datum.forward_radius
 	cone.bottom_radius = datum.aft_radius
 	cone.height = length
@@ -126,7 +126,6 @@ func _build_hatches() -> void:
 	for side in [["HatchL", -1.0], ["HatchR", 1.0]]:
 		var centre := datum.hatch_centre_cmd
 		centre.x = absf(centre.x) * side[1]
-		# Hinge along the outboard edge; the hatch plate lies in local XZ.
 		var hinge := Node3D.new()
 		hinge.name = side[0]
 		var hinge_pos := centre + Vector3(side[1] * datum.hatch_size.x / 2.0, 0, 0)
@@ -134,8 +133,6 @@ func _build_hatches() -> void:
 			Basis(Vector3.RIGHT, -deg_to_rad(datum.hatch_tilt_deg))
 			* Basis(Vector3.BACK, side[1] * deg_to_rad(datum.hatch_open_deg)), hinge_pos)
 		add_child(hinge)
-		# The hatch plate is four boxes around the window opening so that the
-		# window is a real hole; the glass is a thin transparent box in it.
 		var plate := Node3D.new()
 		plate.name = "Plate"
 		plate.position = Vector3(-side[1] * datum.hatch_size.x / 2.0, 0, 0)
@@ -146,8 +143,8 @@ func _build_hatches() -> void:
 		var wl := datum.window_size.y
 		var wz := datum.window_offset_along
 		var t := 0.03
-		var fwd_len := (hl / 2.0 + wz) - wl / 2.0     # plate ahead of the window
-		var aft_len := (hl / 2.0 - wz) - wl / 2.0     # plate behind the window
+		var fwd_len := (hl / 2.0 + wz) - wl / 2.0
+		var aft_len := (hl / 2.0 - wz) - wl / 2.0
 		_add_box(plate, "Fwd", Vector3(hw, t, fwd_len), Vector3(0, 0, -hl / 2.0 + fwd_len / 2.0), _hatch_mat)
 		_add_box(plate, "Aft", Vector3(hw, t, aft_len), Vector3(0, 0, hl / 2.0 - aft_len / 2.0), _hatch_mat)
 		_add_box(plate, "SideOut", Vector3((hw - ww) / 2.0, t, wl), Vector3(side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
@@ -164,8 +161,6 @@ func _add_box(parent: Node, name: String, size: Vector3, pos: Vector3, mat: Mate
 	return _add_mesh(parent, name, box, Transform3D(Basis.IDENTITY, pos), mat)
 
 
-## Cone wall shader: discards fragments inside either window's oriented box
-## so the outside is visible through the hatch openings.
 func _wall_shader() -> Shader:
 	var sh := Shader.new()
 	sh.code = """
@@ -186,8 +181,6 @@ void fragment() {
 		vec3 l = (window_inv[i] * vec4(world_pos, 1.0)).xyz;
 		if (all(lessThan(abs(l), window_half))) { discard; }
 	}
-	// Frame stringers every 0.25 m along the vessel and a little grime:
-	// the wall reads as structure instead of a flat cone.
 	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
 	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
 	ALBEDO = albedo.rgb * (1.0 - grime) * (1.0 - 0.25 * ring);
@@ -197,7 +190,6 @@ void fragment() {
 	return sh
 
 
-## Called after the tree is built: hand the window transforms to the wall.
 func _update_window_cutouts() -> void:
 	var wins := get_tree().get_nodes_in_group("window") if is_inside_tree() else []
 	var invs: Array[Transform3D] = []
@@ -212,6 +204,8 @@ func _update_window_cutouts() -> void:
 
 
 func _build_panels() -> void:
+	if _try_instance_panels_glb():
+		return
 	var panels := Node3D.new()
 	panels.name = "Panels"
 	add_child(panels)
@@ -219,14 +213,60 @@ func _build_panels() -> void:
 		var plate := BoxMesh.new()
 		plate.size = Vector3(p["size"].x, p["size"].y, 0.02)
 		var xf := CabinDatum.panel_transform(p)
-		# Push the plate back so its front face is on the datum plane.
 		xf.origin -= xf.basis.z * 0.01
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
 
 
+func _try_instance_panels_glb() -> bool:
+	if not ResourceLoader.exists(PANELS_GLB):
+		return false
+	var packed = load(PANELS_GLB)
+	if packed == null or not (packed is PackedScene):
+		return false
+	var inst: Node = packed.instantiate()
+	if inst == null:
+		return false
+	inst.name = "Panels"
+	add_child(inst)
+	_bind_panel_materials(inst)
+	var found := 0
+	for p in datum.panels:
+		if panel_node(p["name"]) != null:
+			found += 1
+	if found < datum.panels.size():
+		remove_child(inst)
+		inst.queue_free()
+		return false
+	return true
+
+
+func _bind_panel_materials(root: Node) -> void:
+	for p in datum.panels:
+		var mi := _find_named_mesh(root, p["name"])
+		if mi == null:
+			continue
+		mi.set_meta("reachable", p["reachable"])
+		mi.material_override = _panel_mat if p["reachable"] else _unreachable_mat
+
+
+func _find_named_mesh(root: Node, mesh_name: String) -> MeshInstance3D:
+	if root == null:
+		return null
+	if root is MeshInstance3D and root.name == mesh_name:
+		return root
+	for child in root.get_children():
+		var found := _find_named_mesh(child, mesh_name)
+		if found != null:
+			return found
+	return null
+
+
 ## Node under which controls for [param panel_name] should be placed; its
 ## transform is the panel's datum plane (local +Z toward the crew).
 func panel_node(panel_name: String) -> Node3D:
-	return get_node_or_null("Panels/" + panel_name)
+	var direct := get_node_or_null("Panels/" + panel_name)
+	if direct is Node3D:
+		return direct
+	return _find_named_mesh(get_node_or_null("Panels"), panel_name)
