@@ -21,8 +21,6 @@ class ColourTests(unittest.TestCase):
                 dm.parse_srgb(bad)
 
     def test_declared_colour_uses_the_srgb_transfer_not_a_naive_divide(self) -> None:
-        # The distinction the supplied configuration note got wrong: 182/255
-        # is 0.714, but #B6B6B6 is 0.468 linear.
         linear = dm.linear_of([182, 182, 182])[0]
         self.assertAlmostEqual(linear, 0.467784, places=6)
         self.assertNotAlmostEqual(linear, 182 / 255, places=2)
@@ -36,7 +34,6 @@ class ColourTests(unittest.TestCase):
 
 class RecordTests(unittest.TestCase):
     def test_records_satisfy_the_validator_gate(self) -> None:
-        """method non-empty, samples non-empty, asset_id matching."""
         manifest = json.loads((ROOT / "assets/data/art/m5a_asset_manifest.json").read_text())
         by_id = {a["id"]: a for a in manifest["assets"]}
         for asset_id in ("PBR_BERYLLIUM_SHINGLE", "PBR_RENE41_CONICAL", "PBR_WINDOW_GLASS"):
@@ -60,11 +57,19 @@ class RecordTests(unittest.TestCase):
         self.assertAlmostEqual(record["ior"], 1.52, places=6)
         self.assertEqual(record["metallic"]["value"], 0.0)
 
-    def test_pending_declarations_are_countable(self) -> None:
+    def test_declared_sets_are_cited(self) -> None:
+        for rel in (
+            "art/materials/beryllium_shingle/MEASUREMENT.json",
+            "art/materials/rene41_conical/MEASUREMENT.json",
+            "art/materials/window_glass/MEASUREMENT.json",
+        ):
+            record = json.loads((ROOT / rel).read_text(encoding="utf-8"))
+            with self.subTest(rel):
+                self.assertFalse(record.get("citation_pending", False), rel)
+                self.assertTrue(record.get("citation"), rel)
         pending = dm.pending_declarations()
         for asset_id in ("PBR_BERYLLIUM_SHINGLE", "PBR_RENE41_CONICAL", "PBR_WINDOW_GLASS"):
-            self.assertIn(asset_id, pending)
-        # A sampled measurement is not a pending declaration.
+            self.assertNotIn(asset_id, pending)
         self.assertNotIn("PBR_PANEL_FACE", pending)
 
 
@@ -96,11 +101,12 @@ class CommandLineTests(unittest.TestCase):
                       "--pending-citation")
         self.assertNotEqual(r.returncode, 0)
 
-    def test_list_pending_reports_the_three(self) -> None:
+    def test_list_pending_excludes_the_cited_three(self) -> None:
         r = self._run("--list-pending")
         self.assertEqual(r.returncode, 0)
-        self.assertIn("PBR_RENE41_CONICAL", r.stdout)
-        self.assertIn("awaiting a citation", r.stderr)
+        self.assertNotIn("PBR_BERYLLIUM_SHINGLE", r.stdout)
+        self.assertNotIn("PBR_RENE41_CONICAL", r.stdout)
+        self.assertNotIn("PBR_WINDOW_GLASS", r.stdout)
 
 
 if __name__ == "__main__":
