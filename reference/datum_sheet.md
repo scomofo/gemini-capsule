@@ -200,7 +200,24 @@ must be replaced from SEDR-DWG / FAM-PANEL and its tag updated.
 | Reach radius from shoulder | 0.85 m | 5th–95th percentile 1960s male reach with lean, suited |
 | Hatch | 0.70 × 1.20 m, tilted 20° | Photographs of the open hatch relative to the seated crew |
 | Window | 0.28 × 0.22 m | Photographs; the real window was a trapezoid |
-| Panel planes | see `panels` in the datum | Panel diagram proportions in FAM-PANEL; distance set so all command-pilot panels satisfy the reach test |
+| Panel planes | see `panels` in the datum | Owner-supplied 4x4 matrices 2026-09-11 for the six forward plates + overhead + pedestal (inch conversions; still no 8635 locator). Consoles and breaker panels unchanged. |
+
+Owner panel-plane refresh (2026-09-11), still `[estimated]`:
+
+| Plate | Centre (m) | inch decode | tilt |
+|---|---|---|---|
+| LeftInstrumentPanel | (−0.3302, 0.0406, −0.6858) | −13.00, +1.60, −27.00 | 16° |
+| LeftSwitchPanel | (−0.1905, −0.2286, −0.6350) | −7.50, −9.00, −25.00 | 16° |
+| CentreInstrumentPanel | (0, 0.0254, −0.7176) | 0, +1.00, −28.25 | 16° |
+| RightSwitchPanel | (0.1905, −0.2286, −0.6350) | +7.50, −9.00, −25.00 | 16° |
+| RightInstrumentPanel | (0.3302, 0.0406, −0.6858) | +13.00, +1.60, −27.00 | 16° |
+| OverheadPanel | (0, 0.4572, −0.3556) | 0, +18.00, −14.00 | 68.5° |
+| Pedestal | (0, −0.3810, −0.3810) | 0, −15.00, −15.00 | −52° |
+
+These do **not** graduate the crew-station TBD rows. Plate *sizes* were not
+in the matrices and stay at the previous estimates. `test_reachable_panels_within_reach`
+may go red: the centre plate moved ~4.6 in farther from the eye station.
+Do not raise `reach` to hide that.
 
 ## Cabin datum traceability
 
