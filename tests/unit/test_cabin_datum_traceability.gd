@@ -6,6 +6,21 @@ extends GutTest
 const SHEET := "res://reference/datum_sheet.md"
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
 const TAGS := ["[measured]", "[drawing]", "[derived]", "[owner]", "[estimated]"]
+const OWNER_FIELDS := [
+	"eye_point_cmd",
+	"seat_spacing",
+	"seat_back_angle_deg",
+	"seat_pan",
+	"seat_pan_centre",
+	"seat_back",
+	"seat_back_centre",
+	"hatch_size",
+	"hatch_centre_cmd",
+	"hatch_tilt_deg",
+	"window_size",
+	"window_offset_along",
+	"panels",
+]
 
 
 func _sheet_rows() -> Dictionary:
@@ -44,7 +59,7 @@ func test_every_datum_field_has_a_tagged_row() -> void:
 		assert_true(fields.has(f), "sheet row %s names a real datum field" % f)
 
 
-func test_only_the_seat_cant_is_historically_sourced_so_far() -> void:
+func test_historically_sourced_rows_remain_the_seat_cant() -> void:
 	var rows := _sheet_rows()
 	var sourced: Array[String] = []
 	for f in rows:
@@ -53,7 +68,12 @@ func test_only_the_seat_cant_is_historically_sourced_so_far() -> void:
 	sourced.sort()
 	assert_eq(sourced, ["seat_forward_cant_deg", "seat_outboard_cant_deg"],
 		"update this list when a row graduates to [drawing] or [measured]")
-	assert_eq(rows["panels"], "[owner]", "forward-plate matrices are the owner working datum")
+
+
+func test_owner_working_datums() -> void:
+	var rows := _sheet_rows()
+	for f in OWNER_FIELDS:
+		assert_eq(rows[f], "[owner]", "%s is the owner working datum" % f)
 
 
 func test_seat_installation_cant_matches_sedr() -> void:
