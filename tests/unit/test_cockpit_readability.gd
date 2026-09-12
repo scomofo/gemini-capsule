@@ -192,6 +192,25 @@ func test_flight_plan_clip_is_on_the_pedestal() -> void:
 	assert_true((h.get_node("Sheet") as MeshInstance3D).material_override == CabinMaterials.get_material("webbing"))
 
 
+func test_clock_has_case_furniture() -> void:
+	var clock: Node3D = add_child_autofree(preload("res://scenes/instruments/clock_display.tscn").instantiate())
+	assert_not_null(clock.get_node_or_null("Bezel"))
+	assert_not_null(clock.get_node_or_null("Case"))
+	assert_not_null(clock.get_node_or_null("Glass"))
+	assert_not_null(clock.get_node_or_null("KnobL"))
+	assert_not_null(clock.get_node_or_null("KnobR"))
+	assert_true((clock.get_node("Glass") as MeshInstance3D).material_override == CabinMaterials.get_material("instrument_glass"))
+
+
+func test_rear_view_has_a_glass_slab() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var m := cabin.get_node("RearView")
+	assert_not_null(m.get_node_or_null("Frame"))
+	assert_not_null(m.get_node_or_null("Glass"))
+	assert_not_null(m.get_node_or_null("Bracket"))
+	assert_true((m.get_node("Glass") as MeshInstance3D).material_override == CabinMaterials.get_material("instrument_glass"))
+
+
 func test_toggle_has_a_bat_handle_tip() -> void:
 	var sw: Node3D = add_child_autofree(preload("res://scenes/controls/toggle_switch.tscn").instantiate())
 	assert_not_null(sw.get_node_or_null("Lever/Tip"))
