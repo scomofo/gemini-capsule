@@ -5,7 +5,7 @@ extends GutTest
 
 const SHEET := "res://reference/datum_sheet.md"
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
-const TAGS := ["[measured]", "[drawing]", "[derived]", "[estimated]"]
+const TAGS := ["[measured]", "[drawing]", "[derived]", "[owner]", "[estimated]"]
 
 
 func _sheet_rows() -> Dictionary:
@@ -44,7 +44,7 @@ func test_every_datum_field_has_a_tagged_row() -> void:
 		assert_true(fields.has(f), "sheet row %s names a real datum field" % f)
 
 
-func test_only_the_seat_cant_is_sourced_so_far() -> void:
+func test_only_the_seat_cant_is_historically_sourced_so_far() -> void:
 	var rows := _sheet_rows()
 	var sourced: Array[String] = []
 	for f in rows:
@@ -52,7 +52,8 @@ func test_only_the_seat_cant_is_sourced_so_far() -> void:
 			sourced.append(f)
 	sourced.sort()
 	assert_eq(sourced, ["seat_forward_cant_deg", "seat_outboard_cant_deg"],
-		"update this list when a row graduates from [estimated]")
+		"update this list when a row graduates to [drawing] or [measured]")
+	assert_eq(rows["panels"], "[owner]", "forward-plate matrices are the owner working datum")
 
 
 func test_seat_installation_cant_matches_sedr() -> void:
@@ -62,15 +63,11 @@ func test_seat_installation_cant_matches_sedr() -> void:
 	assert_almost_eq(d.seat_forward_cant_deg, 8.0, 1e-9)
 	var cmd: Node3D = cabin.get_node("CommandPilotSeat")
 	var pilot: Node3D = cabin.get_node("PilotSeat")
-	# Spine axis (seat +Y) leans outboard: -X for the left seat, +X for the right.
 	assert_lt(cmd.basis.y.x, -0.15, "command pilot seat leans outboard (-X)")
 	assert_gt(pilot.basis.y.x, 0.15, "pilot seat leans outboard (+X)")
-	# Forward cant: the head end moves toward the nose (-Z).
 	assert_lt(cmd.basis.y.z, -0.10, "seat leans toward the nose")
 	assert_almost_eq(cmd.basis.y.z, pilot.basis.y.z, 1e-6, "mirrored seats")
-	# The angle of the spine from the cabin Y axis in each plane.
 	var y := cmd.basis.y
 	assert_almost_eq(rad_to_deg(atan2(-y.x, y.y)), 12.0, 0.2)
 	assert_almost_eq(rad_to_deg(asin(-y.z)), 8.0, 0.2)
-	# The pivot is the seat reference (eye point); the design-eye marker stays put.
 	assert_almost_eq(cmd.position.distance_to(d.eye_point_cmd), 0.0, 1e-6)
