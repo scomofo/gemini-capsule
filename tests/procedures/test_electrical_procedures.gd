@@ -1,6 +1,6 @@
-## Checklist-derived electrical procedures (ROADMAP M3D). Steps are taken
-## in checklist order through bus channels only; nothing references the
-## electrical node directly except to force a battery state.
+## Source-aware electrical procedure tests (ROADMAP M3D).
+## S/C-4 battery inventory and crew switching topology follow SEDR 300 Vol I
+## Section V; resistance/load tuning remains an explicit simulator model.
 extends GutTest
 
 const ELECTRICAL := preload("res://src/systems/electrical.gd")
@@ -23,31 +23,54 @@ func _sw(channel: String, v: Variant) -> void:
 	Bus.set_value(channel, v)
 
 
-func test_prelaunch_power_up() -> void:
-	# Pad: all breakers closed by default, batteries OFF: buses dead.
+func _squibs_on() -> void:
+	# SQUIB BATTERIES 1/2: UMB/OFF/ON; No.3: OFF/ON.
+	_sw("ctl.elec.squib_batt_1", 2)
+	_sw("ctl.elec.squib_batt_2", 2)
+	_sw("ctl.elec.squib_batt_3", 1)
+
+
+func _adapter_on() -> void:
+	for c in ["sect1_pwr", "sect1_cntl", "stack_1a", "stack_1b", "stack_1c",
+			"sect2_pwr", "sect2_cntl", "stack_2a", "stack_2b", "stack_2c"]:
+		_sw("ctl.elec." + c, 1)
+
+
+func test_prelaunch_power_up_through_sc4_adapter_controls() -> void:
 	_step()
 	assert_almost_eq(Bus.get_value("elec.bus.main.volts"), 0.0, 1e-9)
-	assert_false(Bus.get_value("elec.ind.main"))
-	# MAIN BATT 1, 2, 3 - ON
-	_sw("ctl.elec.main_batt_1", 1); _sw("ctl.elec.main_batt_2", 1); _sw("ctl.elec.main_batt_3", 1)
+	_adapter_on()
 	_step()
 	assert_gt(Bus.get_value("elec.bus.main.volts"), 27.0)
 	assert_true(Bus.get_value("elec.ind.main"))
-	# SQUIB BATT 1, 2 - ON
-	_sw("ctl.elec.squib_batt_1", 1); _sw("ctl.elec.squib_batt_2", 1)
+	_squibs_on()
 	_step()
 	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
+	assert_true(Bus.get_value("elec.bus.oams_squib_2.powered"))
 	assert_true(Bus.get_value("elec.load.sequencer.powered"))
-	# Loads without switches are live once the bus is.
 	for l in ["instr", "att_ind", "suit_fan"]:
 		assert_true(Bus.get_value("elec.load.%s.powered" % l), l)
-	# Switched loads wait for their switch.
 	assert_false(Bus.get_value("elec.load.ace.powered"))
 	_sw("ctl.ace.power", 1)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
-	# Bus current is the sum of connected loads.
 	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 2.0 + 3.0, 1e-6)
+
+
+func test_adapter_stack_requires_section_power_control_and_its_stack_switch() -> void:
+	Bus.set_value("seq.config", "orbit")
+	_sw("ctl.elec.sect1_pwr", 1)
+	_sw("ctl.elec.sect1_cntl", 1)
+	_step()
+	assert_false(Bus.get_value("elec.bus.main.powered"), "no stack selected")
+	_sw("ctl.elec.stack_1a", 1)
+	_step()
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+	assert_gt(Bus.get_value("elec.source.adapter_batt_1.amps"), 0.0)
+	_sw("ctl.elec.sect1_cntl", 0)
+	_step()
+	assert_false(Bus.get_value("elec.bus.main.powered"), "section CNTL opens its stacks")
 
 
 func test_pulled_breaker_kills_its_load_only() -> void:
@@ -57,21 +80,25 @@ func test_pulled_breaker_kills_its_load_only() -> void:
 	assert_true(Bus.get_value("elec.load.ace.powered"))
 	_sw("ctl.elec.cb.ace", false)
 	_step()
-	assert_false(Bus.get_value("elec.load.ace.powered"), "ACE breaker pulled")
-	assert_true(Bus.get_value("elec.load.instr.powered"), "other loads unaffected")
+	assert_false(Bus.get_value("elec.load.ace.powered"))
+	assert_true(Bus.get_value("elec.load.instr.powered"))
 	_sw("ctl.elec.cb.ace", true)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
 
 
-func test_bus_tie_powers_main_from_squib_batteries() -> void:
-	_sw("ctl.elec.squib_batt_1", 1)
-	_step()
-	assert_false(Bus.get_value("elec.bus.main.powered"))
-	_sw("ctl.elec.bus_tie", 1)
+func test_bus_ties_feed_oams_squib_buses_not_common_control() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
 	_step()
 	assert_true(Bus.get_value("elec.bus.main.powered"))
-	assert_almost_eq(Bus.get_value("elec.bus.main.volts"), Bus.get_value("elec.bus.common_control.volts"), 1e-9)
+	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"))
+	assert_false(Bus.get_value("elec.bus.common_control.powered"))
+	_sw("ctl.elec.bus_tie_1", 1)
+	_step()
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"), "BUS-TIE 1 supplies squib bus 1 from Main")
+	assert_almost_eq(Bus.get_value("elec.bus.oams_squib_1.volts"), Bus.get_value("elec.bus.main.volts"), 1e-9)
+	assert_false(Bus.get_value("elec.bus.common_control.powered"), "FAM topology does not tie Main directly to CCB")
+	assert_false(Bus.get_value("elec.bus.oams_squib_2.powered"), "second squib bus has its own tie")
 
 
 func test_voltage_sag_under_load_and_paralleling() -> void:
@@ -80,19 +107,19 @@ func test_voltage_sag_under_load_and_paralleling() -> void:
 		_sw(sw, 1)
 	_step()
 	var v1: float = Bus.get_value("elec.bus.main.volts")
-	# 25 A through the (tuned) 0.05 ohm sags 1.25 V from the open-circuit value.
 	var src: Dictionary = _elec.config["sources"][0]
 	assert_eq(src["id"], "main_batt_1")
 	assert_almost_eq(v1, float(src["volts_oc"]) - 25.0 * float(src["r_int_ohm"]), 1e-6)
 	assert_false(Bus.get_value("elec.bus.main.undervolt"))
-	_sw("ctl.elec.main_batt_2", 1); _sw("ctl.elec.main_batt_3", 1)
+	_sw("ctl.elec.main_batt_2", 1)
+	_sw("ctl.elec.main_batt_3", 1)
 	_step()
-	assert_gt(Bus.get_value("elec.bus.main.volts"), v1, "paralleling batteries reduces sag")
+	assert_gt(Bus.get_value("elec.bus.main.volts"), v1)
 
 
 func test_battery_depletion_drops_voltage_then_bus() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_elec.charge_ah["main_batt_1"] = 4.5   # 10% of 45 Ah remaining
+	_elec.charge_ah["main_batt_1"] = 4.5
 	_step()
 	assert_lt(Bus.get_value("elec.bus.main.volts"), 28.0)
 	_elec.charge_ah["main_batt_1"] = 0.0
@@ -101,40 +128,45 @@ func test_battery_depletion_drops_voltage_then_bus() -> void:
 	assert_false(Bus.get_value("elec.load.instr.powered"))
 
 
-func test_meter_selector() -> void:
+func test_sc4_meter_selector_and_main_battery_test_position() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.elec.squib_batt_1", 1)
+	_squibs_on()
 	_sw("ctl.ace.power", 1)
-	_sw("ctl.elec.meter_sel", 0)   # MAIN
+	_sw("ctl.elec.meter_sel", 0)
 	_step()
 	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.main.volts"), 1e-9)
-	assert_almost_eq(Bus.get_value("elec.meter.amps"), Bus.get_value("elec.bus.main.amps"), 1e-9)
-	_sw("ctl.elec.meter_sel", 1)   # CCB
+	_sw("ctl.elec.meter_sel", 1)
 	_step()
 	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.common_control.volts"), 1e-9)
-	_sw("ctl.elec.meter_sel", 2)   # BATT 1
+	_sw("ctl.elec.meter_sel", 2)
 	_step()
-	assert_almost_eq(Bus.get_value("elec.meter.amps"), Bus.get_value("elec.source.main_batt_1.amps"), 1e-9)
-	assert_gt(Bus.get_value("elec.meter.amps"), 0.0)
-	_sw("ctl.elec.meter_sel", 3)   # BATT 2 (off line)
+	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.oams_squib_1.volts"), 1e-9)
+	# FAM V 5-18: selector BT + one MAIN BATTERIES switch in TEST displays
+	# that battery voltage/current. Runtime does not invent an unsourced test load.
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.meter_sel", 4)
 	_step()
-	assert_almost_eq(Bus.get_value("elec.meter.amps"), 0.0, 1e-9)
+	assert_gt(Bus.get_value("elec.meter.volts"), 28.0)
+	assert_almost_eq(Bus.get_value("elec.meter.amps"), 0.0, 1e-9, "test-load current source-pending")
 
 
 func test_power_down() -> void:
-	for sw in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3",
-			"ctl.elec.squib_batt_1", "ctl.elec.squib_batt_2", "ctl.ace.power", "ctl.elec.cabin_lights"]:
-		_sw(sw, 1)
+	for i in range(1, 5):
+		_sw("ctl.elec.main_batt_%d" % i, 1)
+	_squibs_on()
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.cabin_lights", 1)
 	_step()
 	assert_true(Bus.get_value("elec.cabin_lights.on"))
-	# Checklist: loads off, then batteries off.
-	_sw("ctl.ace.power", 0); _sw("ctl.elec.cabin_lights", 0)
+	_sw("ctl.ace.power", 0)
+	_sw("ctl.elec.cabin_lights", 0)
 	_step()
 	assert_false(Bus.get_value("elec.load.ace.powered"))
-	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 1.5 + 2.0 + 3.0, 1e-6)
-	for sw in ["ctl.elec.main_batt_1", "ctl.elec.main_batt_2", "ctl.elec.main_batt_3",
-			"ctl.elec.squib_batt_1", "ctl.elec.squib_batt_2"]:
-		_sw(sw, 0)
+	for i in range(1, 5):
+		_sw("ctl.elec.main_batt_%d" % i, 0)
+	_sw("ctl.elec.squib_batt_1", 1) # OFF detent for UMB/OFF/ON
+	_sw("ctl.elec.squib_batt_2", 1)
+	_sw("ctl.elec.squib_batt_3", 0)
 	_step()
 	for l in _elec.load_ids():
 		assert_false(Bus.get_value("elec.load.%s.powered" % l), l)
@@ -142,10 +174,7 @@ func test_power_down() -> void:
 	assert_false(Bus.get_value("elec.ind.common_control"))
 
 
-# --- SC-4 source inventory (SC4_ELECTRICAL_EVIDENCE.md flight-derived targets) ---
-
-func test_sc4_elec_01_source_inventory() -> void:
-	# 4 x 45 Ah re-entry main, 3 x 15 Ah squib, 6 x 400 Ah adapter; no fuel cell.
+func test_sc4_elec_01_source_inventory_and_topology() -> void:
 	var families := {}
 	for s in _elec.config["sources"]:
 		var f: String = s["family"]
@@ -153,22 +182,23 @@ func test_sc4_elec_01_source_inventory() -> void:
 		var expect_ah: int = {"reentry_main": 45, "squib": 15, "adapter": 400}[f]
 		assert_eq(int(s["capacity_ah"]), expect_ah, s["id"])
 		assert_between(float(s["volts_oc"]), 28.8, 29.9, s["id"] + " open-circuit range")
-		assert_eq(s["bus"], "common_control" if f == "squib" else "main", s["id"])
 	assert_eq(families, {"reentry_main": 4, "squib": 3, "adapter": 6})
 	assert_false(families.has("fuel_cell"))
+	assert_eq(_elec.config["buses"], ["main", "common_control", "oams_squib_1", "oams_squib_2"])
+	assert_eq(_elec.config["sources"][4]["buses"], ["common_control", "oams_squib_1"], "squib 1 feeds CCB and OAMS squib 1")
+	assert_eq(_elec.config["sources"][5]["buses"], ["common_control", "oams_squib_2"], "squib 2 feeds CCB and OAMS squib 2")
+	assert_eq(_elec.config["ties"].size(), 2)
+	assert_eq(_elec.config["ties"][0]["a"], "main")
+	assert_eq(_elec.config["ties"][0]["b"], "oams_squib_1")
 	var total := 0.0
 	for s in _elec.config["sources"]:
 		total += float(s["capacity_ah"])
 	assert_almost_eq(total, 4 * 45.0 + 3 * 15.0 + 6 * 400.0, 1e-9)
 
 
-func test_sc4_elec_02_adapter_batteries_leave_with_the_equipment_section() -> void:
-	# In orbit the adapter batteries carry the Main Bus with the re-entry
-	# batteries off line; after equipment-section separation they are gone
-	# and the re-entry batteries must carry the remaining load.
+func test_sc4_elec_02_adapter_batteries_leave_with_equipment_section() -> void:
 	Bus.set_value("seq.config", "orbit")
-	for i in range(1, 7):
-		_sw("ctl.elec.adapter_batt_%d" % i, 1)
+	_adapter_on()
 	_sw("ctl.ace.power", 1)
 	_step()
 	assert_true(Bus.get_value("elec.bus.main.powered"))
@@ -186,30 +216,26 @@ func test_sc4_elec_02_adapter_batteries_leave_with_the_equipment_section() -> vo
 	assert_gt(Bus.get_value("elec.source.main_batt_4.amps"), 0.0)
 	Bus.set_value("seq.config", "reentry")
 	_step()
-	assert_true(Bus.get_value("elec.bus.main.powered"), "re-entry batteries carry re-entry and recovery")
+	assert_true(Bus.get_value("elec.bus.main.powered"))
 
 
-func test_sc4_elec_03_squib_bus_isolated_from_main_loads() -> void:
-	for i in range(1, 4):
-		_sw("ctl.elec.squib_batt_%d" % i, 1)
+func test_sc4_elec_03_squib_and_main_loads_stay_isolated_without_bus_tie() -> void:
+	_squibs_on()
 	_sw("ctl.ace.power", 1)
 	_step()
 	assert_true(Bus.get_value("elec.bus.common_control.powered"))
-	assert_false(Bus.get_value("elec.bus.main.powered"), "no tie: squib batteries do not feed main loads")
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
+	assert_true(Bus.get_value("elec.bus.oams_squib_2.powered"))
+	assert_false(Bus.get_value("elec.bus.main.powered"))
 	assert_false(Bus.get_value("elec.load.ace.powered"))
-	assert_almost_eq(Bus.get_value("elec.bus.common_control.amps"), 0.5, 1e-9, "only the sequencer")
+	assert_almost_eq(Bus.get_value("elec.bus.common_control.amps"), 0.5, 1e-9)
 
 
-func test_sc4_elec_05_adapter_capacity_brackets_the_reported_margin() -> void:
-	# 6 x 400 Ah less the mission report's 300-400 Ah remaining margin implies
-	# a 20.4-21.5 A average main-bus load over 97.9 h. The tuned loads are
-	# only plausible if that average lies between the essential (unswitched +
-	# ACE + UHF) load and the everything-on load; the model must also carry
-	# the essential load for the full mission without depleting.
+func test_sc4_elec_05_adapter_capacity_brackets_reported_margin() -> void:
 	Bus.set_value("seq.config", "orbit")
-	for i in range(1, 7):
-		_sw("ctl.elec.adapter_batt_%d" % i, 1)
-	_sw("ctl.ace.power", 1); _sw("ctl.comms.uhf.on", 1)
+	_adapter_on()
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.comms.uhf.on", 1)
 	_step()
 	var essential: float = Bus.get_value("elec.bus.main.amps")
 	for sw in ["ctl.comp.on", "ctl.platform.on", "ctl.elec.cabin_lights"]:
@@ -218,6 +244,6 @@ func test_sc4_elec_05_adapter_capacity_brackets_the_reported_margin() -> void:
 	var everything: float = Bus.get_value("elec.bus.main.amps")
 	var avg_lo := (2400.0 - 400.0) / 97.9
 	var avg_hi := (2400.0 - 300.0) / 97.9
-	assert_lt(essential, avg_lo, "essential load below the implied average")
-	assert_gt(everything, avg_hi, "everything-on load above the implied average")
-	assert_gt(2400.0 - essential * 97.9, 400.0, "essential profile never depletes the adapter batteries")
+	assert_lt(essential, avg_lo)
+	assert_gt(everything, avg_hi)
+	assert_gt(2400.0 - essential * 97.9, 400.0)

@@ -52,13 +52,18 @@ func test_switch_to_bus_to_lamp() -> void:
 
 
 func test_bus_tie_feeds_dead_bus() -> void:
+	# Both values here are source-backed positions, not booleans. SQUIB BATT is
+	# a three-position switch, UMB|OFF|ON, so ON is 2 and the 1 this test used
+	# to send is OFF - it was asserting a dead bus stayed dead. The single
+	# ctl.elec.bus_tie became bus_tie_1 and bus_tie_2 when the squib buses were
+	# split, so the old channel now reaches nothing at all.
 	add_child_autofree(ELECTRICAL.new())
-	Bus.set_value("ctl.elec.squib_batt_1", 1)
+	Bus.set_value("ctl.elec.squib_batt_1", 2)
 	SimClock.advance(0.1)
-	assert_false(Bus.get_value("elec.ind.main"))
-	Bus.set_value("ctl.elec.bus_tie", 1)
+	assert_false(Bus.get_value("elec.ind.main"), "squib bus alone does not feed main")
+	Bus.set_value("ctl.elec.bus_tie_1", 1)
 	SimClock.advance(0.1)
-	assert_true(Bus.get_value("elec.ind.main"))
+	assert_true(Bus.get_value("elec.ind.main"), "tie 1 joins oams_squib_1 to main")
 
 
 func test_cabin_lights_need_bus_power() -> void:
