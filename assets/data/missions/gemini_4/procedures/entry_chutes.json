@@ -61,6 +61,8 @@
     {"action": "press_control", "target": "HiAltDrogue"},
     {"expect": "phase", "equals": "chute_descent", "within_s": 0.1},
     {"action": "wait_until", "target": "dyn.alt_m", "lt": 3230.0, "timeout_s": 600.0},
+    {"action": "wait_until", "target": "seq.ind.10_6k", "is_true": true, "timeout_s": 5.0,
+     "_note": "SequenceControl runs in the SYSTEMS stage and Dynamics updates dyn.alt_m later in the same fixed step, so at the instant the altitude wait above releases, the 10.6K cue still reflects the previous step's altitude. Waiting on the cue itself is also what the crew does: the amber telelight is the signal to press PARA, not a number read off the altimeter. The 5 s bound keeps a genuine loss of landing power a failure rather than a hang."},
     {"expect": "channel", "target": "seq.ind.10_6k", "is_true": true},
     {"action": "press_control", "target": "Para"},
     {"expect": "phase", "equals": "main_descent", "within_s": 0.1},
