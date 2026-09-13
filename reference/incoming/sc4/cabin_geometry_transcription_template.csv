@@ -1,3 +1,40 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:85ccabc181fb09849a2a9f46a9abe8651ec30c379caca7f36296e0b5bb6c1ac2
-size 7916
+source_id,source_locator,datum_field,raw_value,raw_unit,axis_or_station_convention,sc4_effectivity,confidence,notes
+52-00103-rev-b,"sheet 1, upper view, top station ladder",rr_section_fwd_station,Z233.97,in,"legacy McDonnell Z-station: inches forward of structural origin (origin 13.44 in aft of LV/spacecraft mating plane), decreasing toward the nose-aft direction; Y0.00 = spacecraft centreline","Rev B 1964-04-01, model 133P; no contradicting SC-4 FCN known for envelope features",drawing,"start of the 32.50 segment"
+52-00103-rev-b,"sheet 1, upper view, top station ladder",rr_section_mid_station,Z201.47,in,same as above,same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view, top station ladder",cabin_fwd_station,Z173.97,in,same as above,same as above,drawing,
+52-00103-rev-b,"sheet 1, upper + lower views",heatshield_base_station,Z103.44,in,same as above,same as above,drawing,"aft end of the 35.00 abort stabilization and retro section; heat shield base plane; carries 90.00 DIA"
+52-00103-rev-b,"sheet 1, upper view, right end",adapter_aft_station,Z13.44,in,same as above,same as above,drawing,"at the line of booster separation; corroborates the legacy structural origin offset (13.44 in aft of the LV/spacecraft mating plane, NESC-IB-22-05 App. B)"
+52-00103-rev-b,"sheet 1, lower view, left end",nose_tip_station,Z238.97,in,same as above,same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view, flag E",radar_ground_plane_station,Z238.780,in,same as above,same as above,drawing,"rendezvous radar ground plane, flag note E"
+52-00103-rev-b,"sheet 1, lower view",rr_separation_station,Z191.97,in,same as above,same as above,drawing,"RENDEZVOUS AND RECOVERY SECTION SEPARATION LINE"
+52-00103-rev-b,"sheet 1, lower view, heat shield detail",heatshield_detail_station_a,Z102.147,in,same as above,same as above,drawing,
+52-00103-rev-b,"sheet 1, lower view, heat shield detail",heatshield_detail_station_b,Z101.975,in,same as above,same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view",segment_rr_fwd_length,32.50,in,"Z233.97 to Z201.47",same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view",segment_rr_aft_length,27.50,in,"Z201.47 to Z173.97",same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view",segment_cabin_length,70.53,in,"Z173.97 to Z103.44",same as above,drawing,"station arithmetic checks: 173.97 - 103.44 = 70.53"
+52-00103-rev-b,"sheet 1, upper view",launch_adapter_length,90.00,in,"Z103.44 to Z13.44",same as above,drawing,"printed as 90.00 LAUNCH ADAPTER"
+52-00103-rev-b,"sheet 1, upper view",abort_retro_section_length,35.00,in,"measured aft from Z103.44",same as above,drawing,"printed as 35.00 ABORT STABILIZATION AND RETRO SECTION; forward end derived Z68.44"
+52-00103-rev-b,"sheet 1, upper view, right end",separation_plane_detail,1.94,in,same as above,same as above,drawing,"small offset detail at the Z13.44 booster-separation end"
+52-00103-rev-b,"sheet 1, upper view, R&R section",rr_section_dia,38.66,in,diameter about Y0.00 centreline,same as above,drawing,"at the 7 deg taper start"
+52-00103-rev-b,"sheet 1, upper view, R&R section",nose_taper_dia,30.685,in,diameter about Y0.00 centreline,same as above,drawing,
+52-00103-rev-b,"sheet 1, upper view at Z103.44",heatshield_base_dia,90.00,in,diameter about Y0.00 centreline,same as above,drawing,"repeated as 90.00 DIA (REF) in the lower view"
+52-00103-rev-b,"sheet 1, upper view at Z103.44",adapter_fwd_dia,88.30,in,diameter about Y0.00 centreline,same as above,drawing,"adapter forward diameter adjoining the heat shield base; repeated as 88.30 DIA (REF) in the lower view"
+52-00103-rev-b,"sheet 1, upper view, right end",adapter_max_dia,120.00,in,diameter about Y0.00 centreline,same as above,drawing,"launch adapter aft/max diameter; consistent with the 3.05 m datum-sheet row"
+52-00103-rev-b,"sheet 1, lower view, heat shield detail",heatshield_detail_dia,89.898,in,diameter about Y0.00 centreline,same as above,drawing,"heat shield edge diameter between Z102.147 and Z101.975"
+52-00103-rev-b,"sheet 1, upper view centre + lower view",rr_profile_radius,144.0,in,"side-profile arc radius of the R&R/recovery section",same as above,drawing,"printed 144.0 RAD upper view; 144 R. (REF) lower view"
+52-00103-rev-b,"sheet 1, upper view, R&R section",nose_taper_half_angle,7,deg,angle of the R&R conical taper from the centreline,same as above,drawing,"printed top and bottom of the taper"
+52-00103-rev-b,"sheet 1, lower view",heatshield_cone_half_angle,2,deg,heat shield conical surface from the centreline,same as above,drawing,
+52-00103-rev-b,"derived from sheet 1 rows",heatshield_adapter_dia_step,1.70,in,"90.00 - 88.30 at Z103.44",same as above,derived,"verifies the archive-index observation (1.7 in wider) directly on the drawing"
+52-00103-rev-b,"derived from sheet 1 rows",overall_length_stations,225.53,in,"Z238.97 - Z13.44, nose tip to adapter aft",same as above,derived,"CONFLICT: datum-sheet GSFC-NEWS row says 228 in; recorded unresolved"
+52-00103-rev-b,"derived from sheet 1 rows",reentry_module_envelope_length,135.53,in,"Z238.97 - Z103.44, nose tip to heat shield base",same as above,derived,"CONFLICT: datum-sheet GSFC-NEWS row says 132 in; recorded unresolved"
+52-00103-rev-b,"derived from sheet 1 rows",rr_section_length,47.00,in,"Z238.97 - Z191.97",same as above,derived,
+52-00103-rev-b,"sheet 1, title block",drawing_identity,"52-00103 Rev B, General Arrangement ""Gemini"" Spacecraft, sheet 1, model 133P, scale 1/20",n/a,"drawn Tegeler 4-2-62, checked Carmody; Rev A 8-16-62, Rev B 4-1-64",same as above,drawing,"handwritten archive locator on scan: 999 BOX 55A"
+52-00005-1962,"IMG_4782 + IMG_4783, crew zone",axis_datum_markers,"X0.00 / Y0.00",n/a,"drawing axes marked at the crew-station origin; left profile view looks outboard from the X-X plane","early 1962 baseline; paraglider/landing-gear provisions present - NOT SC-4 as-flown authority",drawing,"axis-convention evidence for the station system"
+52-00005-1962,"IMG_4781 + IMG_4782 + IMG_4791",nose_station_baseline,Z239.00,in,"same Z-station convention as 52-00103",same as above,drawing,"cross-check: 52-00103 Rev B prints Z238.97 (delta 0.03 in between 1962 baseline and Rev B)"
+52-00005-1962,"IMG_4781",outer_moldline_station,Z104.50,in,same as above,same as above,drawing,"printed note OUTER M.L. @ Z 104.50 near the heat shield base; cross-check: 52-00103 Rev B base station Z103.44 (delta 1.06 in; feature definition or configuration drift unresolved)"
+52-00005-1962,"IMG_4788",abort_retro_sep_joint_station,Z66.74,in,same as above,same as above,drawing,"station at the ABORT & RETROGRADE SEPARATION JOINT SHAPED CHARGE; cross-check: 52-00103 retro section fwd end derived Z68.44 (103.44 - 35.00)"
+52-00005-1962,"IMG_4785",rcs_fit_early,"16 x 25 lbf rockets",n/a,label only,same as above,drawing,"printed label REACTION CONTROL SYSTEM ROCKET (16 25# EACH); early configuration, superseded for SC-4 (NESC App. B RCS geometry governs runtime)"
+52-00005-1962,"derived from photo rows",reentry_module_envelope_length_baseline,134.50,in,"Z239.00 - Z104.50",same as above,derived,"1962-baseline envelope span; compare Rev B derived 135.53 and GSFC-NEWS 132 (conflict recorded)"
+52-00005-1962,"IMG_4781, title block fragment",sheet_identity,"52-00005, sheet 3 of 3",n/a,"title block partially folded under; MAC form rev stamp 24 AUG 61 visible",same as above,drawing,"identity consistent with the indexed 1962-01-29 sheet; sheet 3 of 3 captured"
+52-00005-1962,"IMG_4781 + IMG_4782 + IMG_4785",configuration_labels,"stowed paraglider; paraglider attach; landing skid; escape hatch (in open position); torque box (on escape hatch); hatch opening; window; crewman in lift-off position; drogue chute compartment; horizon scanners",n/a,labels only,same as above,drawing,"relationship/label evidence only; no legible numeric crew-station dimensions in any photographed zone at available reproduction"
+mcdonnell-8635-rev-1964,,, ,,,,candidate,

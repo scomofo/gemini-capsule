@@ -13,3 +13,31 @@ reference/**/*.json -filter diff merge text
 reference/*.md -filter diff merge text
 reference/*.csv -filter diff merge text
 reference/*.json -filter diff merge text
+
+# Declared-vs-stored mismatches. A path declared filter=lfs whose blob is
+# plain content shows as permanently modified in every clone: git compares
+# the LFS-cleaned worktree (a pointer) against a plain blob and calls them
+# different. The content is fine; the declaration is wrong. This is the
+# mirror of the bug fixed in #80, where a path exempted from the filter
+# carried a committed pointer and its content was unreachable. Both come
+# from a blanket rule catching files that were never LFS to begin with, so
+# the fix is to say what is actually stored.
+
+# Godot .import files are generated text metadata, never binary payload.
+# Caught by reference/** below its own directory.
+*.import -filter diff merge text
+
+# The vendored GUT addon ships its icons as ordinary blobs. They are a few
+# hundred bytes each and arrive with the addon, not through LFS. -text
+# because they are still binary: no end-of-line conversion.
+addons/gut/**/*.png -filter diff merge -text
+
+# Documentation screenshots are committed as plain blobs so they render and
+# diff on the web without an LFS fetch. This is a choice, not just a record
+# of what is there: new images under docs/images/ will follow suit.
+docs/images/** -filter diff merge -text
+
+# Completes the reference/** exemptions: .md, .txt and .json already have
+# a recursive form above, .csv had only the top-level one, so transcription
+# CSVs under reference/incoming/ were still being claimed by the filter.
+reference/**/*.csv -filter diff merge text
