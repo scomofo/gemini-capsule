@@ -6,14 +6,26 @@ extends GutTest
 
 func test_gemini_iv_retrofire_and_zero_lift_reference_values() -> void:
 	var m := Mission.load_default()
-	assert_eq(int(m.data["data_version"]), 4)
+	# data_version 5: retroadapter separation became a crew command rather than
+	# an automatic event time, per SEDR 300 IV 4-56. The assertion tracks the
+	# schema deliberately so a silent change still fails here.
+	assert_eq(int(m.data["data_version"]), 5)
 	assert_almost_eq(float(m.data["retrofire_get_s"]), 351600.7, 1e-6, "actual retrofire GET 97:40:00.7")
 	var events: Dictionary = m.data["phases"]["retrofire"]["events"]
 	assert_almost_eq(float(events["retro_1"]), 0.0, 1e-9)
 	assert_almost_eq(float(events["retro_3"]), 5.5, 1e-9, "motor 3 was second")
 	assert_almost_eq(float(events["retro_2"]), 10.7, 1e-9, "motor 2 was third")
 	assert_almost_eq(float(events["retro_4"]), 16.5, 1e-9)
-	assert_almost_eq(float(events["sep_retro"]), 46.3, 1e-9)
+	# sep_retro is no longer a timed event: data_version 5 latches it on
+	# seq.cmd.sep_retro so the crew commands it. The flown 46.3 s stays a
+	# guarded number rather than prose, because it is still the historical
+	# comparison target the phase note says it is.
+	assert_eq(m.data["phases"]["retrofire"]["events_on_control"]["sep_retro"], "seq.cmd.sep_retro")
+	var retro_flown: Dictionary = m.data["retrofire_flown"]
+	assert_almost_eq(float(retro_flown["sep_retro_s"]), 46.3, 1e-9)
+	assert_almost_eq(float(retro_flown["motor_1_get_s"]), 351600.7, 1e-6)
+	assert_eq(retro_flown["source"], "MR")
+	assert_false(str(retro_flown["locator"]).contains("TODO"))
 	var flown: Dictionary = m.data["reentry_flown"]
 	assert_almost_eq(float(flown["roll_rate_deg_s"]), -6.5, 1e-9)
 	assert_almost_eq(float(flown["roll_start_get_s"]), 351772.5, 1e-6)

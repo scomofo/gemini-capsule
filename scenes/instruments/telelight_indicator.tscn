@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/instruments/telelight_indicator.gd" id="1_tli"]
+
+[sub_resource type="BoxMesh" id="mesh"]
+size = Vector3(0.028, 0.018, 0.008)
+
+[node name="TelelightIndicator" type="Node3D"]
+script = ExtResource("1_tli")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+mesh = SubResource("mesh")

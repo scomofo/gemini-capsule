@@ -7,13 +7,8 @@
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
     "ctl.comp.start": false,
-    "ctl.elec.adapter_batt_1": 1,
-    "ctl.elec.adapter_batt_2": 1,
-    "ctl.elec.adapter_batt_3": 1,
-    "ctl.elec.adapter_batt_4": 1,
-    "ctl.elec.adapter_batt_5": 1,
-    "ctl.elec.adapter_batt_6": 1,
-    "ctl.elec.bus_tie": 0,
+    "ctl.elec.bus_tie_1": 0,
+    "ctl.elec.bus_tie_2": 0,
     "ctl.elec.cabin_lights": 0,
     "ctl.elec.cb.ace": true,
     "ctl.elec.cb.att_ind": true,
@@ -29,21 +24,46 @@
     "ctl.elec.main_batt_3": 1,
     "ctl.elec.main_batt_4": 0,
     "ctl.elec.meter_sel": 0,
-    "ctl.elec.squib_batt_1": 1,
-    "ctl.elec.squib_batt_2": 1,
+    "ctl.elec.sect1_cntl": 1,
+    "ctl.elec.sect1_pwr": 1,
+    "ctl.elec.sect2_cntl": 1,
+    "ctl.elec.sect2_pwr": 1,
+    "ctl.elec.squib_batt_1": 2,
+    "ctl.elec.squib_batt_2": 2,
     "ctl.elec.squib_batt_3": 1,
+    "ctl.elec.stack_1a": 1,
+    "ctl.elec.stack_1b": 1,
+    "ctl.elec.stack_1c": 1,
+    "ctl.elec.stack_2a": 1,
+    "ctl.elec.stack_2b": 1,
+    "ctl.elec.stack_2c": 1,
     "ctl.guid.bank_mode": 0,
     "ctl.guid.retro_align": 0,
     "ctl.platform.on": 0,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
-    "ctl.seq.chute_auto": 0,
-    "ctl.seq.drogue": false,
+    "ctl.seq.abort_handle": 0,
+    "ctl.seq.arm_auto_retro": false,
+    "ctl.seq.boost_insert_arm": 0,
+    "ctl.seq.emerg_drogue": false,
+    "ctl.seq.hi_alt_drogue": false,
+    "ctl.seq.ind_retro_att": false,
+    "ctl.seq.jett_retro": false,
+    "ctl.seq.landing_arm": 0,
     "ctl.seq.landing_att": false,
+    "ctl.seq.lights_bright": 1,
+    "ctl.seq.lights_test": 1,
+    "ctl.seq.man_fire_retro": false,
+    "ctl.seq.o2_hi_rate": false,
     "ctl.seq.para": false,
-    "ctl.seq.retro_arm": 0,
-    "ctl.seq.retro_auto": 0,
-    "ctl.seq.retro_fire": false,
+    "ctl.seq.para_jett": false,
+    "ctl.seq.rcs_activate": false,
+    "ctl.seq.retro_jett_arm": 0,
+    "ctl.seq.retro_power_arm": 0,
+    "ctl.seq.retro_squib_1": 0,
+    "ctl.seq.retro_squib_2": 0,
+    "ctl.seq.retro_squib_3": 0,
+    "ctl.seq.retro_squib_4": 0,
     "ctl.seq.sep_adapt": false,
     "ctl.seq.sep_elec": false,
     "ctl.seq.sep_oams": false,
@@ -62,6 +82,9 @@
     "rate": 1.0
   },
   "controls": {
+    "AbortHandle": {
+      "position_index": 0
+    },
     "AcePower": {
       "guard_open": false,
       "position_index": 1
@@ -69,29 +92,8 @@
     "AceSource": {
       "position_index": 0
     },
-    "AdapterBatt1": {
-      "guard_open": false,
-      "position_index": 1
-    },
-    "AdapterBatt2": {
-      "guard_open": false,
-      "position_index": 1
-    },
-    "AdapterBatt3": {
-      "guard_open": false,
-      "position_index": 1
-    },
-    "AdapterBatt4": {
-      "guard_open": false,
-      "position_index": 1
-    },
-    "AdapterBatt5": {
-      "guard_open": false,
-      "position_index": 1
-    },
-    "AdapterBatt6": {
-      "guard_open": false,
-      "position_index": 1
+    "ArmAutoRetro": {
+      "value": false
     },
     "AttControl": {
       "position_index": 0
@@ -99,7 +101,15 @@
     "BankMode": {
       "position_index": 0
     },
-    "BusTie": {
+    "BoostInsertArm": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "BusTie1": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "BusTie2": {
       "guard_open": false,
       "position_index": 0
     },
@@ -134,10 +144,6 @@
     "CbUhf": {
       "closed": true
     },
-    "ChuteAuto": {
-      "guard_open": false,
-      "position_index": 0
-    },
     "CompMode": {
       "position_index": 0
     },
@@ -145,11 +151,21 @@
       "guard_open": false,
       "position_index": 0
     },
-    "Drogue": {
+    "EmergDrogue": {
       "value": false
     },
-    "LampTest": {
+    "HiAltDrogue": {
       "value": false
+    },
+    "IndRetroAtt": {
+      "value": false
+    },
+    "JettRetro": {
+      "value": false
+    },
+    "LandingArm": {
+      "guard_open": false,
+      "position_index": 0
     },
     "LandingAtt": {
       "value": false
@@ -170,15 +186,27 @@
       "guard_open": false,
       "position_index": 0
     },
+    "ManFireRetro": {
+      "value": false
+    },
     "MeterSel": {
       "position_index": 0
     },
+    "O2HiRate": {
+      "value": false
+    },
     "Para": {
+      "value": false
+    },
+    "ParaJett": {
       "value": false
     },
     "PlatformOn": {
       "guard_open": false,
       "position_index": 0
+    },
+    "RcsActivate": {
+      "value": false
     },
     "RcsRingA": {
       "guard_open": false,
@@ -188,20 +216,49 @@
       "guard_open": false,
       "position_index": 1
     },
-    "RetroArm": {
-      "guard_open": false,
-      "position_index": 0
-    },
     "RetroAttAlign": {
       "guard_open": false,
       "position_index": 0
     },
-    "RetroAuto": {
+    "RetroJettArm": {
       "guard_open": false,
       "position_index": 0
     },
-    "RetroFire": {
-      "value": false
+    "RetroPowerArm": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroSquib1": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroSquib2": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroSquib3": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "RetroSquib4": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "Sect1Cntl": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Sect1Pwr": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Sect2Cntl": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Sect2Pwr": {
+      "guard_open": false,
+      "position_index": 1
     },
     "SepAdapt": {
       "value": false
@@ -212,15 +269,47 @@
     "SepOamsLine": {
       "value": false
     },
-    "SquibBatt1": {
+    "SeqLightsBright": {
       "guard_open": false,
       "position_index": 1
+    },
+    "SeqLightsTest": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "SquibBatt1": {
+      "guard_open": false,
+      "position_index": 2
     },
     "SquibBatt2": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "SquibBatt3": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack1A": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack1B": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack1C": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack2A": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack2B": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "Stack2C": {
       "guard_open": false,
       "position_index": 1
     },
@@ -290,14 +379,14 @@
   "mission": {
     "fired": {
       "beco": 156.000000000006,
-      "liftoff": -4.70000000000011,
+      "liftoff": -4.94000000000011,
       "seco": 338.019999999983,
       "sep_booster": 338.019999999983
     },
     "phase": "orbit_coast",
     "phase_entry_get": 358.039999999964
   },
-  "mission_data_version": 4.0,
+  "mission_data_version": 5.0,
   "mission_id": "gemini_4",
   "provenance": "simulation_checkpoint",
   "schema_version": 1,
@@ -319,19 +408,19 @@
     },
     "electrical": {
       "charge_ah": {
-        "adapter_batt_1": 399.831757406915,
-        "adapter_batt_2": 399.831757406915,
-        "adapter_batt_3": 399.831757406915,
-        "adapter_batt_4": 399.831757406915,
-        "adapter_batt_5": 399.831757406915,
-        "adapter_batt_6": 399.831757406915,
+        "adapter_batt_1": 399.831901851359,
+        "adapter_batt_2": 399.831901851359,
+        "adapter_batt_3": 399.831901851359,
+        "adapter_batt_4": 399.831901851359,
+        "adapter_batt_5": 399.831901851359,
+        "adapter_batt_6": 399.831901851359,
         "main_batt_1": 44.8991555555952,
         "main_batt_2": 44.8991555555952,
         "main_batt_3": 44.8991555555952,
         "main_batt_4": 45.0,
-        "squib_batt_1": 14.9831796296255,
-        "squib_batt_2": 14.9831796296255,
-        "squib_batt_3": 14.9831796296255
+        "squib_batt_1": 14.9831907407366,
+        "squib_batt_2": 14.9831907407366,
+        "squib_batt_3": 14.9831907407366
       }
     },
     "event_timer": {
@@ -357,6 +446,24 @@
     },
     "retro": {
       "delta_v": 0.0
+    },
+    "sequence_control": {
+      "latched": {
+        "arm_auto_retro": false,
+        "drogue": false,
+        "emerg_drogue": false,
+        "ind_retro_att": false,
+        "jett_retro": false,
+        "landing_att": false,
+        "o2_hi_rate": false,
+        "para": false,
+        "para_jett": false,
+        "rcs": false,
+        "retro_fire": false,
+        "sep_adapt": false,
+        "sep_elec": false,
+        "sep_oams": false
+      }
     }
   }
 }

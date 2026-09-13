@@ -1,142 +1,61 @@
 {
- "id": "G4-RETRO-PREP-001",
- "mission": "gemini_4",
- "phase": "orbit_coast",
- "fidelity": "structural",
- "sources": [
-  {
-   "id": "CREW-MAN",
-   "locator": "TODO: Gemini IV retro preparation checklist"
-  },
-  {
-   "id": "FAM",
-   "locator": "TODO: SEDR 300 \u00a710 sequence system"
-  }
- ],
- "_note": "Scenario C of the ladder: power, RCS rings, PLATFORM hold aligned to the retro attitude, arm the retro rockets; verify RETRO ATT and the equipment-section jettison. Retro attitude and timings are estimated.",
- "start": "orbit_coast",
- "preconditions": [
-  {
-   "expect": "phase",
-   "equals": "orbit_coast"
-  }
- ],
- "steps": [
-  {
-   "action": "set_control",
-   "target": "MainBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "MainBatt2",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "MainBatt3",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "MainBatt4",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt1",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt2",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "SquibBatt3",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AcePower",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "UhfSel",
-   "value": "T-R"
-  },
-  {
-   "action": "set_control",
-   "target": "RcsRingA",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "RcsRingB",
-   "value": "ON"
-  },
-  {
-   "action": "set_control",
-   "target": "AceSource",
-   "value": "RCS"
-  },
-  {
-   "action": "set_control",
-   "target": "AttControl",
-   "value": "PLATFORM"
-  },
-  {
-   "action": "set_control",
-   "target": "RetroAttAlign",
-   "value": "RETRO"
-  },
-  {
-   "action": "wait_until",
-   "target": "guid.retro_att_ok",
-   "is_true": true,
-   "timeout_s": 150.0
-  },
-  {
-   "expect": "channel",
-   "target": "guid.att_error_deg",
-   "lt": 5.0
-  },
-  {
-   "action": "set_control",
-   "target": "RetroArm",
-   "value": "ARM"
-  },
-  {
-   "expect": "phase",
-   "equals": "retro_prep",
-   "within_s": 0.1
-  },
-  {
-   "action": "press_control",
-   "target": "SepOamsLine"
-  },
-  {
-   "action": "press_control",
-   "target": "SepElec"
-  },
-  {
-   "action": "press_control",
-   "target": "SepAdapt"
-  },
-  {
-   "expect": "channel",
-   "target": "mission.event.sep_equip",
-   "is_true": true,
-   "within_s": 0.1
-  },
-  {
-   "expect": "channel",
-   "target": "seq.config",
-   "equals": "retro",
-   "within_s": 0.1
-  }
- ],
- "_fidelity_note": "structural until the cited sources carry real locators (MISSION_PROCEDURE_TESTING.md \u00a710); causality here follows programme descriptions, not a sourced checklist."
+  "id": "G4-RETRO-PREP-001",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "structural",
+  "sources": [
+    {"id": "FAM", "locator": "SEDR 300 Vol I IV pp. 4-53..4-55; V pp. 5-12..5-13"},
+    {"id": "MR", "locator": "Gemini IV MSC-G-R-65-3 retro-preparation and adapter-separation timeline"},
+    {"id": "CREW-MAN", "locator": "Gemini IV exact retro-preparation checklist still to be acquired"}
+  ],
+  "_note": "The source-backed control topology is used here: return all four MAIN BATTERIES to ON, remove the adapter-module battery controls after mains carry the bus, arm RETRO PWR and all four RETRO ROCKET SQUIB switches, select retro FDI bias/RCS, then operate the TR-30 separation telelight/switches. This compressed test begins from a direct orbit fixture rather than waiting to historical TR-5/TR-30 GET; dedicated sequence-control tests validate cue timing separately.",
+  "start": "orbit_coast",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt2", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt3", "value": "ON"},
+    {"action": "set_control", "target": "MainBatt4", "value": "ON"},
+    {"expect": "channel", "target": "elec.bus.main.powered", "is_true": true, "within_s": 0.1},
+    {"action": "set_control", "target": "Stack1A", "value": "OFF"},
+    {"action": "set_control", "target": "Stack1B", "value": "OFF"},
+    {"action": "set_control", "target": "Stack1C", "value": "OFF"},
+    {"action": "set_control", "target": "Stack2A", "value": "OFF"},
+    {"action": "set_control", "target": "Stack2B", "value": "OFF"},
+    {"action": "set_control", "target": "Stack2C", "value": "OFF"},
+    {"action": "set_control", "target": "Sect1Pwr", "value": "OFF"},
+    {"action": "set_control", "target": "Sect1Cntl", "value": "OFF"},
+    {"action": "set_control", "target": "Sect2Pwr", "value": "OFF"},
+    {"action": "set_control", "target": "Sect2Cntl", "value": "OFF"},
+    {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt2", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt3", "value": "ON"},
+    {"action": "set_control", "target": "AcePower", "value": "ON"},
+    {"action": "set_control", "target": "UhfSel", "value": "T-R"},
+    {"action": "set_control", "target": "RcsRingA", "value": "ON"},
+    {"action": "set_control", "target": "RcsRingB", "value": "ON"},
+    {"action": "set_control", "target": "AceSource", "value": "RCS"},
+    {"action": "set_control", "target": "AttControl", "value": "PLATFORM"},
+    {"action": "set_control", "target": "RetroAttAlign", "value": "RETRO"},
+    {"action": "wait_until", "target": "guid.retro_att_ok", "is_true": true, "timeout_s": 150.0},
+    {"expect": "channel", "target": "guid.att_error_deg", "lt": 5.0},
+    {"action": "set_control", "target": "RetroPowerArm", "value": "ARM"},
+    {"expect": "phase", "equals": "retro_prep", "within_s": 0.1},
+    {"action": "set_control", "target": "RetroSquib1", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib2", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib3", "value": "ARM"},
+    {"action": "set_control", "target": "RetroSquib4", "value": "ARM"},
+    {"action": "press_control", "target": "IndRetroAtt"},
+    {"expect": "channel", "target": "seq.retro_bias_selected", "is_true": true},
+    {"action": "press_control", "target": "RcsActivate"},
+    {"expect": "channel", "target": "seq.rcs_activated", "is_true": true},
+    {"action": "press_control", "target": "SepOamsLine"},
+    {"action": "press_control", "target": "SepElec"},
+    {"action": "press_control", "target": "SepAdapt"},
+    {"expect": "channel", "target": "mission.event.sep_oams_line", "is_true": true, "within_s": 0.1},
+    {"expect": "channel", "target": "mission.event.sep_elec", "is_true": true},
+    {"expect": "channel", "target": "mission.event.sep_equip", "is_true": true},
+    {"expect": "channel", "target": "seq.config", "equals": "retro", "within_s": 0.1}
+  ],
+  "_fidelity_note": "Functional wiring/interlocks and FAM control identities are source-backed; compressed GET and exact Gemini IV checklist ordering remain structural."
 }
