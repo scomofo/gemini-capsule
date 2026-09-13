@@ -1,1 +1,10 @@
-PLACEHOLDER
+{
+  "schema": 1,
+  "milestone": "M5A",
+  "purpose": "Source-safe production contract for final visual/audio assets. Planned rows are not evidence and do not satisfy M5A.",
+  "states": ["blocked_source", "ready_for_authoring", "authoring", "runtime_ready", "release_ready"],
+  "maturity_order": ["blockout", "datum-aligned", "source-modelled", "overlay-validated", "VR-validated", "release-ready"],
+  "required_audio_registry": "assets/data/presentation/audio_assets.json",
+  "capcom_index": "assets/data/missions/gemini_4/audio_cues.csv",
+  "assets": []
+}
