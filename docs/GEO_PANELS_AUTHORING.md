@@ -27,22 +27,22 @@ build; refuse it.
    centres to match the figure.
 3. Add `DATUM_<control_id>` empties at cutout guesses if useful. Generated
    controls still live in `GEO_CONTROLS_LIBRARY` (blocked).
-4. Manifest row is `authoring` while blend + provenance exist.
-5. `runtime_ready` needs the GLB seated in Godot with the BoxMesh fallback
-   gone, and still is not a historical-accuracy claim.
+4. Manifest row is `runtime_ready` after the owner headset check
+   (2026-09-12). That means the sim instances the GLB. It is not a
+   historical-accuracy claim.
 
 ## Godot
 
 `cabin_blockout.gd` instances `res://assets/models/panels.glb` when that
 file loads as a PackedScene and every `CabinDatum.panels` name is present.
-Otherwise it emits `BoxMesh` plates. Either path keeps `panel_node(name)`
-and applies `CabinMaterials` `panel_face` / `panel_unreachable`.
+Otherwise it emits `BoxMesh` plates (LFS-missing checkouts only). Either
+path keeps `panel_node(name)` and applies `CabinMaterials` `panel_face` /
+`panel_unreachable`.
 
-After `git lfs pull`, look from the command-pilot eye. Centre plate should
-sit near Godot Z = −0.72 m. If the GLB is rotated or doubled, fix the
-instance, not the datum.
+Owner headset check 2026-09-12: seated from the command-pilot eye.
+Centre plate near Godot Z = −0.72 m.
 
-## FAM overlay (authoring hour two)
+## FAM overlay (next)
 
 In `art/panels.blend`, Image Empty named `REF_FAM_FIG35_S3` (sheet 3) and
 `REF_FAM_FIG35_S4` (sheet 4). Parent under `DATUM_ROOT`. Opacity ~0.35.
@@ -57,4 +57,4 @@ own SOURCE.txt block.
 - Raise `CabinDatum.reach` to hide a miss
 - Stamp `[drawing]` on these numbers
 - Treat FAM line art as millimetres
-- Promote to `runtime_ready` until the headset check
+- Read `runtime_ready` as overlay-validated or source-modelled
