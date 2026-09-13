@@ -1,3 +1,40 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:593ee614b5a1d594973febb3f3e76f8fb7c6af27de1984cc425f3742beef951e
-size 969
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://b6j2ac0x6l8f8"
+path="res://.godot/imported/IMG_4782.jpeg-33acc7f938a06c079a338746d24933b6.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://reference/incoming/sc4/cabin/52-00005/IMG_4782.jpeg"
+dest_files=["res://.godot/imported/IMG_4782.jpeg-33acc7f938a06c079a338746d24933b6.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
