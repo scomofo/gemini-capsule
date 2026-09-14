@@ -5,6 +5,7 @@ class_name SimRuntime
 extends RefCounted
 
 const SCHEMA_VERSION := 1
+const CHECKPOINT_REQUIRED_SECTIONS := ["clock", "mission", "dynamics", "systems"]
 
 var mission: Mission
 var dynamics: Dynamics
@@ -12,6 +13,7 @@ var sequencer: MissionSequencer
 var systems: Dictionary = {}
 var controls: Dictionary = {}
 var cabin: Node3D
+var last_checkpoint_error: String = ""
 
 
 static func build(parent: Node, mission_path: String = "", with_cabin: bool = true) -> SimRuntime:
@@ -96,9 +98,44 @@ func _bus_commands() -> Dictionary:
 	return out
 
 
-func restore(d: Dictionary) -> void:
-	assert(int(d["schema_version"]) == SCHEMA_VERSION)
-	assert(d["mission_id"] == mission.id(), "checkpoint is for mission %s" % d["mission_id"])
+func validate_checkpoint(value: Variant) -> String:
+	if not value is Dictionary:
+		return "checkpoint root must be a JSON object"
+	var d: Dictionary = value
+	if not d.has("schema_version"):
+		return "checkpoint is missing schema_version"
+	if not d["schema_version"] is int and not d["schema_version"] is float:
+		return "checkpoint schema_version must be a number"
+	if int(d["schema_version"]) != SCHEMA_VERSION:
+		return "checkpoint schema %s is incompatible with runtime schema %d" % [d["schema_version"], SCHEMA_VERSION]
+	if not d.has("mission_id"):
+		return "checkpoint is missing mission_id"
+	if not d["mission_id"] is String:
+		return "checkpoint mission_id must be a string"
+	if String(d["mission_id"]) != mission.id():
+		return "checkpoint is for mission %s, not %s" % [d["mission_id"], mission.id()]
+	if not d.has("mission_data_version"):
+		return "checkpoint is missing mission_data_version"
+	if not d["mission_data_version"] is int and not d["mission_data_version"] is float:
+		return "checkpoint mission_data_version must be a number"
+	var expected_version = mission.data.get("data_version", 0)
+	if int(d["mission_data_version"]) != int(expected_version):
+		return "checkpoint mission data version %s is incompatible with version %s" % [d["mission_data_version"], expected_version]
+	for section in CHECKPOINT_REQUIRED_SECTIONS:
+		if not d.get(section) is Dictionary:
+			return "checkpoint section %s must be a JSON object" % section
+	if d.has("bus") and not d["bus"] is Dictionary:
+		return "checkpoint section bus must be a JSON object"
+	if d.has("controls") and not d["controls"] is Dictionary:
+		return "checkpoint section controls must be a JSON object"
+	return ""
+
+
+func restore(value: Variant) -> bool:
+	var validation_error := validate_checkpoint(value)
+	if validation_error != "":
+		return _checkpoint_failed(validation_error)
+	var d: Dictionary = value
 	var was_paused := SimClock.paused
 	SimClock.paused = true
 	Bus.reset_values_only()
@@ -121,26 +158,101 @@ func restore(d: Dictionary) -> void:
 		else:
 			sys_node.tick(0.0)
 	SimClock.paused = was_paused
+	return _checkpoint_succeeded()
 
 
 static func to_json(d: Dictionary) -> String:
 	return JSON.stringify(d, "  ")
 
 
-static func from_json(text: String) -> Dictionary:
-	var parsed = JSON.parse_string(text)
-	assert(parsed is Dictionary)
-	return parsed
+static func from_json(text: String) -> Variant:
+	return JSON.parse_string(text)
 
 
-func save_checkpoint(path: String, provenance: String = "simulation_checkpoint") -> void:
+func save_checkpoint(path: String, provenance: String = "simulation_checkpoint") -> bool:
 	var d := snapshot()
 	d["provenance"] = provenance
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	f.store_string(to_json(d))
+	var text := to_json(d)
+	var temp_path := path + ".tmp"
+	var backup_path := path + ".bak"
+	var temp_global := ProjectSettings.globalize_path(temp_path)
+	var path_global := ProjectSettings.globalize_path(path)
+	var backup_global := ProjectSettings.globalize_path(backup_path)
+	DirAccess.remove_absolute(temp_global)
+	var f := FileAccess.open(temp_path, FileAccess.WRITE)
+	if f == null:
+		return _checkpoint_failed("cannot open temporary checkpoint %s for writing (error %d)" % [temp_path, FileAccess.get_open_error()])
+	f.store_string(text)
+	f.flush()
+	var write_error := f.get_error()
+	f.close()
+	if write_error != OK:
+		DirAccess.remove_absolute(temp_global)
+		return _checkpoint_failed("cannot write temporary checkpoint %s (error %d)" % [temp_path, write_error])
+	var verify := _read_checkpoint(temp_path)
+	if not verify["ok"]:
+		DirAccess.remove_absolute(temp_global)
+		return _checkpoint_failed("temporary checkpoint verification failed: " + String(verify["error"]))
+	var validation_error := validate_checkpoint(verify["checkpoint"])
+	if validation_error != "":
+		DirAccess.remove_absolute(temp_global)
+		return _checkpoint_failed("temporary checkpoint verification failed: " + validation_error)
+	DirAccess.remove_absolute(backup_global)
+	var had_previous := FileAccess.file_exists(path)
+	if had_previous:
+		var backup_error := DirAccess.rename_absolute(path_global, backup_global)
+		if backup_error != OK:
+			DirAccess.remove_absolute(temp_global)
+			return _checkpoint_failed("cannot preserve previous checkpoint %s (error %d)" % [path, backup_error])
+	var replace_error := DirAccess.rename_absolute(temp_global, path_global)
+	if replace_error != OK:
+		if had_previous:
+			DirAccess.rename_absolute(backup_global, path_global)
+		DirAccess.remove_absolute(temp_global)
+		return _checkpoint_failed("cannot install checkpoint %s (error %d)" % [path, replace_error])
+	DirAccess.remove_absolute(backup_global)
+	return _checkpoint_succeeded()
 
 
-func load_checkpoint(path: String) -> void:
+func load_checkpoint(path: String) -> bool:
+	# Recover the previous complete file if the process stopped after moving it
+	# aside but before installing the verified replacement.
+	var path_global := ProjectSettings.globalize_path(path)
+	var backup_global := ProjectSettings.globalize_path(path + ".bak")
+	if not FileAccess.file_exists(path) and FileAccess.file_exists(path + ".bak"):
+		var recovery_error := DirAccess.rename_absolute(backup_global, path_global)
+		if recovery_error != OK:
+			return _checkpoint_failed("cannot recover previous checkpoint %s (error %d)" % [path, recovery_error])
+	var result := _read_checkpoint(path)
+	if not result["ok"]:
+		return _checkpoint_failed(result["error"])
+	return restore(result["checkpoint"])
+
+
+func _read_checkpoint(path: String) -> Dictionary:
 	var f := FileAccess.open(path, FileAccess.READ)
-	assert(f != null, "cannot open " + path)
-	restore(from_json(f.get_as_text()))
+	if f == null:
+		return {"ok": false, "error": "cannot open checkpoint %s (error %d)" % [path, FileAccess.get_open_error()]}
+	var text := f.get_as_text()
+	f.close()
+	var json := JSON.new()
+	var parse_error := json.parse(text)
+	if parse_error != OK:
+		return {"ok": false, "error": "invalid checkpoint JSON at line %d: %s" % [json.get_error_line(), json.get_error_message()]}
+	if not json.data is Dictionary:
+		return {"ok": false, "error": "checkpoint root must be a JSON object"}
+	return {"ok": true, "checkpoint": json.data, "error": ""}
+
+
+func _checkpoint_failed(message: String) -> bool:
+	last_checkpoint_error = message
+	Bus.set_value("checkpoint.ok", false)
+	Bus.set_value("checkpoint.error", message)
+	return false
+
+
+func _checkpoint_succeeded() -> bool:
+	last_checkpoint_error = ""
+	Bus.set_value("checkpoint.ok", true)
+	Bus.set_value("checkpoint.error", "")
+	return true

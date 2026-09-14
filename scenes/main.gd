@@ -221,9 +221,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_T:
 				_sequencer.inject_event("liftoff")
 			KEY_F5:
-				_runtime.save_checkpoint(CHECKPOINT_PATH)
-				print("Main: checkpoint saved to ", CHECKPOINT_PATH)
+				if _runtime.save_checkpoint(CHECKPOINT_PATH):
+					print("Main: checkpoint saved to ", CHECKPOINT_PATH)
+				else:
+					push_error("Main: checkpoint save failed: " + _runtime.last_checkpoint_error)
 			KEY_F9:
 				if FileAccess.file_exists(CHECKPOINT_PATH):
-					_runtime.load_checkpoint(CHECKPOINT_PATH)
-					print("Main: checkpoint restored")
+					if _runtime.load_checkpoint(CHECKPOINT_PATH):
+						print("Main: checkpoint restored")
+					else:
+						push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
