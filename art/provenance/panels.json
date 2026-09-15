@@ -32,17 +32,37 @@
     ],
     "equipment_lettering": "tools/art/build_centre_equipment_art.py"
   },
+  "runtime": {
+    "glb_path": "assets/models/panels.glb",
+    "entry_point": "scenes/cabin/cabin_blockout.gd",
+    "native_profiles": "src/cabin/cabin_panel_structure.gd",
+    "installation": "src/cabin/cabin_datum.gd",
+    "normal_path": "Load the legacy GLB scaffold when available and complete, then replace every datum-named plate mesh and installation transform with the current native profile and datum",
+    "fallback": "Generate the same native profiles directly when the GLB is unavailable, cannot load as a PackedScene, or lacks required panel meshes",
+    "authoring_qa_override": "An explicitly supplied panels_scene retains its authored geometry and axes; control mounts still use the datum front planes",
+    "historical_headset_check": {
+      "date": "2026-09-12",
+      "record": "owner seated from command-pilot eye",
+      "geometry": "Legacy rectangular panels.glb installation",
+      "scope": "GLB-only installation check that supported the existing runtime_ready manifest state; does not accept the later native profiles, changed installation, added equipment or lettering"
+    },
+    "acceptance": "The existing runtime_ready manifest state is retained. Native profiles and equipment remain blockout/provisional; no new headset, suited-reach, historical-accuracy or Quest-performance acceptance is recorded"
+  },
   "confidence": "provisional NASM photo fit; SC-4 Fig. 3-5 topology; retained owner working dimensions where unchanged",
   "not_claimed": [
     "dimensioned installation geometry",
     "Report 8635",
     "trapezoid window pane",
-    "complete or dimensionally verified control/instrument meshes"
+    "complete or dimensionally verified control/instrument meshes",
+    "overlay-validated",
+    "source-modelled",
+    "new headset readability, suited reach or Quest performance acceptance"
   ],
   "known_deviations": [
-    "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; runtime native profiles replace their shapes and poses",
+    "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; normal runtime native profiles replace their shapes and poses",
     "No dimensioned installation or cutout survey",
     "Incomplete instrument inventory and generic instrument prefabs",
+    "Added equipment is passive visual hardware unless explicitly documented as an existing live control; the right FDAI is parked and ADDRESS/MESSAGE readouts are blank",
     "No solved reference camera or FAM figure overlay calibration"
   ]
 }
