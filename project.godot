@@ -49,6 +49,8 @@ renderer/rendering_method="forward_plus"
 ; Godot 4.4 recommends Compatibility for standalone Android XR. The mobile
 ; feature override keeps the existing PC-VR Forward+ path unchanged.
 renderer/rendering_method.mobile="gl_compatibility"
+; Preserve small cockpit silhouettes in both desktop and standalone views.
+anti_aliasing/quality/msaa_3d=1
 textures/vram_compression/import_etc2_astc=true
 
 [xr]

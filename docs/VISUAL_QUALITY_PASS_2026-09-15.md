@@ -23,6 +23,11 @@ camera. It does not promote the blockout to a sourced production model.
   presentation choices, not recovered McDonnell face drawings.
 - A delivered material must actually load as textures; unresolved LFS
   pointers retain the existing estimated fallback.
+- 2× MSAA preserves small control silhouettes. Sun shadow normal bias is
+  reduced from 2.0 to 0.5 to keep shadows closer to thin cockpit geometry.
+  These are rendering choices, with the same light energy and shadow range.
+  See Godot 4.4's [antialiasing](https://docs.godotengine.org/en/4.4/tutorials/3d/3d_antialiasing.html)
+  and [shadow-bias guidance](https://docs.godotengine.org/en/4.4/tutorials/3d/lights_and_shadows.html).
 
 ## Review and validation
 

@@ -30,7 +30,7 @@ light_energy = 2.5
 light_color = Color(1, 0.98, 0.95, 1)
 shadow_enabled = true
 shadow_bias = 0.05
-shadow_normal_bias = 2.0
+shadow_normal_bias = 0.5
 directional_shadow_max_distance = 12.0
 
 [node name="Earth" type="Node3D" parent="."]
