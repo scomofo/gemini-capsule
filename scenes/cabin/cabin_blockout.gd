@@ -71,6 +71,8 @@ func rebuild() -> void:
 	CabinHatchStructure.build(self, datum)
 	_build_panels()
 	CabinPanelStructure.build(self, datum)
+	CabinCentreEquipment.build(self)
+	CabinRightEquipment.build(self)
 	call_deferred("_update_window_cutouts")
 
 

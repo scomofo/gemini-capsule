@@ -11,7 +11,8 @@
   "working_datums": [
     "reference/OWNER_DECISION-20260911-panel-planes.md",
     "reference/OWNER_DECISION-20260911-crew-station-remainder.md",
-    "docs/PANORAMA_LAYOUT_PASS.md"
+    "docs/PANORAMA_LAYOUT_PASS.md",
+    "docs/SC4_EQUIPMENT_DETAIL_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",
@@ -21,14 +22,19 @@
       "DATUM_ROOT"
     ],
     "runtime_profiles": "src/cabin/cabin_panel_structure.gd",
-    "runtime_installation": "src/cabin/cabin_datum.gd"
+    "runtime_installation": "src/cabin/cabin_datum.gd",
+    "runtime_equipment": [
+      "src/cabin/cabin_centre_equipment.gd",
+      "src/cabin/cabin_right_equipment.gd"
+    ],
+    "equipment_lettering": "tools/art/build_centre_equipment_art.py"
   },
   "confidence": "provisional NASM photo fit; SC-4 Fig. 3-5 topology; retained owner working dimensions where unchanged",
   "not_claimed": [
     "dimensioned installation geometry",
     "Report 8635",
-    "control/instrument meshes",
-    "trapezoid window pane"
+    "trapezoid window pane",
+    "complete or dimensionally verified control/instrument meshes"
   ],
   "known_deviations": [
     "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; runtime native profiles replace their shapes and poses",

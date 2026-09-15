@@ -103,3 +103,10 @@ is advanced by this pass.
   centre structure. Two additional `inspection_*` views use explicitly
   neutral lighting to review the assembly and seats/sills; they do not
   substitute for the flight-lighting views.
+
+## Follow-on equipment pass
+
+`SC4_EQUIPMENT_DETAIL_PASS.md` records the subsequent centre/right equipment
+models, live quantity-face presentation and recessed hatch seal. It supersedes
+the absence of those visual groups noted above; missing simulation behavior,
+provisional geometry and historical coverage limits remain explicit.

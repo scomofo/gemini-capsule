@@ -56,7 +56,7 @@ EmergDrogue,LeftInstrumentPanel,pushbutton,EMERG 10.6K DROGUE,-195,10,0,ctl.seq.
 MainBusVolts,RightInstrumentPanel,gauge,VOLTS,-65,-70,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM V 5-18,D,4,placeholder,historical
 MainBusAmps,RightInstrumentPanel,gauge,AMPS,-155,-70,0,elec.meter.amps,min_value=0;max_value=50,C_ELEC_AMPS,FAM V 5-15,D,4,placeholder,historical
 MeterSel,RightInstrumentPanel,rotary,VOLT/AMP SEL,-105,-155,0,ctl.elec.meter_sel,positions=11;labels=MAIN|CCB|OAMS SQ1|OAMS SQ2|BT|1A|1B|1C|2A|2B|2C;detent_deg=20;start_angle_deg=-100,C_METER_SEL,FAM V 5-15..5-18,D,4,placeholder,proxy
-OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,120,210,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts,C_OAMS_QTY,FAM X,D,4,placeholder,historical
+OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,120,210,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts;face_style=vertical;face_caption=QTY %,C_OAMS_QTY,FAM X,D,4,placeholder,historical
 CompMode,Pedestal,rotary,COMPUTER MODE,-65,15,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 StartComp,Pedestal,pushbutton,START COMP,-20,55,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical
 IndRetroAtt,CentreInstrumentPanel,telelight_switch,IND RETRO ATT,-150,230,0,ctl.seq.ind_retro_att,state_channel=seq.ind.ind_retro_att,C_IND_RETRO_ATT,FAM IV 4-53,D,4,placeholder,historical
@@ -99,4 +99,4 @@ RetroDeltaV,LeftInstrumentPanel,numeric,RETRO DV FT/S,0,-135,0,retro.delta_v_mps
 BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS 3.4,D,4,placeholder,dev
 BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS 3.4,D,4,placeholder,dev
 AbortHandle,LeftConsole,rotary,ABORT CONTROL,100,40,0,ctl.seq.abort_handle,positions=3;labels=NORMAL|SHUTDOWN|ABORT;detent_deg=35,L_ABORT_CONTROL,FAM IV 4-52,D,4,placeholder,proxy
-UhfSel,CentreInstrumentPanel,rotary,UHF,-40,-55,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM IX 9-55..9-61,D,4,placeholder,proxy
+UhfSel,CentreInstrumentPanel,rotary,UHF,-73,12,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM IX 9-55..9-61,D,4,placeholder,proxy

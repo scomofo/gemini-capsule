@@ -10,6 +10,10 @@ const CORNER_STEPS := 5
 const FRAME_WIDTH := 0.050
 const FRAME_DEPTH := 0.105
 const CORNER_RADIUS := 0.105
+const FRAME_TOP := -0.026
+const SEAL_BOTTOM := -0.046
+const SEAL_TOP := -0.031
+const SEAL_RECESS := 0.006
 
 static var _seal: StandardMaterial3D
 
@@ -29,13 +33,12 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		_seal.roughness = 0.82
 	var opening := datum.hatch_size - Vector2.ONE * 0.034
 	var outside := opening + Vector2.ONE * FRAME_WIDTH * 2.0
-	var frame_mesh := _ring_mesh(outside, opening,
-		CORNER_RADIUS + FRAME_WIDTH, CORNER_RADIUS, -0.026 - FRAME_DEPTH, -0.026)
+	var frame_mesh := _frame_with_seal_channel(outside, opening)
 	# The return flange is a separate thin step, rather than a floating trim.
 	var flange_mesh := _ring_mesh(outside, opening - Vector2.ONE * 0.016,
 		CORNER_RADIUS + FRAME_WIDTH, CORNER_RADIUS - 0.008, -0.140, -0.128)
-	var seal_mesh := _ring_mesh(opening + Vector2.ONE * 0.012, opening,
-		CORNER_RADIUS + 0.006, CORNER_RADIUS, -0.046, -0.031)
+	var seal_mesh := _ring_mesh(opening + Vector2.ONE * SEAL_RECESS * 2.0, opening,
+		CORNER_RADIUS + SEAL_RECESS, CORNER_RADIUS, SEAL_BOTTOM, SEAL_TOP)
 	# The exact rectangular window opening is retained. This lip cannot
 	# cover any of the pane or change the shader's window cut-out dimensions.
 	var window_mesh := _ring_mesh(datum.window_size + Vector2.ONE * 0.026,
@@ -56,6 +59,48 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		if plate != null:
 			var lip := _add_mesh(plate, "WindowStructuralLip", window_mesh, trim_material)
 			lip.position.z = datum.window_offset_along
+
+
+## NASM2022-02293 shows the orange seal as a distinct band beside the metal
+## frame. The earlier trim occupied the same volume/inner face as the frame,
+## making its visibility depend on z-fighting. Recess the frame behind it.
+## Channel depth is a presentation estimate; the clear opening is unchanged.
+static func _frame_with_seal_channel(outside: Vector2, opening: Vector2) -> ArrayMesh:
+	var outer := _outline(outside, CORNER_RADIUS + FRAME_WIDTH)
+	var inner := _outline(opening, CORNER_RADIUS)
+	var recessed := _outline(opening + Vector2.ONE * SEAL_RECESS * 2.0,
+		CORNER_RADIUS + SEAL_RECESS)
+	var bottom := FRAME_TOP - FRAME_DEPTH
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in outer.size():
+		var next := (i + 1) % outer.size()
+		var outward := Vector3(outer[next].y - outer[i].y, 0.0,
+			outer[i].x - outer[next].x).normalized()
+		var ob := Vector3(outer[i].x, bottom, outer[i].y)
+		var onb := Vector3(outer[next].x, bottom, outer[next].y)
+		var ot := Vector3(outer[i].x, FRAME_TOP, outer[i].y)
+		var ont := Vector3(outer[next].x, FRAME_TOP, outer[next].y)
+		var sections: Array[PackedVector3Array] = []
+		for row in [[inner, bottom], [inner, SEAL_BOTTOM], [recessed, SEAL_BOTTOM],
+				[recessed, SEAL_TOP], [inner, SEAL_TOP], [inner, FRAME_TOP]]:
+			var outline: PackedVector2Array = row[0]
+			var y: float = row[1]
+			sections.append(PackedVector3Array([
+				Vector3(outline[i].x, y, outline[i].y),
+				Vector3(outline[next].x, y, outline[next].y)]))
+		_quad(surface, ob, onb, ont, ot, outward)
+		_quad(surface, ob, sections[0][0], sections[0][1], onb, Vector3.DOWN)
+		_quad(surface, ot, ont, sections[5][1], sections[5][0], Vector3.UP)
+		for band in sections.size() - 1:
+			var normal := -outward
+			if band == 1:
+				normal = Vector3.UP
+			elif band == 3:
+				normal = Vector3.DOWN
+			_quad(surface, sections[band][0], sections[band + 1][0],
+				sections[band + 1][1], sections[band][1], normal)
+	return surface.commit()
 
 
 static func _add_mesh(parent: Node3D, mesh_name: String, mesh: Mesh, material: Material) -> MeshInstance3D:
