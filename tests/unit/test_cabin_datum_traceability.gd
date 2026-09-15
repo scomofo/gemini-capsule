@@ -19,7 +19,6 @@ const OWNER_FIELDS := [
 	"hatch_tilt_deg",
 	"window_size",
 	"window_offset_along",
-	"panels",
 ]
 
 
@@ -74,6 +73,7 @@ func test_owner_working_datums() -> void:
 	var rows := _sheet_rows()
 	for f in OWNER_FIELDS:
 		assert_eq(rows[f], "[owner]", "%s is the owner working datum" % f)
+	assert_eq(rows["panels"], "[estimated]", "panorama-fit layout is not a new owner measurement")
 
 
 func test_seat_installation_cant_matches_sedr() -> void:

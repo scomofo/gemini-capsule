@@ -29,6 +29,7 @@ a brake: the work proceeds, and this is what a future public release checks.
 |---|---|---|
 | `PBR_CABIN_PAINTED_METAL` | NASM `NASM-A19670209000-PANO.jpg` | Base colour and roughness measured off the interior panorama (`art/materials/cabin_painted_metal/MEASUREMENT.json`); delivered maps are authored from those values. The measurement is a fact and carries no restriction; the PNGs do. |
 | `PBR_PANEL_FACE` | NASM `NASM-A19670209000-PANO.jpg` | Base colour and roughness measured off the interior panorama (`art/materials/panel_face/MEASUREMENT.json`); the six delivered maps are authored from those values. The measurement itself is a fact and carries no restriction; these PNGs do. |
+| Native cabin layout geometry | NASM `NASM-A19670209000-PANO.jpg`, `NASM2022-02293.jpg`, `NASM2022-02298.jpg`, `NASM2022-02299.jpg` | `src/cabin/cabin_panel_structure.gd`, `cabin_seat_structure.gd`, `cabin_hatch_structure.gd`; provisional photo-fit profiles, seat shells/soft goods and hatch frames. SC-4 topology cross-checked against SEDR 300 Fig. 3-5 sheets 3/4. See `docs/PANORAMA_LAYOUT_PASS.md`. |
 
 The panel-face material set (`PBR_PANEL_FACE`) is the first expected entry:
 its appearance sources include the NASM panorama, so maps authored from it

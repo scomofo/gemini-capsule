@@ -135,6 +135,8 @@ func validate(datum: CabinDatum) -> bool:
 			var y := float(r.get("y_mm", "0"))
 			if absf(x) > half.x or absf(y) > half.y:
 				errors.append("%s: (%d, %d) mm is outside %s (±%d, ±%d)" % [where, x, y, r["panel"], half.x, half.y])
+			elif not CabinPanelStructure.contains(panels[r["panel"]], Vector2(x, y) / 1000.0):
+				errors.append("%s: (%d, %d) mm is outside the shaped %s face" % [where, x, y, r["panel"]])
 		if not CONFIDENCE.has(r.get("confidence", "")):
 			errors.append("%s: confidence must be one of A-D" % where)
 		if not STATUS.has(r.get("status", "")):

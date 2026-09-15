@@ -182,7 +182,8 @@ profile.
 
 Working numbers live in `src/cabin/cabin_datum.gd`. Vessel radii, vessel
 length, shoulder offset and reach stay `[estimated]`. Eye, seat, hatch,
-window and panels are `[owner]` per the 2026-09-11 decisions.
+window remain `[owner]` per the 2026-09-11 decisions. The panel layout now
+includes explicitly `[estimated]` photo fits from the 2026-09-15 pass below.
 
 | Item | value | Basis |
 |---|---|---|
@@ -193,9 +194,10 @@ window and panels are `[owner]` per the 2026-09-11 decisions.
 | Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Citation pending |
 | Hatch | 0.70 × 1.20 m, tilted 20° | OWNER_DECISION-20260911-crew-station-remainder |
 | Window | 0.28 × 0.22 m | OWNER_DECISION-20260911-crew-station-remainder |
-| Panel planes | see `panels` in the datum | #85 matrices + remainder decision for sizes |
+| Panel planes | see `panels` in the datum | 2026-09-15 provisional NASM/FAM layout correction; retained values originated in #85 |
 
-Owner panel-plane working datum (2026-09-11), `[owner]`:
+Historical owner panel-plane working datum (2026-09-11), `[owner]`.
+Retained here as the previous state, not the current runtime table:
 
 | Plate | Centre (m) | inch decode | tilt | size (m) |
 |---|---|---|---|---|
@@ -206,6 +208,34 @@ Owner panel-plane working datum (2026-09-11), `[owner]`:
 | RightInstrumentPanel | (0.3302, 0.0406, −0.6858) | +13.00, +1.60, −27.00 | 16° | 0.36 × 0.40 |
 | OverheadPanel | (0, 0.4572, −0.3556) | 0, +18.00, −14.00 | 68.5° | 0.56 × 0.28 |
 | Pedestal | (0, −0.3810, −0.3810) | 0, −15.00, −15.00 | −52° | 0.30 × 0.34 |
+
+### Panorama layout correction, 2026-09-15
+
+The owner asked to correct the interior layout against the repository panorama.
+The previous forward plates overlapped by 29.8 mm and obscured the centre
+sequence strip. NASM `NASM2022-02298.jpg` and the recorded panorama face show
+a tall centre equipment bank with lower flanking instrument regions, joined
+to the pedestal. SEDR 300 Fig. 3-5 sheet 3, p. 3-23, confirms those silhouettes
+and their control groups; sheet 4, p. 3-24, places the switch/battery banks
+at the sides. Neither source provides a new metric installation survey.
+
+| Current working region | Centre (m) | Tilt / toe / roll | Extent (m) | Confidence |
+|---|---|---|---|---|
+| Left instrument wing | (−0.405, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
+| Right instrument wing | (+0.405, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
+| Centre tower | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | x ±0.18; local y −0.23 to +0.55 | [estimated] |
+| Left lower side-bank strip | (−0.72, −0.175, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
+| Right lower side-bank strip | (+0.72, −0.175, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
+| Overhead bank | (0, 0.615, −0.3556) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
+
+Other mount centres remain at their previous working values. `size` is a
+validation envelope, not a claim that the face is rectangular. Native profiles
+in `CabinPanelStructure` define the actual surface. The composition is
+`Ry(toe) * Rx(tilt) * Rz(roll)`; custom dictionaries without roll use zero.
+See `docs/PANORAMA_LAYOUT_PASS.md` for source locators, geometry limits and
+seat/hatch photo-fit offsets. This supersedes the earlier instruction to keep
+the provisional panel rectangles unchanged; it does not promote them to
+drawing-backed geometry. The sourced seat installation cant remains intact.
 
 `test_reachable_panels_within_reach` went red when the centre plate moved
 ~4.6 in farther from the eye station: CentreInstrumentPanel measured 0.895 m
@@ -260,4 +290,4 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
 | `window_size` | Window | [owner] |
 | `window_offset_along` | Window | [owner] |
-| `panels` | Panel planes | [owner] |
+| `panels` | Panorama layout correction, 2026-09-15 | [estimated] |

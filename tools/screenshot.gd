@@ -21,10 +21,10 @@ const REFERENCE_HATCH_OPEN_DEG := 90.0
 const REFERENCE_VIEWS := {
 	# S65-29642: crew awaiting liftoff, shot from above the open hatches
 	# looking down at both seats.
-	"ref_s65_29642_hatch_down": {"offset": Vector3(0.42, 1.10, -0.10), "rotation": Vector3(deg_to_rad(-85), 0, 0), "fov": 65.0},
+	"ref_s65_29642_hatch_down": {"offset": Vector3(-0.15, 1.10, 0.05), "rotation": Vector3(deg_to_rad(-80), deg_to_rad(-25), 0), "fov": 65.0},
 	# S65-29650 / 65-H-274: fisheye from the forward end of the cabin
 	# looking aft at both crew members and the panels.
-	"ref_s65_29650_fisheye_aft": {"offset": Vector3(0.42, 0.55, -0.62), "rotation": Vector3(deg_to_rad(-25), PI, 0), "fov": 110.0},
+	"ref_s65_29650_fisheye_aft": {"offset": Vector3(0.42, 1.35, -0.80), "rotation": Vector3(deg_to_rad(-48), PI, 0), "fov": 100.0},
 	# S65-30548/9: in-flight, from the command pilot seat toward the pilot.
 	"ref_s65_30548_across": {"offset": Vector3(-0.10, 0.05, 0.05), "rotation": Vector3(deg_to_rad(-5), deg_to_rad(-60), 0), "fov": 75.0},
 }
@@ -88,6 +88,33 @@ func _ready() -> void:
 		print("saved %s/%s.png" % [out_dir, view])
 	cam.position = Vector3.ZERO
 	cam.fov = eye_fov
+	# Supplemental geometry review with neutral diffuse light. The six seated
+	# flight views above retain their original camera and lighting. These are
+	# inspection poses, not solved NASM cameras or flight-lighting evidence.
+	var environment: Environment = main.get_node("WorldEnvironment").environment
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	environment.ambient_light_color = Color(0.8, 0.8, 0.8)
+	environment.ambient_light_energy = 0.65
+	for light in main.find_children("*", "DirectionalLight3D", true, false):
+		light.visible = false
+	var inspection_light := OmniLight3D.new()
+	inspection_light.position = Vector3(0, 0.9, 0.25)
+	inspection_light.light_energy = 0.7
+	inspection_light.omni_range = 3.0
+	main.add_child(inspection_light)
+	var inspections := {
+		"inspection_forward_assembly": {"position": Vector3(0, 0.28, 0.28), "target": Vector3(0, 0.06, -0.65), "fov": 65.0},
+		"inspection_seats_and_sills": {"position": Vector3(-0.80, 1.30, -0.10), "target": Vector3(0.10, 0.0, 0.15), "fov": 75.0},
+	}
+	for view in inspections:
+		var pose: Dictionary = inspections[view]
+		cam.global_position = pose["position"]
+		cam.look_at(pose["target"], Vector3.UP)
+		cam.fov = pose["fov"]
+		for i in range(4):
+			await get_tree().process_frame
+		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out_dir, view])
+		print("saved %s/%s.png" % [out_dir, view])
 	get_tree().quit()
 
 

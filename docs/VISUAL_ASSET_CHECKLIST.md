@@ -4,6 +4,8 @@ A working list for producing the 17 visual targets in
 `assets/data/art/m5a_asset_manifest.json`. Audio targets are tracked in the
 same manifest but are not listed here.
 
+Source-guided interior layout follow-up: [panorama layout pass](PANORAMA_LAYOUT_PASS.md).
+
 Runtime presentation follow-up: [cockpit quality pass, 2026-09-15](VISUAL_QUALITY_PASS_2026-09-15.md).
 This records attachment, material-binding and instrument-readability fixes;
 the manifest remains authoritative for asset status.

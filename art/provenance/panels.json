@@ -3,18 +3,27 @@
   "asset_id": "GEO_PANELS",
   "configuration": "SC-4",
   "maturity": "blockout",
-  "source_ids": ["FAM-PANEL", "SEDR-DWG"],
+  "source_ids": [
+    "FAM-PANEL",
+    "SEDR-DWG",
+    "NASM"
+  ],
   "working_datums": [
     "reference/OWNER_DECISION-20260911-panel-planes.md",
-    "reference/OWNER_DECISION-20260911-crew-station-remainder.md"
+    "reference/OWNER_DECISION-20260911-crew-station-remainder.md",
+    "docs/PANORAMA_LAYOUT_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",
     "builder": "tools/blender/build_panels.py",
     "export": "tools/blender/export_m5a_glb.py --asset-id GEO_PANELS",
-    "required_markers": ["DATUM_ROOT"]
+    "required_markers": [
+      "DATUM_ROOT"
+    ],
+    "runtime_profiles": "src/cabin/cabin_panel_structure.gd",
+    "runtime_installation": "src/cabin/cabin_datum.gd"
   },
-  "confidence": "owner working install; FAM-PANEL topology only",
+  "confidence": "provisional NASM photo fit; SC-4 Fig. 3-5 topology; retained owner working dimensions where unchanged",
   "not_claimed": [
     "dimensioned installation geometry",
     "Report 8635",
@@ -22,8 +31,9 @@
     "trapezoid window pane"
   ],
   "known_deviations": [
-    "rectangle plates of uniform 20 mm thickness",
-    "no cutout survey",
-    "no FAM figure overlay imported yet"
+    "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; runtime native profiles replace their shapes and poses",
+    "No dimensioned installation or cutout survey",
+    "Incomplete instrument inventory and generic instrument prefabs",
+    "No solved reference camera or FAM figure overlay calibration"
   ]
 }
