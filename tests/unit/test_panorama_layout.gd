@@ -7,6 +7,10 @@ const SEQUENCE_IDS := ["IndRetroAtt", "O2HiRate", "BtryPwr", "RcsActivate",
 	"SepOamsLine", "SepElec", "SepAdapt", "ArmAutoRetro", "ManFireRetro", "JettRetro"]
 const FACE_OFFSET := 0.015
 const EPSILON := 0.00001
+# Both unchanged LeftConsole proxy rows already intersected the command seat
+# before this pass. Keep that known debt explicit instead of exempting a panel.
+# TODO: resolve BankMode/BlackoutLamp's pre-existing seat occlusion from a source.
+const PREEXISTING_SEAT_OCCLUSION := ["BankMode", "BlackoutLamp"]
 
 
 func before_each() -> void:
@@ -38,6 +42,54 @@ func _hits_mesh(mesh: MeshInstance3D, start: Vector3, end: Vector3) -> bool:
 		if Geometry3D.segment_intersects_triangle(from, to, faces[i], faces[i + 1], faces[i + 2]) != null:
 			return true
 	return false
+
+
+func _blocks_control(mesh: MeshInstance3D, eye: Vector3, face: Vector3) -> bool:
+	if _hits_mesh(mesh, eye, face):
+		return true
+	# A sightline starting and ending inside one solid box has no triangle
+	# crossing. A control still must not be enclosed by that console/rail.
+	# Only BoxMesh bounds describe a filled volume: do not apply this to
+	# hollow frames, the pressure vessel, or a shaped mesh's enclosing AABB.
+	return mesh.mesh is BoxMesh and mesh.mesh.get_aabb().has_point(
+		mesh.global_transform.affine_inverse() * face)
+
+
+func test_operational_controls_clear_the_complete_cabin_structure() -> void:
+	# No CockpitLayout.build() call: this cabin contains the actual structure
+	# but not the control prefabs whose own caps would intersect their target.
+	var cabin := _new_cabin()
+	var panels := {}
+	for panel in cabin.datum.panels:
+		panels[panel["name"]] = panel
+	var meshes := cabin.find_children("*", "MeshInstance3D", true, false)
+	var checked := 0
+	for row in CockpitLayout.load_default().rows:
+		if row["id"] in PREEXISTING_SEAT_OCCLUSION:
+			continue
+		var panel: Dictionary = panels[row["panel"]]
+		var eye_local: Vector3 = cabin.datum.eye_point_cmd
+		if not panel["reachable"]:
+			eye_local.x = absf(eye_local.x)
+		var eye := cabin.global_transform * eye_local
+		var mount: Node3D = cabin.panel_node(row["panel"])
+		var face := mount.global_transform * Vector3(float(row["x_mm"]) / 1000.0,
+			float(row["y_mm"]) / 1000.0, FACE_OFFSET)
+		var own_panel: MeshInstance3D = cabin.panel_mesh(row["panel"])
+		var blockers: Array[String] = []
+		for candidate in meshes:
+			var mesh := candidate as MeshInstance3D
+			if mesh == own_panel:
+				continue
+			# These two transparent authoring spheres enclose the ray origins;
+			# they are eye-reference markers, not physical cabin obstructions.
+			if mesh.name == "DesignEyePoint":
+				continue
+			if _blocks_control(mesh, eye, face):
+				blockers.append(str(cabin.get_path_to(mesh)))
+		assert_eq(blockers, [] as Array[String], row["id"] + ": cabin geometry hides or encloses its face")
+		checked += 1
+	assert_eq(checked, 86, "all remaining controls checked, with only the two documented pre-existing exceptions")
 
 
 func test_all_ten_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:

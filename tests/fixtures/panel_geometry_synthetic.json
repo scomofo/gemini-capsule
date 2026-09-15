@@ -10,10 +10,10 @@
     "rotation_deg": [0.0, 0.0, 0.0]
   },
   "drawing_edges_mm": {
-    "left": [[-192.0, -204.0], [-192.0, 209.0]],
-    "right": [[187.0, -204.0], [187.0, 209.0]],
-    "bottom": [[-192.0, -204.0], [187.0, -204.0]],
-    "top": [[-192.0, 209.0], [187.0, 209.0]]
+    "left": [[-312.0, -304.0], [-312.0, 309.0]],
+    "right": [[307.0, -304.0], [307.0, 309.0]],
+    "bottom": [[-312.0, -304.0], [307.0, -304.0]],
+    "top": [[-312.0, 309.0], [307.0, 309.0]]
   },
   "expected_calibration_offsets_mm": {
     "left": -12.0,
@@ -21,5 +21,5 @@
     "bottom": -4.0,
     "top": 9.0
   },
-  "note": "Synthetic perspective/calibration fixture only. It is intentionally ineligible for M3C acceptance."
+  "note": "Synthetic perspective/calibration fixture around the current 600 x 600 mm rectangular validation envelope, not the shaped panel silhouette. Known offsets remain -12/+7/-4/+9 mm. It is intentionally ineligible for M3C acceptance and contains no drawing measurements."
 }

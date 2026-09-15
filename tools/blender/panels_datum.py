@@ -43,7 +43,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "LeftSwitchPanel",
-        "centre_godot": (-0.7200, -0.1750, 0.0500),
+        "centre_godot": (-0.7000, -0.0750, 0.0500),
         "size": (0.48, 0.16),
         "tilt_deg": 0.0,
         "toe_deg": 90.0,
@@ -63,7 +63,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightSwitchPanel",
-        "centre_godot": ( 0.7200, -0.1750, 0.0500),
+        "centre_godot": (0.7000, -0.0750, 0.0500),
         "size": (0.48, 0.16),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
@@ -123,7 +123,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "LeftCircuitBreakerPanel",
-        "centre_godot": (-0.72, 0.06, 0.05),
+        "centre_godot": (-0.7000, 0.1600, 0.0500),
         "size": (0.48, 0.30),
         "tilt_deg": 0.0,
         "toe_deg": 90.0,
@@ -133,7 +133,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightCircuitBreakerPanel",
-        "centre_godot": (0.72, 0.06, 0.05),
+        "centre_godot": (0.7000, 0.1600, 0.0500),
         "size": (0.48, 0.30),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
@@ -143,7 +143,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "WaterManagementPanel",
-        "centre_godot": (0.70, -0.05, 0.35),
+        "centre_godot": (0.70, -0.05, 0.43),
         "size": (0.25, 0.25),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,

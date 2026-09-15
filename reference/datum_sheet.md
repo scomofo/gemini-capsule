@@ -224,8 +224,10 @@ at the sides. Neither source provides a new metric installation survey.
 | Left instrument wing | (−0.405, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
 | Right instrument wing | (+0.405, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
 | Centre tower | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | x ±0.18; local y −0.23 to +0.55 | [estimated] |
-| Left lower side-bank strip | (−0.72, −0.175, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
-| Right lower side-bank strip | (+0.72, −0.175, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
+| Left lower side-bank strip | (−0.70, −0.075, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
+| Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
+| Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
+| Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.25 × 0.25 | [estimated] |
 | Overhead bank | (0, 0.615, −0.3556) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
 
 Other mount centres remain at their previous working values. `size` is a
@@ -236,6 +238,12 @@ See `docs/PANORAMA_LAYOUT_PASS.md` for source locators, geometry limits and
 seat/hatch photo-fit offsets. This supersedes the earlier instruction to keep
 the provisional panel rectangles unchanged; it does not promote them to
 drawing-backed geometry. The sourced seat installation cant remains intact.
+
+The side banks sit above the seat guards rather than behind them. Their
+20 mm inboard / 100 mm upward adjustment and the water panel's 80 mm aft
+offset resolve occlusion/overlap in this provisional envelope; they are not
+new source measurements. The complete side-bank plate volumes stay inside
+the present cone, but this is not a manufacturing or suited-clearance check.
 
 `test_reachable_panels_within_reach` went red when the centre plate moved
 ~4.6 in farther from the eye station: CentreInstrumentPanel measured 0.895 m

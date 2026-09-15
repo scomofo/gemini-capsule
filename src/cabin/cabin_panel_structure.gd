@@ -133,14 +133,16 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	_box(root, "HatchCentreSpine", Vector3(0.11, 0.07, 0.85), Vector3(0, 0.70, 0.20), hatch)
 	# Narrow central console and side walls descend from the pedestal between
 	# the legs. Their approximate dimensions are NOT a seat-clearance survey.
-	_box(root, "CentreConsole", Vector3(0.20, 0.18, 0.62), Vector3(0, -0.50, -0.03), metal)
+	# The console roof must stay below the landing-button faces on the low
+	# end of the sloped pedestal; a knee-height box encloses those controls.
+	_box(root, "CentreConsole", Vector3(0.20, 0.16, 0.62), Vector3(0, -0.61, -0.03), metal)
 	for side in [-1.0, 1.0]:
 		var suffix := "L" if side < 0 else "R"
-		_box(root, "ConsoleRail" + suffix, Vector3(0.025, 0.035, 0.62), Vector3(side * 0.11, -0.40, -0.03), dark)
+		_box(root, "ConsoleRail" + suffix, Vector3(0.025, 0.025, 0.62), Vector3(side * 0.11, -0.515, -0.03), dark)
 		# Low foot-well floor and outboard return close the space beneath each
 		# wing without putting a false flat bulkhead across the crew's leg space.
 		_box(root, "FootWellFloor" + suffix, Vector3(0.43, 0.035, 0.48), Vector3(side * 0.39, -0.51, -0.59), dark)
 		_box(root, "FootWellOuter" + suffix, Vector3(0.045, 0.22, 0.48), Vector3(side * 0.63, -0.385, -0.59), hatch)
 		# The two named switch/CB regions are adjoining subdivisions of ONE
 		# side bank (FAM sheet 4), not disconnected plates under the centre.
-		_box(root, "SideBankBacking" + suffix, Vector3(0.06, 0.49, 0.52), Vector3(side * 0.755, -0.035, 0.05), hatch)
+		_box(root, "SideBankBacking" + suffix, Vector3(0.045, 0.49, 0.52), Vector3(side * 0.7275, 0.065, 0.05), hatch)

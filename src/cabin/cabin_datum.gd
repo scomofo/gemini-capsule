@@ -80,17 +80,17 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 # Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
 	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
-	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7200, -0.1750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
+	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
 	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
-	{"name": "RightSwitchPanel",     "centre": Vector3( 0.7200, -0.1750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	{"name": "RightInstrumentPanel", "centre": Vector3( 0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.6150, -0.3556), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
 	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
-	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.72, 0.06, 0.05), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
-	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.72, 0.06, 0.05),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
-	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.35),  "size": Vector2(0.25, 0.25), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
+	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
+	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1600, 0.0500),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.25, 0.25), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]
 
 

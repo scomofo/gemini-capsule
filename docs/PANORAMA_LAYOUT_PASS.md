@@ -81,17 +81,23 @@ is advanced by this pass.
 
 ## Validation
 
-- Godot 4.4.1: **57 focused tests / 1,954 assertions pass** across cabin,
+- Godot 4.4.1: **62 focused tests / 2,060 assertions pass** across cabin,
   datum traceability, imported attachment frames, materials, cockpit layout,
   control library, sequence behaviour and the new panorama regressions.
-- The visibility probe checks actual transformed mesh triangles, including
-  supporting carriers, for all ten sequence control faces. A fixture of the
+- The visibility probe checks actual transformed mesh triangles and solid
+  box containment across the complete cabin for all 86 operational control
+  faces. The two unchanged development helpers retain documented pre-existing
+  seat occlusion. All ten sequence controls receive a separate regression.
+  A fixture of the
   former overlapping plate confirms that the probe detects the original bug.
 - All 88 control centres lie on their actual rendered front surfaces.
 - Python datum parity checks include tilt, toe and the new wing roll.
   The local full Python suite has one asset-manifest failure caused by
   remaining LFS pointers in unrelated audio, exterior models and authoring
   maps; the other 164 tests pass. CI materializes the complete payload set.
+- The synthetic M3C rectangle fixture follows the new 600 × 600 mm validation
+  envelope and still recovers −12/+7/−4/+9 mm offsets. It measures calibration
+  arithmetic only, not the new silhouette, and remains acceptance-ineligible.
 - The six seated flight captures retain their existing camera and lighting.
   Two estimated exterior reference poses move clear of the newly modelled
   centre structure. Two additional `inspection_*` views use explicitly
