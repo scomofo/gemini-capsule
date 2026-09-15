@@ -1,0 +1,58 @@
+name: Cockpit reference review
+
+on:
+  push:
+    branches: [visual/panorama-cabin-layout]
+    paths: [.github/workflows/cockpit-reference-review.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    # The source package is licensed for private project reference use.
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - name: Materialize the recorded cockpit references
+        run: |
+          git lfs pull --include="reference/NASM/NASM-A19670209000-PANO.jpg,reference/NASM/NASM-A19670209000-PANO-CONFIG.xml,reference/NASM/NASM2022-02293.jpg,reference/NASM/NASM2022-02298.jpg,reference/NASM/NASM2022-02299.jpg,assets/models/panels.glb" --exclude=""
+          python3 - <<'PY'
+          import hashlib
+          import pathlib
+          import subprocess
+
+          paths = [
+              "reference/NASM/NASM-A19670209000-PANO.jpg",
+              "reference/NASM/NASM-A19670209000-PANO-CONFIG.xml",
+              "reference/NASM/NASM2022-02293.jpg",
+              "reference/NASM/NASM2022-02298.jpg",
+              "reference/NASM/NASM2022-02299.jpg",
+              "assets/models/panels.glb",
+          ]
+          for path in paths:
+              pointer = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
+              oid = next(line.removeprefix("oid sha256:") for line in pointer.splitlines() if line.startswith("oid sha256:"))
+              expected_size = int(next(line.removeprefix("size ") for line in pointer.splitlines() if line.startswith("size ")))
+              payload = pathlib.Path(path).read_bytes()
+              assert len(payload) == expected_size, path + ": size mismatch"
+              assert hashlib.sha256(payload).hexdigest() == oid, path + ": hash mismatch"
+              print(path, len(payload), oid)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cockpit-reference-review
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            reference/NASM/NASM-A19670209000-PANO.jpg
+            reference/NASM/NASM-A19670209000-PANO-CONFIG.xml
+            reference/NASM/NASM2022-02293.jpg
+            reference/NASM/NASM2022-02298.jpg
+            reference/NASM/NASM2022-02299.jpg
+            assets/models/panels.glb
