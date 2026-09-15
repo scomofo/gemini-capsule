@@ -106,6 +106,9 @@ func _ready() -> void:
 		"inspection_forward_assembly": {"position": Vector3(0, 0.28, 0.28), "target": Vector3(0, 0.06, -0.65), "fov": 65.0},
 		"inspection_centre_equipment": {"position": Vector3(0, 0.22, -0.03), "target": Vector3(0, 0.19, -0.69), "fov": 65.0},
 		"inspection_right_equipment": {"position": Vector3(0.42, 0.16, -0.15), "target": Vector3(0.42, 0.02, -0.69), "fov": 56.0},
+		"inspection_left_bank": {"position": Vector3(-0.15, 0.18, 0.10), "target": Vector3(-0.70, 0.065, 0.05), "fov": 56.0},
+		"inspection_right_bank": {"position": Vector3(0.15, 0.18, 0.10), "target": Vector3(0.70, 0.065, 0.05), "fov": 56.0},
+		"inspection_overhead": {"position": Vector3(0, 0.30, 0.20), "target": Vector3(0, 0.615, -0.3556), "fov": 65.0},
 		"inspection_seats_and_sills": {"position": Vector3(-0.80, 1.30, -0.10), "target": Vector3(0.10, 0.0, 0.15), "fov": 75.0},
 	}
 	for view in inspections:

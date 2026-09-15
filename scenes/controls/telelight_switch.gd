@@ -9,6 +9,8 @@ extends ControlBase
 
 signal activated
 
+const TELELIGHT_FACE := preload("res://scenes/instruments/telelight_indicator.gd")
+
 @export var state_channel: String = ""
 @export var amber_colour: Color = Color(1.0, 0.55, 0.08)
 @export var green_colour: Color = Color(0.15, 1.0, 0.25)
@@ -21,6 +23,7 @@ var state: int = 0
 @onready var _cap: Node3D = $Cap
 var _cap_rest_z: float = 0.0
 var _lamp_mat: StandardMaterial3D
+var _legend: Label3D
 
 
 func _ready() -> void:
@@ -29,6 +32,7 @@ func _ready() -> void:
 	_lamp_mat = StandardMaterial3D.new()
 	_lamp_mat.emission_enabled = true
 	$Cap/Mesh.material_override = _lamp_mat
+	_legend = TELELIGHT_FACE.add_face_legend(_cap, $Cap/Mesh, label)
 	if state_channel != "":
 		Bus.subscribe(state_channel, _on_state)
 	if test_channel != "":
@@ -91,3 +95,5 @@ func _render_state() -> void:
 	_lamp_mat.emission = colour
 	_lamp_mat.emission_energy_multiplier = 3.0 if shown != 0 else 0.0
 	_lamp_mat.albedo_color = colour if shown != 0 else Color(0.08, 0.08, 0.08)
+	if _legend:
+		_legend.modulate = TELELIGHT_FACE.legend_colour(shown)

@@ -74,3 +74,9 @@ views are for asset inspection; the six existing flight-lighting cameras are
 unchanged. Desktop captures do not establish headset legibility, suited reach
 or Quest performance acceptance. The legacy GLB remains a scaffold; native
 runtime geometry is the editable source for this pass.
+
+## Following bank/lettering pass
+
+`SC4_BANK_DETAIL_PASS.md` records the overhead and side-bank additions,
+printed-ink correction and integral sequence-cap legends. Remaining system
+behavior and historical/VR acceptance limits above still apply.

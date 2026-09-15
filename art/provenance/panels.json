@@ -12,7 +12,8 @@
     "reference/OWNER_DECISION-20260911-panel-planes.md",
     "reference/OWNER_DECISION-20260911-crew-station-remainder.md",
     "docs/PANORAMA_LAYOUT_PASS.md",
-    "docs/SC4_EQUIPMENT_DETAIL_PASS.md"
+    "docs/SC4_EQUIPMENT_DETAIL_PASS.md",
+    "docs/SC4_BANK_DETAIL_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",
@@ -25,7 +26,9 @@
     "runtime_installation": "src/cabin/cabin_datum.gd",
     "runtime_equipment": [
       "src/cabin/cabin_centre_equipment.gd",
-      "src/cabin/cabin_right_equipment.gd"
+      "src/cabin/cabin_right_equipment.gd",
+      "src/cabin/cabin_overhead_equipment.gd",
+      "src/cabin/cabin_side_equipment.gd"
     ],
     "equipment_lettering": "tools/art/build_centre_equipment_art.py"
   },
