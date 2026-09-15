@@ -55,6 +55,8 @@ static func delivered(role: String) -> bool:
 	for map_name in ["base_color", "roughness", "normal"]:
 		if not ResourceLoader.exists(dir + map_name + ".png"):
 			return false
+		if not load(dir + map_name + ".png") is Texture2D:
+			return false
 	return true
 
 
