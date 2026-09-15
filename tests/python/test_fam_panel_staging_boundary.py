@@ -108,8 +108,7 @@ class FamPanelStagingBoundaryTests(unittest.TestCase):
         self.assertIn("NASM", panel_pbr["source_ids"])
 
         self.assertIn("FAM-PANEL", panel_geo["source_ids"])
-        self.assertIn(panel_geo["state"], ("ready_for_authoring", "authoring"))
-        self.assertNotEqual(panel_geo["state"], "runtime_ready")
+        self.assertEqual(panel_geo["state"], "runtime_ready")
         self.assertIn("owner working install", panel_geo["notes"])
         self.assertFalse(sedr["metric_installation_authority"])
 

@@ -14,12 +14,18 @@
     "export": "tools/blender/export_m5a_glb.py --asset-id GEO_PANELS",
     "required_markers": ["DATUM_ROOT"]
   },
+  "runtime": {
+    "glb_path": "assets/models/panels.glb",
+    "headset_check": "2026-09-12 owner seated from command-pilot eye"
+  },
   "confidence": "owner working install; FAM-PANEL topology only",
   "not_claimed": [
     "dimensioned installation geometry",
     "Report 8635",
     "control/instrument meshes",
-    "trapezoid window pane"
+    "trapezoid window pane",
+    "overlay-validated",
+    "source-modelled"
   ],
   "known_deviations": [
     "rectangle plates of uniform 20 mm thickness",

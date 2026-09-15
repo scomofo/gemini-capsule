@@ -279,6 +279,9 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # The legacy tools package is no longer available from the SDK repository.
+          packages: platform-tools
 
       - name: Install Godot 4.4 Android SDK packages
         run: |
