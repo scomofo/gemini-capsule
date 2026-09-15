@@ -26,6 +26,7 @@ var _powered: bool = true
 
 
 func _ready() -> void:
+	_build_scale()
 	if _needle2:
 		_needle2.visible = channel2 != ""
 	if channel != "":
@@ -35,6 +36,73 @@ func _ready() -> void:
 	if power_channel != "":
 		Bus.subscribe(power_channel, _on_power)
 	_update()
+
+
+## Provisional presentation of the existing display range, not a sourced
+## instrument-face drawing. One MultiMesh batches all eleven scale marks.
+func _build_scale() -> void:
+	var bezel: MeshInstance3D = $Bezel
+	bezel.material_override = CabinMaterials.get_material("bezel")
+	var ink := StandardMaterial3D.new()
+	ink.albedo_color = CabinMaterials.lettering_colour()
+	ink.roughness = 0.9
+	var mark := BoxMesh.new()
+	mark.size = Vector3.ONE
+	mark.material = ink
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = mark
+	instances.instance_count = 11
+	var ticks := MultiMeshInstance3D.new()
+	ticks.name = "ScaleMarks"
+	ticks.multimesh = instances
+	ticks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ticks)
+	var numerals := Node3D.new()
+	numerals.name = "Numerals"
+	add_child(numerals)
+	for i in range(11):
+		var display := lerpf(min_value, max_value, i / 10.0)
+		var angle := deg_to_rad(scale_angle_for(display))
+		var major := i % 5 == 0
+		var length := 0.0036 if major else 0.0020
+		var radius := 0.025 - length / 2.0
+		var basis := Basis(Vector3.BACK, -angle) * Basis.from_scale(Vector3(0.0009, length, 0.0002))
+		instances.set_instance_transform(i, Transform3D(basis,
+			Vector3(sin(angle) * radius, cos(angle) * radius, 0.0078)))
+		if major:
+			var label := Label3D.new()
+			label.name = "N%d" % i
+			label.text = _format_tick(display)
+			label.font_size = 48
+			# Limit long ranges (e.g. 100000 ft) to the same face footprint.
+			label.pixel_size = minf(0.000085, 0.00038 / maxf(label.text.length(), 1))
+			label.outline_size = 4
+			label.outline_modulate = Color(0.02, 0.02, 0.02)
+			label.modulate = CabinMaterials.lettering_colour()
+			label.shaded = true
+			label.double_sided = false
+			label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			label.position = Vector3(sin(angle) * 0.0165, cos(angle) * 0.0165, 0.0079)
+			numerals.add_child(label)
+	var hub := MeshInstance3D.new()
+	hub.name = "Hub"
+	var hub_mesh := CylinderMesh.new()
+	hub_mesh.top_radius = 0.0025
+	hub_mesh.bottom_radius = 0.0025
+	hub_mesh.height = 0.0015
+	hub_mesh.radial_segments = 16
+	hub.mesh = hub_mesh
+	hub.material_override = CabinMaterials.get_material("bezel")
+	hub.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.0105))
+	hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(hub)
+
+
+func _format_tick(display: float) -> String:
+	if is_equal_approx(display, roundf(display)):
+		return str(int(roundf(display)))
+	return "%.1f" % display
 
 
 func _on_value(v: Variant) -> void:
@@ -56,6 +124,11 @@ func _on_power(v: Variant) -> void:
 func angle_for(display_value: float) -> float:
 	if not _powered:
 		return min_angle_deg
+	return scale_angle_for(display_value)
+
+
+## Fixed face markings use the calibration even when the powered needle parks.
+func scale_angle_for(display_value: float) -> float:
 	var t := clampf(inverse_lerp(min_value, max_value, display_value), 0.0, 1.0)
 	if calibration:
 		t = clampf(calibration.sample(t), 0.0, 1.0)

@@ -49,7 +49,7 @@ func test_blockout_shares_role_materials_and_ships_without_qa_tint() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var panel_mat := CabinMaterials.get_material("panel_face")
 	for p in cabin.datum.panels:
-		var mi := cabin.panel_node(p["name"]) as MeshInstance3D
+		var mi := cabin.panel_mesh(p["name"]) as MeshInstance3D
 		assert_true(mi.material_override == panel_mat, "%s uses the shared panel material" % p["name"])
 	assert_true((cabin.get_node("CommandPilotSeat/Pan") as MeshInstance3D).material_override == CabinMaterials.get_material("seat"))
 	var glass_l := (cabin.get_node("HatchL/Plate/Window") as MeshInstance3D).material_override as StandardMaterial3D
@@ -66,7 +66,7 @@ func test_qa_reach_tint_is_opt_in() -> void:
 	var tinted := 0
 	for p in cabin.datum.panels:
 		if not p["reachable"]:
-			var mi := cabin.panel_node(p["name"]) as MeshInstance3D
+			var mi := cabin.panel_mesh(p["name"]) as MeshInstance3D
 			if mi.material_override == CabinMaterials.get_material("panel_unreachable"):
 				tinted += 1
 	assert_gt(tinted, 0, "pilot-side plates tinted when asked")

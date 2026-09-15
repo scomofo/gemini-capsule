@@ -6,6 +6,9 @@ extends Node3D
 
 const PANELS_GLB := "res://assets/models/panels.glb"
 
+## Optional authoring/QA scene; shipped builds use PANELS_GLB.
+@export var panels_scene: PackedScene
+
 @export var datum: CabinDatum:
 	set(value):
 		datum = value
@@ -22,6 +25,7 @@ var _unreachable_mat: Material
 var _seat_mat: Material
 var _hatch_mat: Material
 var _window_mat: Material
+var _panel_mounts: Dictionary = {}
 
 
 func _ready() -> void:
@@ -32,7 +36,7 @@ func _ready() -> void:
 
 
 ## Shared role materials (CabinMaterials); the wall keeps its own shader
-## for the window cut-outs but takes the wall colour from the library.
+## for the window cut-outs and retains the wall colour, roughness and maps.
 ## Called before any build, including one the datum setter triggers
 ## before _ready.
 func _init_materials() -> void:
@@ -40,7 +44,13 @@ func _init_materials() -> void:
 		return
 	_bulkhead_mat = CabinMaterials.get_material("bulkhead")
 	_wall_mat.shader = _wall_shader()
-	_wall_mat.set_shader_parameter("albedo", (CabinMaterials.get_material("wall") as StandardMaterial3D).albedo_color)
+	var wall := CabinMaterials.get_material("wall") as StandardMaterial3D
+	_wall_mat.set_shader_parameter("albedo", wall.albedo_color)
+	_wall_mat.set_shader_parameter("use_material_maps", wall.albedo_texture != null)
+	_wall_mat.set_shader_parameter("albedo_map", wall.albedo_texture)
+	_wall_mat.set_shader_parameter("roughness_map", wall.roughness_texture)
+	_wall_mat.set_shader_parameter("normal_map", wall.normal_texture)
+	_wall_mat.set_shader_parameter("material_roughness", wall.roughness)
 	_panel_mat = CabinMaterials.get_material("panel_face")
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
@@ -52,6 +62,7 @@ func _init_materials() -> void:
 
 func rebuild() -> void:
 	_init_materials()
+	_panel_mounts.clear()
 	for c in get_children():
 		remove_child(c)
 		c.queue_free()
@@ -169,6 +180,11 @@ render_mode cull_front;
 uniform mat4 window_inv[2];
 uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
+uniform bool use_material_maps = false;
+uniform sampler2D albedo_map : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D roughness_map : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float material_roughness = 0.9;
 varying vec3 world_pos;
 void vertex() { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -183,8 +199,15 @@ void fragment() {
 	}
 	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
 	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
-	ALBEDO = albedo.rgb * (1.0 - grime) * (1.0 - 0.25 * ring);
-	ROUGHNESS = 0.85 + 0.1 * grime;
+	vec3 surface_albedo = albedo.rgb;
+	float surface_roughness = material_roughness;
+	if (use_material_maps) {
+		surface_albedo *= texture(albedo_map, UV).rgb;
+		surface_roughness *= texture(roughness_map, UV).r;
+		NORMAL_MAP = texture(normal_map, UV).rgb;
+	}
+	ALBEDO = surface_albedo * (1.0 - grime) * (1.0 - 0.25 * ring);
+	ROUGHNESS = clamp(surface_roughness + 0.1 * grime, 0.0, 1.0);
 }
 """
 	return sh
@@ -205,6 +228,7 @@ func _update_window_cutouts() -> void:
 
 func _build_panels() -> void:
 	if _try_instance_panels_glb():
+		_create_panel_mounts()
 		return
 	var panels := Node3D.new()
 	panels.name = "Panels"
@@ -217,13 +241,16 @@ func _build_panels() -> void:
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
+	_create_panel_mounts()
 
 
 func _try_instance_panels_glb() -> bool:
-	if not ResourceLoader.exists(PANELS_GLB):
-		return false
-	var packed = load(PANELS_GLB)
-	if packed == null or not (packed is PackedScene):
+	var packed: PackedScene = panels_scene
+	if packed == null:
+		if not ResourceLoader.exists(PANELS_GLB):
+			return false
+		packed = load(PANELS_GLB) as PackedScene
+	if packed == null:
 		return false
 	var inst: Node = packed.instantiate()
 	if inst == null:
@@ -233,7 +260,7 @@ func _try_instance_panels_glb() -> bool:
 	_bind_panel_materials(inst)
 	var found := 0
 	for p in datum.panels:
-		if panel_node(p["name"]) != null:
+		if panel_mesh(p["name"]) != null:
 			found += 1
 	if found < datum.panels.size():
 		remove_child(inst)
@@ -263,10 +290,31 @@ func _find_named_mesh(root: Node, mesh_name: String) -> MeshInstance3D:
 	return null
 
 
-## Node under which controls for [param panel_name] should be placed; its
-## transform is the panel's datum plane (local +Z toward the crew).
-func panel_node(panel_name: String) -> Node3D:
+## Render geometry keeps its authored transform. A glTF mesh's local axes
+## need not match the cockpit coordinate contract, even when its vertices
+## arrive in the correct world position.
+func panel_mesh(panel_name: String) -> MeshInstance3D:
 	var direct := get_node_or_null("Panels/" + panel_name)
-	if direct is Node3D:
+	if direct is MeshInstance3D:
 		return direct
 	return _find_named_mesh(get_node_or_null("Panels"), panel_name)
+
+
+func _create_panel_mounts() -> void:
+	for p in datum.panels:
+		var mesh := panel_mesh(p["name"])
+		var mount := Node3D.new()
+		mount.name = p["name"]
+		mesh.add_child(mount)
+		# Mount on the FRONT datum plane, not the plate centre 10 mm behind
+		# it. This also keeps labels, needles and touch volumes out of the
+		# plate. Geometry is neither moved nor rotated to achieve this.
+		mount.global_transform = global_transform * CabinDatum.panel_transform(p)
+		mount.set_meta("reachable", p["reachable"])
+		_panel_mounts[p["name"]] = mount
+
+
+## Stable attachment frame: local X/Y are panel coordinates and +Z faces
+## the crew. The same frame is used with imported and fallback geometry.
+func panel_node(panel_name: String) -> Node3D:
+	return _panel_mounts.get(panel_name)

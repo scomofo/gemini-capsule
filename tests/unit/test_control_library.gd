@@ -173,8 +173,14 @@ func test_gauge_nonlinear_calibration_and_power() -> void:
 		"min_angle_deg": 0.0, "max_angle_deg": 100.0, "calibration": curve, "power_channel": "p"})
 	Bus.set_value("v", 5.0)
 	assert_almost_eq(g.angle_for(5.0), 80.0, 0.5)
+	var middle: Vector3 = g.get_node("Numerals/N5").position
+	assert_almost_eq(rad_to_deg(atan2(middle.x, middle.y)), 80.0, 0.5, "printed scale follows the non-linear calibration")
+	assert_gt(middle.z, 0.0075, "scale clears the dial face")
+	assert_eq(g.get_node("Numerals/N5").text, "5", "numeral uses display units")
 	Bus.set_value("p", 0.0)
 	assert_almost_eq(g.angle_for(5.0), 0.0, 1e-9, "unpowered parks at min")
+	assert_almost_eq(g.scale_angle_for(5.0), 80.0, 0.5, "power loss does not park the scale")
+	assert_eq(g.get_node("Numerals/N5").position, middle, "printed scale stays fixed")
 	Bus.set_value("p", 28.0)
 	assert_almost_eq(g.angle_for(5.0), 80.0, 0.5)
 

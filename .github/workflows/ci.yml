@@ -206,10 +206,11 @@ jobs:
           retention-days: 30
 
   screenshots:
-    # renders a fixed set of frames after test
+    # Keep visual feedback independent of the long simulation suite. Both
+    # jobs remain required for a green workflow.
     timeout-minutes: 30
     runs-on: ubuntu-latest
-    needs: [changes, test]
+    needs: [changes]
     if: needs.changes.outputs.docs_only != 'true'
     steps:
       - uses: actions/checkout@v4

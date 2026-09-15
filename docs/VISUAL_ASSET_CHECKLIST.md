@@ -4,9 +4,13 @@ A working list for producing the 17 visual targets in
 `assets/data/art/m5a_asset_manifest.json`. Audio targets are tracked in the
 same manifest but are not listed here.
 
-Nothing is `runtime_ready` today. Five material sets and two geometry targets
-are unblocked and can be started now; the other ten wait on one of three
-missing documents.
+Runtime presentation follow-up: [cockpit quality pass, 2026-09-15](VISUAL_QUALITY_PASS_2026-09-15.md).
+This records attachment, material-binding and instrument-readability fixes;
+the manifest remains authoritative for asset status.
+
+The per-target notes below describe the original authoring backlog. Several
+targets have since reached `runtime_ready`; use the live manifest and its
+validator for current states and dependencies.
 
 Run `python3 tools/validate_asset_pipeline.py` after every manifest edit. It
 is the gate, not this file.
