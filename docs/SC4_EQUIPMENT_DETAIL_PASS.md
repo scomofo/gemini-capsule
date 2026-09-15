@@ -6,6 +6,11 @@ the closed leaves. The equipment detail and source arrangement described
 below are retained; the upper group's installation offset is superseded by
 that follow-on fit.
 
+The [instrument and hardware finish](SC4_HARDWARE_FINISH_PASS.md) subsequently
+refines the existing case rims, lamps, fasteners and parked pilot globe. Its
+geometry counts supersede the earlier counts in this record; equipment
+identities, layout and operational bindings are retained.
+
 This continues the panorama layout correction. The tall centre tower and
 right wing now carry the major equipment silhouettes shown in the actual
 repository references, instead of large empty faces.

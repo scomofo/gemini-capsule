@@ -84,13 +84,50 @@ func test_linear_second_needle_keeps_independent_binding() -> void:
 	assert_almost_eq(gauge.get_node("Needle2").position.y, 0.026, 0.000001)
 
 
-func test_default_round_profile_keeps_original_geometry_and_sweep() -> void:
+func test_default_round_profile_keeps_original_footprint_and_sweep() -> void:
 	var gauge := _gauge({"channel": "test.round"})
 	assert_eq(gauge.face_style, "round")
-	assert_true(gauge.get_node("Bezel").mesh is CylinderMesh)
+	assert_true(gauge.get_node("Bezel").mesh is ArrayMesh)
+	var bounds: AABB = gauge.get_node("Bezel").mesh.get_aabb()
+	assert_almost_eq(bounds.size.x, 0.060, 0.000001)
+	assert_almost_eq(bounds.size.y, 0.060, 0.000001)
 	assert_true(gauge.get_node("Dial").mesh is CylinderMesh)
 	assert_true(gauge.has_node("Hub"))
 	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 11)
 	Bus.set_value("test.round", 100.0)
 	assert_almost_eq(rad_to_deg(gauge.get_node("Needle").rotation.z), -135.0, 0.0001)
 	assert_almost_eq(gauge.get_node("Needle").position.y, 0.0, 0.000001)
+
+
+func test_round_rim_does_not_cover_scale_or_sweeping_needles() -> void:
+	var gauge := _gauge({"channel": "test.round", "channel2": "test.second"})
+	var bezel: MeshInstance3D = gauge.get_node("Bezel")
+	var faces := bezel.mesh.get_faces()
+	# Probe the whole aperture, including the 25 mm outer scale-mark radius.
+	# A filled cylinder or an inward lip would cut these front-to-face rays.
+	var blocked := 0
+	for radius: float in [0.0, 0.010, 0.023, 0.025]:
+		for i in 48:
+			var xy := Vector2(cos(TAU * i / 48.0), sin(TAU * i / 48.0)) * radius
+			for j in range(0, faces.size(), 3):
+				if Geometry3D.segment_intersects_triangle(Vector3(xy.x, xy.y, 0.02),
+						Vector3(xy.x, xy.y, 0.0075), faces[j], faces[j + 1], faces[j + 2]) != null:
+					blocked += 1
+	assert_eq(blocked, 0, "rim leaves the complete printed scale and needle sweep open")
+	var visible_bevels := 0
+	for i in range(0, faces.size(), 3):
+		var a := faces[i]
+		var b := faces[i + 1]
+		var c := faces[i + 2]
+		if minf(a.z, minf(b.z, c.z)) >= 0.0085 - 0.00001:
+			assert_gt((c - a).cross(b - a).normalized().z, 0.0,
+				"exposed chamfer faces the crew instead of being culled")
+			visible_bevels += 1
+	assert_gt(visible_bevels, 48, "the probe checks actual annular bevel geometry")
+	for value in [0.0, 25.0, 50.0, 75.0, 100.0]:
+		Bus.set_value("test.round", value)
+		Bus.set_value("test.second", 100.0 - value)
+		assert_almost_eq(rad_to_deg(gauge.get_node("Needle").rotation.z),
+			-gauge.angle_for(value), 0.0001)
+		assert_almost_eq(rad_to_deg(gauge.get_node("Needle2").rotation.z),
+			-gauge.angle_for(100.0 - value), 0.0001)

@@ -30,7 +30,10 @@ func test_passive_equipment_fits_actual_faces_and_adds_no_interactions() -> void
 					escaped += 1
 		assert_eq(escaped, 0, panel_name + ": equipment edges remain on the actual silhouette")
 		assert_gt(triangles, 100, "probe must inspect actual equipment faces")
-		assert_lt(triangles, 6000, "static detail has a bounded geometry budget")
+		# Centre lamp barrels, formed case rims and fasteners now use real
+		# relief. Keep a separate explicit budget for each equipment batch.
+		var budget := 9000 if panel_name == "CentreInstrumentPanel" else 6000
+		assert_lt(triangles, budget, "static detail has a bounded geometry budget")
 
 
 func test_live_proxy_retains_data_binding_inside_passive_equipment() -> void:

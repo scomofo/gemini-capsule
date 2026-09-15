@@ -51,6 +51,8 @@ func _ready() -> void:
 ## instrument-face drawing. One MultiMesh batches all eleven scale marks.
 func _build_scale() -> void:
 	var bezel: MeshInstance3D = $Bezel
+	bezel.transform = Transform3D.IDENTITY
+	bezel.mesh = _round_bezel_mesh()
 	bezel.material_override = CabinMaterials.get_material("bezel")
 	var ink := StandardMaterial3D.new()
 	ink.albedo_color = CabinMaterials.lettering_colour()
@@ -83,11 +85,10 @@ func _build_scale() -> void:
 			var label := Label3D.new()
 			label.name = "N%d" % i
 			label.text = _format_tick(display)
-			label.font_size = 48
+			label.font_size = 64
 			# Limit long ranges (e.g. 100000 ft) to the same face footprint.
-			label.pixel_size = minf(0.000085, 0.00038 / maxf(label.text.length(), 1))
-			label.outline_size = 4
-			label.outline_modulate = Color(0.02, 0.02, 0.02)
+			label.pixel_size = minf(0.000085, 0.00038 / maxf(label.text.length(), 1)) * 48.0 / 64.0
+			label.outline_size = 0
 			label.modulate = CabinMaterials.lettering_colour()
 			label.shaded = true
 			label.double_sided = false
@@ -106,6 +107,39 @@ func _build_scale() -> void:
 	hub.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.0105))
 	hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(hub)
+
+
+## A formed annular rim catches light on its outer chamfer and inner return,
+## instead of reading as a cylinder behind a disc. NASM's panel close-up
+## supports this treatment, not these estimated section dimensions. Keep the
+## original 30 mm radius and every scale/needle/attachment coordinate.
+func _round_bezel_mesh() -> ArrayMesh:
+	var section := PackedVector2Array([
+		Vector2(0.0300, 0.0000), Vector2(0.0300, 0.0055),
+		Vector2(0.0291, 0.0087), Vector2(0.0272, 0.0093),
+		Vector2(0.0262, 0.0085), Vector2(0.0262, 0.0070)])
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const SEGMENTS := 48
+	for band in section.size() - 1:
+		var a := section[band]
+		var b := section[band + 1]
+		var normal_section := Vector2(b.y - a.y, a.x - b.x).normalized()
+		for i in SEGMENTS:
+			var angle_a := TAU * float(i) / SEGMENTS
+			var angle_b := TAU * float(i + 1) / SEGMENTS
+			# Smooth around the circumference, with intentional hard changes
+			# between the five machined section bands.
+			for vertex in [[a, angle_a], [b, angle_a], [b, angle_b],
+					[a, angle_a], [b, angle_b], [a, angle_b]]:
+				var rz: Vector2 = vertex[0]
+				var angle: float = vertex[1]
+				var radial := Vector2(cos(angle), sin(angle))
+				surface.set_normal(Vector3(radial.x * normal_section.x,
+					radial.y * normal_section.x, normal_section.y))
+				surface.add_vertex(Vector3(radial.x * rz.x, radial.y * rz.x, rz.y))
+	surface.index()
+	return surface.commit()
 
 
 ## A narrow recessed linear face. Its dimensions and styling are provisional,
@@ -172,10 +206,9 @@ func _vertical_label(parent: Node3D, node_name: String, text: String, at: Vector
 	var label := Label3D.new()
 	label.name = node_name
 	label.text = text
-	label.font_size = 48
-	label.pixel_size = minf(pixel_size, 0.0015 / maxf(text.length(), 1))
-	label.outline_size = 2
-	label.outline_modulate = Color(0.02, 0.02, 0.02)
+	label.font_size = 64
+	label.pixel_size = minf(pixel_size, 0.0015 / maxf(text.length(), 1)) * 48.0 / 64.0
+	label.outline_size = 0
 	label.modulate = CabinMaterials.lettering_colour()
 	label.shaded = true
 	label.double_sided = false
