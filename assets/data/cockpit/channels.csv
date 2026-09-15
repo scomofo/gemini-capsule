@@ -53,6 +53,7 @@ ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HA
 ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED & GREEN
 ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
 ctl.seq.boost_insert_arm,int,position,control,BOOST-INSERT 0 SAFE / 1 ARM
+ctl.seq.sep_spcft,bool,-,control,SEP SPCFT green-only telelight/switch press
 ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
 ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
 ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM
@@ -82,6 +83,11 @@ ctl.seq.retro_auto,int,position,checkpoint_compat,Deprecated generic retro auto
 ctl.seq.chute_auto,int,position,checkpoint_compat,Deprecated generic chute auto
 ctl.seq.drogue,bool,-,checkpoint_compat,Deprecated generic drogue control
 # --- accepted sequence commands and indications ---
+seq.bia.squib_1_powered,bool,-,sequence_control,BOOST-INSERT ARM switched OAMS squib bus 1 feed
+seq.bia.squib_2_powered,bool,-,sequence_control,BOOST-INSERT ARM switched OAMS squib bus 2 feed
+seq.bia.common_control_powered,bool,-,sequence_control,BOOST-INSERT ARM switched common-control feed
+seq.cmd.sep_spcft,bool,-,sequence_control,Powered BIA-qualified normal insertion separation command
+seq.ind.sep_spcft,int,state,sequence_control,SEP SPCFT 0 dark / 2 green from idealized separation confirmation and BIA sensor power
 seq.cmd.sep_oams,bool,-,sequence_control,Power/interlock-qualified OAMS line separation command
 seq.cmd.sep_elec,bool,-,sequence_control,Power/interlock-qualified electrical separation command
 seq.cmd.sep_adapt,bool,-,sequence_control,Power/interlock-qualified adapter separation command

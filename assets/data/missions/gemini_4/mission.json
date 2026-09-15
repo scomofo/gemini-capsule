@@ -22,10 +22,10 @@
   },
   "configuration": "orbit",
   "id": "gemini_4",
-  "data_version": 5,
+  "data_version": 6,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2). Starting with data_version 5, destructive retro/landing actions use seq.cmd.* commands accepted by SequenceControl after the SEDR 300 power/arm interlocks. Gemini IV retro motor ignition order/times remain mission-report flight values; SEDR nominal timing does not overwrite the flown record. Entry interface remains 400,000 ft.",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2). Starting with data_version 5, destructive retro/landing actions use seq.cmd.* commands accepted by SequenceControl after the SEDR 300 power/arm interlocks. Version 6 also requires the powered, armed SEP SPCFT crew command before launch configuration becomes orbit/coast; old automatic-separation checkpoints are incompatible. Gemini IV retro motor ignition order/times remain mission-report flight values; SEDR nominal timing does not overwrite the flown record. Entry interface remains 400,000 ft.",
     "prelaunch": {
       "next": "launch",
       "on": {
@@ -47,13 +47,13 @@
     "insertion": {
       "next": "orbit_coast",
       "on": {
-        "after_s": 20.0
+        "event": "sep_booster"
       },
-      "config": "orbit",
-      "one_shot": [
-        "sep_booster"
-      ],
-      "_note": "The existing insertion abstraction still performs spacecraft separation at SECO+20 s. SEDR 300 IV 4-53 establishes a crew SEP SPCFT telelight/switch; that launch/insertion control remains a separate follow-up rather than being invented in this retro/landing slice."
+      "config": "launch",
+      "events_on_control": {
+        "sep_booster": "seq.cmd.sep_spcft"
+      },
+      "_note": "SEDR 300 IV 4-10/4-12, Fig. 4-4 and 4-53: SEP SPCFT fires the powered BIA squib path; about 20 s after SECO is a crew thrust-decay procedure, not an electrical interlock. SequenceControl limits this runtime to normal post-SECO insertion because abort dynamics are not modelled. The accepted crew command idealizes confirmed two-of-three separation sensing; clearance motion, residual booster thrust and a separation impulse are not simulated. At SECO the current position/velocity pass continuously to propagation in launch configuration; only confirmed crew separation changes to orbit/coast, without reseeding the orbit."
     },
     "orbit_coast": {
       "next": "retro_prep",

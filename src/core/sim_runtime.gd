@@ -152,6 +152,15 @@ func restore(value: Variant) -> bool:
 		if controls.has(id):
 			for prop in d["controls"][id]:
 				controls[id].set(prop, d["controls"][id][prop])
+	# Sparse/headless checkpoints may omit installed control properties.
+	# Keep each newly mapped OAMS handle consistent with the restored bus;
+	# absent circuit state has the same closed default as Dynamics.
+	for number in range(1, 17):
+		var id := "CbOamsTca%d" % number
+		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("closed"):
+			continue
+		var breaker: Node = controls[id]
+		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
 	for k in systems:
 		var sys_node: Node = systems[k]
 		if sys_node.has_method("publish_state"):

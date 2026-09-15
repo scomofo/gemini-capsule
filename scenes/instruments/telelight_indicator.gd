@@ -7,6 +7,16 @@ extends Node3D
 @export var amber_colour: Color = Color(1.0, 0.55, 0.08)
 @export var green_colour: Color = Color(0.15, 1.0, 0.25)
 @export var test_channel: String = "ctl.seq.lights_test"
+@export var amber_test_enabled: bool = true
+@export var brightness_channel: String = "ctl.seq.lights_bright"
+## Optional bool feeds. Installed rows use main-bus power until the separate
+## CB6-1/CB6-2 faces/circuits are implemented. Empty supports standalone scenes.
+@export var power_channel: String = ""
+@export var test_power_channel: String = ""
+
+const BRIGHT_EMISSION := 3.0
+## Estimated presentation ratio, not measured historical lamp photometry.
+const DIM_EMISSION_RATIO := 0.25
 
 var state: int = 0
 var _lamp_mat: StandardMaterial3D
@@ -22,6 +32,12 @@ func _ready() -> void:
 		Bus.subscribe(channel, _on_state)
 	if test_channel != "":
 		Bus.subscribe(test_channel, func(_v): _render_state())
+	if brightness_channel != "":
+		Bus.subscribe(brightness_channel, _on_brightness)
+	if power_channel != "":
+		Bus.subscribe(power_channel, _on_power)
+	if test_power_channel != "" and test_power_channel != power_channel:
+		Bus.subscribe(test_power_channel, _on_power)
 	_render_state()
 
 
@@ -30,21 +46,47 @@ func _on_state(v: Variant) -> void:
 	_render_state()
 
 
+func _on_brightness(_v: Variant) -> void:
+	_render_state()
+
+
+func _on_power(_v: Variant) -> void:
+	_render_state()
+
+
 func _render_state() -> void:
 	if _lamp_mat == null:
 		return
-	var shown := state
+	var shown := state if feed_powered(power_channel) else 0
 	var test := int(Bus.get_value(test_channel, 1)) if test_channel != "" else 1
-	if test == 0:
+	# FAM IV Fig. 4-4: lamp-test power bypasses the normal DIM resistor.
+	# Its separate feed may light a cap with the normal light breaker open;
+	# a dead test feed cannot extinguish a valid normal indication.
+	var testing := (test == 2 or (test == 0 and amber_test_enabled)) and feed_powered(test_power_channel)
+	if testing and test == 0:
 		shown = 1
-	elif test == 2:
+	elif testing and test == 2:
 		shown = 2
 	var colour := amber_colour if shown == 1 else green_colour
 	_lamp_mat.emission = colour
-	_lamp_mat.emission_energy_multiplier = 3.0 if shown != 0 else 0.0
+	_lamp_mat.emission_energy_multiplier = BRIGHT_EMISSION if testing else emission_for(shown, brightness_channel)
 	_lamp_mat.albedo_color = colour if shown != 0 else Color(0.08, 0.08, 0.08)
 	if _legend:
 		_legend.modulate = legend_colour(shown)
+
+
+## FAM IV 4-47: the installed SEQ LIGHTS control selects DIM or BRIGHT.
+## Read the current command for every cue/test refresh, including checkpoint
+## republishing; DIM changes light output without changing the cue's colour.
+static func emission_for(shown: int, brightness_bus_channel: String) -> float:
+	if shown == 0:
+		return 0.0
+	var setting := int(Bus.get_value(brightness_bus_channel, 1)) if brightness_bus_channel != "" else 1
+	return BRIGHT_EMISSION * DIM_EMISSION_RATIO if setting == 0 else BRIGHT_EMISSION
+
+
+static func feed_powered(channel_name: String) -> bool:
+	return channel_name == "" or bool(Bus.get_value(channel_name, false))
 
 
 ## SC-4 Fig. 3-5 sheet 3 stacks the sequence legends on the cap itself.

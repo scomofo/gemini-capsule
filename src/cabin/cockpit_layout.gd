@@ -245,6 +245,8 @@ func build(cabin: Node3D) -> Dictionary:
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
+	if r["type"] == "breaker" and str(node.get("face_style")) == "overhead":
+		return # Numbered caps retain the dense source bank's group legends.
 	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator", "telelight_switch"]:
 		return
 	var l := Label3D.new()

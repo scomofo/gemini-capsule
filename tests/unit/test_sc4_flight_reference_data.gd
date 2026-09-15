@@ -6,10 +6,10 @@ extends GutTest
 
 func test_gemini_iv_retrofire_and_zero_lift_reference_values() -> void:
 	var m := Mission.load_default()
-	# data_version 5: retroadapter separation became a crew command rather than
-	# an automatic event time, per SEDR 300 IV 4-56. The assertion tracks the
-	# schema deliberately so a silent change still fails here.
-	assert_eq(int(m.data["data_version"]), 5)
+	# data_version 6: launch-vehicle separation now follows the crew SEP SPCFT
+	# command after SECO, per SEDR 300 IV 4-53, instead of an automatic event.
+	# Retro/landing command semantics introduced in version 5 remain intact.
+	assert_eq(int(m.data["data_version"]), 6)
 	assert_almost_eq(float(m.data["retrofire_get_s"]), 351600.7, 1e-6, "actual retrofire GET 97:40:00.7")
 	var events: Dictionary = m.data["phases"]["retrofire"]["events"]
 	assert_almost_eq(float(events["retro_1"]), 0.0, 1e-9)

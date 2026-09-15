@@ -2,7 +2,8 @@
 ## on the SimClock. Never touches scene nodes; publishes to the bus and the
 ## presenter reads it (ARCHITECTURE.md §5).
 ##
-## Reads:  prop.thruster.<id>.cmd, seq.config (orbit / retro / reentry)
+## Reads:  prop.thruster.<id>.cmd, ctl.elec.cb.oams_tca_1..16,
+##         seq.config (orbit / retro / reentry)
 ## Writes: dyn.alt_m, dyn.speed_mps, dyn.lat_deg, dyn.lon_deg, dyn.mass_kg,
 ##         dyn.cg_x_m, guid.rate.roll|pitch|yaw (deg/s), guid.att.lvlh,
 ##         guid.roll_deg, prop.<sys>.qty_kg, prop.<sys>.press_pa,
@@ -79,6 +80,16 @@ func set_configuration(name: String) -> void:
 
 func system_available(system: String) -> bool:
 	return mass_props.systems_in(config).has(system)
+
+
+## Fig. 3-5 sheet 4 identifies one overhead breaker for every OAMS TCA.
+## Gate at the actuator, so ACE and direct mission/timeline requests have
+## the same electrical isolation. Missing legacy channels mean closed.
+## This is an ideal open-circuit model, not a thermal trip/rating model.
+func tca_breaker_closed(thruster: Dictionary) -> bool:
+	if thruster["system"] != "OAMS":
+		return true
+	return bool(Bus.get_value("ctl.elec.cb.oams_tca_%d" % int(thruster["tca"]), true))
 
 
 ## Recompute mass, CG and inertia from configuration and propellant.
@@ -222,8 +233,9 @@ func tick(dt: float) -> void:
 	for id in table.thrusters:
 		var t: Dictionary = table.thrusters[id]
 		var sys: String = t["system"]
+		var breaker_closed := tca_breaker_closed(t)
 		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
-			and system_available(sys) and propellant[sys] > 0.0 and not failed_thrusters.has(id)
+			and breaker_closed and system_available(sys) and propellant[sys] > 0.0 and not failed_thrusters.has(id)
 		# Valve-open fraction of this step (ACE sub-step timing); a bare cmd
 		# with no duty published (tests, direct bus writes) is a full step.
 		var duty: float = clampf(float(Bus.get_value("prop.thruster.%s.duty" % id, 1.0)), 0.0, 1.0) if cmd else 0.0
@@ -231,7 +243,13 @@ func tick(dt: float) -> void:
 		var target := duty
 		var tau := TAU_ON if target > level[id] else TAU_OFF
 		var lv: float = level[id]
-		lv += (target - lv) * (1.0 - exp(-dt / tau))
+		if breaker_closed:
+			lv += (target - lv) * (1.0 - exp(-dt / tau))
+		else:
+			# A pulled breaker cannot leave a saved/ramping valve energised.
+			# Normal commanded shutdown retains its existing chamber tail-off;
+			# electrical isolation is immediate in this ideal circuit model.
+			lv = 0.0
 		if target <= 0.0 and lv < 0.005:
 			lv = 0.0
 		level[id] = lv

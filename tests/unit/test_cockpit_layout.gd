@@ -160,6 +160,7 @@ func test_clock_displays_get_and_event_timer() -> void:
 
 func test_event_timer_thumbwheels_and_computer_mode_selector() -> void:
 	SimClock.reset()
+	Bus.set_value("elec.bus.main.powered", true)
 	var timer: Node = load("res://src/systems/event_timer.gd").new()
 	add_child_autofree(timer)
 	var guid: Node = load("res://src/systems/guidance.gd").new()

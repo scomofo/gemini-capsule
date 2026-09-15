@@ -3,7 +3,7 @@
 extends GutTest
 
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
-const SEQUENCE_IDS := ["IndRetroAtt", "O2HiRate", "BtryPwr", "RcsActivate",
+const SEQUENCE_IDS := ["SepSpcft", "IndRetroAtt", "O2HiRate", "BtryPwr", "RcsActivate",
 	"SepOamsLine", "SepElec", "SepAdapt", "ArmAutoRetro", "ManFireRetro", "JettRetro"]
 const FACE_OFFSET := 0.015
 const EPSILON := 0.00001
@@ -89,10 +89,10 @@ func test_operational_controls_clear_the_complete_cabin_structure() -> void:
 				blockers.append(str(cabin.get_path_to(mesh)))
 		assert_eq(blockers, [] as Array[String], row["id"] + ": cabin geometry hides or encloses its face")
 		checked += 1
-	assert_eq(checked, 86, "all remaining controls checked, with only the two documented pre-existing exceptions")
+	assert_eq(checked, 103, "all controls checked, with only the two documented pre-existing exceptions")
 
 
-func test_all_ten_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:
+func test_all_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:
 	var cabin := _new_cabin()
 	var rows := _rows_by_id()
 	var eye: Vector3 = cabin.global_transform * cabin.datum.eye_point_cmd
@@ -142,7 +142,7 @@ func test_all_control_centres_land_on_their_shaped_rendered_face() -> void:
 	for panel in cabin.datum.panels:
 		panels[panel["name"]] = panel
 	var rows := CockpitLayout.load_default().rows
-	assert_eq(rows.size(), 88, "the layout pass preserves the complete control inventory")
+	assert_eq(rows.size(), 105, "88 retained entries plus 16 overhead breakers and SEP SPCFT")
 	for row in rows:
 		var point := Vector2(float(row["x_mm"]), float(row["y_mm"])) / 1000.0
 		var panel: Dictionary = panels[row["panel"]]

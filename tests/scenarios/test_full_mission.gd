@@ -110,6 +110,9 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	_run("prelaunch_power.json")
 	_run("launch_insertion.json")
 	assert_eq(Bus.get_value("mission.phase"), "orbit_coast")
+	assert_true(rt.systems["sequence_control"].latched["sep_spcft"], "crew SEP SPCFT was accepted")
+	assert_almost_eq(float(rt.sequencer.fired["sep_booster"]) - float(rt.sequencer.fired["seco"]),
+		20.0, 0.1, "the fixture follows the procedure's post-SECO wait, not an automatic event")
 	assert_true(rt.save_checkpoint(CKPT + "orbit_coast.json", "simulation_checkpoint"), rt.last_checkpoint_error)
 	_run("orbit_rate_command.json")
 	_run("retro_prep.json")
@@ -166,6 +169,13 @@ func test_checkpoint_fixtures_carry_provenance_and_load() -> void:
 		assert_eq(d["provenance"], "simulation_checkpoint", name)
 		assert_eq(d["mission_id"], "gemini_4")
 		assert_eq(int(d["schema_version"]), SimRuntime.SCHEMA_VERSION)
+		assert_eq(int(d["mission_data_version"]), 6, name + ": regenerated for crew launch separation")
+		var fired: Dictionary = d["mission"]["fired"]
+		assert_almost_eq(float(fired["sep_booster"]) - float(fired["seco"]), 20.0, 0.1,
+			name + ": checkpoint retains actual post-SECO crew separation history")
+		assert_has(d["controls"], "SepSpcft", name + ": physical crew control is saved")
+		assert_true(bool(d["systems"]["sequence_control"]["latched"].get("sep_spcft", false)),
+			name + ": accepted SEP SPCFT command survives in the fixture")
 		Bus.reset()
 		SimClock.reset()
 		rt = _build(false)

@@ -29,6 +29,7 @@ calibration, and the screenshot above. Details in
 | [docs/PHYSICS.md](docs/PHYSICS.md) | Orbital and attitude dynamics, re-entry, validation |
 | [docs/COCKPIT_SPEC.md](docs/COCKPIT_SPEC.md) | Panel-by-panel control and display list |
 | [docs/VR_INTERACTION.md](docs/VR_INTERACTION.md) | OpenXR input, switch manipulation, comfort |
+| [docs/COCKPIT_FUNCTIONALITY_PASS.md](docs/COCKPIT_FUNCTIONALITY_PASS.md) | Installed switch actions, power behavior, and remaining subsystem limits |
 | [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) | Headset pass/fail checklist (not CI) |
 | [docs/HEADSET_RUN.md](docs/HEADSET_RUN.md) | How to run the headset gate and get the evidence record |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |

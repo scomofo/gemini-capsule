@@ -16,7 +16,8 @@
     "docs/SC4_BANK_DETAIL_PASS.md",
     "docs/HATCH_FRAME_VISIBILITY_PASS.md",
     "docs/SC4_HARDWARE_FINISH_PASS.md",
-    "docs/SC4_SEAT_FINISH_PASS.md"
+    "docs/SC4_SEAT_FINISH_PASS.md",
+    "docs/COCKPIT_FUNCTIONALITY_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",
@@ -65,7 +66,7 @@
     "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; normal runtime native profiles replace their shapes and poses",
     "No dimensioned installation or cutout survey",
     "Incomplete instrument inventory and generic instrument prefabs",
-    "Added equipment is passive visual hardware unless explicitly documented as an existing live control; the right FDAI is parked and ADDRESS/MESSAGE readouts are blank",
+    "The 16 individually identified overhead OAMS TCA heads are live circuit breakers; remaining added equipment is passive unless listed in controls.csv. The right FDAI is parked and ADDRESS/MESSAGE readouts are blank",
     "No solved reference camera or FAM figure overlay calibration"
   ]
 }

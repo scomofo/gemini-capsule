@@ -14,11 +14,19 @@ const OFF := 0
 const AMBER := 1
 const GREEN := 2
 const FT_TO_M := 0.3048
+const INPUT_CHANNELS := [
+	"ctl.seq.sep_spcft", "ctl.seq.ind_retro_att", "ctl.seq.o2_hi_rate",
+	"ctl.seq.rcs_activate", "ctl.seq.sep_oams", "ctl.seq.sep_elec",
+	"ctl.seq.sep_adapt", "ctl.seq.arm_auto_retro", "ctl.seq.man_fire_retro",
+	"ctl.seq.jett_retro", "ctl.seq.hi_alt_drogue", "ctl.seq.para",
+	"ctl.seq.landing_att", "ctl.seq.para_jett", "ctl.seq.emerg_drogue",
+]
 
 ## Accepted one-shot crew actions are kept here so checkpoint/restore cannot
 ## lose a command in the one fixed-step gap between SequenceControl (SYSTEMS)
 ## and MissionSequencer (MISSION) consuming it on the next step.
 var latched := {
+	"sep_spcft": false,
 	"ind_retro_att": false,
 	"o2_hi_rate": false,
 	"rcs": false,
@@ -65,6 +73,17 @@ func _squib_power_available() -> bool:
 	return _bus_powered("oams_squib_1") or _bus_powered("oams_squib_2")
 
 
+func _bia_powered(source_bus: String) -> bool:
+	# SEDR 300 IV 4-47: BOOST-INSERT ARM connects three separate feeds;
+	# Common Control is not an extra series interlock in the SEP squib path.
+	return int(Bus.get_value("ctl.seq.boost_insert_arm", 0)) == 1 \
+		and _bus_powered(source_bus)
+
+
+func _bia_squib_power_available() -> bool:
+	return _bia_powered("oams_squib_1") or _bia_powered("oams_squib_2")
+
+
 func _retro_powered() -> bool:
 	return int(Bus.get_value("ctl.seq.retro_power_arm", 0)) == 1 \
 		and _common_control_powered() and _squib_power_available()
@@ -102,6 +121,15 @@ func _retro_cue_active(seconds_before: float) -> bool:
 
 
 func tick(_dt: float) -> void:
+	# IV 4-10/4-53 and Fig. 4-4: SEP SPCFT is a crew squib command.
+	# The roughly 20 s thrust-decay wait is procedural, not an electrical
+	# interlock. This runtime only implements normal post-SECO separation;
+	# pre-SECO abort dynamics and the individual BIA breakers are unmodelled.
+	if _edge("ctl.seq.sep_spcft") and _bia_squib_power_available() \
+			and str(Bus.get_value("mission.phase", "")) == "insertion" \
+			and bool(Bus.get_value("mission.event.seco", false)):
+		latched["sep_spcft"] = true
+
 	# TR-5 minute cue group for S/C 3/4 (FAM IV pp. 4-53..4-54).
 	if _edge("ctl.seq.ind_retro_att") and _common_control_powered():
 		latched["ind_retro_att"] = true
@@ -169,6 +197,15 @@ func publish_state() -> void:
 	# a restored re-entry checkpoint cannot resurrect the JETT RETRO amber cue.
 	var retro_jett_done := bool(latched["jett_retro"]) or bool(Bus.get_value("mission.event.sep_retro", false))
 
+	Bus.set_value("seq.bia.squib_1_powered", _bia_powered("oams_squib_1"))
+	Bus.set_value("seq.bia.squib_2_powered", _bia_powered("oams_squib_2"))
+	Bus.set_value("seq.bia.common_control_powered", _bia_powered("common_control"))
+	# IV 4-11/4-12: this is a green-only indication. The event idealizes the
+	# two-of-three separation sensors; no clearance distance is simulated.
+	# Sensor relays need BIA squib power even after separation. The telelight
+	# renderer separately applies the Main Bus normal/test lamp supply.
+	var separated := bool(Bus.get_value("mission.event.sep_booster", false))
+	Bus.set_value("seq.ind.sep_spcft", GREEN if separated and _bia_squib_power_available() else OFF)
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
 	Bus.set_value("seq.o2_hi_rate_selected", bool(latched["o2_hi_rate"]))
 	Bus.set_value("seq.rcs_activated", bool(latched["rcs"]))
@@ -176,7 +213,9 @@ func publish_state() -> void:
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
 	Bus.set_value("seq.ind.ind_retro_att", OFF if retro_jett_done else _telelight("ind_retro_att", tr5))
-	Bus.set_value("seq.ind.o2_hi_rate", _telelight("o2_hi_rate", tr5))
+	# VI 6-27/6-28: selection is available earlier, but green is inhibited
+	# until TR-5. This remains selected-state indication, not ECS flow proof.
+	Bus.set_value("seq.ind.o2_hi_rate", _telelight("o2_hi_rate", true) if tr5 else OFF)
 	Bus.set_value("seq.ind.rcs", _telelight("rcs", tr5))
 	var btry := GREEN if _all_main_batteries_on() else (AMBER if tr5 else OFF)
 	Bus.set_value("seq.ind.btry_pwr", btry)
@@ -187,6 +226,7 @@ func publish_state() -> void:
 	Bus.set_value("seq.ind.jett_retro", OFF if retro_jett_done else (AMBER if _jett_retro_cued() else OFF))
 
 	# Accepted commands are explicit latched state, not transient Bus leftovers.
+	Bus.set_value("seq.cmd.sep_spcft", bool(latched["sep_spcft"]))
 	Bus.set_value("seq.cmd.sep_oams", bool(latched["sep_oams"]))
 	Bus.set_value("seq.cmd.sep_elec", bool(latched["sep_elec"]))
 	Bus.set_value("seq.cmd.sep_adapt", bool(latched["sep_adapt"]))
@@ -205,10 +245,18 @@ func publish_state() -> void:
 
 
 func snapshot() -> Dictionary:
-	return {"latched": latched.duplicate(true)}
+	var inputs := {}
+	for channel in INPUT_CHANNELS:
+		inputs[channel] = bool(_prev.get(channel, false))
+	return {"latched": latched.duplicate(true), "previous_inputs": inputs}
 
 
 func restore(d: Dictionary) -> void:
 	for k in latched:
 		latched[k] = bool(d.get("latched", {}).get(k, false))
-	_prev.clear()
+	# Retain rejected/held edges and fresh, not-yet-consumed edges separately.
+	# For legacy checkpoints, synchronize held commands instead of inventing
+	# a new press when power/arming is subsequently restored.
+	var inputs: Dictionary = d.get("previous_inputs", {})
+	for channel in INPUT_CHANNELS:
+		_prev[channel] = bool(inputs.get(channel, Bus.get_value(channel, false)))

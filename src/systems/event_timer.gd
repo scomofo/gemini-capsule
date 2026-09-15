@@ -4,8 +4,19 @@
 ##         ctl.timer.set_min / ctl.timer.set_sec10 (thumbwheel positions:
 ##         minutes 0-9, tens of seconds 0-5), or ctl.timer.preset_s (float,
 ##         headless override when present)
+##         elec.bus.main.powered
 ## Writes: time.event_timer_s, time.event_timer_running
+##
+## SEDR 300 Vol. I IV 4-43: EVENT TIMER breaker CB8-14 supplies main-bus
+## power. That dedicated breaker is not modelled; the untraced INSTR load
+## is not substituted for it. The existing panel buttons/thumbwheels remain
+## structural proxies rather than a facsimile of the physical timer.
+## Power-loss behavior is a bounded model assumption: stop drive, retain the
+## setting, and require a fresh powered START. No backup drive or automatic
+## reset is assumed. Ignored unpowered button edges are still consumed.
 extends Node
+
+const POWER_CHANNEL := "elec.bus.main.powered"
 
 var seconds: float = 0.0
 var running: bool = false
@@ -28,12 +39,21 @@ func _edge(name: String) -> bool:
 
 
 func tick(dt: float) -> void:
-	if _edge("reset"):
+	# Sample all three even while unpowered, so a held command cannot fire
+	# later just because its supply returns.
+	var reset_pressed := _edge("reset")
+	var start_pressed := _edge("start")
+	var stop_pressed := _edge("stop")
+	if not bool(Bus.get_value(POWER_CHANNEL, false)):
+		running = false
+		publish_state()
+		return
+	if reset_pressed:
 		seconds = preset_s() if int(Bus.get_value("ctl.timer.count_down", 0)) == 1 else 0.0
 		running = false
-	if _edge("start"):
+	if start_pressed:
 		running = true
-	if _edge("stop"):
+	if stop_pressed:
 		running = false
 	if running:
 		if int(Bus.get_value("ctl.timer.count_down", 0)) == 1:
@@ -42,8 +62,13 @@ func tick(dt: float) -> void:
 				running = false
 		else:
 			seconds += dt
+	publish_state()
+
+
+## Restore publication must not advance the drive or sample input edges.
+func publish_state() -> void:
 	Bus.set_value("time.event_timer_s", seconds)
-	Bus.set_value("time.event_timer_running", running)
+	Bus.set_value("time.event_timer_running", running and bool(Bus.get_value(POWER_CHANNEL, false)))
 
 
 ## Count-down preset: the thumbwheels, unless a headless test set the
@@ -56,9 +81,15 @@ static func preset_s() -> float:
 
 
 func snapshot() -> Dictionary:
-	return {"seconds": seconds, "running": running}
+	return {"seconds": seconds, "running": running, "previous_inputs": _prev.duplicate()}
 
 
 func restore(d: Dictionary) -> void:
 	seconds = float(d["seconds"])
 	running = bool(d["running"])
+	# Optional input history preserves an edge captured before its next tick.
+	# Older checkpoints contain only seconds/running; synchronize their held
+	# commands so restoring them cannot invent a second button press.
+	var saved_inputs: Dictionary = d.get("previous_inputs", {})
+	for name in _prev:
+		_prev[name] = bool(saved_inputs.get(name, Bus.get_value("ctl.timer." + name, false)))

@@ -75,9 +75,19 @@ func test_launch_to_insertion_handoff_is_continuous() -> void:
 	assert_lt(moved, v_before.length() * 0.05)
 	assert_almost_eq(rt.dynamics.orbit.v.length() / v_before.length(), 1.0, 1e-3)
 	SimClock.advance(25.0)
+	assert_eq(Bus.get_value("mission.phase"), "insertion", "elapsed time cannot separate the spacecraft")
+	assert_false(Bus.get_value("mission.event.sep_booster", false))
+	assert_eq(rt.dynamics.config, "launch", "booster stays attached until the crew command")
+	Bus.set_value("ctl.elec.squib_batt_1", 2)
+	Bus.set_value("ctl.seq.boost_insert_arm", 1)
+	r_before = rt.dynamics.orbit.r
+	v_before = rt.dynamics.orbit.v
+	_pulse("ctl.seq.sep_spcft")
 	assert_eq(Bus.get_value("mission.phase"), "orbit_coast")
 	assert_true(Bus.get_value("mission.event.sep_booster"))
 	assert_eq(rt.dynamics.config, "orbit")
+	assert_lt(rt.dynamics.orbit.r.distance_to(r_before), v_before.length() * 0.05, "separation does not reseed position")
+	assert_lt(rt.dynamics.orbit.v.sub(v_before).length(), 1.0, "only continuous orbital acceleration; no invented separation kick")
 	assert_almost_eq(rt.dynamics.orbit.altitude() / 1000.0, 162.0, 5.0)
 
 
@@ -217,11 +227,13 @@ func test_time_acceleration_invariance() -> void:
 
 
 func test_event_timer() -> void:
+	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.timer.count_down", 1)
 	Bus.set_value("ctl.timer.preset_s", 30.0)
 	Bus.set_value("ctl.timer.reset", true)
 	SimClock.advance(0.02)
 	Bus.set_value("ctl.timer.reset", false)
+	assert_true(Bus.get_value("elec.bus.main.powered", false), "timer fixture supplies main-bus power")
 	assert_almost_eq(Bus.get_value("time.event_timer_s"), 30.0, 1e-9)
 	Bus.set_value("ctl.timer.start", true)
 	SimClock.advance(10.0)

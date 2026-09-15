@@ -33,10 +33,20 @@ func test_side_hardware_fits_its_installed_faces_without_new_input_targets() -> 
 
 func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	CockpitLayout.load_default().build(cabin)
 	var mount: Node3D = cabin.panel_node("OverheadPanel")
 	var detail: Node3D = mount.get_node("OverheadEquipment")
 	assert_true(detail.get_meta("visual_only", false))
 	assert_eq(detail.find_children("*", "CollisionObject3D", true, false).size(), 0)
+	var live := _live_overhead_heads(cabin)
+	var control_count := 0
+	for child in mount.get_children():
+		if child is ControlBase:
+			control_count += 1
+	assert_eq(int(detail.get_meta("round_head_count", 0)), 48, "only the residual heads stay passive")
+	assert_eq(live.size(), 16, "live controls occupy every individually numbered source TCA position")
+	assert_eq(control_count, 16, "no duplicate live controls occupy the overhead bank")
+	assert_eq(int(detail.get_meta("round_head_count", 0)) + live.size(), 64, "all source heads remain represented")
 	var profile: Dictionary
 	for p in cabin.datum.panels:
 		if p["name"] == "OverheadPanel":
@@ -44,6 +54,8 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	var meshes: Array[Node] = detail.find_children("*", "MeshInstance3D", true, false)
 	if detail is MeshInstance3D:
 		meshes.append(detail)
+	for control: Node3D in live.values():
+		meshes.append_array(control.find_children("*", "MeshInstance3D", true, false))
 	var escaped := 0
 	var triangles := 0
 	for mesh: MeshInstance3D in meshes:
@@ -58,11 +70,47 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	assert_lt(triangles, 20000, "overhead detail has a bounded geometry budget")
 
 
+func test_live_tca_numbers_fit_the_actual_dark_cap_faces() -> void:
+	var cabin := _new_cabin()
+	await get_tree().process_frame
+	var live := _live_overhead_heads(cabin)
+	assert_eq(live.size(), 16)
+	for tca in live:
+		var number := live[tca].get_node_or_null("Stem/FaceNumber") as Label3D
+		assert_not_null(number, "TCA %d has an integral face number" % tca)
+		if number == null:
+			continue
+		assert_eq(number.text, str(tca), "face identity matches its source position")
+		assert_false(number.no_depth_test, "numbers respect neighboring geometry")
+		assert_eq(number.outline_size, 0)
+		var bounds := number.get_aabb()
+		assert_gt(bounds.size.x, 0.0, "measure generated glyphs, not a nominal font size")
+		assert_gt(bounds.size.y, 0.0)
+		for corner in 8:
+			var p := bounds.get_endpoint(corner)
+			assert_lt(Vector2(p.x, p.y).length(), 0.004, "TCA %d glyph corners fit its dark circle" % tca)
+
+
 func _new_cabin(angle: float = 0.0) -> Node3D:
 	var cabin: Node3D = CABIN.instantiate()
 	cabin.datum = CabinDatum.new()
 	cabin.datum.hatch_open_deg = angle
-	return add_child_autofree(cabin)
+	add_child_autofree(cabin)
+	CockpitLayout.load_default().build(cabin)
+	return cabin
+
+
+func _live_overhead_heads(cabin: Node3D) -> Dictionary:
+	var live := {}
+	var positions := CabinOverheadEquipment.oams_control_positions_mm()
+	for child in cabin.panel_node("OverheadPanel").get_children():
+		if not child is ControlBase:
+			continue
+		for tca in positions:
+			var p: Vector2 = positions[tca] / 1000.0
+			if child.position.distance_to(Vector3(p.x, p.y, 0)) < 0.000001:
+				live[tca] = child
+	return live
 
 
 func _obstacles(cabin: Node3D, ignored: Array[Node] = []) -> Array[Dictionary]:
@@ -70,7 +118,7 @@ func _obstacles(cabin: Node3D, ignored: Array[Node] = []) -> Array[Dictionary]:
 	for candidate in cabin.find_children("*", "MeshInstance3D", true, false):
 		var mesh := candidate as MeshInstance3D
 		# Transparent authoring markers enclose the sightline origins.
-		if mesh in ignored or mesh.name == "DesignEyePoint":
+		if mesh in ignored or mesh.name == "DesignEyePoint" or not mesh.is_visible_in_tree():
 			continue
 		result.append({"node": mesh, "path": str(cabin.get_path_to(mesh)),
 			"transform": mesh.global_transform, "inverse": mesh.global_transform.affine_inverse(),
@@ -125,17 +173,34 @@ func _overhead_samples() -> Dictionary:
 func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -> void:
 	var cabin := _new_cabin()
 	var detail := cabin.panel_node("OverheadPanel").get_node("OverheadEquipment") as MeshInstance3D
-	var obstacles := _obstacles(cabin, [detail, cabin.panel_mesh("OverheadPanel")])
+	var obstacles := _obstacles(cabin, [cabin.panel_mesh("OverheadPanel")])
 	var samples := _overhead_samples()
 	assert_eq(samples.size(), 93, "all 64 heads, 4 guard points, 10 rail stations and 15 tether points are checked")
+	var live := _live_overhead_heads(cabin)
+	assert_eq(live.size(), 16, "visibility uses real live replacement controls")
+	var sample_controls := {}
+	for row in CabinOverheadEquipment.LIVE_OAMS_ROW_TCAS:
+		var tcas: Array = CabinOverheadEquipment.LIVE_OAMS_ROW_TCAS[row]
+		for index in tcas.size():
+			if live.has(tcas[index]):
+				sample_controls["row%d/head%d" % [row + 1, index + 2]] = live[tcas[index]]
 	for side in [-1.0, 1.0]:
 		var eye: Vector3 = cabin.datum.eye_point_cmd
 		eye.x = absf(eye.x) * side
 		eye = cabin.to_global(eye)
 		for id in samples:
 			var target := detail.to_global(samples[id])
+			var owner: Node = detail
+			if sample_controls.has(id):
+				owner = sample_controls[id]
+				target = (owner as Node3D).to_global(Vector3(0, 0, 0.012))
 			var blockers: Array[String] = []
 			for obstacle in obstacles:
+				# Ignore only this target's own geometry. Live neighbors remain
+				# blockers, and live targets must also clear the passive bank.
+				var mesh: Node = obstacle["node"]
+				if mesh == owner or owner.is_ancestor_of(mesh):
+					continue
 				if _segment_hits(obstacle, eye, target):
 					blockers.append(obstacle["path"])
 			assert_eq(blockers, [] as Array[String], "seat%s %s: installed structure hides bank detail" % [side, id])
@@ -187,9 +252,13 @@ func test_full_overhead_assembly_clears_hatches_spine_and_vessel_through_opening
 		var panel: MeshInstance3D = cabin.panel_mesh("OverheadPanel")
 		var detail := cabin.panel_node("OverheadPanel").get_node("OverheadEquipment") as MeshInstance3D
 		var envelope := panel.mesh.get_aabb()
-		var to_panel := panel.global_transform.affine_inverse() * detail.global_transform
-		for point in detail.mesh.get_faces():
-			envelope = envelope.expand(to_panel * point)
+		var mount: Node3D = cabin.panel_node("OverheadPanel")
+		for control: Node3D in _live_overhead_heads(cabin).values():
+			control.set_closed(false)
+		for mesh: MeshInstance3D in mount.find_children("*", "MeshInstance3D", true, false):
+			var to_panel := panel.global_transform.affine_inverse() * mesh.global_transform
+			for point in mesh.mesh.get_faces():
+				envelope = envelope.expand(to_panel * point)
 		# The entire 55 mm plate and all hardware are enclosed, including rails
 		# and tether stems. Grow by 1 mm to require a real construction gap.
 		envelope = envelope.grow(0.001)

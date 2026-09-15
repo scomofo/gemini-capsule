@@ -3,6 +3,8 @@
 ## five tethered pull handles. All dimensions/depths are provisional fits.
 ## The full schematic is taller than the existing 360 x 340 mm working
 ## panel: its grouping is compressed vertically here, not metrically traced.
+## Sixteen individually numbered OAMS heads are supplied by live CSV controls;
+## this helper retains their source group borders and the remaining hardware.
 class_name CabinOverheadEquipment
 extends RefCounted
 
@@ -27,6 +29,14 @@ const ROW_RIGHT := [704, 696, 688, 682, 668, 661, 651]
 # least 1 mm while keeping the lower tether frame inside the datum outline.
 # This moves only passive detail; the panel datum and cabin structure stay put.
 const DETAIL_Y_OFFSET := -0.0155
+# Zero-based source rows and left-to-right TCA identities after the row's
+# driver selector. Fig. 3-5 sheet 4 labels every one of these heads; unlike
+# broad equipment headings, these provide an individual control identity.
+# CockpitLayout builds their live replacements after this passive helper.
+const LIVE_OAMS_ROW_TCAS := {
+	4: [9, 10, 11, 12, 13, 14, 15, 16],
+	5: [1, 2, 3, 4, 5, 6, 7, 8],
+}
 
 static var _ink_material: StandardMaterial3D
 var _metal: SurfaceTool
@@ -56,8 +66,10 @@ func _build(panel: Node3D) -> void:
 	_ink = _surface(_ink_material)
 	for row in ROW_X.size():
 		_draw_grouping(row)
-		for x in ROW_X[row]:
-			_round_head(_point(Vector2(x, ROW_Y[row])))
+		for head in ROW_X[row].size():
+			if LIVE_OAMS_ROW_TCAS.has(row) and head > 0:
+				continue
+			_round_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])))
 	# The upper left third-row device is shown with a rectangular guard.
 	# Retain that distinct silhouette, without selecting an ON/OFF pose.
 	var guard := _point(Vector2(165, ROW_Y[2]))
@@ -81,7 +93,8 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "provisional aspect fit to unchanged 0.36 x 0.34 m working panel")
-	detail.set_meta("round_head_count", 64)
+	detail.set_meta("round_head_count", 48)
+	detail.set_meta("expected_live_oams_breaker_count", 16)
 	detail.set_meta("guarded_device_count", 1)
 	detail.set_meta("retaining_rail_count", 2)
 	detail.set_meta("tethered_handle_count", 5)
@@ -93,6 +106,19 @@ func _build(panel: Node3D) -> void:
 ## three rows retain their 180-degree legend orientation within this frame.
 static func _point(p: Vector2) -> Vector2:
 	return Vector2((p.x - 416.0) * 0.000429, 0.16 - (p.y - 35.0) * 0.000259)
+
+
+## Panel-local CSV locations, including the passive bank's installation fit.
+## These are presentation coordinates in millimetres, not measured hardware.
+static func oams_control_positions_mm() -> Dictionary:
+	var positions := {}
+	for row in LIVE_OAMS_ROW_TCAS:
+		var tcas: Array = LIVE_OAMS_ROW_TCAS[row]
+		for head in tcas.size():
+			var p := _point(Vector2(ROW_X[row][head + 1], ROW_Y[row]))
+			p.y += DETAIL_Y_OFFSET
+			positions[tcas[head]] = p * 1000.0
+	return positions
 
 
 func _draw_grouping(row: int) -> void:

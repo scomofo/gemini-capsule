@@ -9,6 +9,10 @@ The later [seat finish pass](SC4_SEAT_FINISH_PASS.md) develops the padding,
 harnesses and small hardware while retaining the seat installation. It also
 replaces the obstructed seats-and-sills inspection camera.
 
+The later [cockpit functionality pass](COCKPIT_FUNCTIONALITY_PASS.md) replaces
+16 passive overhead heads with live OAMS breakers and adds SEP SPCFT. Its
+105-entry inventory supersedes the original 88-entry counts recorded below.
+
 The previous finish pass improved materials and control attachment, but left
 an incorrect cabin arrangement: overlapping rectangular forward plates,
 two extra switch plates beneath them, no tall centre equipment bank, box

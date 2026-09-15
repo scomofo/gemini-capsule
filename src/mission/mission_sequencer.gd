@@ -32,15 +32,40 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
+## Place mission/dynamics at a phase start. This does not reset subsystem
+## latches; a new mission run requires the normal fresh SimRuntime/Bus setup.
 func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
+	# Replacing a phase start must also replace this owner's published event
+	# history; otherwise an earlier direct orbit start leaves false separation
+	# confirmation behind when starting unseparated insertion on the same node.
+	for id in fired:
+		Bus.set_value("mission.event.%s" % id, false)
+		Bus.set_value("mission.event_get.%s" % id, null)
 	fired.clear()
 	if start_phase == "prelaunch":
 		mission.start_on_pad(dynamics, hold_s)
+	elif start_phase == "insertion":
+		# A direct insertion start is the unseparated SECO boundary, not an
+		# already-separated orbit preset. Use the same ascent state handed to
+		# propagation during a pad start; the SEP crew command remains required.
+		mission.start_on_pad(dynamics, 0.0)
+		var launch: Dictionary = mission.phases()["launch"]
+		SimClock.get_seconds = float(launch["events"]["seco"])
+		var s := mission.ascent_state(SimClock.get_seconds)
+		dynamics.set_state_eci(s["r"], s["v"], s["q"])
+		fired["liftoff"] = 0.0
+		fired["beco"] = float(launch["events"]["beco"])
+		fired["seco"] = SimClock.get_seconds
 	else:
 		mission.start_in_orbit(dynamics)
 		for e in ["liftoff", "beco", "seco", "sep_booster"]:
 			fired[e] = 0.0
+	for id in fired:
+		Bus.set_value("mission.event.%s" % id, true)
+		Bus.set_value("mission.event_get.%s" % id, fired[id])
 	_enter(start_phase)
+	if start_phase == "insertion":
+		dynamics._publish()
 	_publish()
 
 
