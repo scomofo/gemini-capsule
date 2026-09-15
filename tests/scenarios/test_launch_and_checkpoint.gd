@@ -131,6 +131,61 @@ func test_checkpoint_round_trip_and_deterministic_replay() -> void:
 	assert_almost_eq(rt2.systems["electrical"].charge_ah["main_batt_1"], ref_charge, 1e-9)
 
 
+func test_incompatible_checkpoint_is_rejected_before_mutation() -> void:
+	rt.sequencer.start("orbit_coast")
+	SimClock.advance(2.0)
+	var get_before := SimClock.get_seconds
+	var phase_before = Bus.get_value("mission.phase")
+	var snap := rt.snapshot()
+	snap["mission_data_version"] = int(snap["mission_data_version"]) + 1
+	assert_false(rt.restore(snap))
+	assert_string_contains(rt.last_checkpoint_error, "mission data version")
+	assert_almost_eq(SimClock.get_seconds, get_before, 1e-9)
+	assert_eq(Bus.get_value("mission.phase"), phase_before)
+
+
+func test_checkpoint_schema_and_mission_are_validated() -> void:
+	var wrong_schema := rt.snapshot()
+	wrong_schema["schema_version"] = SimRuntime.SCHEMA_VERSION + 1
+	assert_false(rt.restore(wrong_schema))
+	assert_string_contains(rt.last_checkpoint_error, "schema")
+	var wrong_mission := rt.snapshot()
+	wrong_mission["mission_id"] = "not_gemini_4"
+	assert_false(rt.restore(wrong_mission))
+	assert_string_contains(rt.last_checkpoint_error, "not_gemini_4")
+
+
+func test_checkpoint_required_sections_are_validated() -> void:
+	var snap := rt.snapshot()
+	snap.erase("dynamics")
+	assert_false(rt.restore(snap))
+	assert_string_contains(rt.last_checkpoint_error, "section dynamics")
+
+
+func test_malformed_checkpoint_file_reports_an_error() -> void:
+	var path := "user://malformed-checkpoint-test.json"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{not JSON")
+	f.close()
+	assert_false(rt.load_checkpoint(path))
+	assert_string_contains(rt.last_checkpoint_error, "invalid checkpoint JSON")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_checkpoint_file_round_trip_uses_verified_replacement() -> void:
+	rt.sequencer.start("orbit_coast")
+	SimClock.advance(2.0)
+	var saved_get := SimClock.get_seconds
+	var path := "user://atomic-checkpoint-test.json"
+	assert_true(rt.save_checkpoint(path))
+	SimClock.advance(1.0)
+	assert_true(rt.load_checkpoint(path))
+	assert_almost_eq(SimClock.get_seconds, saved_get, 1e-9)
+	assert_false(FileAccess.file_exists(path + ".tmp"))
+	assert_false(FileAccess.file_exists(path + ".bak"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
 func test_time_acceleration_invariance() -> void:
 	rt.sequencer.start("orbit_coast")
 	var r0: Vec3d = rt.dynamics.orbit.r

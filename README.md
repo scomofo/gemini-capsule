@@ -90,6 +90,16 @@ fetch.
 
 ## Tests
 
+Run the complete local preflight (tool versions, Git LFS materialization,
+Python checks, Godot import, and GUT) with:
+
+```
+python3 tools/preflight.py
+```
+
+Use `--check-only` to diagnose prerequisites without running tests, or
+`--skip-gut` to stop after the Python checks and Godot import.
+
 Unit tests use GUT and run headless in CI:
 
 ```
