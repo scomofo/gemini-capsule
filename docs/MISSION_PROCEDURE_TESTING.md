@@ -119,6 +119,7 @@ Supported action classes should include:
 |---|---|
 | `set_control` | Move a stable cockpit control ID to a position/value |
 | `press_control` | Press/release a momentary control |
+| `pull_control` | Pull/hold/release a momentary mechanical handle, such as O2 HI RATE RECOCK |
 | `pull_breaker` / `push_breaker` | Mechanical breaker operation |
 | `set_hand_controller` | Apply normalized attitude command for a duration |
 | `set_translation_controller` | Apply translation command |
@@ -127,6 +128,20 @@ Supported action classes should include:
 | `inject_mission_event` | Development/historical fixture for automatic event input |
 | `load_checkpoint` | Start from a versioned scenario checkpoint |
 | `set_channel` | Development fixture: writes a `ctl.*` command channel that has no control yet; allowed only in `synthetic` procedures |
+
+`press_control` and `pull_control` use the target's public interaction method,
+advance `SimClock` for `hold_s` (default 0.25 seconds), then call `release()`.
+The hold must be finite and at least one fixed step (0.02 seconds). Validation
+rejects incompatible control types before any step runs; a mechanical handle
+must support `pull()` and `release()`. The runner adds no electrical power gate.
+
+`oxygen_high_rate_check.json` is a functional SC-4 routing demonstration from a
+normal orbit start: supply Main and Common Control power, verify the existing
+suit-fan load, select HI RATE, then pull RECOCK to restore normal routing and
+fan power. It uses real cockpit controls and works on either side of TR-5
+without changing the mission clock. Its order is a simulator exercise, not a
+transcribed flight checklist; the fan load is aggregated and the flow observable
+is nominal demand, not delivered oxygen or reservoir depletion.
 
 `inject_mission_event` is reserved for events external to crew control such as
 ground command, booster timeline or recovery logic. It must not bypass the

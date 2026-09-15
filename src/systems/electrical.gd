@@ -19,11 +19,21 @@ var charge_ah: Dictionary = {}
 func _ready() -> void:
 	if config.is_empty():
 		load_config(DEFAULT_PATH)
+	for entry in config["loads"]:
+		var inhibit := str(entry.get("inhibit", ""))
+		if inhibit != "":
+			Bus.subscribe(inhibit, _on_load_inhibit)
 	SimClock.add_ticker(tick, SimClock.Stage.POWER_GUIDANCE)
 
 
 func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
+
+
+func _on_load_inhibit(_value: Variant) -> void:
+	# A relay changes after the power stage. Re-solve without advancing battery
+	# charge so load truth/audio and restored checkpoints see the new contact.
+	tick(0.0)
 
 
 func load_config(path: String) -> void:
@@ -115,6 +125,9 @@ func tick(dt: float) -> void:
 	var load_connected := {}
 	for l in config["loads"]:
 		var connected := _closed(l["breaker"]) and _on(l["switch"])
+		var inhibit := str(l.get("inhibit", ""))
+		if inhibit != "" and bool(Bus.get_value(inhibit, false)):
+			connected = false
 		load_connected[l["id"]] = connected
 		if connected:
 			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])

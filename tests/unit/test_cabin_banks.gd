@@ -45,8 +45,13 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 			control_count += 1
 	assert_eq(int(detail.get_meta("round_head_count", 0)), 48, "only the residual heads stay passive")
 	assert_eq(live.size(), 16, "live controls occupy every individually numbered source TCA position")
-	assert_eq(control_count, 16, "no duplicate live controls occupy the overhead bank")
+	assert_eq(control_count, 17, "sixteen OAMS heads and the fifth recock grip are the live hardware")
 	assert_eq(int(detail.get_meta("round_head_count", 0)) + live.size(), 64, "all source heads remain represented")
+	assert_eq(int(detail.get_meta("tethered_handle_count", 0)), 5)
+	assert_eq(int(detail.get_meta("passive_tethered_handle_count", 0)), 4)
+	assert_eq(int(detail.get_meta("expected_live_pull_handle_count", 0)), 1)
+	var recock := mount.get_node_or_null("O2Recock") as Node3D
+	assert_not_null(recock, "the source-resolved fifth handle has a live replacement")
 	var profile: Dictionary
 	for p in cabin.datum.panels:
 		if p["name"] == "OverheadPanel":
@@ -56,6 +61,8 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 		meshes.append(detail)
 	for control: Node3D in live.values():
 		meshes.append_array(control.find_children("*", "MeshInstance3D", true, false))
+	if recock != null:
+		meshes.append_array(recock.find_children("*", "MeshInstance3D", true, false))
 	var escaped := 0
 	var triangles := 0
 	for mesh: MeshInstance3D in meshes:
@@ -173,7 +180,10 @@ func _overhead_samples() -> Dictionary:
 func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -> void:
 	var cabin := _new_cabin()
 	var detail := cabin.panel_node("OverheadPanel").get_node("OverheadEquipment") as MeshInstance3D
-	var obstacles := _obstacles(cabin, [cabin.panel_mesh("OverheadPanel")])
+	var recock := cabin.panel_node("OverheadPanel").get_node_or_null("O2Recock") as Node3D
+	assert_not_null(recock, "visibility checks include the actual moving fifth handle")
+	if recock == null:
+		return
 	var samples := _overhead_samples()
 	assert_eq(samples.size(), 93, "all 64 heads, 4 guard points, 10 rail stations and 15 tether points are checked")
 	var live := _live_overhead_heads(cabin)
@@ -184,26 +194,36 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 		for index in tcas.size():
 			if live.has(tcas[index]):
 				sample_controls["row%d/head%d" % [row + 1, index + 2]] = live[tcas[index]]
-	for side in [-1.0, 1.0]:
-		var eye: Vector3 = cabin.datum.eye_point_cmd
-		eye.x = absf(eye.x) * side
-		eye = cabin.to_global(eye)
-		for id in samples:
-			var target := detail.to_global(samples[id])
-			var owner: Node = detail
-			if sample_controls.has(id):
-				owner = sample_controls[id]
-				target = (owner as Node3D).to_global(Vector3(0, 0, 0.012))
-			var blockers: Array[String] = []
-			for obstacle in obstacles:
-				# Ignore only this target's own geometry. Live neighbors remain
-				# blockers, and live targets must also clear the passive bank.
-				var mesh: Node = obstacle["node"]
-				if mesh == owner or owner.is_ancestor_of(mesh):
-					continue
-				if _segment_hits(obstacle, eye, target):
-					blockers.append(obstacle["path"])
-			assert_eq(blockers, [] as Array[String], "seat%s %s: installed structure hides bank detail" % [side, id])
+	for pulled in [false, true]:
+		recock.set_value(pulled)
+		var obstacles := _obstacles(cabin, [cabin.panel_mesh("OverheadPanel")])
+		for side in [-1.0, 1.0]:
+			var eye: Vector3 = cabin.datum.eye_point_cmd
+			eye.x = absf(eye.x) * side
+			eye = cabin.to_global(eye)
+			for id in samples:
+				var target := detail.to_global(samples[id])
+				var owner: Node = detail
+				if sample_controls.has(id):
+					owner = sample_controls[id]
+					target = (owner as Node3D).to_global(Vector3(0, 0, 0.012))
+				elif id == "tether4/loop":
+					owner = recock.get_node("Grip")
+					target = (owner as Node3D).to_global(Vector3(0, 0.009, 0.0015))
+				var blockers: Array[String] = []
+				for obstacle in obstacles:
+					# Ignore only this target's own geometry. Live neighbors remain
+					# blockers, and live targets must also clear the passive bank.
+					var mesh: Node = obstacle["node"]
+					if mesh == owner or owner.is_ancestor_of(mesh):
+						continue
+					# The fifth bend is the shared joint between its live upper
+					# shaft and retained passive lower cable, not a neighbor.
+					if id == "tether4/bend" and mesh == recock.get_node("Shaft"):
+						continue
+					if _segment_hits(obstacle, eye, target):
+						blockers.append(obstacle["path"])
+				assert_eq(blockers, [] as Array[String], "seat%s pulled%s %s: installed structure hides bank detail" % [side, pulled, id])
 
 
 func _triangle_box(a: Vector3, b: Vector3, c: Vector3, box: AABB) -> bool:
@@ -255,6 +275,10 @@ func test_full_overhead_assembly_clears_hatches_spine_and_vessel_through_opening
 		var mount: Node3D = cabin.panel_node("OverheadPanel")
 		for control: Node3D in _live_overhead_heads(cabin).values():
 			control.set_closed(false)
+		var recock := mount.get_node_or_null("O2Recock") as Node3D
+		assert_not_null(recock, "clearance includes the complete live pull handle")
+		if recock != null:
+			recock.pull()
 		for mesh: MeshInstance3D in mount.find_children("*", "MeshInstance3D", true, false):
 			var to_panel := panel.global_transform.affine_inverse() * mesh.global_transform
 			for point in mesh.mesh.get_faces():

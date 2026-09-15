@@ -244,19 +244,26 @@ func test_malformed_sequence_input_history_is_rejected_before_mutation() -> void
 
 
 func test_o2_early_selection_is_retained_but_green_waits_for_tr_minus_five() -> void:
-	Bus.set_value("elec.bus.common_control.powered", true)
+	var ecs: Node = rt.systems["environmental_control"]
+	Bus.set_value("ctl.elec.squib_batt_3", 1)
+	elec.tick(0.0)
 	Bus.set_value("mission.retrofire_get_s", 1000.0)
 	SimClock.get_seconds = 699.0
 	Bus.set_value("ctl.seq.o2_hi_rate", true)
+	ecs.tick(0.02)
 	seq.tick(0.02)
 	Bus.set_value("ctl.seq.o2_hi_rate", false)
+	ecs.tick(0.02)
 	seq.tick(0.02)
 	assert_true(Bus.get_value("seq.o2_hi_rate_selected"), "VI 6-27 permits early selection")
 	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 0, "VI 6-28 inhibits green before TR-5")
 	SimClock.get_seconds = 700.0
+	ecs.tick(0.02)
 	seq.publish_state()
-	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 2, "selected indication becomes green at TR-5; no simulated ECS flow")
-	_clear_selection()
+	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 2, "open valve transfers to the powered confirmation latch at TR-5")
+	Bus.set_value("ctl.ecs.o2_recock", true)
+	ecs.tick(0.02)
+	seq.publish_state()
 	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 1, "unselected TR-5 cue stays amber")
 	Bus.set_value("mission.retrofire_get_s", -1.0)
 	seq.publish_state()

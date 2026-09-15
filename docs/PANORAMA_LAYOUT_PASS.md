@@ -11,7 +11,8 @@ replaces the obstructed seats-and-sills inspection camera.
 
 The later [cockpit functionality pass](COCKPIT_FUNCTIONALITY_PASS.md) replaces
 16 passive overhead heads with live OAMS breakers and adds SEP SPCFT. Its
-105-entry inventory supersedes the original 88-entry counts recorded below.
+106-entry inventory, including the subsequent mechanical O2 RECOCK control,
+supersedes the original 88-entry counts recorded below.
 
 The previous finish pass improved materials and control attachment, but left
 an incorrect cabin arrangement: overlapping rectangular forward plates,

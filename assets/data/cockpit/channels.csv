@@ -63,6 +63,7 @@ ctl.seq.retro_squib_3,int,position,control,RETRO ROCKET SQUIB 3 0 SAFE / 1 ARM
 ctl.seq.retro_squib_4,int,position,control,RETRO ROCKET SQUIB 4 0 SAFE / 1 ARM
 ctl.seq.ind_retro_att,bool,-,control,IND RETRO ATT telelight/switch press
 ctl.seq.o2_hi_rate,bool,-,control,O2 HI RATE telelight/switch press
+ctl.ecs.o2_recock,bool,-,control,Mechanical O2 HI RATE RECOCK handle pulled / electrical reset contact held
 ctl.seq.rcs_activate,bool,-,control,RCS telelight/switch press
 ctl.seq.sep_oams,bool,-,control,SEP OAMS LINES telelight/switch press
 ctl.seq.sep_elec,bool,-,control,SEP ELECT telelight/switch press
@@ -111,8 +112,15 @@ seq.ind.jett_retro,int,state,sequence_control,JETT RETRO 0 dark / 1 amber
 seq.ind.40k,bool,-,sequence_control,40K FT landing cue only
 seq.ind.10_6k,bool,-,sequence_control,10.6K FT landing cue only
 seq.retro_bias_selected,bool,-,sequence_control,IND RETRO ATT crew selection latched
-seq.o2_hi_rate_selected,bool,-,sequence_control,O2 HI RATE crew selection latched; ECS effect pending
+seq.o2_hi_rate_selected,bool,-,environmental_control,Compatibility alias for high-rate valve open
 seq.rcs_activated,bool,-,sequence_control,RCS isolation-squib activation selected
+# --- SC-4 oxygen routing and relay state ---
+ecs.o2.high_rate_open,bool,-,environmental_control,Mechanically latched high-rate supply path open
+ecs.suit.recirculation_open,bool,-,environmental_control,Normal suit recirculation butterfly open
+ecs.o2.reentry_mode,bool,-,environmental_control,Powered TR-5 mode relay latched
+ecs.o2.disconnect_latched,bool,-,environmental_control,Post-TR5 equipment-disconnect and warning latches set
+ecs.equipment_disconnect,bool,-,environmental_control,Effective fan-disconnect contact including pre-TR5 non-latching path
+ecs.o2.high_rate_demand_kg_s,float,kg/s,environmental_control,Nominal two-crew oxygen demand through open valve; not delivered flow or reservoir depletion
 # --- mission / timer ---
 seq.config,string,-,sequencer,Vehicle configuration launch / orbit / retro / reentry
 seq.next_event_get_s,float,s,sequencer,GET of next scheduled mission event or transition

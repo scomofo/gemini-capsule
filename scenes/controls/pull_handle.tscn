@@ -1,0 +1,22 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/controls/pull_handle.gd" id="1_pull"]
+
+[sub_resource type="BoxShape3D" id="touch_shape"]
+size = Vector3(0.012, 0.022, 0.012)
+
+[node name="PullHandle" type="Node3D"]
+script = ExtResource("1_pull")
+
+[node name="Grip" type="Node3D" parent="."]
+position = Vector3(0, 0, 0.009)
+
+[node name="Mesh" type="MeshInstance3D" parent="Grip"]
+
+[node name="Shaft" type="MeshInstance3D" parent="."]
+
+[node name="Touch" type="Area3D" parent="."]
+position = Vector3(0, 0, 0.012)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Touch"]
+shape = SubResource("touch_shape")

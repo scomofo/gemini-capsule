@@ -22,10 +22,10 @@
   },
   "configuration": "orbit",
   "id": "gemini_4",
-  "data_version": 6,
+  "data_version": 7,
   "ascent_profile": "res://assets/data/missions/gemini_4/ascent.json",
   "phases": {
-    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2). Starting with data_version 5, destructive retro/landing actions use seq.cmd.* commands accepted by SequenceControl after the SEDR 300 power/arm interlocks. Version 6 also requires the powered, armed SEP SPCFT crew command before launch configuration becomes orbit/coast; old automatic-separation checkpoints are incompatible. Gemini IV retro motor ignition order/times remain mission-report flight values; SEDR nominal timing does not overwrite the flown record. Entry interface remains 400,000 ft.",
+    "_note": "Phase transitions are transactions (ARCHITECTURE.md §10.2). Starting with data_version 5, destructive retro/landing actions use seq.cmd.* commands accepted by SequenceControl after the SEDR 300 power/arm interlocks. Version 6 also requires the powered, armed SEP SPCFT crew command before launch configuration becomes orbit/coast. Version 7 adds an ECS checkpoint state owner and emergency/parachute-jettison recovery behavior; prior-version checkpoints are incompatible. Gemini IV retro motor ignition order/times remain mission-report flight values; SEDR nominal timing does not overwrite the flown record. Entry interface remains 400,000 ft.",
     "prelaunch": {
       "next": "launch",
       "on": {
@@ -121,6 +121,15 @@
       "config": "reentry"
     },
     "reentry": {
+      "branches": [
+        {
+          "next": "emergency_main_descent",
+          "on": {
+            "control": "seq.cmd.emerg_drogue",
+            "equals": 1
+          }
+        }
+      ],
       "next": "chute_descent",
       "on": {
         "control": "seq.cmd.drogue",
@@ -133,6 +142,15 @@
       "_note": "SEDR 300 IV 4-58/4-59: the 40K and 10.6K indicators are amber crew cues; they do not automatically deploy a parachute. Normal drogue deployment therefore waits for the crew HI ALT DROGUE control."
     },
     "chute_descent": {
+      "branches": [
+        {
+          "next": "emergency_main_descent",
+          "on": {
+            "control": "seq.cmd.emerg_drogue",
+            "equals": 1
+          }
+        }
+      ],
       "next": "main_descent",
       "on": {
         "control": "seq.cmd.para",
@@ -159,6 +177,25 @@
       },
       "_note": "SEDR 300 IV 4-58: PARA disconnects the drogue and starts a 2.5-s time-delay relay chain for the R&R/main-parachute sequence. The current recovery abstraction maps the end of that sourced delay to pilot/main availability; detailed R&R pyro sequencing remains structural. LDG ATT is a separate required crew action and is no longer time-automatic."
     },
+    "emergency_main_descent": {
+      "next": "splashdown",
+      "on": {
+        "channel": "dyn.alt_m",
+        "lt": 0.5
+      },
+      "config": "reentry",
+      "one_shot": [
+        "emergency_drogue"
+      ],
+      "events": {
+        "pilot_chute": 0.5,
+        "main": 2.5
+      },
+      "events_on_control": {
+        "landing_att": "seq.cmd.landing_att"
+      },
+      "_note": "SEDR 300 IV 4-59 and XII 12-7/Fig. 12-4 p. 12-8: the accepted EMERG 10.6K DROGUE command cuts the drogue cables and apex line, fires the pilot mortar and starts the 2.5-s MDF delay, without requiring prior HI ALT DROGUE or PARA actuation. The figure gives a 0.5-s pilot-mortar pyro delay, a 2.5-s electrical delay followed by 50-70 ms for MDF/R&R separation, 6-s pilot disreefing and 10-s main disreefing after their respective canopy deployments. The main event at 2.5 s retains the existing coarse R&R/main-deployment abstraction; detailed pyrotechnics, separate disreefing and pilot-only CdS are not modeled. The pilot is not the high-altitude drogue, and no pilot CdS is inferred from either canopy's diameter. LDG ATT remains a separate crew action. The 10.6K indication remains a cue, not an automatic deployment or claimed hardware altitude interlock."
+    },
     "splashdown": {
       "next": "",
       "config": "reentry",
@@ -168,7 +205,7 @@
       "events_on_control": {
         "para_jett": "seq.cmd.para_jett"
       },
-      "_note": "SEDR 300 IV 4-59: PARA JETT is a post-splashdown crew action. SequenceControl rejects it before dyn.landed; recovery-hardware consequences beyond the latched event are not yet modeled."
+      "_note": "SEDR 300 IV 4-59 and XII 12-7/12-18: PARA JETT is a post-water-contact crew action releasing the main parachute's forward and aft bridles. SequenceControl's dyn.landed guard enforces that procedure; it is not a claimed historical landed-sensor interlock. Recovery clears carrying-canopy drag and hang state while preserving landed state, splashdown time and deployment-event history. Hoist/recovery-light hardware remains outside the modeled consequences."
     }
   },
   "retrofire_get_s": 351600.7,

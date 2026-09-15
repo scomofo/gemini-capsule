@@ -15,7 +15,7 @@ const AMBER := 1
 const GREEN := 2
 const FT_TO_M := 0.3048
 const INPUT_CHANNELS := [
-	"ctl.seq.sep_spcft", "ctl.seq.ind_retro_att", "ctl.seq.o2_hi_rate",
+	"ctl.seq.sep_spcft", "ctl.seq.ind_retro_att",
 	"ctl.seq.rcs_activate", "ctl.seq.sep_oams", "ctl.seq.sep_elec",
 	"ctl.seq.sep_adapt", "ctl.seq.arm_auto_retro", "ctl.seq.man_fire_retro",
 	"ctl.seq.jett_retro", "ctl.seq.hi_alt_drogue", "ctl.seq.para",
@@ -28,7 +28,6 @@ const INPUT_CHANNELS := [
 var latched := {
 	"sep_spcft": false,
 	"ind_retro_att": false,
-	"o2_hi_rate": false,
 	"rcs": false,
 	"sep_oams": false,
 	"sep_elec": false,
@@ -133,10 +132,6 @@ func tick(_dt: float) -> void:
 	# TR-5 minute cue group for S/C 3/4 (FAM IV pp. 4-53..4-54).
 	if _edge("ctl.seq.ind_retro_att") and _common_control_powered():
 		latched["ind_retro_att"] = true
-	if _edge("ctl.seq.o2_hi_rate") and _common_control_powered():
-		# ECS high-flow plumbing is not yet simulated; keep the crew-selection
-		# truth separate rather than pretending the valve/flow loop responded.
-		latched["o2_hi_rate"] = true
 	if _edge("ctl.seq.rcs_activate") and _retro_powered():
 		latched["rcs"] = true
 
@@ -172,7 +167,10 @@ func tick(_dt: float) -> void:
 		latched["landing_att"] = true
 	if _edge("ctl.seq.para_jett") and _landing_powered() and bool(Bus.get_value("dyn.landed", false)):
 		latched["para_jett"] = true
-	if _edge("ctl.seq.emerg_drogue") and _landing_powered():
+	# The implemented emergency recovery branch starts in these two flight
+	# phases. This capability boundary is not an historical altitude lock.
+	if _edge("ctl.seq.emerg_drogue") and _landing_powered() \
+			and str(Bus.get_value("mission.phase", "")) in ["reentry", "chute_descent"]:
 		latched["emerg_drogue"] = true
 
 	publish_state()
@@ -207,15 +205,16 @@ func publish_state() -> void:
 	var separated := bool(Bus.get_value("mission.event.sep_booster", false))
 	Bus.set_value("seq.ind.sep_spcft", GREEN if separated and _bia_squib_power_available() else OFF)
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
-	Bus.set_value("seq.o2_hi_rate_selected", bool(latched["o2_hi_rate"]))
 	Bus.set_value("seq.rcs_activated", bool(latched["rcs"]))
 	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and _retro_rockets_armed())
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
 	Bus.set_value("seq.ind.ind_retro_att", OFF if retro_jett_done else _telelight("ind_retro_att", tr5))
-	# VI 6-27/6-28: selection is available earlier, but green is inhibited
-	# until TR-5. This remains selected-state indication, not ECS flow proof.
-	Bus.set_value("seq.ind.o2_hi_rate", _telelight("o2_hi_rate", true) if tr5 else OFF)
+	# SC-4 Fig. 4-5 / VI 6-28: green follows the electrical confirmation
+	# latch, not just valve position. Unpowered mechanical RECOCK can leave
+	# this indication latched while the normal oxygen route is restored.
+	var o2_latched := bool(Bus.get_value("ecs.o2.disconnect_latched", false))
+	Bus.set_value("seq.ind.o2_hi_rate", (GREEN if o2_latched else AMBER) if tr5 else OFF)
 	Bus.set_value("seq.ind.rcs", _telelight("rcs", tr5))
 	var btry := GREEN if _all_main_batteries_on() else (AMBER if tr5 else OFF)
 	Bus.set_value("seq.ind.btry_pwr", btry)

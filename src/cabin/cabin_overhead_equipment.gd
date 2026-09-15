@@ -98,6 +98,8 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("guarded_device_count", 1)
 	detail.set_meta("retaining_rail_count", 2)
 	detail.set_meta("tethered_handle_count", 5)
+	detail.set_meta("passive_tethered_handle_count", 4)
+	detail.set_meta("expected_live_pull_handle_count", 1)
 	detail.set_meta("inverted_legend_rows", 3)
 	panel.add_child(detail)
 
@@ -154,22 +156,25 @@ func _draw_rails() -> void:
 
 
 func _draw_tethers() -> void:
-	# These are the five tethered pull-handle silhouettes in the lower
-	# extension, not invented electrical cables or functional actuators.
+	# Four grips remain passive. The source-resolved fifth O2 HI RATE RECOCK
+	# loop and its upper cable are supplied by the installed live pull handle.
 	_outline(_point(Vector2(62, 967)), _point(Vector2(689, 1242)))
 	var starts := [84, 206, 374, 558, 678]
 	var ends := [132, 253, 369, 489, 612]
 	for i in starts.size():
 		var loop := _point(Vector2(starts[i], 1000))
-		var path := PackedVector3Array()
-		for step in 13:
-			var angle := TAU * float(step) / 12.0
-			path.append(Vector3(loop.x + cos(angle) * 0.0026, loop.y + sin(angle) * 0.009, 0.009))
-		_tube(_metal, path, 0.00075)
+		if i != 4:
+			var path := PackedVector3Array()
+			for step in 13:
+				var angle := TAU * float(step) / 12.0
+				path.append(Vector3(loop.x + cos(angle) * 0.0026, loop.y + sin(angle) * 0.009, 0.009))
+			_tube(_metal, path, 0.00075)
 		var end := _point(Vector2(ends[i], 1206))
 		var bend := _point(Vector2(ends[i], 1138))
-		_tube(_dark, PackedVector3Array([Vector3(loop.x, loop.y - 0.008, 0.007),
-			Vector3(bend.x, bend.y, 0.004), Vector3(end.x, end.y, 0.004)]), 0.00085)
+		var cable := PackedVector3Array([Vector3(bend.x, bend.y, 0.004), Vector3(end.x, end.y, 0.004)])
+		if i != 4:
+			cable.insert(0, Vector3(loop.x, loop.y - 0.008, 0.007))
+		_tube(_dark, cable, 0.00085)
 		_box(_metal, Vector3(end.x, end.y, 0.003), Vector3(0.006, 0.010, 0.005))
 		_box(_dark, Vector3(end.x, end.y, 0.006), Vector3(0.002, 0.006, 0.001))
 
@@ -191,7 +196,9 @@ func _draw_legends() -> void:
 	for label in [["CABIN\nRECIRC", Vector2(164, 1085)], ["SNORKEL", Vector2(278, 1085)],
 			["CABIN\nVENT", Vector2(421, 1085)], ["WATER\nSEAL", Vector2(574, 1085)]]:
 		_text(str(label[0]), _point(label[1]), 0.0034)
-	# The fifth tether caption is not securely resolved in the supplied scan.
+	# Full-resolution sheet 4 resolves the fifth handle. Keep its caption to
+	# the right of the live cable, clear of the neighboring WATER SEAL legend.
+	_text("O2 HI RATE\nRECOCK", _point(Vector2(740, 1098)), 0.0034)
 
 
 func _round_head(p: Vector2) -> void:

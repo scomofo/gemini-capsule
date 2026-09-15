@@ -7,6 +7,7 @@
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
     "ctl.comp.start": false,
+    "ctl.ecs.o2_recock": false,
     "ctl.elec.bus_tie_1": 0,
     "ctl.elec.bus_tie_2": 0,
     "ctl.elec.cabin_lights": 0,
@@ -96,7 +97,7 @@
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
-    "get_s": 431.519999999897,
+    "get_s": 432.019999999897,
     "liftoff_jd": 2438915.13609954,
     "paused": false,
     "rate": 1.0
@@ -263,6 +264,9 @@
     "O2HiRate": {
       "value": false
     },
+    "O2Recock": {
+      "value": false
+    },
     "Para": {
       "value": false
     },
@@ -419,32 +423,32 @@
 
     },
     "omega_body": [
-      0.00268149259500206,
-      0.00316952331922948,
-      -0.0191239211708307
+      0.00256987963803113,
+      0.00278193433769047,
+      -0.0183891244232655
     ],
     "propellant": {
       "OAMS": 189.954657354227,
-      "RCS_A": 14.8491045721214,
-      "RCS_B": 14.8491045721214,
+      "RCS_A": 14.8461658805928,
+      "RCS_B": 14.8461658805928,
       "RETRO": 113.0
     },
     "q": [
-      -0.815935850143433,
-      0.257911592721939,
-      0.274790972471237,
-      -0.438429534435272
+      -0.815822243690491,
+      0.257990688085556,
+      0.27492219209671,
+      -0.438511967658997
     ],
     "r_eci": [
-      2861372.17842968,
-      4781638.54560703,
-      3424398.51267159
+      2857890.88941709,
+      4783374.09843995,
+      3424888.99902468
     ],
     "use_j2": true,
     "v_eci": [
-      -6961.57433371017,
-      3472.73984767925,
-      982.326704834478
+      -6963.6105107347,
+      3469.33457395782,
+      979.881566147269
     ]
   },
   "mission": {
@@ -453,14 +457,14 @@
       "liftoff": -4.94000000000011,
       "seco": 338.019999999983,
       "sep_booster": 358.059999999964,
-      "sep_elec": 431.059999999898,
-      "sep_equip": 431.299999999898,
-      "sep_oams_line": 430.799999999898
+      "sep_elec": 431.559999999897,
+      "sep_equip": 431.799999999897,
+      "sep_oams_line": 431.299999999898
     },
     "phase": "retro_prep",
-    "phase_entry_get": 430.259999999899
+    "phase_entry_get": 430.759999999898
   },
-  "mission_data_version": 6.0,
+  "mission_data_version": 7.0,
   "mission_id": "gemini_4",
   "provenance": "simulation_checkpoint",
   "schema_version": 1,
@@ -482,20 +486,29 @@
     },
     "electrical": {
       "charge_ah": {
-        "adapter_batt_1": 399.815596295756,
-        "adapter_batt_2": 399.815596295756,
-        "adapter_batt_3": 399.815596295756,
-        "adapter_batt_4": 399.815596295756,
-        "adapter_batt_5": 399.815596295756,
-        "adapter_batt_6": 399.815596295756,
-        "main_batt_1": 44.8548319444845,
-        "main_batt_2": 44.8548319444845,
-        "main_batt_3": 44.8548319444845,
+        "adapter_batt_1": 399.815392592052,
+        "adapter_batt_2": 399.815392592052,
+        "adapter_batt_3": 399.815392592052,
+        "adapter_batt_4": 399.815392592052,
+        "adapter_batt_5": 399.815392592052,
+        "adapter_batt_6": 399.815392592052,
+        "main_batt_1": 44.8547097222623,
+        "main_batt_2": 44.8547097222623,
+        "main_batt_3": 44.8547097222623,
         "main_batt_4": 44.9654597222188,
-        "squib_batt_1": 14.9797888888839,
-        "squib_batt_2": 14.9797888888839,
-        "squib_batt_3": 14.9797888888839
+        "squib_batt_1": 14.9797657407358,
+        "squib_batt_2": 14.9797657407358,
+        "squib_batt_3": 14.9797657407358
       }
+    },
+    "environmental_control": {
+      "disconnect_latched": false,
+      "previous_inputs": {
+        "ctl.ecs.o2_recock": false,
+        "ctl.seq.o2_hi_rate": false
+      },
+      "reentry_mode": false,
+      "valve_open": false
     },
     "event_timer": {
       "previous_inputs": {
@@ -534,7 +547,6 @@
         "ind_retro_att": true,
         "jett_retro": false,
         "landing_att": false,
-        "o2_hi_rate": false,
         "para": false,
         "para_jett": false,
         "rcs": true,
@@ -552,7 +564,6 @@
         "ctl.seq.jett_retro": false,
         "ctl.seq.landing_att": false,
         "ctl.seq.man_fire_retro": false,
-        "ctl.seq.o2_hi_rate": false,
         "ctl.seq.para": false,
         "ctl.seq.para_jett": false,
         "ctl.seq.rcs_activate": false,

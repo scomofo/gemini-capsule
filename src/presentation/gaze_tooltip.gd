@@ -86,6 +86,8 @@ static func state_text(c: ControlBase) -> String:
 			return (labels as PackedStringArray)[i]
 		return str(i)
 	if "value" in c:
+		if c.has_method("pull"):
+			return "PULLED" if bool(c.get("value")) else "RELEASED"
 		return "ON" if bool(c.get("value")) else "OFF"
 	return ""
 

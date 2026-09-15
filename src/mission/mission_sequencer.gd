@@ -3,6 +3,8 @@
 ## each transition is a transaction: precondition, one-shot events,
 ## configuration. One-shot events are latched so a restore around a phase
 ## boundary can never duplicate a separation or a retro firing.
+## Optional branches take priority over a phase's default next transition;
+## only the first satisfied branch may transition in a fixed tick.
 ##
 ## Reads: crew-qualified seq.cmd.* controls named in the phase table, dyn.alt_m
 ## Writes: mission.phase, mission.phase_get_s, mission.retrofire_get_s,
@@ -121,10 +123,21 @@ func tick(_dt: float) -> void:
 		if fired.has(id) and dynamics and dynamics.config != spec["event_config"][id]:
 			Bus.set_value("seq.config", spec["event_config"][id])
 			dynamics.set_configuration(spec["event_config"][id])
-	if spec.has("on") and spec.get("next", "") != "":
+	var destination := ""
+	var transition_events: Array = []
+	for branch: Dictionary in spec.get("branches", []):
+		if branch.has("on") and branch.get("next", "") != "" and _condition_met(branch["on"], t):
+			destination = str(branch["next"])
+			transition_events = branch.get("one_shot", [])
+			break
+	if destination == "" and spec.has("on") and spec.get("next", "") != "":
 		if _condition_met(spec["on"], t):
-			_enter(spec["next"])
-			_timed_events(mission.phases().get(phase, {}), t)
+			destination = str(spec["next"])
+	if destination != "":
+		for id in transition_events:
+			_fire(id)
+		_enter(destination)
+		_timed_events(mission.phases().get(phase, {}), t)
 	_publish()
 
 
@@ -185,6 +198,11 @@ func next_scheduled_get() -> float:
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	for get_at in _scheduled_gets(spec.get("on", {})):
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
+	for branch: Dictionary in spec.get("branches", []):
+		if branch.get("next", "") == "":
+			continue
+		for get_at in _scheduled_gets(branch.get("on", {})):
+			soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	return soonest
 
 

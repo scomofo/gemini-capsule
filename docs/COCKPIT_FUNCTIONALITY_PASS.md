@@ -1,7 +1,9 @@
 # Cockpit functionality pass
 
 This pass connects additional installed controls to simulated outcomes. The
-inventory contains 105 entries: 90 inputs and 15 displays. A mapped input is
+inventory now contains 106 entries: 91 inputs and 15 displays. The follow-on
+[oxygen/recovery pass](SC4_OXYGEN_RECOVERY_PASS.md) adds mechanical RECOCK and
+connects oxygen routing and recovery actions. A mapped input is
 not a claim that its entire historical subsystem is simulated.
 
 ## Newly connected chains
@@ -13,11 +15,11 @@ not a claim that its entire historical subsystem is simulated.
 | SEQ LIGHTS | DIM/BRIGHT changes illuminated telelight emission while preserving cue colours and printed legends. Loss of MAIN power darkens the lenses without clearing sequence state. | FAM IV 4-44–47. DIM emission is provisionally 25% of BRIGHT. Dedicated normal-feed CB6-1 is not mapped. |
 | SEQ LIGHTS TEST | Powered AMBER and RED & GREEN testing remains full bright regardless of DIM. SEP SPCFT is green-only: AMBER adds no light and does not extinguish a valid normal green. | FAM IV Fig. 4-4 and 4-44–47. Test has a separate feed contract, but both installed feeds currently use MAIN power; dedicated test breaker CB6-2 is not mapped. |
 | Event timer controls | Start, stop, reset, count direction and preset work only with MAIN power. Power loss stops the drive; restored power requires a fresh START. Checkpoints preserve pending versus already-consumed button edges. | FAM IV 4-43 establishes MAIN through EVENT TIMER CB8-14. Its exact installed breaker is not securely identified. Retained setting and fresh-start restoration are explicit model assumptions. Existing buttons/thumbwheels remain presentation proxies. |
-| O2 HI RATE indication | Selection can latch before TR−5, but green is inhibited until TR−5. | FAM VI 6-27–28. This corrects indication timing; oxygen flow and valve/fan-disconnect physics remain unimplemented. |
+| O2 HI RATE / RECOCK | Opens high-rate routing and disconnects the modeled fan; mechanical RECOCK restores routing while its powered contact resets electrical latches. Green follows the post-TR−5 latch. | Follow-on pass: FAM IV Fig. 4-5; VI Fig. 6-8, 6-27–29 and 6-41–43. Nominal demand is modeled; reservoir/pressure physics remain unimplemented. |
 
 The 16 live overhead heads replace their passive counterparts at exactly the
 same provisional presentation coordinates. The other 48 round heads, guard,
-rails, group legends and five tethered handles remain passive geometry.
+rails, group legends and four remaining tethered handles remain passive geometry.
 Numbered moving caps identify the new controls; no unsupported current rating
 is printed. Source identity does not promote their dimensional confidence:
 the CSV rows remain confidence D / placeholder.
@@ -47,17 +49,18 @@ engine stack. Existing post-insertion checkpoints start after separation.
 | Computer mode and START COMP | Powered mode/start state and indication only; no flight-computer programs. |
 | ATT IND breaker | Drives the OFF indication; the displayed attitude still follows vehicle truth. |
 | IND RETRO ATT / RCS activation | Selections and indications latch; full FDAI retro bias and RCS isolation effects are incomplete. |
-| O2 HI RATE | Selection and corrected cue timing only. No pressure, consumption, valve confirmation, RECOCK or equipment-disconnect model. |
+| O2 HI RATE | Valve routing, RECOCK, fan relay logic and nominal demand now work. Pressure, delivered flow, reservoir depletion and automatic low-pressure initiation remain pending. |
 | SEP OAMS LINES / SEP ELECT | Accepted events and audio; no propellant-line or cable isolation yet. |
 | SEP ADAPT / retro controls | Existing armed event, configuration/mass change, retrofire and jettison paths work; separation sensing is idealized. |
-| Landing controls | Main drogue/parachute/hang paths use simplified recovery dynamics. EMERG DROGUE has no recovery consumer; PARA JETT does not yet release recovery forces. |
+| Landing controls | Main drogue/parachute/hang paths use simplified recovery dynamics. EMERG now starts its timed pilot/main path; PARA JETT releases carrying/suspension forces. Pilot-only drag and detailed pyrotechnics/disreefing remain pending. |
 | ABORT CONTROL | Positions are interactive but do not alter trajectory. Historical ABORT uses RCS activation, Z70 separation and simultaneous retro firing, which cannot reuse the normal ripple-retro path. |
 | Remaining overhead, side, centre and pilot equipment | Source-guided appearance; individual controls require transcription and matching subsystem behavior before activation. |
 
 ## Compatibility and validation
 
-Mission data version 6 marks the changed crew-commanded launch-separation
-semantics. Version 5 mission snapshots are rejected explicitly; shipped
+Mission data version 6 introduced crew-commanded launch separation; version 7
+adds the ECS state owner and emergency recovery semantics. Older mission
+snapshots are rejected explicitly; shipped
 checkpoints are regenerated through the updated procedures. Timer and sequence
 button edge histories are optional within the existing checkpoint schema:
 when absent, held inputs are synchronized so restore cannot invent another
@@ -66,7 +69,7 @@ together; restoring a held input does not emit a new activation.
 
 Validation covers installed controls through physical interaction, electrical
 state, dynamics/mission outcome and checkpoint restore. Geometry probes retain
-all existing cabin visibility checks and cover all 105 entries, with only the
+all existing cabin visibility checks and cover all 106 entries, with only the
 two already documented LeftConsole seat-occlusion exceptions. The dense new
 breaker targets are checked with actual physics rays from both seated eyes.
 Desktop verification is not a Quest performance or hardware-input claim.

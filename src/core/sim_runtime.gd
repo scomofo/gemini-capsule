@@ -30,6 +30,7 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	parent.add_child(rt.sequencer)
 	for pair in [
 		["electrical", "res://src/systems/electrical.gd"],
+		["environmental_control", "res://src/systems/environmental_control.gd"],
 		["sequence_control", "res://src/systems/sequence_control.gd"],
 		["guidance", "res://src/systems/guidance.gd"],
 		["ace", "res://src/systems/ace.gd"],
@@ -161,6 +162,11 @@ func restore(value: Variant) -> bool:
 			continue
 		var breaker: Node = controls[id]
 		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
+	# Headless/sparse snapshots still carry the mechanical reset contact on
+	# the bus. Its visible grip must agree, or the next pull/release can stick.
+	if controls.has("O2Recock") and not d.get("controls", {}).get("O2Recock", {}).has("value"):
+		var handle: Node = controls["O2Recock"]
+		handle.set("value", bool(Bus.get_value(handle.get("channel"), false)))
 	for k in systems:
 		var sys_node: Node = systems[k]
 		if sys_node.has_method("publish_state"):

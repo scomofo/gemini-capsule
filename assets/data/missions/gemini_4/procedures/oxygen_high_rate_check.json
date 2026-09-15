@@ -1,0 +1,36 @@
+{
+  "id": "G4-OXYGEN-HIGH-RATE-CHECK-001",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [
+    {"id": "FAM", "locator": "SEDR 300 Vol I IV Fig. 4-5, pp. 4-14..4-15; VI Fig. 6-8 sheet 1, p. 6-14; pp. 6-27..6-29, 6-37, 6-41..6-43"}
+  ],
+  "_note": "Simulator routing exercise using the source-backed SC-4 HI RATE and mechanical RECOCK controls, not a transcribed Gemini IV flight checklist. Begin in orbit with normal oxygen routing and no latched equipment disconnect. MainBatt1 and SquibBatt1 supply the separate Main and Common Control feeds; CbSuitFan remains the existing aggregate fan-load control, not a claimed historical breaker mapping. The procedure changes no mission times and works before or after TR-5. High-rate demand is a nominal requirement, not delivered flow or bottle depletion.",
+  "start": "orbit_coast",
+  "preconditions": [
+    {"expect": "phase", "equals": "orbit_coast"},
+    {"expect": "channel", "target": "ecs.o2.high_rate_open", "equals": false},
+    {"expect": "channel", "target": "ecs.suit.recirculation_open", "equals": true},
+    {"expect": "channel", "target": "ecs.o2.disconnect_latched", "equals": false}
+  ],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
+    {"action": "push_breaker", "target": "CbSuitFan"},
+    {"expect": "channel", "target": "elec.bus.main.powered", "is_true": true, "within_s": 0.1, "text": "Verify Main Bus power"},
+    {"expect": "channel", "target": "elec.bus.common_control.powered", "is_true": true, "text": "Verify Common Control power"},
+    {"expect": "channel", "target": "elec.load.suit_fan.powered", "is_true": true, "text": "Verify suit fan running"},
+    {"action": "press_control", "target": "O2HiRate"},
+    {"expect": "channel", "target": "ecs.o2.high_rate_open", "equals": true, "within_s": 0.1, "text": "Verify HI RATE selected"},
+    {"expect": "channel", "target": "ecs.suit.recirculation_open", "equals": false, "text": "Verify suit recirculation shut off"},
+    {"expect": "channel", "target": "ecs.equipment_disconnect", "equals": true, "text": "Verify fan disconnect"},
+    {"expect": "channel", "target": "elec.load.suit_fan.powered", "is_true": false, "text": "Verify suit fan stopped"},
+    {"action": "pull_control", "target": "O2Recock", "hold_s": 0.25},
+    {"expect": "channel", "target": "ecs.o2.high_rate_open", "equals": false, "within_s": 0.1, "text": "Verify normal oxygen routing"},
+    {"expect": "channel", "target": "ecs.suit.recirculation_open", "equals": true, "text": "Verify suit recirculation restored"},
+    {"expect": "channel", "target": "ecs.equipment_disconnect", "equals": false, "text": "Verify fan disconnect reset"},
+    {"expect": "channel", "target": "elec.load.suit_fan.powered", "is_true": true, "within_s": 0.1, "text": "Verify suit fan running"},
+    {"expect": "channel", "target": "ctl.ecs.o2_recock", "equals": false, "text": "Release O2 HI RATE RECOCK"}
+  ]
+}

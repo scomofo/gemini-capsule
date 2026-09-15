@@ -20,6 +20,7 @@ const TYPES := {
 	"pushbutton": {"scene": "res://scenes/controls/pushbutton.tscn", "kind": "control"},
 	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
 	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
+	"pull_handle": {"scene": "res://scenes/controls/pull_handle.tscn", "kind": "control"},
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
 	"telelight_indicator": {"scene": "res://scenes/instruments/telelight_indicator.tscn", "kind": "display"},
 	"gauge": {"scene": "res://scenes/instruments/gauge_round.tscn", "kind": "display"},
@@ -243,6 +244,8 @@ func build(cabin: Node3D) -> Dictionary:
 
 
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
+	if r["type"] == "pull_handle":
+		return # Cable handles retain their source-positioned bank captions.
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
 	if r["type"] == "breaker" and str(node.get("face_style")) == "overhead":

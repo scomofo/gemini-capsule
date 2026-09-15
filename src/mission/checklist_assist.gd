@@ -70,7 +70,7 @@ func _satisfied(st: Dictionary) -> bool:
 				var idx: int = labels.split("|").find(want) if labels != "" else -1
 				return v != null and int(v) == idx
 			return v == want
-		"press_control":
+		"press_control", "pull_control":
 			var row: Dictionary = _rows.get(st["target"], {})
 			return not row.is_empty() and ProcedureRunner._truthy(Bus.get_value(row["channel"]))
 		"pull_breaker":
@@ -112,14 +112,14 @@ func _publish() -> void:
 	var target: String = ""
 	var text := ""
 	if not st.is_empty():
-		if st.has("action") and st["action"] in ["set_control", "press_control", "pull_breaker", "push_breaker"]:
+		if st.has("action") and st["action"] in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"]:
 			target = st["target"]
 			var row: Dictionary = _rows.get(target, {})
 			var label: String = row.get("label", target)
 			match st["action"]:
 				"set_control": text = "%s - %s" % [label, str(st["value"])]
 				"press_control": text = "%s - PRESS" % label
-				"pull_breaker": text = "%s - PULL" % label
+				"pull_breaker", "pull_control": text = "%s - PULL" % label
 				"push_breaker": text = "%s - PUSH" % label
 		elif st.has("expect"):
 			text = str(st.get("text", "Verify %s" % st.get("target", st.get("expect", ""))))
