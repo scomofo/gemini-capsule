@@ -148,7 +148,7 @@ func _build_hatches() -> void:
 		var hinge_pos := centre + Vector3(side[1] * datum.hatch_size.x / 2.0, 0, 0)
 		hinge.transform = Transform3D(
 			Basis(Vector3.RIGHT, -deg_to_rad(datum.hatch_tilt_deg))
-			* Basis(Vector3.BACK, side[1] * deg_to_rad(datum.hatch_open_deg)), hinge_pos)
+			* Basis(Vector3.BACK, -side[1] * deg_to_rad(datum.hatch_open_deg)), hinge_pos)
 		add_child(hinge)
 		var plate := Node3D.new()
 		plate.name = "Plate"

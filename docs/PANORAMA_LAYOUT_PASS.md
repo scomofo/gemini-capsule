@@ -1,5 +1,10 @@
 # Panorama-guided cabin layout pass — 2026-09-15
 
+The later [hatch-frame visibility pass](HATCH_FRAME_VISIBILITY_PASS.md)
+supersedes this pass's uniform 105 mm frame section and overhead mounting
+centre. It retains the aperture/window geometry and adds a formed upper
+centre header. The dimensions and captures below record the earlier pass.
+
 The previous finish pass improved materials and control attachment, but left
 an incorrect cabin arrangement: overlapping rectangular forward plates,
 two extra switch plates beneath them, no tall centre equipment bank, box

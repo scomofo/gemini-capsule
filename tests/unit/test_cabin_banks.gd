@@ -58,20 +58,215 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	assert_lt(triangles, 20000, "overhead detail has a bounded geometry budget")
 
 
-func test_overhead_detail_clears_the_real_centre_spine_by_one_mm() -> void:
+func _new_cabin(angle: float = 0.0) -> Node3D:
 	var cabin: Node3D = CABIN.instantiate()
 	cabin.datum = CabinDatum.new()
-	add_child_autofree(cabin)
+	cabin.datum.hatch_open_deg = angle
+	return add_child_autofree(cabin)
+
+
+func _obstacles(cabin: Node3D, ignored: Array[Node] = []) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for candidate in cabin.find_children("*", "MeshInstance3D", true, false):
+		var mesh := candidate as MeshInstance3D
+		# Transparent authoring markers enclose the sightline origins.
+		if mesh in ignored or mesh.name == "DesignEyePoint":
+			continue
+		result.append({"node": mesh, "path": str(cabin.get_path_to(mesh)),
+			"transform": mesh.global_transform, "inverse": mesh.global_transform.affine_inverse(),
+			"faces": mesh.mesh.get_faces(), "bounds": mesh.mesh.get_aabb(),
+			"solid_box": mesh.mesh is BoxMesh})
+	return result
+
+
+func _segment_hits(obstacle: Dictionary, start: Vector3, end: Vector3) -> bool:
+	var a: Vector3 = obstacle["inverse"] * start
+	var b: Vector3 = obstacle["inverse"] * end
+	var bounds: AABB = obstacle["bounds"]
+	if obstacle["solid_box"] and bounds.has_point(b):
+		return true
+	if bounds.intersects_segment(a, b) == null and not bounds.has_point(a) and not bounds.has_point(b):
+		return false
+	var faces: PackedVector3Array = obstacle["faces"]
+	for i in range(0, faces.size(), 3):
+		if Geometry3D.segment_intersects_triangle(a, b, faces[i], faces[i + 1], faces[i + 2]) != null:
+			return true
+	return false
+
+
+func _overhead_samples() -> Dictionary:
+	var samples := {}
+	for row in CabinOverheadEquipment.ROW_X.size():
+		for column in CabinOverheadEquipment.ROW_X[row].size():
+			var p := CabinOverheadEquipment._point(Vector2(
+				CabinOverheadEquipment.ROW_X[row][column], CabinOverheadEquipment.ROW_Y[row]))
+			samples["row%d/head%d" % [row + 1, column + 1]] = Vector3(p.x, p.y, 0.012)
+	var guard := CabinOverheadEquipment._point(Vector2(165, 370))
+	samples["guard/device"] = Vector3(guard.x, guard.y, 0.015)
+	for side in [-1.0, 1.0]:
+		samples["guard/side%s" % side] = Vector3(guard.x + side * 0.008, guard.y, 0.017)
+		var rail_x := -0.156 if side < 0 else 0.137
+		for station in [218, 258, 475, 715, 765]:
+			var y := CabinOverheadEquipment._point(Vector2(0, station)).y
+			samples["rail%s/station%d" % [side, station]] = Vector3(rail_x, y, 0.021)
+	samples["guard/top"] = Vector3(guard.x, guard.y + 0.011, 0.017)
+	var starts := [84, 206, 374, 558, 678]
+	var ends := [132, 253, 369, 489, 612]
+	for i in 5:
+		var loop := CabinOverheadEquipment._point(Vector2(starts[i], 1000))
+		var end := CabinOverheadEquipment._point(Vector2(ends[i], 1206))
+		var bend := CabinOverheadEquipment._point(Vector2(ends[i], 1138))
+		samples["tether%d/loop" % i] = Vector3(loop.x, loop.y + 0.009, 0.0105)
+		samples["tether%d/bend" % i] = Vector3(bend.x, bend.y, 0.0055)
+		samples["tether%d/end" % i] = Vector3(end.x, end.y, 0.007)
+	return samples
+
+
+func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -> void:
+	var cabin := _new_cabin()
 	var detail := cabin.panel_node("OverheadPanel").get_node("OverheadEquipment") as MeshInstance3D
-	var spine := cabin.get_node("PanelStructure/HatchCentreSpine") as MeshInstance3D
-	var to_spine := spine.global_transform.affine_inverse() * detail.global_transform
-	var faces := detail.mesh.get_faces()
-	var max_z := -INF
-	for point in faces:
-		max_z = maxf(max_z, (to_spine * point).z)
-	# A whole-mesh separating plane is stronger than checking whether any
-	# vertices are inside the box: every triangle is a convex combination of
-	# its vertices, so this Z gap proves no face can cross into the spine.
-	assert_gt(faces.size(), 1000, "clearance checks the nonempty rendered bank")
-	var gap := spine.mesh.get_aabb().position.z - max_z
-	assert_gt(gap, 0.001, "every equipment triangle stays at least 1 mm forward of the spine")
+	var obstacles := _obstacles(cabin, [detail, cabin.panel_mesh("OverheadPanel")])
+	var samples := _overhead_samples()
+	assert_eq(samples.size(), 93, "all 64 heads, 4 guard points, 10 rail stations and 15 tether points are checked")
+	for side in [-1.0, 1.0]:
+		var eye: Vector3 = cabin.datum.eye_point_cmd
+		eye.x = absf(eye.x) * side
+		eye = cabin.to_global(eye)
+		for id in samples:
+			var target := detail.to_global(samples[id])
+			var blockers: Array[String] = []
+			for obstacle in obstacles:
+				if _segment_hits(obstacle, eye, target):
+					blockers.append(obstacle["path"])
+			assert_eq(blockers, [] as Array[String], "seat%s %s: installed structure hides bank detail" % [side, id])
+
+
+func _triangle_box(a: Vector3, b: Vector3, c: Vector3, box: AABB) -> bool:
+	# Separating-axis test: 3 box axes, triangle normal, and 9 edge cross axes.
+	# This catches a face cutting through the volume with all vertices outside.
+	var centre := box.get_center()
+	var half := box.size * 0.5
+	a -= centre
+	b -= centre
+	c -= centre
+	var axes: Array[Vector3] = [Vector3.RIGHT, Vector3.UP, Vector3.BACK, (b - a).cross(c - a)]
+	for edge in [b - a, c - b, a - c]:
+		for axis in [Vector3.RIGHT, Vector3.UP, Vector3.BACK]:
+			axes.append(edge.cross(axis))
+	for axis in axes:
+		if axis.length_squared() < 1e-30:
+			continue
+		var radius := half.dot(axis.abs())
+		var low := minf(a.dot(axis), minf(b.dot(axis), c.dot(axis)))
+		var high := maxf(a.dot(axis), maxf(b.dot(axis), c.dot(axis)))
+		if low > radius + 1e-10 or high < -radius - 1e-10:
+			return false
+	return true
+
+
+func _envelope_intersects(obstacle: Dictionary, envelope: AABB, envelope_transform: Transform3D) -> bool:
+	var to_box: Transform3D = envelope_transform.affine_inverse() * obstacle["transform"]
+	if not envelope.intersects(to_box * obstacle["bounds"]):
+		return false
+	# Also catch an envelope wholly enclosed by a filled box, without an
+	# external face crossing. Hollow frame/vessel AABBs are not filled solids.
+	if obstacle["solid_box"]:
+		var centre_in_obstacle: Vector3 = obstacle["inverse"] * (envelope_transform * envelope.get_center())
+		if (obstacle["bounds"] as AABB).has_point(centre_in_obstacle):
+			return true
+	var faces: PackedVector3Array = obstacle["faces"]
+	for i in range(0, faces.size(), 3):
+		if _triangle_box(to_box * faces[i], to_box * faces[i + 1], to_box * faces[i + 2], envelope):
+			return true
+	return false
+
+
+func test_full_overhead_assembly_clears_hatches_spine_and_vessel_through_opening() -> void:
+	for angle in [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0]:
+		var cabin := _new_cabin(angle)
+		var panel: MeshInstance3D = cabin.panel_mesh("OverheadPanel")
+		var detail := cabin.panel_node("OverheadPanel").get_node("OverheadEquipment") as MeshInstance3D
+		var envelope := panel.mesh.get_aabb()
+		var to_panel := panel.global_transform.affine_inverse() * detail.global_transform
+		for point in detail.mesh.get_faces():
+			envelope = envelope.expand(to_panel * point)
+		# The entire 55 mm plate and all hardware are enclosed, including rails
+		# and tether stems. Grow by 1 mm to require a real construction gap.
+		envelope = envelope.grow(0.001)
+		if angle == 0.0:
+			# A disjoint mesh test alone could also pass for an assembly wholly
+			# outside the vessel. Its convex envelope must remain inside it.
+			for i in 8:
+				var point := cabin.to_local(panel.to_global(envelope.get_endpoint(i)))
+				assert_true(point.z > cabin.datum.forward_z and point.z < cabin.datum.aft_z)
+				assert_lt(Vector2(point.x, point.y).length(), cabin.datum.radius_at(point.z),
+					"overhead envelope stays inside the vessel")
+		var blockers: Array[String] = []
+		for obstacle in _obstacles(cabin, [panel, detail]):
+			var path: String = obstacle["path"]
+			if not (path.begins_with("Hatch") or path.begins_with("PressureVessel") or path == "PanelStructure/HatchCentreSpine"):
+				continue
+			if _envelope_intersects(obstacle, envelope, panel.global_transform):
+				blockers.append(path)
+		assert_eq(blockers, [] as Array[String], "%s degrees: full bank volume must clear moving leaves and fixed structure" % angle)
+
+
+func test_both_eyes_see_every_upper_ecs_toggle_and_lamp_below_closed_hatches() -> void:
+	var cabin := _new_cabin()
+	var mount: Node3D = cabin.panel_node("CentreInstrumentPanel")
+	var detail := mount.get_node("CentreEquipment") as MeshInstance3D
+	var obstacles := _obstacles(cabin, [detail, cabin.panel_mesh("CentreInstrumentPanel")])
+	var samples := {}
+	for x in [-0.149, -0.111, -0.072, -0.034, 0.001, 0.036, 0.073, 0.111, 0.148]:
+		samples["toggle x=%s" % x] = Vector3(x, 0.451, 0.024)
+	for x in [-0.111, -0.091, -0.072, 0.0, 0.073, 0.092, 0.111]:
+		samples["lamp x=%s" % x] = Vector3(x, 0.492, 0.025)
+	assert_eq(samples.size(), 16)
+	for side in [-1.0, 1.0]:
+		var eye: Vector3 = cabin.datum.eye_point_cmd
+		eye.x = absf(eye.x) * side
+		eye = cabin.to_global(eye)
+		for id in samples:
+			var target := mount.to_global(samples[id] + CabinCentreEquipment.UPPER_BANK_OFFSET)
+			var blockers: Array[String] = []
+			for obstacle in obstacles:
+				if _segment_hits(obstacle, eye, target):
+					blockers.append(obstacle["path"])
+			assert_eq(blockers, [] as Array[String], "seat%s ECS %s: installed structure hides equipment" % [side, id])
+
+
+func test_complete_upper_ecs_group_clears_leaves_and_returns_through_opening() -> void:
+	for angle in [0.0, 15.0, 30.0, 45.0, 60.0, 75.0, 90.0]:
+		var cabin := _new_cabin(angle)
+		var mount: Node3D = cabin.panel_node("CentreInstrumentPanel")
+		# Bounds cover the subplate, screws, toggles and lamps, including the
+		# artwork's support face. The old bank truly crossed the closed leaves;
+		# successful head-centre rays alone failed to detect that collision.
+		var envelope := AABB(Vector3(-0.164, 0.430, -0.001) + CabinCentreEquipment.UPPER_BANK_OFFSET,
+			Vector3(0.328, 0.086, 0.027)).grow(0.001)
+		if angle == 0.0:
+			var detail := mount.get_node("CentreEquipment") as MeshInstance3D
+			var inspected := 0
+			var escaped := 0
+			# The next cases end at y=.407; this separate upper group starts
+			# above .408. Confirm the conservative volume contains real faces.
+			for point in detail.mesh.get_faces():
+				if point.y > 0.408:
+					inspected += 1
+					if not envelope.has_point(point):
+						escaped += 1
+			assert_gt(inspected, 1000, "clearance covers the actual nonempty ECS mesh")
+			assert_eq(escaped, 0, "ECS clearance envelope contains every upper-group vertex")
+		var blockers: Array[String] = []
+		for obstacle in _obstacles(cabin):
+			if not obstacle["path"].begins_with("Hatch"):
+				continue
+			if _envelope_intersects(obstacle, envelope, mount.global_transform):
+				blockers.append(obstacle["path"])
+		assert_eq(blockers, [] as Array[String], "%s degrees: complete upper ECS envelope clears hatch structure" % angle)
+
+
+func test_clearance_probe_detects_a_face_crossing_without_enclosed_vertices() -> void:
+	var volume := AABB(Vector3(-0.1, -0.1, -0.1), Vector3.ONE * 0.2)
+	assert_true(_triangle_box(Vector3(-2, -2, 0), Vector3(2, -2, 0), Vector3(0, 2, 0), volume))
+	assert_false(_triangle_box(Vector3(-2, -2, 1), Vector3(2, -2, 1), Vector3(0, 2, 1), volume))

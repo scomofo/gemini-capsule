@@ -21,6 +21,7 @@ The detailed source use, equipment limits and validation are recorded in:
 - [Panorama layout pass](PANORAMA_LAYOUT_PASS.md)
 - [Centre/right equipment pass](SC4_EQUIPMENT_DETAIL_PASS.md)
 - [Overhead, side banks and lettering](SC4_BANK_DETAIL_PASS.md)
+- [Hatch frame, upper header and seated visibility](HATCH_FRAME_VISIBILITY_PASS.md)
 - [Asset provenance](../art/provenance/panels.json)
 
 ## Historical GLB check and acceptance scope

@@ -5,11 +5,15 @@ class_name CabinCentreEquipment
 extends RefCounted
 
 const ART := preload("res://assets/textures/cockpit/centre_equipment.svg")
+# Provisional projecting header below the formed hatch return. Source drawing
+# coordinates and their artwork stay unchanged; only this entire group moves.
+const UPPER_BANK_OFFSET := Vector3(0.0, -0.020, 0.060)
 const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 	Color(0.012, 0.015, 0.013), Color(0.56, 0.55, 0.48),
 	Color(0.24, 0.085, 0.018), Color(0.42, 0.14, 0.045), Color(0.54, 0.56, 0.53)]
 var _surfaces: Array[SurfaceTool] = []
 var _ink: SurfaceTool
+var _placement_offset := Vector3.ZERO
 
 
 static func build(cabin: Node3D) -> void:
@@ -23,7 +27,9 @@ func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ink := 
 		surface.set_normal(normal)
 		if ink:
 			surface.set_uv(Vector2((v.x + 0.18) / 0.36, (0.55 - v.y) / 0.78))
-		surface.add_vertex(v)
+		# Evaluate ink UVs in the original source plane before moving the
+		# complete bank, so its labels remain registered to their hardware.
+		surface.add_vertex(v + _placement_offset)
 
 
 func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ink := false) -> void:
@@ -111,6 +117,7 @@ func _build(panel: Node3D) -> void:
 	ink_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_ink.set_material(ink_mat)
 	# Upper environmental bank, two pump/reservoir groups and central EVAP lamp.
+	_placement_offset = UPPER_BANK_OFFSET
 	_box(Vector3(0,0.473,0.002),Vector3(0.327,0.085,0.004),0)
 	_decal(Vector2(0,0.473),Vector2(0.325,0.083),0.0045)
 	for x in [-0.149,-0.111,-0.072,-0.034,0.001,0.036,0.073,0.111,0.148]:
@@ -121,6 +128,7 @@ func _build(panel: Node3D) -> void:
 	for x in [-0.157,0.157]:
 		for y in [0.437,0.509]:
 			_screw(x,y,0.005)
+	_placement_offset = Vector3.ZERO
 	for x in [-0.088,-0.015,0.058]:
 		_case(Vector2(x,0.348),Vector2(0.058,0.118))
 	for y in [0.388,0.351,0.314]:

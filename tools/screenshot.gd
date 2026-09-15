@@ -75,7 +75,7 @@ func _ready() -> void:
 	for side in [["HatchL", -1.0], ["HatchR", 1.0]]:
 		var hinge: Node3D = cabin.get_node(side[0])
 		hinge.basis = Basis(Vector3.RIGHT, -deg_to_rad(cabin.datum.hatch_tilt_deg)) \
-			* Basis(Vector3.BACK, side[1] * deg_to_rad(REFERENCE_HATCH_OPEN_DEG))
+			* Basis(Vector3.BACK, -side[1] * deg_to_rad(REFERENCE_HATCH_OPEN_DEG))
 	for view in REFERENCE_VIEWS:
 		var v: Dictionary = REFERENCE_VIEWS[view]
 		cam.position = v["offset"]
@@ -120,6 +120,24 @@ func _ready() -> void:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out_dir, view])
 		print("saved %s/%s.png" % [out_dir, view])
+	# Closed-leaf review from both unchanged design eyes. The installed
+	# overhead must be inspected with the real leaves present, not only
+	# through open museum-style hatches or from a centred floating camera.
+	for hatch_name in ["HatchL", "HatchR"]:
+		var hinge: Node3D = cabin.get_node(hatch_name)
+		hinge.basis = Basis(Vector3.RIGHT, -deg_to_rad(cabin.datum.hatch_tilt_deg))
+	var overhead: Node3D = cabin.panel_node("OverheadPanel")
+	for seat in [["command", -1.0], ["pilot", 1.0]]:
+		var eye: Vector3 = cabin.datum.eye_point_cmd
+		eye.x = absf(eye.x) * float(seat[1])
+		cam.global_position = cabin.to_global(eye)
+		cam.look_at(overhead.global_position, Vector3.UP)
+		cam.fov = 65.0
+		for i in range(4):
+			await get_tree().process_frame
+		var path := "%s/inspection_closed_%s_overhead.png" % [out_dir, seat[0]]
+		get_viewport().get_texture().get_image().save_png(path)
+		print("saved " + path)
 	get_tree().quit()
 
 

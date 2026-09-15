@@ -170,7 +170,12 @@ func test_rendered_front_faces_align_with_mounts_and_face_the_crew() -> void:
 			var a := to_mount * faces[i]
 			var b := to_mount * faces[i + 1]
 			var c := to_mount * faces[i + 2]
-			max_z = maxf(max_z, maxf(a.z, maxf(b.z, c.z)))
+			# The formed ECS header sits above the unchanged operational
+			# face. Check that lower face here; the separate header regression
+			# checks its real support and clearance against closed hatches.
+			for point in [a, b, c]:
+				if panel["name"] != "CentreInstrumentPanel" or point.y <= 0.4075 + EPSILON:
+					max_z = maxf(max_z, point.z)
 			min_z = minf(min_z, minf(a.z, minf(b.z, c.z)))
 			if absf(a.z) < EPSILON and absf(b.z) < EPSILON and absf(c.z) < EPSILON:
 				front_triangles += 1

@@ -228,7 +228,17 @@ at the sides. Neither source provides a new metric installation survey.
 | Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
 | Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.25 × 0.25 | [estimated] |
-| Overhead bank | (0, 0.615, −0.3556) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
+| Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
+
+The overhead bank's later hatch-visibility fit moves its previous panorama
+centre (0, 0.6150, −0.3556) by approximately 125 mm along the cabin-facing
+panel normal and 75 mm along panel-local +Y. Rounded to the current datum,
+the cabin displacement is Y −0.0888 m and Z +0.1156 m (aft, toward the crew).
+Its 68.5° tilt and 0.36 × 0.34 m extent are retained. This is an [estimated]
+installation adjustment, not a new owner measurement or sourced dimension;
+the historical owner row (0, 0.4572, −0.3556) above remains unchanged. See
+[the hatch-frame visibility pass](../docs/HATCH_FRAME_VISIBILITY_PASS.md)
+for the geometry rationale and validation limits.
 
 Other mount centres remain at their previous working values. `size` is a
 validation envelope, not a claim that the face is rectangular. Native profiles

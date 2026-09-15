@@ -13,7 +13,8 @@
     "reference/OWNER_DECISION-20260911-crew-station-remainder.md",
     "docs/PANORAMA_LAYOUT_PASS.md",
     "docs/SC4_EQUIPMENT_DETAIL_PASS.md",
-    "docs/SC4_BANK_DETAIL_PASS.md"
+    "docs/SC4_BANK_DETAIL_PASS.md",
+    "docs/HATCH_FRAME_VISIBILITY_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",

@@ -99,3 +99,13 @@ Existing seated flight cameras and lighting are unchanged. Historical
 installation accuracy, suited reach, headset readability and Quest performance
 still need their separate acceptance checks; desktop geometry and font bounds
 do not establish those results.
+
+## Follow-on hatch and header fit
+
+The later [hatch-frame visibility pass](HATCH_FRAME_VISIBILITY_PASS.md)
+replaces the uniform deep inner returns, adjusts the overhead installation
+and forms a supported environmental header beneath the rim. It resolves the
+installed-bank obstruction described above. The 15.5 mm detail-local offset
+is retained, but the earlier 1.390 mm spine gap and camera observations are
+historical results for the preceding mount. The follow-on record gives the
+current whole-assembly clearance and both-seat visibility checks.

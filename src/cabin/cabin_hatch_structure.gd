@@ -1,14 +1,16 @@
 ## Photo-fit structural enclosure around the existing hatch datum openings.
 ## NASM2022-02293 (outer aperture perimeter), -02298 and -02299 (side views)
-## show a deep rounded frame, an inner return flange and a narrow red-orange
-## seal. These dimensions are presentation estimates, not drawing measurements.
-## The photographed large blue/black region is an OPEN hatch, not glazing.
+## show a rounded lip/seal, formed returns and locally deeper sill support.
+## These dimensions are presentation estimates, not drawing measurements.
+## The panorama's blue region is a mask, not glazing or a measured aperture
+## boundary; the opening topology is corroborated by the NASM stills.
 class_name CabinHatchStructure
 extends RefCounted
 
 const CORNER_STEPS := 5
 const FRAME_WIDTH := 0.050
 const FRAME_DEPTH := 0.105
+const RETURN_DEPTH := 0.024
 const CORNER_RADIUS := 0.105
 const FRAME_TOP := -0.026
 const SEAL_BOTTOM := -0.046
@@ -34,7 +36,6 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	var opening := datum.hatch_size - Vector2.ONE * 0.034
 	var outside := opening + Vector2.ONE * FRAME_WIDTH * 2.0
 	var frame_mesh := _frame_with_seal_channel(outside, opening)
-	# The return flange is a separate thin step, rather than a floating trim.
 	var flange_mesh := _ring_mesh(outside, opening - Vector2.ONE * 0.016,
 		CORNER_RADIUS + FRAME_WIDTH, CORNER_RADIUS - 0.008, -0.140, -0.128)
 	var seal_mesh := _ring_mesh(opening + Vector2.ONE * SEAL_RECESS * 2.0, opening,
@@ -51,14 +52,48 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		frame.transform = Transform3D(
 			Basis(Vector3.RIGHT, -deg_to_rad(datum.hatch_tilt_deg)), centre)
 		structure.add_child(frame)
-		_add_mesh(frame, "DeepPerimeter", frame_mesh, frame_material)
-		_add_mesh(frame, "InnerReturn", flange_mesh, frame_material)
+		# The stills show a thin returned edge beside the centre equipment,
+		# with deeper reinforcement local to the outboard sill. Uniform deep
+		# beams on all four sides incorrectly hung across the equipment bank.
+		_add_mesh(frame, "DeepPerimeter", _formed_profile(frame_mesh, side, false), frame_material)
+		_add_mesh(frame, "InnerReturn", _formed_profile(flange_mesh, side, true), frame_material)
 		_add_mesh(frame, "PressureSeal", seal_mesh, _seal)
 		_add_sill_brackets(frame, datum.hatch_size, side, frame_material)
 		var plate := cabin.get_node_or_null("HatchL/Plate" if side < 0.0 else "HatchR/Plate") as Node3D
 		if plate != null:
 			var lip := _add_mesh(plate, "WindowStructuralLip", window_mesh, trim_material)
 			lip.position.z = datum.window_offset_along
+
+
+## Retain the seal seat and aperture, then fold the lower return up on the
+## forward, aft and inboard runs. The outboard sill retains its original
+## depth and brackets. The blend and sheet depths are provisional fits;
+## NASM photographs establish this topology, not a measured section.
+static func _formed_profile(mesh: Mesh, side: float, return_lip: bool) -> ArrayMesh:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces := mesh.get_faces()
+	for i in range(0, faces.size(), 3):
+		var triangle := PackedVector3Array()
+		for j in 3:
+			var p := faces[i + j]
+			var outboard := smoothstep(0.24, 0.34, side * p.x)
+			if return_lip:
+				p.y = lerpf(lerpf(-0.054, -0.140, outboard),
+					lerpf(-0.050, -0.128, outboard), (p.y + 0.140) / 0.012)
+			elif p.y < SEAL_BOTTOM:
+				var bottom := FRAME_TOP - lerpf(RETURN_DEPTH, FRAME_DEPTH, outboard)
+				p.y = lerpf(SEAL_BOTTOM, bottom,
+					(SEAL_BOTTOM - p.y) / (SEAL_BOTTOM - FRAME_TOP + FRAME_DEPTH))
+			triangle.append(p)
+		# Recalculate each folded face's normal instead of preserving the
+		# old beam's vertical/horizontal lighting across the sloped return.
+		var normal := (triangle[2] - triangle[0]).cross(triangle[1] - triangle[0]).normalized()
+		for point in triangle:
+			surface.set_normal(normal)
+			surface.set_uv(Vector2(point.x, point.z))
+			surface.add_vertex(point)
+	return surface.commit()
 
 
 ## NASM2022-02293 shows the orange seal as a distinct band beside the metal

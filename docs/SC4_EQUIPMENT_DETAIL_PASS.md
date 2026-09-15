@@ -1,5 +1,11 @@
 # SC-4 equipment detail pass — 2026-09-15
 
+The later [hatch-frame visibility pass](HATCH_FRAME_VISIBILITY_PASS.md)
+adjusts the upper environmental bank and its structural backing to clear
+the closed leaves. The equipment detail and source arrangement described
+below are retained; the upper group's installation offset is superseded by
+that follow-on fit.
+
 This continues the panorama layout correction. The tall centre tower and
 right wing now carry the major equipment silhouettes shown in the actual
 repository references, instead of large empty faces.

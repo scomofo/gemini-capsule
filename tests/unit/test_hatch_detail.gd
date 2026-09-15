@@ -51,3 +51,42 @@ func test_window_trim_leaves_every_corner_of_the_existing_aperture_clear() -> vo
 			for z in [-half.y, 0.0, half.y]:
 				assert_false(_hits_local(lip, Vector3(x, -0.1, z), Vector3(x, 0.1, z)),
 					suffix + ": original window aperture remains unobstructed at (%s, %s)" % [x, z])
+
+
+func test_formed_returns_keep_deep_support_local_to_the_outboard_sill() -> void:
+	var cabin := _new_cabin()
+	for pair in [["L", -1.0], ["R", 1.0]]:
+		var frame := cabin.get_node("HatchStructure/FixedFrame" + pair[0]) as Node3D
+		var outboard: float = pair[1]
+		var perimeter := frame.get_node("DeepPerimeter") as MeshInstance3D
+		var return_lip := frame.get_node("InnerReturn") as MeshInstance3D
+		# The old uniform beam crossed all these paths beneath the aperture.
+		# A formed return retains its seal seat above them, while the deeper
+		# sill and its local bracket support remain on the outboard side.
+		var low_start := Vector3(0, -0.08, 0)
+		for end in [Vector3(-outboard * 0.42, -0.08, 0),
+				Vector3(0, -0.08, -0.67), Vector3(0, -0.08, 0.67)]:
+			assert_false(_hits_local(perimeter, low_start, end), pair[0] + ": no deep beam across the centre or end return")
+			assert_false(_hits_local(return_lip, low_start, end), pair[0] + ": return lip follows the shallow section")
+		assert_true(_hits_local(perimeter, low_start, Vector3(outboard * 0.42, -0.08, 0)),
+			pair[0] + ": outboard sill retains substantial depth")
+		assert_true(_hits_local(perimeter, Vector3(0, -0.028, 0), Vector3(-outboard * 0.42, -0.028, 0)),
+			pair[0] + ": inboard seal seat and rounded lip remain present")
+
+
+func test_positive_opening_angles_move_both_leaves_out_of_the_cabin() -> void:
+	for angle in [15.0, 45.0, 90.0]:
+		var cabin: Node3D = CABIN.instantiate()
+		cabin.datum = CabinDatum.new()
+		cabin.datum.hatch_open_deg = angle
+		add_child_autofree(cabin)
+		for suffix in ["L", "R"]:
+			var frame := cabin.get_node("HatchStructure/FixedFrame" + suffix) as Node3D
+			var plate := cabin.get_node("Hatch" + suffix + "/Plate") as Node3D
+			var window := plate.get_node("Window") as Node3D
+			# The frame's +Y points out of the closed hatch plane. The former
+			# sign swung both inner edges and their windows down into the cabin.
+			assert_gt(frame.to_local(plate.global_position).y, 0.08,
+				"%s at %s degrees: leaf opens outward" % [suffix, angle])
+			assert_gt(frame.to_local(window.global_position).y, 0.08,
+				"%s at %s degrees: glazing follows the outward leaf" % [suffix, angle])

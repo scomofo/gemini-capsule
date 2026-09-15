@@ -83,7 +83,8 @@ PANELS: list[Panel] = [
     },
     {
         "name": "OverheadPanel",
-        "centre_godot": ( 0.0000,  0.6150, -0.3556),
+        # Estimated hatch-visibility fit; mirrors CabinDatum, not a survey.
+        "centre_godot": ( 0.0000,  0.5262, -0.2400),
         "size": (0.36, 0.34),
         "tilt_deg": 68.5,
         "toe_deg": 0.0,
