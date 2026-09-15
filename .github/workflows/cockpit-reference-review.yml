@@ -21,7 +21,7 @@ jobs:
           lfs: false
       - name: Materialize the recorded cockpit references
         run: |
-          git lfs pull --include="reference/NASM/NASM-A19670209000-PANO.jpg,reference/NASM/NASM-A19670209000-PANO-CONFIG.xml,reference/NASM/NASM2022-02293.jpg,reference/NASM/NASM2022-02298.jpg,reference/NASM/NASM2022-02299.jpg,assets/models/panels.glb" --exclude=""
+          git lfs pull --include="reference/NASM/NASM-A19670209000-PANO.jpg,reference/NASM/NASM-A19670209000-PANO-CONFIG.xml,reference/NASM/NASM2022-02293.jpg,reference/NASM/NASM2022-02298.jpg,reference/NASM/NASM2022-02299.jpg,assets/models/panels.glb,reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png,reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png" --exclude=""
           python3 - <<'PY'
           import hashlib
           import pathlib
@@ -34,6 +34,8 @@ jobs:
               "reference/NASM/NASM2022-02298.jpg",
               "reference/NASM/NASM2022-02299.jpg",
               "assets/models/panels.glb",
+              "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png",
+              "reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png",
           ]
           for path in paths:
               pointer = subprocess.check_output(["git", "show", "HEAD:" + path], text=True)
@@ -56,3 +58,5 @@ jobs:
             reference/NASM/NASM2022-02298.jpg
             reference/NASM/NASM2022-02299.jpg
             assets/models/panels.glb
+            reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET3_SC4_P3-23.png
+            reference/incoming/sc4/cabin/panels/SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24.png
