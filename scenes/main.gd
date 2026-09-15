@@ -36,6 +36,7 @@ const CHECKLISTS := [TUTORIAL_PATH,
 @onready var _sequencer: MissionSequencer = $MissionSequencer
 
 var _runtime: SimRuntime
+var _checkpoint_path: String = CHECKPOINT_PATH
 var _controls: Dictionary = {}
 
 var _xr_interface: XRInterface
@@ -221,13 +222,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_T:
 				_sequencer.inject_event("liftoff")
 			KEY_F5:
-				if _runtime.save_checkpoint(CHECKPOINT_PATH):
-					print("Main: checkpoint saved to ", CHECKPOINT_PATH)
+				if _runtime.save_checkpoint(_checkpoint_path):
+					print("Main: checkpoint saved to ", _checkpoint_path)
 				else:
 					push_error("Main: checkpoint save failed: " + _runtime.last_checkpoint_error)
 			KEY_F9:
-				if FileAccess.file_exists(CHECKPOINT_PATH):
-					if _runtime.load_checkpoint(CHECKPOINT_PATH):
-						print("Main: checkpoint restored")
-					else:
-						push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
+				if _runtime.load_checkpoint(_checkpoint_path):
+					print("Main: checkpoint restored")
+				else:
+					push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)

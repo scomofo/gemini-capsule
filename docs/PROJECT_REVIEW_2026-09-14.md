@@ -82,12 +82,19 @@ evidence of invalid assets.
 ### Implementation update
 
 The checkpoint recommendations below are implemented by `SimRuntime`: restore
-now validates schema, mission identity, mission-data version, and required
-sections before mutation; save uses a verified temporary file and recoverable
-replacement; and load/save return errors that the main scene reports. Negative
-tests cover incompatibility, malformed JSON, mutation safety, and file
-round-tripping. `tools/preflight.py` also implements the contributor preflight
-recommendation with distinct prerequisite and test-failure exit codes. The
+now validates integral version metadata, mission identity, and every nested
+restore contract before mutation. It checks required owner state, vector
+lengths, finite numbers, known configurations, and control property types while
+preserving documented optional defaults and legacy event arrays. Save uses a
+verified temporary file and recoverable replacement; both save and load recover
+a backup-only interrupted transaction before proceeding, including through F9.
+Negative tests cover incompatibility, malformed nested state, mutation safety,
+backup preservation on failure, and file/control round-tripping.
+`tools/preflight.py` implements the contributor preflight recommendation with
+distinct prerequisite and test-failure exit codes and blocks when Git LFS cannot
+be inventoried or its files cannot be read. A GUT test also checks that every
+configured test script can compile, preventing silent loss of scenario coverage.
+The full-mission JSON caller now explicitly types its decoded dictionary. The
 remaining architectural and CI items are intentionally retained as follow-up
 work rather than being conflated with checkpoint hardening.
 

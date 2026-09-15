@@ -16,6 +16,10 @@ GODOT_VERSION = "4.4.1"
 LFS_HEADER = b"version https://git-lfs.github.com/spec/v1\n"
 
 
+class PrerequisiteError(RuntimeError):
+    """A prerequisite could not be checked, so preflight cannot pass."""
+
+
 def _run(command: list[str]) -> bool:
     print("+", " ".join(command), flush=True)
     return subprocess.run(command, cwd=ROOT, check=False).returncode == 0
@@ -41,19 +45,28 @@ def godot_version(binary: str) -> str | None:
 
 
 def lfs_pointers() -> list[Path]:
-    result = subprocess.run(
-        ["git", "lfs", "ls-files", "-n"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    try:
+        result = subprocess.run(
+            ["git", "lfs", "ls-files", "-n"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except OSError as exc:
+        raise PrerequisiteError(f"cannot inventory Git LFS objects: {exc}") from exc
     if result.returncode != 0:
-        return []
+        detail = result.stderr.strip() or f"exit code {result.returncode}"
+        raise PrerequisiteError(f"cannot inventory Git LFS objects: {detail}; install Git LFS and run git lfs pull")
     pointers: list[Path] = []
     for name in result.stdout.splitlines():
         path = ROOT / name
-        if path.is_file() and path.read_bytes()[: len(LFS_HEADER)] == LFS_HEADER:
+        try:
+            with path.open("rb") as asset:
+                header = asset.read(len(LFS_HEADER))
+        except OSError as exc:
+            raise PrerequisiteError(f"cannot read Git LFS object {name}: {exc}; run git lfs pull") from exc
+        if header == LFS_HEADER:
             pointers.append(path.relative_to(ROOT))
     return pointers
 
@@ -66,11 +79,15 @@ def check_prerequisites() -> tuple[str | None, list[str]]:
         problems.append(
             f"Godot {GODOT_VERSION} was not found; install it or set GODOT=/path/to/godot"
         )
-    elif not version or not version.startswith(GODOT_VERSION):
+    elif not version or not (version == GODOT_VERSION or version.startswith(GODOT_VERSION + ".")):
         problems.append(
             f"Godot {GODOT_VERSION} is required, but {binary} reports {version or 'no version'}"
         )
-    pointers = lfs_pointers()
+    try:
+        pointers = lfs_pointers()
+    except PrerequisiteError as exc:
+        problems.append(str(exc))
+        pointers = []
     if pointers:
         sample = ", ".join(map(str, pointers[:3]))
         suffix = f" (and {len(pointers) - 3} more)" if len(pointers) > 3 else ""

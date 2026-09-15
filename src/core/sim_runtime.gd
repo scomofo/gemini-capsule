@@ -6,6 +6,7 @@ extends RefCounted
 
 const SCHEMA_VERSION := 1
 const CHECKPOINT_REQUIRED_SECTIONS := ["clock", "mission", "dynamics", "systems"]
+const CheckpointValidation := preload("res://src/core/checkpoint_validation.gd")
 
 var mission: Mission
 var dynamics: Dynamics
@@ -104,9 +105,9 @@ func validate_checkpoint(value: Variant) -> String:
 	var d: Dictionary = value
 	if not d.has("schema_version"):
 		return "checkpoint is missing schema_version"
-	if not d["schema_version"] is int and not d["schema_version"] is float:
-		return "checkpoint schema_version must be a number"
-	if int(d["schema_version"]) != SCHEMA_VERSION:
+	if not CheckpointValidation.is_integer(d["schema_version"]):
+		return "checkpoint schema_version must be a finite integer"
+	if d["schema_version"] != SCHEMA_VERSION:
 		return "checkpoint schema %s is incompatible with runtime schema %d" % [d["schema_version"], SCHEMA_VERSION]
 	if not d.has("mission_id"):
 		return "checkpoint is missing mission_id"
@@ -116,10 +117,10 @@ func validate_checkpoint(value: Variant) -> String:
 		return "checkpoint is for mission %s, not %s" % [d["mission_id"], mission.id()]
 	if not d.has("mission_data_version"):
 		return "checkpoint is missing mission_data_version"
-	if not d["mission_data_version"] is int and not d["mission_data_version"] is float:
-		return "checkpoint mission_data_version must be a number"
+	if not CheckpointValidation.is_integer(d["mission_data_version"]):
+		return "checkpoint mission_data_version must be a finite integer"
 	var expected_version = mission.data.get("data_version", 0)
-	if int(d["mission_data_version"]) != int(expected_version):
+	if d["mission_data_version"] != expected_version:
 		return "checkpoint mission data version %s is incompatible with version %s" % [d["mission_data_version"], expected_version]
 	for section in CHECKPOINT_REQUIRED_SECTIONS:
 		if not d.get(section) is Dictionary:
@@ -128,7 +129,7 @@ func validate_checkpoint(value: Variant) -> String:
 		return "checkpoint section bus must be a JSON object"
 	if d.has("controls") and not d["controls"] is Dictionary:
 		return "checkpoint section controls must be a JSON object"
-	return ""
+	return CheckpointValidation.validate(d, mission, dynamics, systems, controls)
 
 
 func restore(value: Variant) -> bool:
@@ -170,6 +171,10 @@ static func from_json(text: String) -> Variant:
 
 
 func save_checkpoint(path: String, provenance: String = "simulation_checkpoint") -> bool:
+	# A preceding interrupted save may have left only the backup. Recover it
+	# before touching any transaction files, including on a subsequent save.
+	if not _recover_checkpoint(path):
+		return false
 	var d := snapshot()
 	d["provenance"] = provenance
 	var text := to_json(d)
@@ -206,15 +211,27 @@ func save_checkpoint(path: String, provenance: String = "simulation_checkpoint")
 			return _checkpoint_failed("cannot preserve previous checkpoint %s (error %d)" % [path, backup_error])
 	var replace_error := DirAccess.rename_absolute(temp_global, path_global)
 	if replace_error != OK:
+		var rollback_error := OK
 		if had_previous:
-			DirAccess.rename_absolute(backup_global, path_global)
+			rollback_error = DirAccess.rename_absolute(backup_global, path_global)
 		DirAccess.remove_absolute(temp_global)
+		if rollback_error != OK:
+			return _checkpoint_failed("cannot install checkpoint %s (error %d); previous checkpoint retained at %s (recovery error %d)" % [path, replace_error, backup_path, rollback_error])
 		return _checkpoint_failed("cannot install checkpoint %s (error %d)" % [path, replace_error])
 	DirAccess.remove_absolute(backup_global)
 	return _checkpoint_succeeded()
 
 
 func load_checkpoint(path: String) -> bool:
+	if not _recover_checkpoint(path):
+		return false
+	var result := _read_checkpoint(path)
+	if not result["ok"]:
+		return _checkpoint_failed(result["error"])
+	return restore(result["checkpoint"])
+
+
+func _recover_checkpoint(path: String) -> bool:
 	# Recover the previous complete file if the process stopped after moving it
 	# aside but before installing the verified replacement.
 	var path_global := ProjectSettings.globalize_path(path)
@@ -223,10 +240,7 @@ func load_checkpoint(path: String) -> bool:
 		var recovery_error := DirAccess.rename_absolute(backup_global, path_global)
 		if recovery_error != OK:
 			return _checkpoint_failed("cannot recover previous checkpoint %s (error %d)" % [path, recovery_error])
-	var result := _read_checkpoint(path)
-	if not result["ok"]:
-		return _checkpoint_failed(result["error"])
-	return restore(result["checkpoint"])
+	return true
 
 
 func _read_checkpoint(path: String) -> Dictionary:
