@@ -15,7 +15,8 @@
     "docs/SC4_EQUIPMENT_DETAIL_PASS.md",
     "docs/SC4_BANK_DETAIL_PASS.md",
     "docs/HATCH_FRAME_VISIBILITY_PASS.md",
-    "docs/SC4_HARDWARE_FINISH_PASS.md"
+    "docs/SC4_HARDWARE_FINISH_PASS.md",
+    "docs/SC4_SEAT_FINISH_PASS.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",

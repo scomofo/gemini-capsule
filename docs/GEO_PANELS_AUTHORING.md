@@ -23,6 +23,7 @@ The detailed source use, equipment limits and validation are recorded in:
 - [Overhead, side banks and lettering](SC4_BANK_DETAIL_PASS.md)
 - [Hatch frame, upper header and seated visibility](HATCH_FRAME_VISIBILITY_PASS.md)
 - [Instrument rims and hardware finish](SC4_HARDWARE_FINISH_PASS.md)
+- [Seat padding, harnesses and inspection views](SC4_SEAT_FINISH_PASS.md)
 - [Asset provenance](../art/provenance/panels.json)
 
 ## Historical GLB check and acceptance scope

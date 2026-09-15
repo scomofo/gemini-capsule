@@ -5,6 +5,10 @@ supersedes this pass's uniform 105 mm frame section and overhead mounting
 centre. It retains the aperture/window geometry and adds a formed upper
 centre header. The dimensions and captures below record the earlier pass.
 
+The later [seat finish pass](SC4_SEAT_FINISH_PASS.md) develops the padding,
+harnesses and small hardware while retaining the seat installation. It also
+replaces the obstructed seats-and-sills inspection camera.
+
 The previous finish pass improved materials and control attachment, but left
 an incorrect cabin arrangement: overlapping rectangular forward plates,
 two extra switch plates beneath them, no tall centre equipment bank, box

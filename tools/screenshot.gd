@@ -109,7 +109,11 @@ func _ready() -> void:
 		"inspection_left_bank": {"position": Vector3(-0.15, 0.18, 0.10), "target": Vector3(-0.70, 0.065, 0.05), "fov": 56.0},
 		"inspection_right_bank": {"position": Vector3(0.15, 0.18, 0.10), "target": Vector3(0.70, 0.065, 0.05), "fov": 56.0},
 		"inspection_overhead": {"position": Vector3(0, 0.30, 0.20), "target": Vector3(0, 0.615, -0.3556), "fov": 65.0},
-		"inspection_seats_and_sills": {"position": Vector3(-0.80, 1.30, -0.10), "target": Vector3(0.10, 0.0, 0.15), "fov": 75.0},
+		# Inside the open hatch leaves so the physical leaves do not obscure
+		# the seat review. Both close views retain the full cabin geometry.
+		"inspection_seats_and_sills": {"position": Vector3(0, 0.40, -0.40), "target": Vector3(0, 0.06, 0.28), "fov": 80.0},
+		"inspection_command_seat": {"position": Vector3(-0.36, 0.35, -0.45), "target": Vector3(-0.42, 0.12, 0.30), "fov": 70.0},
+		"inspection_pilot_seat": {"position": Vector3(0.36, 0.35, -0.45), "target": Vector3(0.42, 0.12, 0.30), "fov": 70.0},
 	}
 	for view in inspections:
 		var pose: Dictionary = inspections[view]

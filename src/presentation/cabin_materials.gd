@@ -14,7 +14,7 @@ const PROVENANCE := {
 	"bulkhead": {"basis": "Same delivered material as the wall; the fallback estimate is darker for the aft shadow", "confidence": "measured"},
 	"panel_face": {"basis": "PBR_PANEL_FACE, measured off the NASM A19670209000 interior panorama (art/materials/panel_face/MEASUREMENT.json). This REPLACES the earlier near-black estimate, which read the plates from 1965 film frames where they sit in shadow behind bright windows and conflated the black instrument faces and switch panels with the plate itself. The measured plate is about seven times brighter: 0.550 linear against 0.075", "confidence": "measured"},
 	"panel_unreachable": {"basis": "QA tint for pilot-side plates (M1_ACCEPTANCE.md); never ships", "confidence": "qa_only"},
-	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; cushions and harness are soft goods not yet modelled", "confidence": "estimated"},
+	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; dark head pads and cushion binding qualitatively fitted to NASM2022-02293/02299. Pale padding and webbing use separate estimated materials in CabinSeatStructure", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
 	"glass": {"basis": "Multi-pane window read as faintly blue-green with strong edge reflection in EVA photographs (S65-30431 series); no refraction (ART_PIPELINE §7)", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
