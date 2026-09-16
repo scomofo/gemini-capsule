@@ -148,6 +148,7 @@ elec.ind.*,bool,-,electrical,Bus powered indicator alias
 elec.source.*.volts,float,V,electrical,Battery open-circuit voltage
 elec.source.*.amps,float,A,electrical,Battery current
 elec.source.*.charge,float,fraction,electrical,Battery charge remaining
+elec.adapter.interface_connected,bool,-,electrical,Adapter power interface continuity independent of crew source switches
 elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
@@ -173,6 +174,7 @@ guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
 # --- propulsion / dynamics ---
+prop.*.available,bool,-,dynamics,Propulsion system carried and interface connected; not a pressure or fuel guarantee
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
 prop.thruster.*.duty,float,fraction,ace,Valve-open fraction commanded by ACE
 prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off

@@ -11,6 +11,8 @@
 class_name Dynamics
 extends Node
 
+const ADAPTER_INTERFACE := preload("res://src/systems/adapter_interface.gd")
+
 ## Thrust ramp-up and tail-off time constants, seconds (PHYSICS.md §3.2).
 ## Valve/chamber transients [estimated] ramp-up 12 ms; the tail-off is
 ## [derived] so that a minimum-impulse command (10 ms valve time for the
@@ -79,7 +81,8 @@ func set_configuration(name: String) -> void:
 
 
 func system_available(system: String) -> bool:
-	return mass_props.systems_in(config).has(system)
+	return mass_props.systems_in(config).has(system) \
+		and (system != "OAMS" or ADAPTER_INTERFACE.connected())
 
 
 ## Fig. 3-5 sheet 4 identifies one overhead breaker for every OAMS TCA.
@@ -212,6 +215,13 @@ func restore(d: Dictionary) -> void:
 	landed = bool(d.get("landed", false))
 	failed_thrusters = Array(d.get("failed", []))
 	set_configuration(d["config"])
+	# Old snapshots can retain valve levels after an already-fired separation.
+	# Recompute availability from mission history without integrating time/fuel.
+	for id in level:
+		if not system_available(table.thrusters[id]["system"]):
+			level[id] = 0.0
+			Bus.set_value("prop.thruster.%s.level" % id, 0.0)
+			Bus.set_value("prop.thruster.%s.on" % id, false)
 	_publish()
 
 
@@ -234,8 +244,9 @@ func tick(dt: float) -> void:
 		var t: Dictionary = table.thrusters[id]
 		var sys: String = t["system"]
 		var breaker_closed := tca_breaker_closed(t)
+		var available := system_available(sys)
 		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
-			and breaker_closed and system_available(sys) and propellant[sys] > 0.0 and not failed_thrusters.has(id)
+			and breaker_closed and available and propellant[sys] > 0.0 and not failed_thrusters.has(id)
 		# Valve-open fraction of this step (ACE sub-step timing); a bare cmd
 		# with no duty published (tests, direct bus writes) is a full step.
 		var duty: float = clampf(float(Bus.get_value("prop.thruster.%s.duty" % id, 1.0)), 0.0, 1.0) if cmd else 0.0
@@ -243,10 +254,10 @@ func tick(dt: float) -> void:
 		var target := duty
 		var tau := TAU_ON if target > level[id] else TAU_OFF
 		var lv: float = level[id]
-		if breaker_closed:
+		if breaker_closed and available:
 			lv += (target - lv) * (1.0 - exp(-dt / tau))
 		else:
-			# A pulled breaker cannot leave a saved/ramping valve energised.
+			# A pulled breaker or severed interface cannot leave a saved/ramping valve energised.
 			# Normal commanded shutdown retains its existing chamber tail-off;
 			# electrical isolation is immediate in this ideal circuit model.
 			lv = 0.0
@@ -385,6 +396,7 @@ func _publish() -> void:
 	if vr.length() > 1.0:
 		Bus.set_value("guid.bank_roll_sign", bank_roll_sign())
 	for sys in propellant:
+		Bus.set_value("prop.%s.available" % sys.to_lower(), system_available(sys))
 		Bus.set_value("prop.%s.qty_kg" % sys.to_lower(), propellant[sys])
 		Bus.set_value("prop.%s.press_pa" % sys.to_lower(), mass_props.tank_pressure(sys, propellant[sys]))
 		Bus.set_value("prop.%s.qty_pct" % sys.to_lower(), 100.0 * propellant[sys] / mass_props.tank_capacity(sys))

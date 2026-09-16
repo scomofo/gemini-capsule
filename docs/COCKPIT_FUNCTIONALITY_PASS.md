@@ -6,6 +6,9 @@ inventory now contains 106 entries: 91 inputs and 15 displays. The follow-on
 connects oxygen routing and recovery actions. A mapped input is
 not a claim that its entire historical subsystem is simulated.
 
+The subsequent [adapter isolation pass](SC4_ADAPTER_ISOLATION_PASS.md) connects
+SEP OAMS LINES and SEP ELECT to adapter power and aggregate OAMS availability.
+
 ## Newly connected chains
 
 | Installed control | Action and observable result | Source and model boundary |
@@ -50,7 +53,7 @@ engine stack. Existing post-insertion checkpoints start after separation.
 | ATT IND breaker | Drives the OFF indication; the displayed attitude still follows vehicle truth. |
 | IND RETRO ATT / RCS activation | Selections and indications latch; full FDAI retro bias and RCS isolation effects are incomplete. |
 | O2 HI RATE | Valve routing, RECOCK, fan relay logic and nominal demand now work. Pressure, delivered flow, reservoir depletion and automatic low-pressure initiation remain pending. |
-| SEP OAMS LINES / SEP ELECT | Accepted events and audio; no propellant-line or cable isolation yet. |
+| SEP OAMS LINES / SEP ELECT | Accepted events now disconnect adapter battery feeds and aggregate OAMS availability before structural separation. Individual wire/line topology, trapped fluid and partial pyro failures remain unmodeled. |
 | SEP ADAPT / retro controls | Existing armed event, configuration/mass change, retrofire and jettison paths work; separation sensing is idealized. |
 | Landing controls | Main drogue/parachute/hang paths use simplified recovery dynamics. EMERG now starts its timed pilot/main path; PARA JETT releases carrying/suspension forces. Pilot-only drag and detailed pyrotechnics/disreefing remain pending. |
 | ABORT CONTROL | Positions are interactive but do not alter trajectory. Historical ABORT uses RCS activation, Z70 separation and simultaneous retro firing, which cannot reuse the normal ripple-retro path. |
