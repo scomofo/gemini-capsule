@@ -50,7 +50,7 @@ func test_crew_guide_highlights_recock_and_waits_for_pull_and_release() -> void:
 	rt.controls["O2HiRate"].release()
 	SimClock.advance(0.04)
 	assert_eq(Bus.get_value("present.checklist.next_control"), "O2Recock", "real guide targets the mechanical grip")
-	assert_eq(Bus.get_value("present.checklist.text"), "O2 HI RATE RECOCK - PULL")
+	assert_eq(Bus.get_value("present.checklist.text"), "O2 HI RATE RECOCK — PULL")
 	rt.controls["O2Recock"].pull()
 	SimClock.advance(0.04)
 	assert_eq(Bus.get_value("present.checklist.text"), "Release O2 HI RATE RECOCK", "held grip cannot complete the guide")
