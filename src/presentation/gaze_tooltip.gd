@@ -13,6 +13,9 @@ extends Node3D
 @export var dwell_s: float = 0.4
 @export var sample_s: float = 0.1
 @export var enabled: bool = true
+## Desktop uses the same free cursor / captured-centre ray as actuation.
+## Leave unset in XR to retain the tracked head's gaze ray.
+var pointer_camera: Camera3D
 
 var _label: Label3D
 var _candidate: ControlBase
@@ -48,6 +51,15 @@ func _process(delta: float) -> void:
 func _gazed_control() -> ControlBase:
 	var from := global_position
 	var to := from - global_transform.basis.z * reach
+	if pointer_camera:
+		var viewport := get_viewport()
+		var screen_pos := viewport.get_visible_rect().size / 2.0
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			if viewport.gui_get_hovered_control() != null:
+				return null
+			screen_pos = viewport.get_mouse_position()
+		from = pointer_camera.project_ray_origin(screen_pos)
+		to = from + pointer_camera.project_ray_normal(screen_pos) * reach
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.collide_with_areas = true
 	query.collide_with_bodies = false
@@ -55,7 +67,7 @@ func _gazed_control() -> ControlBase:
 	if hit.is_empty():
 		return null
 	var c := (hit.collider as Node).get_parent()
-	return c if c is ControlBase else null
+	return c if c is ControlBase and c.is_visible_in_tree() else null
 
 
 ## Dwell logic, separated from the ray so tests can feed a control directly.

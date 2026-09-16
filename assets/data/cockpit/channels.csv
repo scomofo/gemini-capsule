@@ -263,14 +263,19 @@ present.comfort.authentic,bool,-,presentation,Authentic mode
 present.menu.visible,bool,-,presentation,Wrist/palm menu shown
 present.tooltip.control,string,-,presentation,Gaze tooltip control
 present.tooltip.text,string,-,presentation,Gaze tooltip text
+present.inspect.zoom_factor,float,fraction,presentation,Desktop perspective magnification; headset FOV unchanged
 present.checklist.highlight,bool,-,presentation,Next-control highlight shown
 present.checklist.highlight_enabled,bool,-,presentation,Checklist highlight allowed
 present.checklist.id,string,-,presentation,Procedure id
+present.checklist.title,string,-,presentation,Readable checklist title
 present.checklist.step,int,-,presentation,Next step number
+present.checklist.current,int,-,presentation,Current step number clamped to total; zero for empty guides
 present.checklist.total,int,-,presentation,Procedure steps
 present.checklist.next_control,string,-,presentation,Next cockpit id
 present.checklist.text,string,-,presentation,Checklist prompt
 present.checklist.done,bool,-,presentation,Procedure complete
+present.checklist.status,string,-,presentation,Guide state: note action waiting blocked complete disabled or empty
+present.checklist.can_acknowledge,bool,-,presentation,Current reading note can be acknowledged without skipping a physical step
 perf.frame_ms,float,ms,presentation,Last render frame time
 perf.frame_ms_max,float,ms,presentation,Worst frame in last 90
 perf.fps,float,Hz,presentation,Frames per second

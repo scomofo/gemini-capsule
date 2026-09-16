@@ -1,0 +1,103 @@
+# Flying with the checklist
+
+On a normal start you are already in orbit with the spacecraft powered.
+The **Flight checklist** panel opens on the right. Start with **Cockpit
+familiarization** to learn the controls without starting a retrofire sequence.
+The checklist observes what you do; choosing a checklist does not operate the
+spacecraft or change its mission phase.
+
+## Your first sitting
+
+1. Press **P** if you want to stop mission time while reading. Press it again
+   when ready to operate the spacecraft; checklist conditions update as the
+   simulation runs.
+2. Read the opening notes. Click **Continue** or press **N** at your own pace.
+3. At **MAIN BATT 1 — OFF**, choose **Find control**. The desktop view turns
+   and magnifies from your current seat position. The green ring identifies
+   the switch, and **Current** reports its actual setting.
+4. Use the plain mouse wheel to choose the requested position. MAIN BATT 1
+   has **OFF / ON / TEST** positions, so a click may require another click to
+   cycle to the requested setting. Then restore **ON** when prompted.
+5. Continue through cabin lighting, PULSE and RATE CMD. **K** commands positive
+   pitch; **I** commands negative pitch. Release the keys when told to let the
+   attitude controller settle the rate.
+6. Choose another guide from the list. Check its starting conditions before
+   proceeding. **C** hides or reopens the panel; **Shift+C** selects the next guide.
+
+## Reading and operating controls on desktop
+
+| Input | What it does |
+|---|---|
+| **Find control** | Aims at the current checklist control and opens its name, current position and available positions |
+| **Z** | Inspects the control under the pointer, or magnifies the current view if there is no interactive target; press again to return |
+| **Shift + wheel** | Adjusts magnification from the normal view to about **9.5×**; never flips a control |
+| **Esc** | Restores the view from before inspection; a second press releases captured mouse look |
+| **R** | Recenters at the design eye and resets zoom |
+| **Right-click** | Toggles mouse look; captured mode uses the screen centre as the pointer |
+| **Left-click / plain wheel** | Cycles / increments or decrements the actual control, including while zoomed |
+| **Shift + I/K, J/L, U/O** | Fine 10% attitude input; ordinary keys give full input |
+| **F2** | Shows or hides full telemetry |
+
+Free zoom also works on gauges and passive lettering that have no clickable
+target. Zoom changes the desktop camera's field of view; it does not move the
+spacecraft, translate the camera or operate a switch. The control reader's
+PRESSED/RELEASED state describes a momentary button, not the subsystem's
+activation or confirmation lamp.
+
+Drag the checklist's left edge to resize it. The contents scroll independently
+of the cockpit; scrolling over the panel does not operate the switches behind
+it. Use **Hide** when you need the full view.
+
+## Choose a guide
+
+| Guide | Starting point and purpose |
+|---|---|
+| Cockpit familiarization | Default powered orbit start; learn navigation, zoom, switches and attitude input |
+| Prelaunch: electrical power | Cold pad start; set `start_phase` to `prelaunch` on the Main node before running |
+| Launch and insertion | Pad, after configuring electrical power; press **T** when the guide requests liftoff |
+| Orbit: rate-command practice | Orbit coast; hold **Shift+K** for the requested 20 simulated seconds, then release all attitude keys |
+| Retro preparation | Orbit coast; configure RCS and prepare separation/retro controls |
+| Retrofire | Orbit coast; includes its own preparation through entry interface |
+| Entry and parachutes | Orbit coast; a complete preparation, retrofire and landing sequence |
+| Oxygen high-rate check | Orbit coast with the specified initial oxygen routing |
+
+These are individually selectable simulator procedures. In particular,
+**Retrofire** and **Entry and parachutes** include their own orbit preparation;
+they are not continuation pages for a flight that has already reached reentry.
+The panel displays unmet starting conditions instead of silently advancing.
+Waits require the actual indicated condition or elapsed simulation time.
+**Continue** acknowledges reading notes only; it cannot bypass a physical step.
+
+**P** pauses; **[ / ]** changes the time rate. Flight controls lock above 10×,
+but the wrist menu remains usable to reduce the rate. **F5** saves the flight;
+**F9** loads it and restarts the selected guide against the restored state.
+Guide progress is not part of the flight checkpoint.
+
+## In a headset
+
+The checklist appears as a large reading card. Open the left wrist menu with
+the controller's **Menu** button or the palm-facing gesture:
+
+- **CHECKLIST** shows or hides the card.
+- **NEXT GUIDE** selects the next named checklist.
+- **CONTINUE** acknowledges the current note.
+- **READ CTRL** enlarges the name, live state and positions of the control you
+  have looked at long enough to show its tooltip; otherwise it reads the
+  current checklist target.
+
+Operate the actual cockpit switches with the other hand. The reading card
+does not alter tracked head pose, headset field of view or flight state.
+If the helpers are hidden, turn **AUTHENTIC** off in the wrist menu. In
+authentic mode they remain hidden by design.
+
+Desktop rendering and interaction tests cover this feature. Headset text size,
+comfort, reach and controller-specific gestures still need the hardware checks
+in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md).
+
+## Repeatable desktop review
+
+Run `godot --xr-mode off --path . tools/guide_readability.tscn -- output_directory`
+with a display. It clicks the actual Continue and Find buttons, checks that
+inspection does not send control commands, and captures the guide at 1280×720
+and 1024×600, magnified controls, starting-condition warnings and a desktop
+preview of the XR reading card.

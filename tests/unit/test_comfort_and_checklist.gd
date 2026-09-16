@@ -48,6 +48,8 @@ func test_controls_lock_above_interactive_rate() -> void:
 
 
 func test_checklist_follows_source_correct_adapter_controls() -> void:
+	Bus.set_value("mission.phase", "prelaunch")
+	Bus.set_value("elec.bus.main.powered", false)
 	var a: Node = add_child_autofree(ASSIST.new())
 	a.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
 	assert_eq(Bus.get_value("present.checklist.step"), 1)

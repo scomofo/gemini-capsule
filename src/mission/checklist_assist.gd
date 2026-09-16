@@ -1,129 +1,458 @@
-## Checklist assist (ROADMAP M5B): follows a procedure JSON as the crew
-## works through it and points at the next control. Steps advance when
-## their action is observed on the bus (a set_control reaching its value,
-## a press, a breaker state) or their expectation holds. Off in authentic
-## mode. Presentation only.
-##
-## Reads:  the procedure's control channels via CockpitLayout rows
-## Writes: present.checklist.id, present.checklist.step (1-based),
-##         present.checklist.total, present.checklist.next_control (cockpit id
-##         or ""), present.checklist.text, present.checklist.done
+## Read-only crew guidance over procedure data. Observes controls and simulation
+## conditions; never runs ProcedureRunner actions or writes command/truth state.
 extends Node
 
-var proc: Dictionary = {}
-var layout: CockpitLayout
-var step: int = 0          # index of the next step to satisfy
-var enabled: bool = true
+signal changed
 
-var _rows: Dictionary = {}   # cockpit id -> controls.csv row
-var _note_held := 0.0        # seconds the current "note" step has been shown
+const TITLES := {
+	"TUTORIAL-FIRST-RUN": "Cockpit familiarization",
+	"G4-PRELAUNCH-POWER-001": "Prelaunch power",
+	"G4-LAUNCH-INSERTION-001": "Launch and insertion",
+	"G4-ORBIT-ACE-RATECMD-001": "Orbit attitude control",
+	"G4-RETRO-PREP-001": "Retro preparation",
+	"G4-RETRO-FIRE-001": "Retrofire",
+	"G4-ENTRY-CHUTE-001": "Entry and parachutes",
+	"G4-ENTRY-ZERO-LIFT-001": "Manual zero-lift entry",
+	"G4-OXYGEN-HIGH-RATE-CHECK-001": "Oxygen high-rate check",
+	"G4-ELEC-BREAKER-PROTECT-001": "Breaker protection check",
+}
+const CHANNEL_NAMES := {
+	"mission.phase": "mission phase",
+	"elec.bus.main.volts": "main bus voltage",
+	"elec.bus.main.powered": "main bus powered",
+	"elec.bus.common_control.powered": "Common Control power",
+	"elec.bus.oams_squib_2.powered": "squib bus 2 powered",
+	"elec.load.suit_fan.powered": "suit fan powered",
+	"ecs.equipment_disconnect": "suit fan disconnected",
+	"ecs.o2.disconnect_latched": "oxygen disconnect latched",
+	"ecs.o2.high_rate_open": "high-rate oxygen valve open",
+	"ecs.suit.recirculation_open": "suit recirculation valve open",
+	"elec.bus.oams_squib_1.powered": "squib bus 1 powered",
+	"elec.load.ace.powered": "attitude electronics powered",
+	"elec.load.instr.powered": "instruments powered",
+	"ace.active": "attitude control active",
+	"guid.retro_att_ok": "retro attitude reached",
+	"guid.att_error_deg": "retro attitude error",
+	"guid.rate.pitch": "pitch rate",
+	"guid.rate.roll": "roll rate",
+	"guid.rate.yaw": "yaw rate",
+	"seq.rcs_activated": "RCS activated",
+	"seq.retro_bias_selected": "retro attitude reference selected",
+	"seq.config": "spacecraft configuration",
+	"seq.cmd.sep_spcft": "spacecraft separation command accepted",
+	"seq.ind.jett_retro": "JETT RETRO light",
+	"seq.ind.10_6k": "10.6K parachute cue",
+	"seq.ind.40k": "40K altitude cue",
+	"dyn.alt_m": "altitude",
+	"dyn.speed_mps": "speed",
+	"dyn.accel_g": "acceleration",
+	"dyn.landed": "splashdown confirmed",
+	"aero.blackout": "radio blackout",
+	"retro.motor.retro_1.on": "retro motor 1 firing",
+	"retro.complete": "retro burn complete",
+	"retro.delta_v_mps": "retro velocity change",
+	"prop.oams.qty_kg": "OAMS propellant remaining",
+	"recovery.main": "main parachute deployed",
+	"recovery.landing_att": "landing attitude established",
+	"recovery.splashdown_get_s": "splashdown mission time",
+	"present.menu.visible": "wrist menu open",
+}
+const EVENT_NAMES := {
+	"liftoff": "liftoff", "beco": "first-stage engine cutoff", "seco": "second-stage engine cutoff",
+	"sep_booster": "spacecraft separated from booster", "sep_oams_line": "OAMS lines separated",
+	"sep_elec": "electrical connections separated", "sep_equip": "equipment adapter separated",
+	"sep_retro": "retro section separated", "para_jett": "parachute jettisoned",
+}
+
+var proc: Dictionary = {}
+var path: String = ""
+var layout: CockpitLayout
+var step: int = 0  # Next step, zero based; completion is exactly steps.size().
+var enabled: bool = true:
+	set(value):
+		if enabled == value:
+			return
+		enabled = value
+		if is_node_ready():
+			# A disabled guide observes no actions. Resume starts a fresh
+			# observation window rather than reusing stale edges or holds.
+			_enter_step()
+			_publish()
+
+const PHASE_NAMES := {
+	"prelaunch": "Prelaunch", "launch": "Launch", "insertion": "Orbital insertion",
+	"orbit_coast": "Orbital coast", "retro_prep": "Retro preparation", "retrofire": "Retrofire",
+	"coast_to_entry": "Coast to re-entry", "reentry": "Re-entry",
+	"chute_descent": "Drogue descent", "main_descent": "Main parachute descent", "splashdown": "Splashdown",
+}
+
+var _rows: Dictionary = {}
+var _entered_step: int = -1
+var _elapsed: float = 0.0
+var _hand_held: float = 0.0
+var _hand_hold_met := false
+var _press_seen := false
+var _released_since_entry := false
+var _preconditions_met := false
+var _published: Dictionary = {}
 
 
 func _ready() -> void:
-	if layout == null:
-		layout = CockpitLayout.load_default()
-	for r in layout.rows:
-		_rows[r["id"]] = r
+	_ensure_layout()
+	Bus.value_changed.connect(_on_bus_value_changed)
 	SimClock.add_ticker(tick, SimClock.Stage.DEPENDENT)
 
 
 func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
+	if Bus.value_changed.is_connected(_on_bus_value_changed):
+		Bus.value_changed.disconnect(_on_bus_value_changed)
 
 
-func load(path: String) -> void:
-	proc = ProcedureRunner.load_json(path)
+func _ensure_layout() -> void:
+	if layout == null:
+		layout = CockpitLayout.load_default()
+	if _rows.is_empty():
+		for row in layout.rows:
+			_rows[row["id"]] = row
+
+
+func load(file_path: String) -> void:
+	path = file_path
+	load_data(ProcedureRunner.load_json(path))
+
+
+## Also useful for a caller's in-memory guide; this does not execute its actions.
+func load_data(data: Dictionary) -> void:
+	_ensure_layout()
+	proc = data.duplicate(true)
 	step = 0
-	_note_held = 0.0
+	_preconditions_met = false
+	_enter_step()
+	_check_preconditions()
 	_publish()
 
 
 func current() -> Dictionary:
 	var steps: Array = proc.get("steps", [])
-	return steps[step] if step < steps.size() else {}
+	return steps[step] if step >= 0 and step < steps.size() else {}
 
 
-## Is the step's action or expectation already reflected on the bus?
-func _satisfied(st: Dictionary) -> bool:
-	if st.has("expect"):
-		var v = Bus.get_value("mission.phase") if st["expect"] == "phase" else Bus.get_value(st["target"])
-		if st.has("equals"):
-			return v == st["equals"]
-		if st.has("is_true"):
-			return ProcedureRunner._truthy(v) == ProcedureRunner._truthy(st["is_true"])
-		if st.has("gt"):
-			return v != null and float(v) > float(st["gt"])
-		if st.has("lt"):
-			return v != null and float(v) < float(st["lt"])
-		if st.has("between"):
-			return v != null and float(v) >= float(st["between"][0]) and float(v) <= float(st["between"][1])
+func title() -> String:
+	return str(proc.get("title", TITLES.get(proc.get("id", ""), _humanize(str(proc.get("id", "Checklist"))))))
+
+
+func warning() -> String:
+	if proc.is_empty() or _preconditions_met:
+		return ""
+	for condition in proc.get("preconditions", []):
+		if not _condition_holds(condition):
+			return "Before starting: " + describe_step(condition)
+	return ""
+
+
+func status() -> String:
+	if proc.is_empty(): return "empty"
+	if not enabled: return "disabled"
+	if not warning().is_empty(): return "blocked"
+	if current().is_empty(): return "complete"
+	var action := str(current().get("action", ""))
+	if action == "note": return "note"
+	if action in ["set_channel", "load_checkpoint"]: return "blocked"
+	if action in ["wait_until", "advance_time", "inject_mission_event"] or current().has("expect"):
+		return "waiting"
+	if action not in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker", "set_hand_controller"]:
+		return "blocked"
+	return "action"
+
+
+func progress() -> Dictionary:
+	var total: int = proc.get("steps", []).size()
+	return {"current": mini(step + 1, total), "completed": clampi(step, 0, total),
+		"total": total, "done": not proc.is_empty() and step >= total, "warning": warning()}
+
+
+func get_rows() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var steps: Array = proc.get("steps", [])
+	for i in steps.size():
+		result.append({"index": i, "number": i + 1, "text": describe_step(steps[i]),
+			"target": _control_target(steps[i]), "action": steps[i].get("action", "expect"),
+			"state": "completed" if i < step else ("current" if i == step else "upcoming")})
+	return result
+
+
+func can_acknowledge() -> bool:
+	return enabled and warning().is_empty() and current().get("action", "") == "note"
+
+
+## Continue is only a reading acknowledgment. It cannot bypass physical checks.
+func acknowledge() -> bool:
+	if not can_acknowledge():
 		return false
+	step += 1
+	_enter_step()
+	_publish()
+	return true
+
+
+func _enter_step() -> void:
+	step = clampi(step, 0, proc.get("steps", []).size())
+	_entered_step = step
+	_elapsed = 0.0
+	_hand_held = 0.0
+	_hand_hold_met = false
+	_press_seen = false
+	var row: Dictionary = _rows.get(current().get("target", ""), {})
+	_released_since_entry = not ProcedureRunner._truthy(Bus.get_value(row.get("channel", "")))
+
+
+func _check_preconditions() -> void:
+	if _preconditions_met:
+		return
+	for condition in proc.get("preconditions", []):
+		if not _condition_holds(condition):
+			return
+	_preconditions_met = true
+	_enter_step()
+
+
+func _on_bus_value_changed(channel: String, value: Variant) -> void:
+	if not enabled or not _preconditions_met or _entered_step != step:
+		return
+	var st := current()
+	if st.get("action", "") == "set_hand_controller" and st.has("for_s") \
+			and not _hand_hold_met and channel.begins_with("ctl.hand_controller."):
+		if not _hand_matches(st):
+			_hand_held = 0.0
+	if st.get("action", "") not in ["press_control", "pull_control"]:
+		return
+	var row: Dictionary = _rows.get(st.get("target", ""), {})
+	if channel != row.get("channel", ""):
+		return
+	if not ProcedureRunner._truthy(value):
+		_released_since_entry = true
+	elif _released_since_entry:
+		_press_seen = true
+
+
+func _condition_holds(st: Dictionary) -> bool:
+	var channel := "mission.phase" if st.get("expect", "") == "phase" else str(st.get("target", ""))
+	# Missing observations are not evidence for an expected false/zero state.
+	if not Bus.has_channel(channel):
+		return false
+	var value: Variant = Bus.get_value(channel)
+	if value == null:
+		return false
+	if st.has("equals"):
+		return value == st["equals"]
+	if st.has("is_true"):
+		return ProcedureRunner._truthy(value) == ProcedureRunner._truthy(st["is_true"])
+	if st.has("approx"):
+		return absf(float(value) - float(st["approx"])) <= float(st.get("tolerance", 1e-6))
+	if st.has("gt"): return float(value) > float(st["gt"])
+	if st.has("lt"): return float(value) < float(st["lt"])
+	if st.has("between"):
+		return float(value) >= float(st["between"][0]) and float(value) <= float(st["between"][1])
+	return false
+
+
+func _hand_matches(st: Dictionary, released: bool = false) -> bool:
+	var axes := 0
+	for axis in ["pitch", "yaw", "roll"]:
+		if not released and not st.has(axis): continue
+		axes += 1
+		var channel: String = "ctl.hand_controller." + axis
+		if not Bus.has_channel(channel): return false
+		var wanted := 0.0 if released else float(st[axis])
+		if absf(float(Bus.get_value(channel)) - wanted) > 0.025: return false
+	return axes > 0
+
+
+func _satisfied(st: Dictionary) -> bool:
+	if st.get("action", "") in ["load_checkpoint", "set_channel"]:
+		return false
+	if (not st.has("action") and st.has("expect")) or st.get("action", "") == "wait_until":
+		return _condition_holds(st)
 	match st.get("action", ""):
 		"set_control":
-			var row: Dictionary = _rows.get(st["target"], {})
-			if row.is_empty():
-				return false
-			var v = Bus.get_value(row["channel"])
-			var want = st["value"]
-			if want is String:
+			var row: Dictionary = _rows.get(st.get("target", ""), {})
+			if row.is_empty() or not Bus.has_channel(row["channel"]): return false
+			var value: Variant = Bus.get_value(row["channel"])
+			var wanted: Variant = st.get("value")
+			if wanted is String:
 				var labels: String = CockpitLayout.parse_params(row["params"]).get("labels", "")
-				var idx: int = labels.split("|").find(want) if labels != "" else -1
-				return v != null and int(v) == idx
-			return v == want
+				var idx: int = labels.split("|").find(wanted) if labels != "" else -1
+				return idx >= 0 and value != null and int(value) == idx
+			return value == wanted
 		"press_control", "pull_control":
-			var row: Dictionary = _rows.get(st["target"], {})
-			return not row.is_empty() and ProcedureRunner._truthy(Bus.get_value(row["channel"]))
-		"pull_breaker":
-			var row: Dictionary = _rows.get(st["target"], {})
-			return not row.is_empty() and Bus.get_value(row["channel"]) == false
-		"push_breaker":
-			var row: Dictionary = _rows.get(st["target"], {})
-			return not row.is_empty() and Bus.get_value(row["channel"]) == true
-		"advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel", "set_hand_controller":
-			return true   # automation or time; nothing for the crew to do
-		"note":
-			# Tutorial text: read for hold_s seconds, then move on.
-			return _note_held >= float(st.get("hold_s", 6.0))
+			# hold_s is the automation runner's hold. Real pointer clicks use a
+			# wall-clock spring return, so an observed fresh edge is the action.
+			return _press_seen
+		"pull_breaker", "push_breaker":
+			var row: Dictionary = _rows.get(st.get("target", ""), {})
+			return not row.is_empty() and Bus.has_channel(row["channel"]) \
+				and Bus.get_value(row["channel"]) == (st["action"] == "push_breaker")
+		"advance_time":
+			return _elapsed + 1e-9 >= maxf(0.0, float(st.get("seconds", 0.0)))
+		"inject_mission_event":
+			return bool(Bus.get_value("mission.event." + str(st.get("event", "")), false))
+		"set_hand_controller":
+			if st.has("for_s"):
+				return _hand_hold_met and _hand_matches(st, true)
+			return _hand_matches(st)
 	return false
 
 
 func tick(dt: float) -> void:
 	if proc.is_empty() or not enabled:
 		return
+	var entering := _entered_step != step or not _preconditions_met
+	if _entered_step != step:
+		_enter_step()
+	_check_preconditions()
+	if not _preconditions_met:
+		_publish()
+		return
+	# The interval leading up to a new step/prerequisite is not its wait time.
+	var elapsed_dt := 0.0 if entering else maxf(dt, 0.0)
+	_elapsed += elapsed_dt
+	var st := current()
+	if st.get("action", "") == "set_hand_controller" and st.has("for_s") and not _hand_hold_met:
+		_hand_held = _hand_held + elapsed_dt if _hand_matches(st) else 0.0
+		_hand_hold_met = _hand_held + 1e-9 >= maxf(0.0, float(st["for_s"]))
 	var steps: Array = proc.get("steps", [])
-	if step < steps.size() and steps[step].get("action", "") == "note":
-		_note_held += dt
-	var advanced := false
 	while step < steps.size() and _satisfied(steps[step]):
 		step += 1
-		_note_held = 0.0
-		advanced = true
-	if advanced or step == 0:
-		_publish()
+		_enter_step()
+	_publish()
+
+
+func _control_target(st: Dictionary) -> String:
+	return str(st.get("target", "")) if st.get("action", "") in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"] else ""
+
+
+func step_text(index: int = -1) -> String:
+	if index < 0 or index == step:
+		if not warning().is_empty(): return warning()
+		var st := current()
+		if st.is_empty(): return "Checklist complete." if not proc.is_empty() else "Choose a checklist."
+		if st.get("action", "") == "set_hand_controller" and _hand_hold_met:
+			return "Release the hand controller to neutral."
+		if st.get("action", "") == "advance_time":
+			return "%s (%d s remaining)" % [describe_step(st), ceili(maxf(0.0, float(st.get("seconds", 0.0)) - _elapsed))]
+		return describe_step(st)
+	var steps: Array = proc.get("steps", [])
+	return describe_step(steps[index]) if index < steps.size() else ""
+
+
+func describe_step(st: Dictionary) -> String:
+	var action := str(st.get("action", ""))
+	if action == "load_checkpoint": return "This step requires loading a checkpoint. Choose a crew checklist to continue."
+	if action == "set_channel": return "This step requires a test-only command. Choose a crew checklist to continue."
+	if st.has("text"): return str(st["text"])
+	var target := _control_target(st)
+	if not target.is_empty():
+		var row: Dictionary = _rows.get(target, {})
+		var label: String = row.get("label", _humanize(target))
+		match action:
+			"set_control": return "%s — %s" % [label, _control_value(row, st.get("value"))]
+			"press_control": return "%s — PRESS" % label
+			"pull_control", "pull_breaker": return "%s — PULL" % label
+			"push_breaker": return "%s — PUSH" % label
+	if st.has("expect") or action == "wait_until":
+		return ("Wait for " if action == "wait_until" else "Verify ") + _condition_text(st)
+	match action:
+		"note": return "Read this step, then choose Continue."
+		"advance_time": return "Wait %s simulation seconds" % _number(st.get("seconds", 0.0))
+		"inject_mission_event":
+			var event := str(st.get("event", ""))
+			return "Start liftoff with T; wait for launch." if event == "liftoff" else "Wait for " + str(EVENT_NAMES.get(event, _humanize(event)))
+		"set_hand_controller":
+			var parts := PackedStringArray()
+			for axis in ["pitch", "yaw", "roll"]:
+				if st.has(axis): parts.append("%s %s%%" % [axis, _number(float(st[axis]) * 100.0)])
+			var text := "Hand controller: " + ", ".join(parts)
+			if st.has("for_s"):
+				if st.get("pitch", 0.0) == 0.1 and not st.has("yaw") and not st.has("roll"):
+					text = "Hold Shift+K (or pitch +10%)"
+				return "%s for %s s; then release." % [text, _number(st["for_s"])]
+			return text + (" — release to neutral." if _all_axes_zero(st) else " — hold this input.")
+	return "This step cannot be followed interactively. Choose a crew checklist to continue."
+
+
+func _all_axes_zero(st: Dictionary) -> bool:
+	for axis in ["pitch", "yaw", "roll"]:
+		if st.has(axis) and float(st[axis]) != 0.0: return false
+	return true
+
+
+func _control_value(row: Dictionary, value: Variant) -> String:
+	if value is String: return value
+	var labels: PackedStringArray = str(CockpitLayout.parse_params(row.get("params", "")).get("labels", "")).split("|")
+	if value is int or value is float:
+		var idx := int(value)
+		if idx >= 0 and idx < labels.size() and not labels[idx].is_empty(): return labels[idx]
+	return "ON" if value == true else ("OFF" if value == false else str(value))
+
+
+func _channel_name(channel: String) -> String:
+	if CHANNEL_NAMES.has(channel): return CHANNEL_NAMES[channel]
+	for row in _rows.values():
+		if row.get("channel", "") == channel: return str(row["label"])
+	if channel.begins_with("mission.event."):
+		var event := channel.trim_prefix("mission.event.")
+		return str(EVENT_NAMES.get(event, _humanize(event)))
+	# Channel descriptions provide readable names for registered future channels.
+	if layout != null and layout.channels.has(channel):
+		return str(layout.channels[channel].get("description", _humanize(channel))).split(";")[0]
+	return _humanize(channel)
+
+
+func _condition_text(st: Dictionary) -> String:
+	var channel := "mission.phase" if st.get("expect", "") == "phase" else str(st.get("target", ""))
+	var name := _channel_name(channel)
+	var unit := ""
+	if layout != null and layout.channels.has(channel):
+		unit = str(layout.channels[channel].get("units", ""))
+	if unit in ["-", "bool", "position", "fraction"]: unit = ""
+	if channel.ends_with(".volts"): unit = "V"
+	if channel.ends_with(".qty_kg"): unit = "kg"
+	if channel == "recovery.splashdown_get_s": unit = "GET s"
+	var suffix := " " + unit if not unit.is_empty() else ""
+	if st.has("is_true"): return "%s: %s" % [name, "yes" if ProcedureRunner._truthy(st["is_true"]) else "no"]
+	if st.has("equals"):
+		var value: Variant = st["equals"]
+		if channel == "mission.phase": return "%s: %s" % [name, PHASE_NAMES.get(value, _humanize(str(value)))]
+		for row in _rows.values():
+			if row.get("channel", "") == channel: return "%s: %s" % [name, _control_value(row, value)]
+		if channel.begins_with("seq.ind.") and (value is int or value is float):
+			return "%s: %s" % [name, ["OFF", "AMBER", "GREEN"][clampi(int(value), 0, 2)]]
+		return "%s: %s%s" % [name, _humanize(value) if value is String else str(value), suffix]
+	if st.has("between"): return "%s between %s and %s%s" % [name, _number(st["between"][0]), _number(st["between"][1]), suffix]
+	if st.has("gt"): return "%s above %s%s" % [name, _number(st["gt"]), suffix]
+	if st.has("lt"): return "%s below %s%s" % [name, _number(st["lt"]), suffix]
+	if st.has("approx"): return "%s approximately %s%s" % [name, _number(st["approx"]), suffix]
+	return name
+
+
+func _humanize(value: String) -> String:
+	return value.replace(".", " ").replace("_", " ").replace("-", " ").strip_edges().capitalize()
+
+
+func _number(value: Variant) -> String:
+	return String.num(float(value), 6).trim_suffix(".0")
 
 
 func _publish() -> void:
-	var steps: Array = proc.get("steps", [])
-	var st := current()
-	Bus.set_value("present.checklist.id", proc.get("id", ""))
-	Bus.set_value("present.checklist.step", step + 1)
-	Bus.set_value("present.checklist.total", steps.size())
-	Bus.set_value("present.checklist.done", step >= steps.size())
-	var target: String = ""
-	var text := ""
-	if not st.is_empty():
-		if st.has("action") and st["action"] in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"]:
-			target = st["target"]
-			var row: Dictionary = _rows.get(target, {})
-			var label: String = row.get("label", target)
-			match st["action"]:
-				"set_control": text = "%s - %s" % [label, str(st["value"])]
-				"press_control": text = "%s - PRESS" % label
-				"pull_breaker", "pull_control": text = "%s - PULL" % label
-				"push_breaker": text = "%s - PUSH" % label
-		elif st.has("expect"):
-			text = str(st.get("text", "Verify %s" % st.get("target", st.get("expect", ""))))
-		else:
-			text = str(st.get("text", st.get("action", "")))
-	Bus.set_value("present.checklist.next_control", target if enabled else "")
-	Bus.set_value("present.checklist.text", text if enabled else "")
+	var info := progress()
+	var next_control := _control_target(current()) if enabled and warning().is_empty() else ""
+	var values := {"id": proc.get("id", ""), "title": title(), "step": info["current"],
+		"current": info["current"], "total": info["total"], "done": info["done"],
+		"next_control": next_control, "text": step_text() if enabled else "",
+		"status": status(), "can_acknowledge": can_acknowledge()}
+	for key in values:
+		Bus.set_value("present.checklist." + key, values[key])
+	if values != _published:
+		_published = values.duplicate()
+		changed.emit()

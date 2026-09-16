@@ -4,24 +4,24 @@
  "phase": "orbit_coast",
  "fidelity": "tutorial",
  "sources": [],
- "_note": "Guided first run for a new user, followed by the checklist assist with the control highlight on. Not a historical procedure: 'note' steps are read for hold_s seconds, the rest are the same actions the mission procedures use. Loaded automatically the first time the sim starts (no user://comfort.json yet) and from the C key / wrist menu CHECKLIST cycle.",
+ "_note": "Crew familiarization, not a historical procedure. Notes wait for Continue; controls advance when observed. Available on every orbit start in the checklist panel and through C / wrist CHECKLIST. hold_s values are retained as reading-time metadata only.",
  "start": "orbit_coast",
  "preconditions": [],
  "steps": [
   {
    "action": "note",
    "hold_s": 8,
-   "text": "Welcome aboard Gemini IV. You are in the command pilot's seat in orbit. Look around: the centre panel is ahead, the hatch window above you."
+   "text": "Welcome aboard Gemini IV. Read each step, then choose Continue (or N). Switch steps advance when you perform them. C hides or opens this checklist."
   },
   {
    "action": "note",
    "hold_s": 8,
-   "text": "Press R (or B/Y on a controller) to put your eyes on the design eye point. The wrist menu (M, or turn your left palm toward you) adjusts eye height."
+   "text": "R recenters your view. Right-click toggles mouse look; WASD and Q/E move around the seat. In VR, B/Y recenters and the left Menu button opens the wrist menu."
   },
   {
    "action": "note",
    "hold_s": 8,
-   "text": "Look at any switch for half a second to read its name and position. A green ring marks the next control this guide asks for."
+   "text": "Find control aims at the green ring. Z or Shift+wheel zooms; Esc returns your view. In VR, wrist READ CTRL shows a large label and live state."
   },
   {
    "action": "set_control",
@@ -36,7 +36,7 @@
   {
    "action": "note",
    "hold_s": 6,
-   "text": "Good. The bus lamp beside MAIN BATT 1 follows the battery. Every switch flips the same way: click it, scroll it, or push a fingertip through the lever."
+   "text": "Good. MAIN BATT 1 is back ON. Left-click cycles a switch; the plain mouse wheel moves it up or down. Shift+wheel only zooms. In VR, push a fingertip through the lever."
   },
   {
    "action": "set_control",
@@ -56,7 +56,7 @@
   {
    "action": "note",
    "hold_s": 6,
-   "text": "PULSE fires one minimum-impulse thruster pulse per stick deflection. Tap I or K (or the right stick) and watch the rate line on the HUD."
+   "text": "PULSE fires one short thruster pulse per stick deflection. Tap I or K (or the right stick) and watch the pitch rate. Shift with an attitude key gives fine 10% input."
   },
   {
    "action": "set_control",
@@ -67,7 +67,7 @@
    "expect": "channel",
    "target": "guid.rate.pitch",
    "gt": 0.3,
-   "text": "RATE CMD holds the rate you command. Hold I (or the right stick forward) until the pitch rate passes 0.3 deg/s."
+   "text": "RATE CMD holds the rate you command. Hold K (or pull the right stick back) until the pitch rate passes +0.3 deg/s."
   },
   {
    "expect": "channel",
@@ -84,7 +84,7 @@
   {
    "action": "note",
    "hold_s": 8,
-   "text": "RATE + and RATE - change time acceleration; controls lock above 10x. F5 saves a checkpoint, F9 restores it. Press C to follow the real mission checklists from here."
+   "text": "F5 saves and F9 restores your flight; loading restarts checklist guidance. Choose another guide from the list, or use NEXT GUIDE on the wrist. C shows or hides the checklist. P pauses; [ and ] change time rate. Cockpit controls lock above 10x."
   }
  ]
 }

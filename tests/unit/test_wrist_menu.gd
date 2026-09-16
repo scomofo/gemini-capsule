@@ -8,6 +8,7 @@ const COMFORT := preload("res://src/presentation/comfort.gd")
 const HIGHLIGHT := preload("res://src/presentation/checklist_highlight.gd")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const TOGGLE := preload("res://scenes/controls/toggle_switch.tscn")
+const PUSHBUTTON := preload("res://scenes/controls/pushbutton.tscn")
 const SETTINGS := "user://comfort_test.json"
 
 var _rig: Node3D
@@ -99,6 +100,120 @@ func test_clock_buttons() -> void:
 	assert_true(SimClock.paused)
 	_menu.activate("pause")
 	assert_false(SimClock.paused)
+
+
+func test_actual_menu_buttons_remain_usable_at_locked_clock_rate() -> void:
+	_menu._set_shown(true)
+	SimClock.faster()
+	SimClock.faster()
+	assert_eq(SimClock.rate, 100.0)
+	var slower: ControlBase = _menu.get_node("slower")
+	slower.actuate_far(0)
+	assert_eq(SimClock.rate, 10.0, "the real RATE - button exits the aircraft-control lock")
+	assert_true(slower.pressed)
+	slower.release()
+	SimClock.faster()
+	var pause_button: ControlBase = _menu.get_node("pause")
+	pause_button.actuate_far(0)
+	assert_true(SimClock.paused, "presentation controls also work while the flight controls are locked")
+	pause_button.release()
+	pause_button.actuate_far(0)
+	assert_false(SimClock.paused)
+	pause_button.release()
+
+
+func test_near_menu_touch_works_at_locked_rate_but_aircraft_inputs_stay_locked() -> void:
+	_menu._set_shown(true)
+	SimClock.faster()
+	SimClock.faster()
+	var finger: Interactor = add_child_autofree(Interactor.new())
+	finger.set_physics_process(false)
+	var slower: ControlBase = _menu.get_node("slower")
+	finger.velocity = slower.global_basis * Vector3(0, 0, -0.1)
+	slower._on_area_entered(finger)
+	assert_eq(SimClock.rate, 10.0, "XR fingertip path can also leave high acceleration")
+	slower._on_area_exited(finger)
+	assert_false(slower.pressed)
+	SimClock.faster()
+	var aircraft: ControlBase = PUSHBUTTON.instantiate()
+	aircraft.channel = "ctl.test.flight_button"
+	add_child_autofree(aircraft)
+	aircraft.actuate_far(0)
+	assert_false(Bus.get_value(aircraft.channel), "ordinary aircraft far input stays locked")
+	aircraft.presentation_only = true
+	aircraft.actuate_far(0)
+	finger.velocity = Vector3(0, 0, -0.1)
+	aircraft._on_area_entered(finger)
+	assert_false(aircraft.pressed, "a presentation flag cannot exempt a bound flight control")
+	assert_false(Bus.get_value(aircraft.channel))
+	var unbound: ControlBase = add_child_autofree(PUSHBUTTON.instantiate())
+	unbound.actuate_far(0)
+	assert_false(unbound.pressed, "an empty channel alone does not grant the exemption")
+
+
+func test_hidden_menu_buttons_ignore_far_and_near_input() -> void:
+	var pause_button: ControlBase = _menu.get_node("pause")
+	var finger: Interactor = add_child_autofree(Interactor.new())
+	finger.set_physics_process(false)
+	finger.velocity = pause_button.global_basis * Vector3(0, 0, -0.1)
+	pause_button.actuate_far(0)
+	pause_button._on_area_entered(finger)
+	assert_false(SimClock.paused, "hidden menu cannot pause through a stale target")
+	assert_false(pause_button.pressed, "hidden input leaves the button released")
+	assert_false(pause_button.value)
+	assert_eq(Bus.get_value("player.touch_actuations", 0), 0)
+	_menu._set_shown(true)
+	pause_button.actuate_far(0)
+	assert_true(SimClock.paused, "showing the menu restores the same button")
+	pause_button.release()
+
+
+func test_hidden_menu_does_not_intercept_pointer_rays() -> void:
+	var button: ControlBase = _menu.get_node("recenter")
+	var touch: Area3D = button.get_node("Touch")
+	var from: Vector3 = _cam.global_position
+	var to: Vector3 = from + (button.global_position - from).normalized()
+	var query := PhysicsRayQueryParameters3D.create(from, to)
+	query.collide_with_areas = true
+	query.collide_with_bodies = false
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	assert_true(_rig.get_world_3d().direct_space_state.intersect_ray(query).is_empty(),
+		"hidden menu touch shapes are absent from pointer picking")
+	assert_eq(touch.collision_layer, 0)
+	assert_false(touch.monitorable)
+	assert_false(touch.monitoring)
+	_menu._set_shown(true)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	var hit: Dictionary = _rig.get_world_3d().direct_space_state.intersect_ray(query)
+	assert_eq(hit.get("collider"), touch, "the identical ray picks the visible button")
+	_menu._set_shown(false)
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	assert_true(_rig.get_world_3d().direct_space_state.intersect_ray(query).is_empty(),
+		"closing the menu removes its restored touch layers again")
+
+
+func test_hiding_a_near_pressed_button_releases_it_before_reopening() -> void:
+	_menu._set_shown(true)
+	var pause_button: ControlBase = _menu.get_node("pause")
+	pause_button.retrigger_s = 0.0
+	var finger: Interactor = add_child_autofree(Interactor.new())
+	finger.set_physics_process(false)
+	finger.velocity = pause_button.global_basis * Vector3(0, 0, -0.1)
+	pause_button._on_area_entered(finger)
+	assert_true(SimClock.paused)
+	assert_true(pause_button.pressed)
+	_menu._set_shown(false)
+	assert_false(pause_button.pressed, "hiding releases a button without waiting for area_exited")
+	assert_false(pause_button.value)
+	assert_null(pause_button._touching)
+	assert_true(SimClock.paused, "release does not issue a second pause action")
+	_menu._set_shown(true)
+	pause_button._on_area_entered(finger)
+	assert_false(SimClock.paused, "the same button accepts the next genuine touch after reopening")
+	pause_button._on_area_exited(finger)
 
 
 func test_checklist_highlight_follows_next_control_and_obeys_authentic() -> void:

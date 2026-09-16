@@ -66,21 +66,31 @@ powered (`mission.json` `orbit_start_controls`); set `start_phase` to
 | Input | Action |
 |---|---|
 | Right mouse button | Capture / release mouse look; WASD moves the head inside a small box around the seat |
-| Left click / mouse wheel | Actuate the control under the cursor (cycle / up / down) |
-| I K, J L, U O | Attitude hand controller: pitch, yaw, roll |
+| Left click / plain mouse wheel | Actuate the control under the cursor (cycle / up / down) |
+| Z / Shift + mouse wheel | Inspect the pointed control / adjust desktop zoom up to about 9.5×; no switch actuation |
+| Esc | Return from inspection; press again to release mouse look |
+| I K, J L, U O | Attitude hand controller: pitch, yaw, roll; hold Shift for fine 10% input |
 | T | Liftoff (pad start) |
 | P, [ ] | Pause; time rate slower / faster |
 | R | Recenter the head on the design eye point |
-| C | Cycle the checklists on the HUD (tutorial first, then the mission procedures) |
+| C / Shift+C | Show or hide the checklist / select the next guide |
+| N | Continue a reading step; physical actions and waits advance when observed |
+| Find control | Aim and zoom at the current checklist control; the panel shows its live state |
 | V, H | Window vignette; stabilised horizon aid |
 | M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist); in VR the left Menu button or the palm gesture |
-| Look at a switch | Tooltip with its name and position after half a second |
+| Point at a switch (desktop) / look at it (VR) | Tooltip with its name and position after half a second |
+| F2 | Toggle full telemetry; the default readout shows mission time, phase and attitude rates |
 | F5, F9 | Save / load a checkpoint |
 
-The HUD shows GET, rate, phase, main bus volts, altitude, speed, lat/lon,
-body rates, ACE state, OAMS quantity and g-load. The cabin is still a
-blockout with primitive panels and procedural Earth, stars and sun;
-materials, sampled audio and the final geometry are M5 asset-pipeline items.
+The checklist opens on every start. Begin with **Start here: cockpit
+familiarization**, then choose a mission guide from its list. Notes wait for
+Continue, controls show their actual state, and condition steps wait for the
+simulation. Drag the panel's left edge to resize it; scroll inside it for nearby
+steps. [Follow the quick flying guide](docs/FLYING_WITH_CHECKLISTS.md) for desktop
+and VR instructions, prerequisites and the available checklists.
+
+Full telemetry (F2) includes main bus volts, altitude, speed, lat/lon, body
+rates, ACE state, OAMS quantity, g-load and communication text.
 ## Layout
 
 Project code lives in `src/`, `scenes/`, `assets/`, `docs/`, `tests/`,
@@ -114,7 +124,7 @@ Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
 keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
 in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
 the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly. `F5` saves a
-checkpoint, `F9` restores it. `C` cycles the checklist prompt, `V` toggles the
+checkpoint, `F9` restores it and restarts the selected checklist. `C` opens the guide, `V` toggles the
 vignette, `H` the horizon aid. Set `start_phase` on the Main node to
 `prelaunch` to begin on the pad and press `T` for liftoff.
 

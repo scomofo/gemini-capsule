@@ -22,6 +22,7 @@ const BUTTONS := [
 	["vignette", "VIGNETTE"], ["horizon", "HORIZON"], ["authentic", "AUTHENTIC"],
 	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
+	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
 ]
 const COLS := 3
 const PITCH := Vector2(0.045, 0.03)
@@ -42,9 +43,13 @@ var comfort: Node
 var head: Node3D
 var hand: Node3D
 var checklist_next: Callable
+var guide_next: Callable
+var guide_continue: Callable
+var guide_read: Callable
 var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
+var _touch_layers: Dictionary = {}
 var _shown := false
 var _pinned := false   # desktop: shown by key, not by palm
 
@@ -65,6 +70,7 @@ func _ready() -> void:
 		var b: Node3D = PUSHBUTTON.instantiate()
 		b.name = id
 		b.label = BUTTONS[i][1]
+		b.presentation_only = true
 		@warning_ignore("integer_division")
 		var row := i / COLS
 		var col := i % COLS
@@ -78,6 +84,7 @@ func _ready() -> void:
 		l.position = Vector3(0, 0.012, 0.004)
 		b.add_child(l)
 		_buttons[id] = b
+		_touch_layers[id] = b.get_node("Touch").collision_layer
 	_set_shown(false)
 	load_settings()
 
@@ -130,15 +137,34 @@ func _unhandled_input(event: InputEvent) -> void:
 func _set_shown(on: bool) -> void:
 	_shown = on
 	visible = on
-	for b in _buttons.values():
+	for id in _buttons:
+		var b: Node3D = _buttons[id]
+		if not on:
+			# A hidden near-field button may never receive area_exited.
+			b._touching = null
+			b.release()
 		var t: Area3D = b.get_node_or_null("Touch")
 		if t:
 			t.monitoring = on
+			t.monitorable = on
+			# Invisible menu buttons must not intercept cabin pointer rays.
+			t.collision_layer = int(_touch_layers.get(id, 1)) if on else 0
 	Bus.set_value("present.menu.visible", on)
 
 
 func is_shown() -> bool:
 	return _shown
+
+
+## Re-publish current presentation choices after a flight checkpoint load.
+## Loading flight truth must not revert the user's latest menu preferences.
+func publish_state() -> void:
+	Bus.set_value("present.menu.visible", _shown)
+	Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
+	if rig:
+		Bus.set_value("player.eye_height_offset_m", rig.height_offset)
+	if comfort:
+		comfort.update_from_bus()
 
 
 ## Act on a button by id (tests call this directly).
@@ -183,6 +209,15 @@ func _on_button(id: String) -> void:
 		"checklist":
 			if checklist_next.is_valid():
 				checklist_next.call()
+		"next_guide":
+			if guide_next.is_valid():
+				guide_next.call()
+		"continue":
+			if guide_continue.is_valid():
+				guide_continue.call()
+		"read":
+			if guide_read.is_valid():
+				guide_read.call()
 		"hide":
 			_set_shown(false)
 	if comfort and comfort.has_method("update_from_bus"):
