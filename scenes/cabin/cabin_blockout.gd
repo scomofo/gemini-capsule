@@ -1,6 +1,5 @@
-## Generates the primitive cabin from a CabinDatum. Nothing here is placed by
-## hand; change the datum instead. Real geometry from Blender replaces these
-## nodes one by one in M3, keeping the node names and the datum stations.
+## Generates the cabin from the working datum and source-guided native profiles.
+## Geometry remains a provisional photo fit; see PANORAMA_LAYOUT_PASS.md.
 @tool
 extends Node3D
 
@@ -69,7 +68,13 @@ func rebuild() -> void:
 	_build_vessel()
 	_build_seats()
 	_build_hatches()
+	CabinHatchStructure.build(self, datum)
 	_build_panels()
+	CabinPanelStructure.build(self, datum)
+	CabinCentreEquipment.build(self)
+	CabinRightEquipment.build(self)
+	CabinSideEquipment.build(self)
+	CabinOverheadEquipment.build(self)
 	call_deferred("_update_window_cutouts")
 
 
@@ -127,6 +132,7 @@ func _build_seats() -> void:
 		back.size = datum.seat_back
 		var back_basis := Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
 		_add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
+		CabinSeatStructure.build(seat, datum)
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
 		eye_marker.height = 0.03
@@ -142,7 +148,7 @@ func _build_hatches() -> void:
 		var hinge_pos := centre + Vector3(side[1] * datum.hatch_size.x / 2.0, 0, 0)
 		hinge.transform = Transform3D(
 			Basis(Vector3.RIGHT, -deg_to_rad(datum.hatch_tilt_deg))
-			* Basis(Vector3.BACK, side[1] * deg_to_rad(datum.hatch_open_deg)), hinge_pos)
+			* Basis(Vector3.BACK, -side[1] * deg_to_rad(datum.hatch_open_deg)), hinge_pos)
 		add_child(hinge)
 		var plate := Node3D.new()
 		plate.name = "Plate"
@@ -228,16 +234,23 @@ func _update_window_cutouts() -> void:
 
 func _build_panels() -> void:
 	if _try_instance_panels_glb():
+		# The delivered GLB contains the earlier rectangular scaffold. Native
+		# source-guided profiles replace its shapes/poses together, so controls
+		# cannot move to the new datum while stale imported plates stay behind.
+		# An explicit QA/authoring scene retains its own geometry and axes.
+		if panels_scene == null:
+			for p in datum.panels:
+				var mesh := panel_mesh(p["name"])
+				mesh.mesh = CabinPanelStructure.plate_mesh(p)
+				mesh.global_transform = global_transform * CabinDatum.panel_transform(p)
 		_create_panel_mounts()
 		return
 	var panels := Node3D.new()
 	panels.name = "Panels"
 	add_child(panels)
 	for p in datum.panels:
-		var plate := BoxMesh.new()
-		plate.size = Vector3(p["size"].x, p["size"].y, 0.02)
+		var plate := CabinPanelStructure.plate_mesh(p)
 		var xf := CabinDatum.panel_transform(p)
-		xf.origin -= xf.basis.z * 0.01
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])

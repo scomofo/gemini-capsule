@@ -22,7 +22,8 @@ const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/orbit_rate_command.json",
 	"res://assets/data/missions/gemini_4/procedures/retro_prep.json",
 	"res://assets/data/missions/gemini_4/procedures/retrofire.json",
-	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json"]
+	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json",
+	"res://assets/data/missions/gemini_4/procedures/oxygen_high_rate_check.json"]
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).
@@ -90,7 +91,8 @@ func _ready() -> void:
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
 	_runtime = SimRuntime.from_nodes(mission, _dynamics, _sequencer,
-		{"electrical": $Systems/Electrical, "sequence_control": $Systems/SequenceControl,
+		{"electrical": $Systems/Electrical, "environmental_control": $Systems/EnvironmentalControl,
+		"sequence_control": $Systems/SequenceControl,
 		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
 		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
 		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)

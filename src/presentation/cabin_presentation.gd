@@ -61,7 +61,12 @@ func _collect() -> void:
 func _on_backlight(v: Variant) -> void:
 	var on := bool(v)
 	for l in _labels:
-		(l as Label3D).modulate = CabinMaterials.lettering_colour() if on else Color(0.35, 0.35, 0.35)
+		if l.get_meta("lettering_role", "") == "panel_caption":
+			# Printed fascia ink is lit by the scene/floods, not recoloured by
+			# the instrument bus. Whitening it destroys contrast on pale metal.
+			(l as Label3D).modulate = l.get_meta("base_ink")
+		else:
+			(l as Label3D).modulate = CabinMaterials.lettering_colour() if on else Color(0.35, 0.35, 0.35)
 	for pl in _panel_lights:
 		pl.light_energy = 0.9 if on else 0.0
 	Bus.set_value("present.backlight", on)

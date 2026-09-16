@@ -33,7 +33,8 @@ class PanelsDatumTests(unittest.TestCase):
         rows = {}
         for match in re.finditer(
             r'\{"name":\s*"([^"]+)".*?"centre":\s*Vector3\(([^)]+)\).*?'
-            r'"size":\s*Vector2\(([^)]+)\).*?"tilt_deg":\s*([-\d.]+)',
+            r'"size":\s*Vector2\(([^)]+)\).*?"tilt_deg":\s*([-\d.]+).*?'
+            r'"toe_deg":\s*([-\d.]+)(?:,\s*"roll_deg":\s*([-\d.]+))?',
             text,
             re.S,
         ):
@@ -41,16 +42,20 @@ class PanelsDatumTests(unittest.TestCase):
             centre = tuple(float(p.strip()) for p in match.group(2).split(","))
             size = tuple(float(p.strip()) for p in match.group(3).split(","))
             tilt = float(match.group(4))
-            rows[name] = (centre, size, tilt)
+            toe = float(match.group(5))
+            roll = float(match.group(6) or 0)
+            rows[name] = (centre, size, tilt, toe, roll)
         self.assertGreaterEqual(len(rows), 12)
         for panel in PANELS:
             self.assertIn(panel["name"], rows)
-            centre, size, tilt = rows[panel["name"]]
+            centre, size, tilt, toe, roll = rows[panel["name"]]
             for a, b in zip(centre, panel["centre_godot"]):
                 self.assertAlmostEqual(a, b, places=4, msg=panel["name"])
             for a, b in zip(size, panel["size"]):
                 self.assertAlmostEqual(a, b, places=4, msg=panel["name"])
             self.assertAlmostEqual(tilt, panel["tilt_deg"], places=4, msg=panel["name"])
+            self.assertAlmostEqual(toe, panel["toe_deg"], places=4, msg=panel["name"])
+            self.assertAlmostEqual(roll, panel["roll_deg"], places=4, msg=panel["name"])
 
     def test_godot_basis_is_ry_times_rx(self) -> None:
         b = godot_basis(0.0, 90.0)

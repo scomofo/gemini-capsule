@@ -7,6 +7,7 @@
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
     "ctl.comp.start": false,
+    "ctl.ecs.o2_recock": false,
     "ctl.elec.bus_tie_1": 0,
     "ctl.elec.bus_tie_2": 0,
     "ctl.elec.cabin_lights": 0,
@@ -15,6 +16,22 @@
     "ctl.elec.cb.cabin_lights": true,
     "ctl.elec.cb.computer": true,
     "ctl.elec.cb.instr": true,
+    "ctl.elec.cb.oams_tca_1": true,
+    "ctl.elec.cb.oams_tca_10": true,
+    "ctl.elec.cb.oams_tca_11": true,
+    "ctl.elec.cb.oams_tca_12": true,
+    "ctl.elec.cb.oams_tca_13": true,
+    "ctl.elec.cb.oams_tca_14": true,
+    "ctl.elec.cb.oams_tca_15": true,
+    "ctl.elec.cb.oams_tca_16": true,
+    "ctl.elec.cb.oams_tca_2": true,
+    "ctl.elec.cb.oams_tca_3": true,
+    "ctl.elec.cb.oams_tca_4": true,
+    "ctl.elec.cb.oams_tca_5": true,
+    "ctl.elec.cb.oams_tca_6": true,
+    "ctl.elec.cb.oams_tca_7": true,
+    "ctl.elec.cb.oams_tca_8": true,
+    "ctl.elec.cb.oams_tca_9": true,
     "ctl.elec.cb.platform": true,
     "ctl.elec.cb.sequencer": true,
     "ctl.elec.cb.suit_fan": true,
@@ -47,7 +64,7 @@
     "ctl.prop.rcs_b": 1,
     "ctl.seq.abort_handle": 0,
     "ctl.seq.arm_auto_retro": false,
-    "ctl.seq.boost_insert_arm": 0,
+    "ctl.seq.boost_insert_arm": 1,
     "ctl.seq.emerg_drogue": false,
     "ctl.seq.hi_alt_drogue": false,
     "ctl.seq.ind_retro_att": false,
@@ -70,6 +87,7 @@
     "ctl.seq.sep_adapt": false,
     "ctl.seq.sep_elec": false,
     "ctl.seq.sep_oams": false,
+    "ctl.seq.sep_spcft": false,
     "ctl.timer.count_down": 0,
     "ctl.timer.reset": false,
     "ctl.timer.set_min": 0,
@@ -79,7 +97,7 @@
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
-    "get_s": 1050.77999999933,
+    "get_s": 1051.51999999933,
     "liftoff_jd": 2438915.13609954,
     "paused": false,
     "rate": 1.0
@@ -106,7 +124,7 @@
     },
     "BoostInsertArm": {
       "guard_open": false,
-      "position_index": 0
+      "position_index": 1
     },
     "BusTie1": {
       "guard_open": false,
@@ -133,6 +151,54 @@
       "closed": true
     },
     "CbInstr": {
+      "closed": true
+    },
+    "CbOamsTca1": {
+      "closed": true
+    },
+    "CbOamsTca10": {
+      "closed": true
+    },
+    "CbOamsTca11": {
+      "closed": true
+    },
+    "CbOamsTca12": {
+      "closed": true
+    },
+    "CbOamsTca13": {
+      "closed": true
+    },
+    "CbOamsTca14": {
+      "closed": true
+    },
+    "CbOamsTca15": {
+      "closed": true
+    },
+    "CbOamsTca16": {
+      "closed": true
+    },
+    "CbOamsTca2": {
+      "closed": true
+    },
+    "CbOamsTca3": {
+      "closed": true
+    },
+    "CbOamsTca4": {
+      "closed": true
+    },
+    "CbOamsTca5": {
+      "closed": true
+    },
+    "CbOamsTca6": {
+      "closed": true
+    },
+    "CbOamsTca7": {
+      "closed": true
+    },
+    "CbOamsTca8": {
+      "closed": true
+    },
+    "CbOamsTca9": {
       "closed": true
     },
     "CbPlatform": {
@@ -196,6 +262,9 @@
       "position_index": 0
     },
     "O2HiRate": {
+      "value": false
+    },
+    "O2Recock": {
       "value": false
     },
     "Para": {
@@ -270,6 +339,9 @@
       "value": false
     },
     "SepOamsLine": {
+      "value": false
+    },
+    "SepSpcft": {
       "value": false
     },
     "SeqLightsBright": {
@@ -351,54 +423,54 @@
 
     },
     "omega_body": [
-      0.000230981851927936,
-      -0.00147378991823643,
-      0.000247052317718044
+      0.00362585787661374,
+      0.00362247414886951,
+      0.0000751330517232418
     ],
     "propellant": {
       "OAMS": 189.954657354227,
-      "RCS_A": 14.1940351055285,
-      "RCS_B": 14.1940351055285,
+      "RCS_A": 14.2672872444386,
+      "RCS_B": 14.2672872444386,
       "RETRO": 0.0
     },
     "q": [
-      -0.873251616954803,
-      0.0624004900455475,
-      -0.0329715684056282,
-      -0.482131510972977
+      -0.8687704205513,
+      0.0649792551994324,
+      -0.03339459374547,
+      -0.489796370267868
     ],
     "r_eci": [
-      -1770920.07412965,
-      5451849.7627978,
-      3064555.45473581
+      -1776422.35377762,
+      5450879.88676701,
+      3063123.86593507
     ],
     "use_j2": true,
     "v_eci": [
-      -7383.61835493902,
-      -1359.31147595682,
-      -2074.56461299037
+      -7381.66810748318,
+      -1365.11823964792,
+      -2077.70789371833
     ]
   },
   "mission": {
     "fired": {
       "beco": 156.000000000006,
-      "entry_interface": 1050.49999999933,
+      "entry_interface": 1051.37999999933,
       "liftoff": -4.94000000000011,
-      "retro_1": 431.319999999898,
-      "retro_2": 442.039999999888,
-      "retro_3": 436.839999999893,
-      "retro_4": 447.839999999883,
+      "retro_1": 432.059999999897,
+      "retro_2": 442.779999999887,
+      "retro_3": 437.579999999892,
+      "retro_4": 448.579999999882,
       "seco": 338.019999999983,
-      "sep_booster": 338.019999999983,
-      "sep_elec": 430.819999999898,
-      "sep_equip": 431.079999999898,
-      "sep_oams_line": 430.579999999898,
-      "sep_retro": 476.579999999857
+      "sep_booster": 358.059999999964,
+      "sep_elec": 431.559999999897,
+      "sep_equip": 431.799999999897,
+      "sep_oams_line": 431.299999999898,
+      "sep_retro": 477.299999999856
     },
     "phase": "reentry",
-    "phase_entry_get": 1050.49999999933
+    "phase_entry_get": 1051.37999999933
   },
-  "mission_data_version": 5.0,
+  "mission_data_version": 7.0,
   "mission_id": "gemini_4",
   "provenance": "simulation_checkpoint",
   "schema_version": 1,
@@ -420,22 +492,36 @@
     },
     "electrical": {
       "charge_ah": {
-        "adapter_batt_1": 399.815698147608,
-        "adapter_batt_2": 399.815698147608,
-        "adapter_batt_3": 399.815698147608,
-        "adapter_batt_4": 399.815698147608,
-        "adapter_batt_5": 399.815698147608,
-        "adapter_batt_6": 399.815698147608,
-        "main_batt_1": 44.2956402777626,
-        "main_batt_2": 44.2956402777626,
-        "main_batt_3": 44.2956402777626,
-        "main_batt_4": 44.4062069443858,
-        "squib_batt_1": 14.9511194444324,
-        "squib_batt_2": 14.9511194444324,
-        "squib_batt_3": 14.9511194444324
+        "adapter_batt_1": 399.815392592052,
+        "adapter_batt_2": 399.815392592052,
+        "adapter_batt_3": 399.815392592052,
+        "adapter_batt_4": 399.815392592052,
+        "adapter_batt_5": 399.815392592052,
+        "adapter_batt_6": 399.815392592052,
+        "main_batt_1": 44.2954388888737,
+        "main_batt_2": 44.2954388888737,
+        "main_batt_3": 44.2954388888737,
+        "main_batt_4": 44.4061888888302,
+        "squib_batt_1": 14.9510851851731,
+        "squib_batt_2": 14.9510851851731,
+        "squib_batt_3": 14.9510851851731
       }
     },
+    "environmental_control": {
+      "disconnect_latched": false,
+      "previous_inputs": {
+        "ctl.ecs.o2_recock": false,
+        "ctl.seq.o2_hi_rate": false
+      },
+      "reentry_mode": false,
+      "valve_open": false
+    },
     "event_timer": {
+      "previous_inputs": {
+        "reset": false,
+        "start": false,
+        "stop": false
+      },
       "running": false,
       "seconds": 0.0
     },
@@ -445,9 +531,9 @@
         "1": 10.0199999999999,
         "2": 160.000000000008,
         "3": 345.019999999976,
-        "4": 958.179999999419,
-        "5": 433.339999999896,
-        "6": 1050.49999999933
+        "4": 958.119999999419,
+        "5": 434.079999999895,
+        "6": 1051.37999999933
       }
     },
     "guidance": {
@@ -460,7 +546,7 @@
       "splashdown_get": -1.0
     },
     "retro": {
-      "delta_v": 106.047512359811
+      "delta_v": 106.047709999924
     },
     "sequence_control": {
       "latched": {
@@ -470,15 +556,32 @@
         "ind_retro_att": true,
         "jett_retro": true,
         "landing_att": false,
-        "o2_hi_rate": false,
         "para": false,
         "para_jett": false,
         "rcs": true,
         "retro_fire": true,
         "sep_adapt": true,
         "sep_elec": true,
-        "sep_oams": true
-      }
+        "sep_oams": true,
+        "sep_spcft": true
+      },
+      "previous_inputs": {
+        "ctl.seq.arm_auto_retro": false,
+        "ctl.seq.emerg_drogue": false,
+        "ctl.seq.hi_alt_drogue": false,
+        "ctl.seq.ind_retro_att": false,
+        "ctl.seq.jett_retro": false,
+        "ctl.seq.landing_att": false,
+        "ctl.seq.man_fire_retro": false,
+        "ctl.seq.para": false,
+        "ctl.seq.para_jett": false,
+        "ctl.seq.rcs_activate": false,
+        "ctl.seq.sep_adapt": false,
+        "ctl.seq.sep_elec": false,
+        "ctl.seq.sep_oams": false,
+        "ctl.seq.sep_spcft": false
+      },
+      "rcs_isolation_open": true
     }
   }
 }

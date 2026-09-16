@@ -45,7 +45,7 @@
     {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
     {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.on", "amps": 5.0},
     {"id": "uhf", "bus": "main", "breaker": "ctl.elec.cb.uhf", "switch": "ctl.comms.uhf.on", "amps": 2.5},
-    {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "amps": 3.0},
+    {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "inhibit": "ecs.equipment_disconnect", "amps": 3.0},
     {"id": "sequencer", "bus": "common_control", "breaker": "ctl.elec.cb.sequencer", "switch": "", "amps": 0.5}
   ],
   "min_volts": 22.0,

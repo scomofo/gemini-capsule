@@ -53,6 +53,7 @@ ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HA
 ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED & GREEN
 ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
 ctl.seq.boost_insert_arm,int,position,control,BOOST-INSERT 0 SAFE / 1 ARM
+ctl.seq.sep_spcft,bool,-,control,SEP SPCFT green-only telelight/switch press
 ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
 ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
 ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM
@@ -62,6 +63,7 @@ ctl.seq.retro_squib_3,int,position,control,RETRO ROCKET SQUIB 3 0 SAFE / 1 ARM
 ctl.seq.retro_squib_4,int,position,control,RETRO ROCKET SQUIB 4 0 SAFE / 1 ARM
 ctl.seq.ind_retro_att,bool,-,control,IND RETRO ATT telelight/switch press
 ctl.seq.o2_hi_rate,bool,-,control,O2 HI RATE telelight/switch press
+ctl.ecs.o2_recock,bool,-,control,Mechanical O2 HI RATE RECOCK handle pulled / electrical reset contact held
 ctl.seq.rcs_activate,bool,-,control,RCS telelight/switch press
 ctl.seq.sep_oams,bool,-,control,SEP OAMS LINES telelight/switch press
 ctl.seq.sep_elec,bool,-,control,SEP ELECT telelight/switch press
@@ -82,6 +84,11 @@ ctl.seq.retro_auto,int,position,checkpoint_compat,Deprecated generic retro auto
 ctl.seq.chute_auto,int,position,checkpoint_compat,Deprecated generic chute auto
 ctl.seq.drogue,bool,-,checkpoint_compat,Deprecated generic drogue control
 # --- accepted sequence commands and indications ---
+seq.bia.squib_1_powered,bool,-,sequence_control,BOOST-INSERT ARM switched OAMS squib bus 1 feed
+seq.bia.squib_2_powered,bool,-,sequence_control,BOOST-INSERT ARM switched OAMS squib bus 2 feed
+seq.bia.common_control_powered,bool,-,sequence_control,BOOST-INSERT ARM switched common-control feed
+seq.cmd.sep_spcft,bool,-,sequence_control,Powered BIA-qualified normal insertion separation command
+seq.ind.sep_spcft,int,state,sequence_control,SEP SPCFT 0 dark / 2 green from idealized separation confirmation and BIA sensor power
 seq.cmd.sep_oams,bool,-,sequence_control,Power/interlock-qualified OAMS line separation command
 seq.cmd.sep_elec,bool,-,sequence_control,Power/interlock-qualified electrical separation command
 seq.cmd.sep_adapt,bool,-,sequence_control,Power/interlock-qualified adapter separation command
@@ -105,8 +112,15 @@ seq.ind.jett_retro,int,state,sequence_control,JETT RETRO 0 dark / 1 amber
 seq.ind.40k,bool,-,sequence_control,40K FT landing cue only
 seq.ind.10_6k,bool,-,sequence_control,10.6K FT landing cue only
 seq.retro_bias_selected,bool,-,sequence_control,IND RETRO ATT crew selection latched
-seq.o2_hi_rate_selected,bool,-,sequence_control,O2 HI RATE crew selection latched; ECS effect pending
-seq.rcs_activated,bool,-,sequence_control,RCS isolation-squib activation selected
+seq.o2_hi_rate_selected,bool,-,environmental_control,Compatibility alias for high-rate valve open
+seq.rcs_activated,bool,-,sequence_control,RCS physical isolation opened; distinct from green confirmation latch
+# --- SC-4 oxygen routing and relay state ---
+ecs.o2.high_rate_open,bool,-,environmental_control,Mechanically latched high-rate supply path open
+ecs.suit.recirculation_open,bool,-,environmental_control,Normal suit recirculation butterfly open
+ecs.o2.reentry_mode,bool,-,environmental_control,Powered TR-5 mode relay latched
+ecs.o2.disconnect_latched,bool,-,environmental_control,Post-TR5 equipment-disconnect and warning latches set
+ecs.equipment_disconnect,bool,-,environmental_control,Effective fan-disconnect contact including pre-TR5 non-latching path
+ecs.o2.high_rate_demand_kg_s,float,kg/s,environmental_control,Nominal two-crew oxygen demand through open valve; not delivered flow or reservoir depletion
 # --- mission / timer ---
 seq.config,string,-,sequencer,Vehicle configuration launch / orbit / retro / reentry
 seq.next_event_get_s,float,s,sequencer,GET of next scheduled mission event or transition
@@ -134,6 +148,7 @@ elec.ind.*,bool,-,electrical,Bus powered indicator alias
 elec.source.*.volts,float,V,electrical,Battery open-circuit voltage
 elec.source.*.amps,float,A,electrical,Battery current
 elec.source.*.charge,float,fraction,electrical,Battery charge remaining
+elec.adapter.interface_connected,bool,-,electrical,Adapter power interface continuity independent of crew source switches
 elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
@@ -159,6 +174,7 @@ guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
 # --- propulsion / dynamics ---
+prop.*.available,bool,-,dynamics,Propulsion carried and connected with required isolation open; not a fuel guarantee
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
 prop.thruster.*.duty,float,fraction,ace,Valve-open fraction commanded by ACE
 prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off

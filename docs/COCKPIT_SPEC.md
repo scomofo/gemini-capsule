@@ -51,9 +51,10 @@ amber is a cue and green is confirmation only where the source says so.
 | id | type | label | behavior | channel | src | conf |
 |---|---|---|---|---|---|---|
 | C_IND_RETRO_ATT | telelight_switch | IND RETRO ATT | TR−5 amber on S/C 3/4; press selects retro FDI bias; green confirms selection | ctl.seq.ind_retro_att / seq.ind.ind_retro_att | FAM IV 4-53..4-54 | B |
-| C_O2_HI_RATE | telelight_switch | O2 HI RATE | TR−5 amber; press opens secondary O2 high-rate path; green | ctl.seq.o2_hi_rate / seq.ind.o2_hi_rate | FAM IV 4-54 | B |
+| C_SEP_SPCFT | telelight_switch | SEP SPCFT | press after SECO with BOOST–INSERT armed to separate spacecraft from launch vehicle; green-only confirmation from separation sensors | ctl.seq.sep_spcft / seq.ind.sep_spcft | FAM IV 4-10..4-12; 4-53; III Fig. 3-5 sheet 3 p. 3-23 | B |
+| C_O2_HI_RATE | telelight_switch | O2 HI RATE | powered selection opens high-rate routing; TR−5 amber; green follows the powered post-TR−5 confirmation latch, reset by powered RECOCK | ctl.seq.o2_hi_rate / seq.ind.o2_hi_rate | FAM IV Fig. 4-5 and 4-54; VI Fig. 6-8 and 6-27..6-28 | B |
 | C_BTRY_PWR | telelight | BTRY PWR | TR−5 amber; green only when all four MAIN BATTERIES switches are ON | seq.ind.btry_pwr | FAM IV 4-54; V 5-14 | B |
-| C_RCS | telelight_switch | RCS | TR−5 amber; press fires RCS isolation squibs; green indicates activation | ctl.seq.rcs_activate / seq.ind.rcs | FAM IV 4-54 | B |
+| C_RCS | telelight_switch | RCS | TR−5 amber; held powered RETRO squib contact fires both rings' isolation; Common Control separately latches green confirmation | ctl.seq.rcs_activate / seq.ind.rcs | FAM IV Fig. 4-5 p. 4-14; 4-16; 4-54 | B |
 | C_SEP_OAMS | telelight_switch | SEP OAMS LINES | TR−30 amber; press seals/severs propellant lines and lower wiring; green | ctl.seq.sep_oams / seq.ind.sep_oams | FAM IV 4-55 | B |
 | C_SEP_ELEC | telelight_switch | SEP ELECT | TR−30 amber; press fires upper wire guillotines; green | ctl.seq.sep_elec / seq.ind.sep_elec | FAM IV 4-55 | B |
 | C_SEP_ADAPT | telelight_switch | SEP ADAPT | TR−30 amber; press fires adapter separation pyros; green after 2-of-3 separation sensing | ctl.seq.sep_adapt / seq.ind.sep_adapt | FAM IV 4-55 | B |
@@ -103,6 +104,8 @@ Section V establishes the **crew switching topology**, not just battery count.
 | R_MAIN_BATTERIES | right switch/CB panel | toggle[] | MAIN BATTERIES 1–4 | OFF / ON / TEST; TEST works with meter BT selection; all four ON makes BTRY PWR green | ctl.elec.main_batt_1..4 | FAM V 5-7; 5-14..5-18 | B |
 | R_SQUIB_BATTERIES | right switch/CB panel | toggle[] | SQUIB BATTERIES | No.1/2 include UMB for prelaunch external squib-bus power; batteries remain ON through mission until landing | ctl.elec.squib_batt_1..3 | FAM V 5-10..5-13 | B |
 | R_BUS_TIES | right switch/CB panel | toggle[] | BUS-TIE | normally OFF; each provides Main Bus power to an OAMS squib bus when required | ctl.elec.bus_tie_1/2 | FAM V 5-12 | B |
+| O_OAMS_TCA_BREAKERS | overhead switch/CB panel | breaker[] | TCA 1–16 | individually labelled OAMS attitude 1–8 and maneuver 9–16 thruster circuit breakers; runtime open inhibits matching thruster; ratings and detailed feed topology unmodelled | ctl.elec.cb.oams_tca_1..16 | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
+| O_O2_RECOCK | overhead switch/CB panel | pull_handle | O2 HI RATE RECOCK | rightmost cable ring mechanically closes high-rate path and restores normal recirculation; held reset contact requires Common Control/O2-HI-RATE feed to reset electrical latches | ctl.ecs.o2_recock | FAM III Fig. 3-5 sheet 4 p. 3-24; IV 4-14..4-15; VI 6-29 and 6-41 | B |
 | R_ADAPTER_POWER | right instrument panel | toggle[] | SECT 1/2 PWR, CNTL, stacks 1A–2C | on S/C 3/4 these fuel-cell-labelled controls switch the six adapter-module batteries; stack released=ON, depressed=OFF | ctl.elec.sect* / ctl.elec.stack_* | FAM V 5-7; 5-11..5-13 | B |
 
 The runtime may retain estimated internal resistance/load currents, but it must

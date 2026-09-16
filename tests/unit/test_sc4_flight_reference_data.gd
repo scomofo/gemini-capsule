@@ -6,10 +6,9 @@ extends GutTest
 
 func test_gemini_iv_retrofire_and_zero_lift_reference_values() -> void:
 	var m := Mission.load_default()
-	# data_version 5: retroadapter separation became a crew command rather than
-	# an automatic event time, per SEDR 300 IV 4-56. The assertion tracks the
-	# schema deliberately so a silent change still fails here.
-	assert_eq(int(m.data["data_version"]), 5)
+	# data_version 7 adds the ECS checkpoint owner and emergency/jettison
+	# recovery consequences. Prior source-backed crew semantics remain intact.
+	assert_eq(int(m.data["data_version"]), 7)
 	assert_almost_eq(float(m.data["retrofire_get_s"]), 351600.7, 1e-6, "actual retrofire GET 97:40:00.7")
 	var events: Dictionary = m.data["phases"]["retrofire"]["events"]
 	assert_almost_eq(float(events["retro_1"]), 0.0, 1e-9)

@@ -1,7 +1,9 @@
 """Canonical GEO_PANELS plate table.
 
 Mirrors CabinDatum.panels + panel_transform in src/cabin/cabin_datum.gd.
-Godot composition is Ry(toe) * Rx(tilt). Do not swap it.
+Godot composition is Ry(toe) * Rx(tilt) * Rz(roll). Do not swap it.
+The table includes provisional NASM/FAM photo-fit layout changes (2026-09-15).
+Runtime silhouettes are authored in CabinPanelStructure, not these scaffold boxes.
 
 Frame map used by the Blender scaffold:
 
@@ -21,6 +23,7 @@ class Panel(TypedDict):
     size: tuple[float, float]
     tilt_deg: float
     toe_deg: float
+    roll_deg: float
     reachable: bool
     thickness: float
 
@@ -30,64 +33,72 @@ THICKNESS = 0.02
 PANELS: list[Panel] = [
     {
         "name": "LeftInstrumentPanel",
-        "centre_godot": (-0.3302, 0.0406, -0.6858),
-        "size": (0.36, 0.40),
+        "centre_godot": (-0.4050,  0.0350, -0.6858),
+        "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
+        "roll_deg": 15.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
     {
         "name": "LeftSwitchPanel",
-        "centre_godot": (-0.1905, -0.2286, -0.6350),
-        "size": (0.18, 0.34),
-        "tilt_deg": 16.0,
-        "toe_deg": 0.0,
+        "centre_godot": (-0.7000, -0.0750, 0.0500),
+        "size": (0.48, 0.16),
+        "tilt_deg": 0.0,
+        "toe_deg": 90.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
     {
         "name": "CentreInstrumentPanel",
-        "centre_godot": (0.0000, 0.0254, -0.7176),
-        "size": (0.36, 0.46),
+        "centre_godot": ( 0.0000,  0.0254, -0.7176),
+        "size": (0.36, 1.10),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
     {
         "name": "RightSwitchPanel",
-        "centre_godot": (0.1905, -0.2286, -0.6350),
-        "size": (0.18, 0.34),
-        "tilt_deg": 16.0,
-        "toe_deg": 0.0,
+        "centre_godot": (0.7000, -0.0750, 0.0500),
+        "size": (0.48, 0.16),
+        "tilt_deg": 0.0,
+        "toe_deg": -90.0,
+        "roll_deg": 0.0,
         "reachable": False,
         "thickness": THICKNESS,
     },
     {
         "name": "RightInstrumentPanel",
-        "centre_godot": (0.3302, 0.0406, -0.6858),
-        "size": (0.36, 0.40),
+        "centre_godot": ( 0.4050,  0.0350, -0.6858),
+        "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
+        "roll_deg": -15.0,
         "reachable": False,
         "thickness": THICKNESS,
     },
     {
         "name": "OverheadPanel",
-        "centre_godot": (0.0000, 0.4572, -0.3556),
-        "size": (0.56, 0.28),
+        # Estimated hatch-visibility fit; mirrors CabinDatum, not a survey.
+        "centre_godot": ( 0.0000,  0.5262, -0.2400),
+        "size": (0.36, 0.34),
         "tilt_deg": 68.5,
         "toe_deg": 0.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
     {
         "name": "Pedestal",
-        "centre_godot": (0.0000, -0.3810, -0.3810),
+        "centre_godot": ( 0.0000, -0.3810, -0.3810),
         "size": (0.30, 0.34),
         "tilt_deg": -52.0,
         "toe_deg": 0.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
@@ -97,6 +108,7 @@ PANELS: list[Panel] = [
         "size": (0.36, 0.18),
         "tilt_deg": -30.0,
         "toe_deg": 55.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
@@ -106,33 +118,37 @@ PANELS: list[Panel] = [
         "size": (0.36, 0.18),
         "tilt_deg": -30.0,
         "toe_deg": -55.0,
+        "roll_deg": 0.0,
         "reachable": False,
         "thickness": THICKNESS,
     },
     {
         "name": "LeftCircuitBreakerPanel",
-        "centre_godot": (-0.72, 0.06, 0.05),
+        "centre_godot": (-0.7000, 0.1600, 0.0500),
         "size": (0.48, 0.30),
         "tilt_deg": 0.0,
         "toe_deg": 90.0,
+        "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
     },
     {
         "name": "RightCircuitBreakerPanel",
-        "centre_godot": (0.72, 0.06, 0.05),
+        "centre_godot": (0.7000, 0.1600, 0.0500),
         "size": (0.48, 0.30),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
+        "roll_deg": 0.0,
         "reachable": False,
         "thickness": THICKNESS,
     },
     {
         "name": "WaterManagementPanel",
-        "centre_godot": (0.70, -0.05, 0.35),
+        "centre_godot": (0.70, -0.05, 0.43),
         "size": (0.25, 0.25),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
+        "roll_deg": 0.0,
         "reachable": False,
         "thickness": THICKNESS,
     },
@@ -158,9 +174,12 @@ def _mul(a: list[list[float]], b: list[list[float]]) -> list[list[float]]:
     ]
 
 
-def godot_basis(tilt_deg: float, toe_deg: float) -> list[list[float]]:
+def godot_basis(tilt_deg: float, toe_deg: float, roll_deg: float = 0.0) -> list[list[float]]:
     """Columns are Godot basis axes. Matches CabinDatum.panel_transform."""
-    return _mul(_rot_y(toe_deg), _rot_x(tilt_deg))
+    a = math.radians(roll_deg)
+    c, s = math.cos(a), math.sin(a)
+    rz = [[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]
+    return _mul(_mul(_rot_y(toe_deg), _rot_x(tilt_deg)), rz)
 
 
 def godot_to_blender(v: tuple[float, float, float]) -> tuple[float, float, float]:
@@ -170,7 +189,7 @@ def godot_to_blender(v: tuple[float, float, float]) -> tuple[float, float, float
 
 def blender_location(panel: Panel) -> tuple[float, float, float]:
     """Plate origin: centre pushed back half-thickness along Godot -face."""
-    basis = godot_basis(panel["tilt_deg"], panel["toe_deg"])
+    basis = godot_basis(panel["tilt_deg"], panel["toe_deg"], panel["roll_deg"])
     face = (basis[0][2], basis[1][2], basis[2][2])
     half = panel["thickness"] / 2.0
     cx, cy, cz = panel["centre_godot"]
@@ -180,7 +199,7 @@ def blender_location(panel: Panel) -> tuple[float, float, float]:
 
 def blender_basis_columns(panel: Panel) -> tuple[tuple[float, float, float], ...]:
     """World axes for a Blender cube whose local X=width, Y=height, Z=thickness."""
-    basis = godot_basis(panel["tilt_deg"], panel["toe_deg"])
+    basis = godot_basis(panel["tilt_deg"], panel["toe_deg"], panel["roll_deg"])
     cols = []
     for j in range(3):
         cols.append(godot_to_blender((basis[0][j], basis[1][j], basis[2][j])))

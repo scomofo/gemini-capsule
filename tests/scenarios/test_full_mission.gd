@@ -110,9 +110,20 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	_run("prelaunch_power.json")
 	_run("launch_insertion.json")
 	assert_eq(Bus.get_value("mission.phase"), "orbit_coast")
+	assert_true(rt.systems["sequence_control"].latched["sep_spcft"], "crew SEP SPCFT was accepted")
+	assert_almost_eq(float(rt.sequencer.fired["sep_booster"]) - float(rt.sequencer.fired["seco"]),
+		20.0, 0.1, "the fixture follows the procedure's post-SECO wait, not an automatic event")
+	# Exercise the new owner through both installed controls before baking:
+	# normal routing in the fixture follows a real HI RATE / RECOCK cycle.
+	_run("oxygen_high_rate_check.json")
+	assert_false(Bus.get_value("ecs.o2.high_rate_open"))
+	assert_true(Bus.get_value("ecs.suit.recirculation_open"))
+	assert_true(Bus.get_value("elec.load.suit_fan.powered"))
+	assert_false(rt.controls["O2Recock"].pressed)
 	assert_true(rt.save_checkpoint(CKPT + "orbit_coast.json", "simulation_checkpoint"), rt.last_checkpoint_error)
 	_run("orbit_rate_command.json")
 	_run("retro_prep.json")
+	assert_true(Bus.get_value("seq.rcs_activated", false), "retro preparation uses the powered RCS activation control")
 	assert_true(rt.save_checkpoint(CKPT + "retro_prep.json", "simulation_checkpoint"), rt.last_checkpoint_error)
 	_complete_retro_from_prep()
 	var t0 := SimClock.get_seconds
@@ -134,6 +145,11 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	rt = _build()
 	assert_true(rt.load_checkpoint(CKPT + "entry_interface.json"), rt.last_checkpoint_error)
 	assert_eq(Bus.get_value("mission.phase"), "reentry")
+	assert_true(Bus.get_value("seq.rcs_activated", false), "entry checkpoint restores the irreversible activation before resuming")
+	assert_false(rt.controls["O2Recock"].pressed, "resumed mechanical grip is released")
+	assert_false(Bus.get_value("ctl.ecs.o2_recock"))
+	assert_false(Bus.get_value("ecs.o2.high_rate_open"))
+	assert_true(Bus.get_value("elec.load.suit_fan.powered"), "restored routing reaches the fan before advancing")
 	_fly_manual_landing()
 	assert_almost_eq(Bus.get_value("dyn.lat_deg"), lat_a, 1e-3)
 	assert_almost_eq(Bus.get_value("dyn.lon_deg"), lon_a, 1e-3)
@@ -160,15 +176,41 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 func test_checkpoint_fixtures_carry_provenance_and_load() -> void:
 	for name in ["orbit_coast", "retro_prep", "entry_interface"]:
 		var path: String = CKPT + name + ".json"
+		assert_true(FileAccess.file_exists(path), name + ": full-mission fixture must exist")
 		if not FileAccess.file_exists(path):
 			continue
 		var d: Dictionary = SimRuntime.from_json(FileAccess.get_file_as_string(path))
 		assert_eq(d["provenance"], "simulation_checkpoint", name)
 		assert_eq(d["mission_id"], "gemini_4")
 		assert_eq(int(d["schema_version"]), SimRuntime.SCHEMA_VERSION)
+		assert_eq(int(d["mission_data_version"]), 7, name + ": regenerated with ECS and recovery state owners")
+		var fired: Dictionary = d["mission"]["fired"]
+		assert_almost_eq(float(fired["sep_booster"]) - float(fired["seco"]), 20.0, 0.1,
+			name + ": checkpoint retains actual post-SECO crew separation history")
+		assert_has(d["controls"], "SepSpcft", name + ": physical crew control is saved")
+		assert_true(bool(d["systems"]["sequence_control"]["latched"].get("sep_spcft", false)),
+			name + ": accepted SEP SPCFT command survives in the fixture")
+		assert_has(d["systems"], "environmental_control", name + ": routing/relay state belongs to the checkpoint")
+		var ecs: Dictionary = d["systems"].get("environmental_control", {})
+		assert_eq(ecs.get("valve_open"), false, name + ": mechanical recock restored normal routing")
+		assert_eq(ecs.get("disconnect_latched"), false, name + ": recock reset the equipment-disconnect latch")
+		assert_eq(ecs.get("reentry_mode"), false, name + ": compressed scenario stays before historical TR-5")
+		assert_lt(float(d["clock"]["get_s"]), float(Mission.load_default().data["retrofire_get_s"]) - 300.0,
+			"structural compressed GET does not claim the historical TR-5 relay was reached")
+		var inputs: Dictionary = ecs.get("previous_inputs", {})
+		for channel in ["ctl.seq.o2_hi_rate", "ctl.ecs.o2_recock"]:
+			assert_true(inputs.get(channel) is bool, name + ": consumed/pending edge history retained for " + channel)
+		assert_eq(d["controls"].get("O2Recock", {}).get("value"), false, name + ": physical reset grip is released")
+		assert_eq(d["bus"].get("ctl.ecs.o2_recock"), false, name + ": saved contact matches the grip")
 		Bus.reset()
 		SimClock.reset()
 		rt = _build(false)
 		assert_true(rt.load_checkpoint(path), rt.last_checkpoint_error)
+		assert_eq(rt.systems["environmental_control"].snapshot(), ecs, name + ": load preserves owner state and input history")
+		assert_false(Bus.get_value("ecs.o2.high_rate_open"))
+		assert_true(Bus.get_value("ecs.suit.recirculation_open"))
+		assert_false(Bus.get_value("ecs.equipment_disconnect"))
+		assert_true(Bus.get_value("elec.load.suit_fan.powered"), name + ": correct fan state is published immediately")
 		SimClock.advance(1.0)
 		assert_true(rt.dynamics.has_state(), name)
+		assert_false(Bus.get_value("ecs.o2.high_rate_open"), name + ": saved controls cannot reopen the valve on resume")

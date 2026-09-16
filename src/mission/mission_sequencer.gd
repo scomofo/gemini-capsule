@@ -3,6 +3,8 @@
 ## each transition is a transaction: precondition, one-shot events,
 ## configuration. One-shot events are latched so a restore around a phase
 ## boundary can never duplicate a separation or a retro firing.
+## Optional branches take priority over a phase's default next transition;
+## only the first satisfied branch may transition in a fixed tick.
 ##
 ## Reads: crew-qualified seq.cmd.* controls named in the phase table, dyn.alt_m
 ## Writes: mission.phase, mission.phase_get_s, mission.retrofire_get_s,
@@ -32,15 +34,40 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
+## Place mission/dynamics at a phase start. This does not reset subsystem
+## latches; a new mission run requires the normal fresh SimRuntime/Bus setup.
 func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
+	# Replacing a phase start must also replace this owner's published event
+	# history; otherwise an earlier direct orbit start leaves false separation
+	# confirmation behind when starting unseparated insertion on the same node.
+	for id in fired:
+		Bus.set_value("mission.event.%s" % id, false)
+		Bus.set_value("mission.event_get.%s" % id, null)
 	fired.clear()
 	if start_phase == "prelaunch":
 		mission.start_on_pad(dynamics, hold_s)
+	elif start_phase == "insertion":
+		# A direct insertion start is the unseparated SECO boundary, not an
+		# already-separated orbit preset. Use the same ascent state handed to
+		# propagation during a pad start; the SEP crew command remains required.
+		mission.start_on_pad(dynamics, 0.0)
+		var launch: Dictionary = mission.phases()["launch"]
+		SimClock.get_seconds = float(launch["events"]["seco"])
+		var s := mission.ascent_state(SimClock.get_seconds)
+		dynamics.set_state_eci(s["r"], s["v"], s["q"])
+		fired["liftoff"] = 0.0
+		fired["beco"] = float(launch["events"]["beco"])
+		fired["seco"] = SimClock.get_seconds
 	else:
 		mission.start_in_orbit(dynamics)
 		for e in ["liftoff", "beco", "seco", "sep_booster"]:
 			fired[e] = 0.0
+	for id in fired:
+		Bus.set_value("mission.event.%s" % id, true)
+		Bus.set_value("mission.event_get.%s" % id, fired[id])
 	_enter(start_phase)
+	if start_phase == "insertion":
+		dynamics._publish()
 	_publish()
 
 
@@ -96,10 +123,21 @@ func tick(_dt: float) -> void:
 		if fired.has(id) and dynamics and dynamics.config != spec["event_config"][id]:
 			Bus.set_value("seq.config", spec["event_config"][id])
 			dynamics.set_configuration(spec["event_config"][id])
-	if spec.has("on") and spec.get("next", "") != "":
+	var destination := ""
+	var transition_events: Array = []
+	for branch: Dictionary in spec.get("branches", []):
+		if branch.has("on") and branch.get("next", "") != "" and _condition_met(branch["on"], t):
+			destination = str(branch["next"])
+			transition_events = branch.get("one_shot", [])
+			break
+	if destination == "" and spec.has("on") and spec.get("next", "") != "":
 		if _condition_met(spec["on"], t):
-			_enter(spec["next"])
-			_timed_events(mission.phases().get(phase, {}), t)
+			destination = str(spec["next"])
+	if destination != "":
+		for id in transition_events:
+			_fire(id)
+		_enter(destination)
+		_timed_events(mission.phases().get(phase, {}), t)
 	_publish()
 
 
@@ -160,6 +198,11 @@ func next_scheduled_get() -> float:
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	for get_at in _scheduled_gets(spec.get("on", {})):
 		soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
+	for branch: Dictionary in spec.get("branches", []):
+		if branch.get("next", "") == "":
+			continue
+		for get_at in _scheduled_gets(branch.get("on", {})):
+			soonest = get_at if soonest < 0.0 else minf(soonest, get_at)
 	return soonest
 
 

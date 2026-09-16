@@ -10,6 +10,8 @@
 ## currents remain tagged tuning values in electrical.json.
 extends Node
 
+const ADAPTER_INTERFACE := preload("res://src/systems/adapter_interface.gd")
+
 const DEFAULT_PATH := "res://assets/data/spacecraft/electrical.json"
 
 var config: Dictionary = {}
@@ -19,11 +21,23 @@ var charge_ah: Dictionary = {}
 func _ready() -> void:
 	if config.is_empty():
 		load_config(DEFAULT_PATH)
+	for event in ADAPTER_INTERFACE.EVENTS:
+		Bus.subscribe("mission.event." + event, _on_load_inhibit)
+	for entry in config["loads"]:
+		var inhibit := str(entry.get("inhibit", ""))
+		if inhibit != "":
+			Bus.subscribe(inhibit, _on_load_inhibit)
 	SimClock.add_ticker(tick, SimClock.Stage.POWER_GUIDANCE)
 
 
 func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
+
+
+func _on_load_inhibit(_value: Variant) -> void:
+	# A relay changes after the power stage. Re-solve without advancing battery
+	# charge so load truth/audio and restored checkpoints see the new contact.
+	tick(0.0)
 
 
 func load_config(path: String) -> void:
@@ -104,7 +118,8 @@ func tick(dt: float) -> void:
 			islands[isl] = {"sources": [], "source_ids": {}, "amps": 0.0}
 	var vehicle_config: String = str(Bus.get_value("seq.config", ""))
 	for s in config["sources"]:
-		if not _source_switch_on(s) or charge_ah[s["id"]] <= 0.0 or not source_carried(s, vehicle_config):
+		if not _source_switch_on(s) or charge_ah[s["id"]] <= 0.0 or not source_carried(s, vehicle_config) \
+				or (s.get("family", "") == "adapter" and not ADAPTER_INTERFACE.connected()):
 			continue
 		for bus in _source_buses(s):
 			var isl: String = island_of[String(bus)]
@@ -115,6 +130,9 @@ func tick(dt: float) -> void:
 	var load_connected := {}
 	for l in config["loads"]:
 		var connected := _closed(l["breaker"]) and _on(l["switch"])
+		var inhibit := str(l.get("inhibit", ""))
+		if inhibit != "" and bool(Bus.get_value(inhibit, false)):
+			connected = false
 		load_connected[l["id"]] = connected
 		if connected:
 			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])
@@ -151,6 +169,8 @@ func tick(dt: float) -> void:
 		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
 
 	# 4. Publish buses, sources and loads.
+	Bus.set_value("elec.adapter.interface_connected", ADAPTER_INTERFACE.connected() \
+		and vehicle_config in ["", "launch", "orbit"])
 	var min_v := float(config["min_volts"])
 	for b in config["buses"]:
 		Bus.set_value("elec.bus.%s.volts" % b, bus_volts.get(b, 0.0))
@@ -189,6 +209,14 @@ func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Di
 		Bus.set_value("elec.meter.volts", 0.0)
 		Bus.set_value("elec.meter.amps", 0.0)
 		return
+	# An isolated battery retains open-circuit voltage in its own state, but
+	# the cabin meter cannot read it across the severed adapter wiring.
+	for source in config["sources"]:
+		if source["id"] == pick and source.get("family", "") == "adapter":
+			if not ADAPTER_INTERFACE.upper_wires_intact() or not source_carried(source, str(Bus.get_value("seq.config", ""))):
+				Bus.set_value("elec.meter.volts", 0.0)
+				Bus.set_value("elec.meter.amps", 0.0)
+				return
 	Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
 	Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
 

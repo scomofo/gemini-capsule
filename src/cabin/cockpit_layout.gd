@@ -20,6 +20,7 @@ const TYPES := {
 	"pushbutton": {"scene": "res://scenes/controls/pushbutton.tscn", "kind": "control"},
 	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
 	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
+	"pull_handle": {"scene": "res://scenes/controls/pull_handle.tscn", "kind": "control"},
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
 	"telelight_indicator": {"scene": "res://scenes/instruments/telelight_indicator.tscn", "kind": "display"},
 	"gauge": {"scene": "res://scenes/instruments/gauge_round.tscn", "kind": "display"},
@@ -135,6 +136,8 @@ func validate(datum: CabinDatum) -> bool:
 			var y := float(r.get("y_mm", "0"))
 			if absf(x) > half.x or absf(y) > half.y:
 				errors.append("%s: (%d, %d) mm is outside %s (±%d, ±%d)" % [where, x, y, r["panel"], half.x, half.y])
+			elif not CabinPanelStructure.contains(panels[r["panel"]], Vector2(x, y) / 1000.0):
+				errors.append("%s: (%d, %d) mm is outside the shaped %s face" % [where, x, y, r["panel"]])
 		if not CONFIDENCE.has(r.get("confidence", "")):
 			errors.append("%s: confidence must be one of A-D" % where)
 		if not STATUS.has(r.get("status", "")):
@@ -241,19 +244,78 @@ func build(cabin: Node3D) -> Dictionary:
 
 
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
-	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator"]:
+	if r["type"] == "pull_handle":
+		return # Cable handles retain their source-positioned bank captions.
+	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
+		return # Vertical instruments carry their caption on the face.
+	if r["type"] == "breaker" and str(node.get("face_style")) == "overhead":
+		return # Numbered caps retain the dense source bank's group legends.
+	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator", "telelight_switch"]:
 		return
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
-	l.text = r["label"]
 	l.pixel_size = letter_height / 64.0
 	l.font_size = 64
-	l.outline_size = 10
-	l.outline_modulate = Color(0.02, 0.02, 0.02)
-	l.modulate = CabinMaterials.lettering_colour()
+	l.font = ThemeDB.fallback_font
+	var width := _caption_width(r)
+	l.text = _wrap_caption(r["label"], width / l.pixel_size, l.font, l.font_size)
+	l.outline_size = 0
+	# The NASM fascia is pale painted metal with dark printed legends. The
+	# dark fallback/QA plates still need light ink; instrument faces retain
+	# their own light lettering independently of this panel-caption role.
+	var plate := panel.get_parent() as MeshInstance3D
+	var material := plate.material_override as StandardMaterial3D if plate != null else null
+	var pale := material != null and material.albedo_color.get_luminance() > 0.3
+	l.modulate = Color(0.025, 0.028, 0.024) if pale else CabinMaterials.lettering_colour()
+	l.set_meta("lettering_role", "panel_caption")
+	l.set_meta("base_ink", l.modulate)
+	l.set_meta("source_text", r["label"])
+	l.set_meta("caption_width_m", width)
+	l.shaded = true
+	l.double_sided = false
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var below := 0.024 if r["type"] in ["gauge", "fdai"] else 0.018
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var below := 0.034 if r["type"] == "gauge" else 0.020
+	if r["type"] == "pushbutton":
+		below = 0.012 # 10 mm bezel half-height plus a 2 mm print gap.
 	if r["type"] == "fdai":
 		below = 0.06
-	l.position = node.position + Vector3(0.0, -below - letter_height, 0.002)
+	# Captions clear both the panel and the thin equipment-group subplates.
+	l.position = node.position + Vector3(0.0, -below, 0.006)
 	panel.add_child(l)
+
+
+func _caption_width(row: Dictionary) -> float:
+	var width := 0.054
+	match row["type"]:
+		"gauge": width = 0.066
+		"fdai": width = 0.100
+		"clock", "numeric": width = 0.070
+		"pushbutton": width = 0.042
+	# Nearby controls in the same row bound the label's horizontal footprint.
+	# Keep physical letter size; wrap words rather than shrinking whole labels.
+	for other in rows:
+		if other["panel"] != row["panel"] or other["id"] == row["id"]:
+			continue
+		if absf(float(other["y_mm"]) - float(row["y_mm"])) > 25.0:
+			continue
+		var distance := absf(float(other["x_mm"]) - float(row["x_mm"])) / 1000.0
+		if distance > 0.02:
+			width = minf(width, distance - 0.006)
+	return maxf(width, 0.028)
+
+
+static func _wrap_caption(text: String, width_px: float, font: Font, font_size: int) -> String:
+	var lines := PackedStringArray()
+	var current := ""
+	for word in text.split(" ", false):
+		var candidate := word if current == "" else current + " " + word
+		if current != "" and font.get_string_size(candidate, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width_px:
+			lines.append(current)
+			current = word
+		else:
+			current = candidate
+	if current != "":
+		lines.append(current)
+	return "\n".join(lines)

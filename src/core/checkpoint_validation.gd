@@ -5,14 +5,15 @@ extends RefCounted
 
 const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
-	"sequence_control": {"latched?": "object"},
+	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
+	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool"},
 	"guidance": {"comp_running?": "bool"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
 	"ground_network": {"delivered": "object"},
 	"historical_comms": {},
-	"event_timer": {"seconds": "number", "running": "bool"},
+	"event_timer": {"seconds": "number", "running": "bool", "previous_inputs?": "object"},
 }
 const CONTROL_FIELDS := {"position_index": "integer", "closed": "bool", "value": "scalar", "guard_open": "bool"}
 
@@ -139,11 +140,21 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 		if error != "": return error
 		var state: Dictionary = d[name]
 		match name:
+			"environmental_control":
+				if state.has("previous_inputs"):
+					error = _map(state["previous_inputs"], "bool", "systems.environmental_control.previous_inputs", [], owners[name].INPUT_CHANNELS)
+			"event_timer":
+				if state.has("previous_inputs"):
+					var actions := ["start", "stop", "reset"]
+					error = _map(state["previous_inputs"], "bool", "systems.event_timer.previous_inputs", actions, actions)
 			"electrical":
 				var keys: Array = owners[name].snapshot()["charge_ah"].keys()
 				error = _map(state["charge_ah"], "number", "systems.electrical.charge_ah", keys, keys)
 			"sequence_control":
 				error = _map(state.get("latched", {}), "bool", "systems.sequence_control.latched")
+				if error != "": return error
+				if state.has("previous_inputs"):
+					error = _map(state["previous_inputs"], "bool", "systems.sequence_control.previous_inputs", [], owners[name].INPUT_CHANNELS)
 			"ace":
 				var axes := ["pitch", "yaw", "roll"]
 				error = _map(state["pulse_armed"], "bool", "systems.ace.pulse_armed", axes, axes)

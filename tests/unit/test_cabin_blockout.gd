@@ -55,9 +55,8 @@ func test_reachable_panels_within_reach() -> void:
 func test_panels_inside_pressure_vessel() -> void:
 	for p in _datum.panels:
 		var xf := CabinDatum.panel_transform(p)
-		var half: Vector2 = p["size"] / 2.0
-		for corner in [Vector3(-half.x, -half.y, 0), Vector3(half.x, -half.y, 0),
-				Vector3(-half.x, half.y, 0), Vector3(half.x, half.y, 0)]:
+		for vertex in CabinPanelStructure.outline(p):
+			var corner := Vector3(vertex.x, vertex.y, 0)
 			var w: Vector3 = xf * corner
 			var r := Vector2(w.x, w.y).length()
 			assert_lte(r, _datum.radius_at(w.z) + 0.02, "%s corner outside the vessel" % p["name"])

@@ -30,6 +30,7 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	parent.add_child(rt.sequencer)
 	for pair in [
 		["electrical", "res://src/systems/electrical.gd"],
+		["environmental_control", "res://src/systems/environmental_control.gd"],
 		["sequence_control", "res://src/systems/sequence_control.gd"],
 		["guidance", "res://src/systems/guidance.gd"],
 		["ace", "res://src/systems/ace.gd"],
@@ -152,12 +153,29 @@ func restore(value: Variant) -> bool:
 		if controls.has(id):
 			for prop in d["controls"][id]:
 				controls[id].set(prop, d["controls"][id][prop])
+	# Sparse/headless checkpoints may omit installed control properties.
+	# Keep each newly mapped OAMS handle consistent with the restored bus;
+	# absent circuit state has the same closed default as Dynamics.
+	for number in range(1, 17):
+		var id := "CbOamsTca%d" % number
+		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("closed"):
+			continue
+		var breaker: Node = controls[id]
+		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
+	# Headless/sparse snapshots still carry the mechanical reset contact on
+	# the bus. Its visible grip must agree, or the next pull/release can stick.
+	if controls.has("O2Recock") and not d.get("controls", {}).get("O2Recock", {}).has("value"):
+		var handle: Node = controls["O2Recock"]
+		handle.set("value", bool(Bus.get_value(handle.get("channel"), false)))
 	for k in systems:
 		var sys_node: Node = systems[k]
 		if sys_node.has_method("publish_state"):
 			sys_node.publish_state()
 		else:
 			sys_node.tick(0.0)
+	# Availability depends on restored owner state (notably the RCS activation
+	# latch). Reconcile only after its publication, without time/fuel advance.
+	dynamics.reconcile_availability()
 	SimClock.paused = was_paused
 	return _checkpoint_succeeded()
 

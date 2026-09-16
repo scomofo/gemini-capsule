@@ -6,7 +6,7 @@
 class_name ProcedureRunner
 extends RefCounted
 
-const ACTIONS := ["set_control", "press_control", "pull_breaker", "push_breaker",
+const ACTIONS := ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker",
 	"set_hand_controller", "advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel"]
 const FIDELITY := ["structural", "functional", "timing", "dynamic", "historical", "synthetic"]
 
@@ -51,9 +51,25 @@ func validate(proc: Dictionary) -> PackedStringArray:
 		if step.has("action"):
 			if not ACTIONS.has(step["action"]):
 				errs.append("step %d: unknown action %s" % [i, step["action"]])
-			if step["action"] in ["set_control", "press_control", "pull_breaker", "push_breaker"]:
+			if step["action"] in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"]:
 				if not runtime.controls.has(step.get("target", "")):
 					errs.append("step %d: unknown control id '%s'" % [i, step.get("target", "")])
+				else:
+					var c: Node = runtime.controls[step["target"]]
+					var required: Array = {
+						"press_control": ["press", "release"],
+						"pull_control": ["pull", "release"],
+						"pull_breaker": ["set_closed"],
+						"push_breaker": ["set_closed"],
+					}.get(step["action"], [])
+					for method in required:
+						if not c.has_method(method):
+							errs.append("step %d: %s cannot perform %s (requires %s())" % [i, step["target"], step["action"], method])
+			if step["action"] in ["press_control", "pull_control"]:
+				var hold = step.get("hold_s", 0.25)
+				if not (hold is int or hold is float) or not is_finite(float(hold)) \
+						or float(hold) < SimClock.FIXED_DT:
+					errs.append("step %d: hold_s must be a finite number at least %.2f seconds" % [i, SimClock.FIXED_DT])
 			if step["action"] == "set_channel":
 				# Fixture only: synthetic procedures, command channels only, so a
 				# test can never write the truth it then asserts on.
@@ -113,10 +129,11 @@ func _do(step: Dictionary, where: String) -> void:
 				c.set_closed(bool(v))
 			else:
 				failures.append("%s: %s cannot be set" % [where, step["target"]])
-		"press_control":
+		"press_control", "pull_control":
 			var c := _control(step["target"])
-			c.press()
-			# A deliberate press lasts a quarter second unless the step says otherwise.
+			c.call("pull" if step["action"] == "pull_control" else "press")
+			# Use the control's own interaction API; no direct command-channel
+			# writes or electrical gating belong in this mechanical action.
 			SimClock.advance(float(step.get("hold_s", 0.25)))
 			c.release()
 		"pull_breaker":

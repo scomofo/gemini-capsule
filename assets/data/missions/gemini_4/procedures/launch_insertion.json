@@ -11,9 +11,13 @@
   {
    "id": "MR",
    "locator": "TODO: Gemini IV mission report insertion state"
+  },
+  {
+   "id": "FAM",
+   "locator": "SEDR 300 Vol I IV pp. 4-10, 4-47 and 4-53; Fig. 4-4"
   }
  ],
- "_note": "Scripted ascent from the pad through BECO, SECO and booster separation into orbit coast. The profile shape is estimated; only the insertion orbit is tied to the documented values.",
+ "_note": "Scripted ascent from the pad through BECO and SECO, followed by the crew SEP SPCFT command with BOOST-INSERT armed and an OAMS squib feed powered. The 20-second post-SECO wait is this structural procedure timing, not an electrical interlock or an automatic separation event. The ascent profile shape remains estimated; only the insertion orbit is tied to the documented values.",
  "start": "prelaunch",
  "preconditions": [
   {
@@ -36,6 +40,22 @@
    "action": "set_control",
    "target": "MainBatt3",
    "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "SquibBatt1",
+   "value": "ON"
+  },
+  {
+   "action": "set_control",
+   "target": "BoostInsertArm",
+   "value": "ARM"
+  },
+  {
+   "expect": "channel",
+   "target": "elec.bus.oams_squib_1.powered",
+   "is_true": true,
+   "within_s": 0.1
   },
   {
    "action": "advance_time",
@@ -86,10 +106,44 @@
    ]
   },
   {
+   "expect": "channel",
+   "target": "mission.event.seco",
+   "is_true": true
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_booster",
+   "is_true": false
+  },
+  {
+   "action": "advance_time",
+   "seconds": 20.0,
+   "_note": "Crew procedure wait after SECO; the SEP SPCFT electrical path has no 20-second delay interlock."
+  },
+  {
+   "expect": "phase",
+   "equals": "insertion"
+  },
+  {
+   "expect": "channel",
+   "target": "mission.event.sep_booster",
+   "is_true": false
+  },
+  {
+   "action": "press_control",
+   "target": "SepSpcft"
+  },
+  {
+   "expect": "channel",
+   "target": "seq.cmd.sep_spcft",
+   "is_true": true,
+   "within_s": 0.1
+  },
+  {
    "action": "wait_until",
    "expect": "phase",
    "equals": "orbit_coast",
-   "timeout_s": 60.0
+   "timeout_s": 1.0
   },
   {
    "expect": "channel",

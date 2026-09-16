@@ -1,0 +1,302 @@
+## SC-4 overhead switch/circuit-breaker bank, SEDR 300 Vol. I Fig. 3-5
+## sheet 4, p. 3-24. The drawing supports seven rows, retaining rails and
+## five tethered pull handles. All dimensions/depths are provisional fits.
+## The full schematic is taller than the existing 360 x 340 mm working
+## panel: its grouping is compressed vertically here, not metrically traced.
+## Sixteen individually numbered OAMS heads are supplied by live CSV controls;
+## this helper retains their source group borders and the remaining hardware.
+class_name CabinOverheadEquipment
+extends RefCounted
+
+const SOURCE := "SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24; overhead switch/circuit breaker panel"
+# Approximate centres in an upright crop of the native 4742 x 3300 sheet:
+# crop origin (2040, 450). These are diagram samples, not physical dimensions.
+# The third row has eight round heads and a separate guarded unit at x=165.
+const ROW_X := [
+	[145, 218, 274, 327, 383, 442, 500, 558, 615, 675],
+	[147, 212, 266, 322, 377, 435, 492, 550, 608, 665],
+	[260, 319, 378, 433, 491, 546, 604, 662],
+	[166, 254, 312, 370, 428, 486, 545, 603, 661],
+	[145, 226, 284, 344, 402, 460, 518, 577, 636],
+	[144, 222, 279, 337, 397, 455, 514, 573, 632],
+	[142, 211, 276, 332, 390, 449, 508, 568, 627],
+]
+const ROW_Y := [134, 258, 370, 475, 590, 715, 847]
+const ROW_BOUNDS := [60, 184, 308, 426, 551, 675, 802, 941]
+const ROW_LEFT := [110, 93, 99, 96, 91, 84, 79]
+const ROW_RIGHT := [704, 696, 688, 682, 668, 661, 651]
+# A 15.5 mm local downward fit clears the existing central spine by at
+# least 1 mm while keeping the lower tether frame inside the datum outline.
+# This moves only passive detail; the panel datum and cabin structure stay put.
+const DETAIL_Y_OFFSET := -0.0155
+# Zero-based source rows and left-to-right TCA identities after the row's
+# driver selector. Fig. 3-5 sheet 4 labels every one of these heads; unlike
+# broad equipment headings, these provide an individual control identity.
+# CockpitLayout builds their live replacements after this passive helper.
+const LIVE_OAMS_ROW_TCAS := {
+	4: [9, 10, 11, 12, 13, 14, 15, 16],
+	5: [1, 2, 3, 4, 5, 6, 7, 8],
+}
+
+static var _ink_material: StandardMaterial3D
+var _metal: SurfaceTool
+var _dark: SurfaceTool
+var _ink: SurfaceTool
+
+
+static func build(cabin: Node3D) -> void:
+	var panel: Node3D = cabin.panel_node("OverheadPanel")
+	if panel == null:
+		return
+	var previous := panel.get_node_or_null("OverheadEquipment")
+	if previous != null:
+		panel.remove_child(previous)
+		previous.queue_free()
+	var builder := CabinOverheadEquipment.new()
+	builder._build(panel)
+
+
+func _build(panel: Node3D) -> void:
+	if _ink_material == null:
+		_ink_material = StandardMaterial3D.new()
+		_ink_material.albedo_color = Color(0.020, 0.022, 0.020)
+		_ink_material.roughness = 0.85
+	_metal = _surface(CabinMaterials.get_material("hatch"))
+	_dark = _surface(CabinMaterials.get_material("bezel"))
+	_ink = _surface(_ink_material)
+	for row in ROW_X.size():
+		_draw_grouping(row)
+		for head in ROW_X[row].size():
+			if LIVE_OAMS_ROW_TCAS.has(row) and head > 0:
+				continue
+			_round_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])))
+	# The upper left third-row device is shown with a rectangular guard.
+	# Retain that distinct silhouette, without selecting an ON/OFF pose.
+	var guard := _point(Vector2(165, ROW_Y[2]))
+	_box(_dark, Vector3(guard.x, guard.y, 0.008), Vector3(0.015, 0.021, 0.012))
+	for side in [-1.0, 1.0]:
+		_box(_metal, Vector3(guard.x + side * 0.008, guard.y, 0.015), Vector3(0.002, 0.023, 0.003))
+	_box(_metal, Vector3(guard.x, guard.y + 0.011, 0.015), Vector3(0.018, 0.002, 0.003))
+	_draw_rails()
+	_draw_tethers()
+	_draw_legends()
+	var mesh := ArrayMesh.new()
+	for surface in [_metal, _dark, _ink]:
+		surface.index()
+		surface.commit(mesh)
+	var detail := MeshInstance3D.new()
+	detail.name = "OverheadEquipment"
+	detail.mesh = mesh
+	detail.position.y = DETAIL_Y_OFFSET
+	detail.set_meta("source", SOURCE)
+	detail.set_meta("confidence", "D")
+	detail.set_meta("status", "visual_only")
+	detail.set_meta("visual_only", true)
+	detail.set_meta("placement_basis", "provisional aspect fit to unchanged 0.36 x 0.34 m working panel")
+	detail.set_meta("round_head_count", 48)
+	detail.set_meta("expected_live_oams_breaker_count", 16)
+	detail.set_meta("guarded_device_count", 1)
+	detail.set_meta("retaining_rail_count", 2)
+	detail.set_meta("tethered_handle_count", 5)
+	detail.set_meta("passive_tethered_handle_count", 4)
+	detail.set_meta("expected_live_pull_handle_count", 1)
+	detail.set_meta("inverted_legend_rows", 3)
+	panel.add_child(detail)
+
+
+## Source image Y increases down; panel-local Y increases up. The upper
+## three rows retain their 180-degree legend orientation within this frame.
+static func _point(p: Vector2) -> Vector2:
+	return Vector2((p.x - 416.0) * 0.000429, 0.16 - (p.y - 35.0) * 0.000259)
+
+
+## Panel-local CSV locations, including the passive bank's installation fit.
+## These are presentation coordinates in millimetres, not measured hardware.
+static func oams_control_positions_mm() -> Dictionary:
+	var positions := {}
+	for row in LIVE_OAMS_ROW_TCAS:
+		var tcas: Array = LIVE_OAMS_ROW_TCAS[row]
+		for head in tcas.size():
+			var p := _point(Vector2(ROW_X[row][head + 1], ROW_Y[row]))
+			p.y += DETAIL_Y_OFFSET
+			positions[tcas[head]] = p * 1000.0
+	return positions
+
+
+func _draw_grouping(row: int) -> void:
+	var left: float = ROW_LEFT[row]
+	var right: float = ROW_RIGHT[row]
+	var top: float = ROW_BOUNDS[row]
+	var bottom: float = ROW_BOUNDS[row + 1]
+	_outline(_point(Vector2(left, top)), _point(Vector2(right, bottom)))
+	var caption_y := top + 28.0 if row < 3 else bottom - 26.0
+	_line(_ink, _point(Vector2(left, caption_y)), _point(Vector2(right, caption_y)), 0.00065, 0.0012)
+	var centres: Array = ROW_X[row].duplicate()
+	if row == 2:
+		centres.push_front(165)
+	for i in centres.size() - 1:
+		var x: float = (float(centres[i]) + float(centres[i + 1])) * 0.5
+		var from_y := caption_y if row < 3 else top
+		var to_y := bottom if row < 3 else caption_y
+		_line(_ink, _point(Vector2(x, from_y)), _point(Vector2(x, to_y)), 0.00055, 0.0012)
+
+
+func _draw_rails() -> void:
+	# The drawing shows two long retaining rails with three inward tabs each.
+	for side in [-1.0, 1.0]:
+		var x := -0.156 if side < 0.0 else 0.137
+		var top := _point(Vector2(0, 218)).y
+		var bottom := _point(Vector2(0, 765)).y
+		_tube(_metal, PackedVector3Array([Vector3(x, top, 0.016), Vector3(x, bottom, 0.016)]), 0.0018)
+		for source_y in [258, 475, 715]:
+			var y := _point(Vector2(0, source_y)).y
+			_box(_metal, Vector3(x - side * 0.006, y, 0.018), Vector3(0.014, 0.003, 0.004))
+		for y in [top, bottom]:
+			_cylinder(_metal, Vector3(x, y, 0.006), 0.0040, 0.004, 8)
+
+
+func _draw_tethers() -> void:
+	# Four grips remain passive. The source-resolved fifth O2 HI RATE RECOCK
+	# loop and its upper cable are supplied by the installed live pull handle.
+	_outline(_point(Vector2(62, 967)), _point(Vector2(689, 1242)))
+	var starts := [84, 206, 374, 558, 678]
+	var ends := [132, 253, 369, 489, 612]
+	for i in starts.size():
+		var loop := _point(Vector2(starts[i], 1000))
+		if i != 4:
+			var path := PackedVector3Array()
+			for step in 13:
+				var angle := TAU * float(step) / 12.0
+				path.append(Vector3(loop.x + cos(angle) * 0.0026, loop.y + sin(angle) * 0.009, 0.009))
+			_tube(_metal, path, 0.00075)
+		var end := _point(Vector2(ends[i], 1206))
+		var bend := _point(Vector2(ends[i], 1138))
+		var cable := PackedVector3Array([Vector3(bend.x, bend.y, 0.004), Vector3(end.x, end.y, 0.004)])
+		if i != 4:
+			cable.insert(0, Vector3(loop.x, loop.y - 0.008, 0.007))
+		_tube(_dark, cable, 0.00085)
+		_box(_metal, Vector3(end.x, end.y, 0.003), Vector3(0.006, 0.010, 0.005))
+		_box(_dark, Vector3(end.x, end.y, 0.006), Vector3(0.002, 0.006, 0.001))
+
+
+func _draw_legends() -> void:
+	# Only clearly readable major source groups are transcribed. No current
+	# ratings, tiny per-device legends, or implied operated states are added.
+	for label in [["BEACONS", Vector2(307, 74)], ["COOLANT PUMPS", Vector2(585, 74)],
+			["XMTRS", Vector2(310, 198)], ["SUIT FANS", Vector2(639, 198)],
+			["LIGHTS", Vector2(352, 322)]]:
+		_text(str(label[0]), _point(label[1]), 0.0038, PI)
+	for label in [["ACME", Vector2(340, 538)], ["OAMS CNTL", Vector2(489, 538)],
+			["RCS SQUIB", Vector2(626, 538)], ["MANEUVER THRUSTERS", Vector2(427, 662)],
+			["ATTITUDE THRUSTERS", Vector2(423, 789)], ["ACME LOGIC", Vector2(194, 928)],
+			["RCS A", Vector2(420, 928)], ["RCS B", Vector2(597, 928)]]:
+		_text(str(label[0]), _point(label[1]), 0.0038)
+	# Put these captions beside their stems, retaining source order without
+	# running the rendered physical cables through the printed glyphs.
+	for label in [["CABIN\nRECIRC", Vector2(164, 1085)], ["SNORKEL", Vector2(278, 1085)],
+			["CABIN\nVENT", Vector2(421, 1085)], ["WATER\nSEAL", Vector2(574, 1085)]]:
+		_text(str(label[0]), _point(label[1]), 0.0034)
+	# Full-resolution sheet 4 resolves the fifth handle. Keep its caption to
+	# the right of the live cable, clear of the neighboring WATER SEAL legend.
+	_text("O2 HI RATE\nRECOCK", _point(Vector2(740, 1098)), 0.0034)
+
+
+func _round_head(p: Vector2) -> void:
+	# A hexagonal retaining nut and round dark button give the supported
+	# breaker-head silhouette without claiming amperage or an open/closed state.
+	_cylinder(_metal, Vector3(p.x, p.y, 0.0035), 0.0090, 0.005, 6)
+	_cylinder(_dark, Vector3(p.x, p.y, 0.0075), 0.0065, 0.005, 12)
+	_cylinder(_metal, Vector3(p.x, p.y, 0.0099), 0.0047, 0.0008, 12)
+	_cylinder(_dark, Vector3(p.x, p.y, 0.0105), 0.0040, 0.0012, 12)
+
+
+static func _surface(material: Material) -> SurfaceTool:
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	surface.set_material(material)
+	return surface
+
+
+static func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var normal := (c - a).cross(b - a).normalized()
+	for p in [a, b, c]:
+		surface.set_normal(normal)
+		surface.set_uv(Vector2(p.x, p.y))
+		surface.add_vertex(p)
+
+
+static func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
+	_triangle(surface, a, b, c)
+	_triangle(surface, a, c, d)
+
+
+static func _box(surface: SurfaceTool, centre: Vector3, size: Vector3) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	var faces := box.get_faces()
+	for i in range(0, faces.size(), 3):
+		_triangle(surface, faces[i] + centre, faces[i + 1] + centre, faces[i + 2] + centre)
+
+
+static func _cylinder(surface: SurfaceTool, centre: Vector3, radius: float, depth: float, segments: int) -> void:
+	for i in segments:
+		var a := TAU * float(i) / float(segments)
+		var b := TAU * float(i + 1) / float(segments)
+		var va := centre + Vector3(cos(a) * radius, sin(a) * radius, depth * 0.5)
+		var vb := centre + Vector3(cos(b) * radius, sin(b) * radius, depth * 0.5)
+		_triangle(surface, centre + Vector3(0, 0, depth * 0.5), vb, va)
+		_quad(surface, va, vb, vb - Vector3(0, 0, depth), va - Vector3(0, 0, depth))
+
+
+func _outline(a: Vector2, b: Vector2) -> void:
+	_line(_ink, a, Vector2(b.x, a.y), 0.0007, 0.0012)
+	_line(_ink, Vector2(b.x, a.y), b, 0.0007, 0.0012)
+	_line(_ink, b, Vector2(a.x, b.y), 0.0007, 0.0012)
+	_line(_ink, Vector2(a.x, b.y), a, 0.0007, 0.0012)
+
+
+static func _line(surface: SurfaceTool, a: Vector2, b: Vector2, width: float, z: float) -> void:
+	var cross_axis := Vector2(-(b - a).y, (b - a).x).normalized() * width * 0.5
+	_quad(surface, Vector3(a.x - cross_axis.x, a.y - cross_axis.y, z),
+		Vector3(a.x + cross_axis.x, a.y + cross_axis.y, z),
+		Vector3(b.x + cross_axis.x, b.y + cross_axis.y, z),
+		Vector3(b.x - cross_axis.x, b.y - cross_axis.y, z))
+
+
+static func _tube(surface: SurfaceTool, points: PackedVector3Array, radius: float) -> void:
+	for segment in points.size() - 1:
+		var start := points[segment]
+		var end := points[segment + 1]
+		var along := (end - start).normalized()
+		var u := along.cross(Vector3.BACK).normalized()
+		if u.length_squared() < 0.01:
+			u = along.cross(Vector3.UP).normalized()
+		var v := along.cross(u).normalized()
+		for i in 6:
+			var a := TAU * float(i) / 6.0
+			var b := TAU * float(i + 1) / 6.0
+			var va := (u * cos(a) + v * sin(a)) * radius
+			var vb := (u * cos(b) + v * sin(b)) * radius
+			_quad(surface, start + va, end + va, end + vb, start + vb)
+
+
+func _text(text: String, pos: Vector2, height: float, angle: float = 0.0) -> void:
+	var glyphs := TextMesh.new()
+	glyphs.font = ThemeDB.fallback_font
+	glyphs.font_size = 64
+	glyphs.pixel_size = height / 64.0
+	glyphs.curve_step = 4.0
+	glyphs.depth = 0.0001
+	glyphs.text = text
+	glyphs.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	glyphs.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var xf := Transform3D(Basis(Vector3.BACK, angle), Vector3(pos.x, pos.y, 0.0018))
+	var faces := glyphs.get_faces()
+	for i in range(0, faces.size(), 3):
+		# Printed legends need only the triangulated front, including accurate
+		# glyph holes. TextMesh also generates a back and extrusion walls;
+		# those hidden triangles add no visible detail at a 0.1 mm depth.
+		var normal := (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).normalized()
+		if normal.z < 0.999:
+			continue
+		_triangle(_ink, xf * faces[i], xf * faces[i + 1], xf * faces[i + 2])

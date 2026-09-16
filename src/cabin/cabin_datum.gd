@@ -8,7 +8,8 @@
 ##
 ## Values are v0 estimates from published overall dimensions and photographs;
 ## see reference/datum_sheet.md for source and confidence per row. Replace
-## them with drawing values, do not tune them by eye.
+## them with drawing values when available. The 2026-09-15 panorama pass
+## explicitly records provisional photo-fit changes in datum_sheet.md.
 class_name CabinDatum
 extends Resource
 
@@ -72,23 +73,25 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
 # --- panels: Array of Dictionaries with PANEL_FIELDS ---
-# Centres / tilts for the six forward plates + overhead + pedestal were
-# refreshed 2026-09-11 from owner-supplied 4x4 matrices (inch conversions).
-# Still [estimated]: no Report 8635 / drawing locator. Sizes unchanged.
+# The 2026-09-15 layout pass replaces the overlapping three-plate arrangement
+# with a tall centre tower, rolled wings and side switch banks. Changed values
+# are [estimated] photo fits, not new owner measurements or drawing dimensions.
+# roll_deg is optional; zero preserves old/custom datum dictionaries.
 # Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
-	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3302,  0.0406, -0.6858), "size": Vector2(0.36, 0.40), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.1905, -0.2286, -0.6350), "size": Vector2(0.18, 0.34), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 0.46), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": true},
-	{"name": "RightSwitchPanel",     "centre": Vector3( 0.1905, -0.2286, -0.6350), "size": Vector2(0.18, 0.34), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": false},
-	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3302,  0.0406, -0.6858), "size": Vector2(0.36, 0.40), "tilt_deg": 16.0, "toe_deg": 0.0,   "reachable": false},
-	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.4572, -0.3556), "size": Vector2(0.56, 0.28), "tilt_deg": 68.5, "toe_deg": 0.0,   "reachable": true},
+	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
+	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
+	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
+	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	{"name": "RightInstrumentPanel", "centre": Vector3( 0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
+	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
+	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
 	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
-	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.72, 0.06, 0.05), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
-	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.72, 0.06, 0.05),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
-	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.35),  "size": Vector2(0.25, 0.25), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
+	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
+	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1600, 0.0500),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.25, 0.25), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]
 
 
@@ -102,7 +105,8 @@ func radius_at(z: float) -> float:
 ## plane with +Z as the face normal, pointing toward the crew.
 static func panel_transform(p: Dictionary) -> Transform3D:
 	var basis := Basis(Vector3.UP, deg_to_rad(p["toe_deg"])) \
-		* Basis(Vector3.RIGHT, deg_to_rad(p["tilt_deg"]))
+		* Basis(Vector3.RIGHT, deg_to_rad(p["tilt_deg"])) \
+		* Basis(Vector3.BACK, deg_to_rad(p.get("roll_deg", 0.0)))
 	return Transform3D(basis, p["centre"])
 
 
