@@ -54,7 +54,7 @@ amber is a cue and green is confirmation only where the source says so.
 | C_SEP_SPCFT | telelight_switch | SEP SPCFT | press after SECO with BOOST–INSERT armed to separate spacecraft from launch vehicle; green-only confirmation from separation sensors | ctl.seq.sep_spcft / seq.ind.sep_spcft | FAM IV 4-10..4-12; 4-53; III Fig. 3-5 sheet 3 p. 3-23 | B |
 | C_O2_HI_RATE | telelight_switch | O2 HI RATE | powered selection opens high-rate routing; TR−5 amber; green follows the powered post-TR−5 confirmation latch, reset by powered RECOCK | ctl.seq.o2_hi_rate / seq.ind.o2_hi_rate | FAM IV Fig. 4-5 and 4-54; VI Fig. 6-8 and 6-27..6-28 | B |
 | C_BTRY_PWR | telelight | BTRY PWR | TR−5 amber; green only when all four MAIN BATTERIES switches are ON | seq.ind.btry_pwr | FAM IV 4-54; V 5-14 | B |
-| C_RCS | telelight_switch | RCS | TR−5 amber; press fires RCS isolation squibs; green indicates activation | ctl.seq.rcs_activate / seq.ind.rcs | FAM IV 4-54 | B |
+| C_RCS | telelight_switch | RCS | TR−5 amber; held powered RETRO squib contact fires both rings' isolation; Common Control separately latches green confirmation | ctl.seq.rcs_activate / seq.ind.rcs | FAM IV Fig. 4-5 p. 4-14; 4-16; 4-54 | B |
 | C_SEP_OAMS | telelight_switch | SEP OAMS LINES | TR−30 amber; press seals/severs propellant lines and lower wiring; green | ctl.seq.sep_oams / seq.ind.sep_oams | FAM IV 4-55 | B |
 | C_SEP_ELEC | telelight_switch | SEP ELECT | TR−30 amber; press fires upper wire guillotines; green | ctl.seq.sep_elec / seq.ind.sep_elec | FAM IV 4-55 | B |
 | C_SEP_ADAPT | telelight_switch | SEP ADAPT | TR−30 amber; press fires adapter separation pyros; green after 2-of-3 separation sensing | ctl.seq.sep_adapt / seq.ind.sep_adapt | FAM IV 4-55 | B |

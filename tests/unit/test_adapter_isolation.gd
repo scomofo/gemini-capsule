@@ -92,6 +92,8 @@ func test_sep_elect_can_cut_services_without_prior_lines_or_structural_separatio
 
 
 func test_all_sixteen_direct_requests_and_stored_levels_are_isolated_but_rcs_is_retained() -> void:
+	_press("RcsActivate")
+	assert_true(Bus.get_value("seq.rcs_activated", false), "activate the separate RCS feed before checking that it survives")
 	for id in rt.dynamics.table.thrusters:
 		if rt.dynamics.table.thrusters[id]["system"] == "OAMS":
 			Bus.set_value("prop.thruster.%s.cmd" % id, true)
@@ -177,6 +179,8 @@ func test_consumed_cut_restores_from_mission_history_without_bus_flags_or_extra_
 
 
 func test_structural_separation_retains_service_loss_and_removes_adapter_mass() -> void:
+	_press("RcsActivate")
+	assert_true(Bus.get_value("seq.rcs_activated", false))
 	var mass := rt.dynamics.mass
 	_press("SepElec")
 	assert_almost_eq(rt.dynamics.mass, mass, 1e-8)

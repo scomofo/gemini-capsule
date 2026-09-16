@@ -123,6 +123,7 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	assert_true(rt.save_checkpoint(CKPT + "orbit_coast.json", "simulation_checkpoint"), rt.last_checkpoint_error)
 	_run("orbit_rate_command.json")
 	_run("retro_prep.json")
+	assert_true(Bus.get_value("seq.rcs_activated", false), "retro preparation uses the powered RCS activation control")
 	assert_true(rt.save_checkpoint(CKPT + "retro_prep.json", "simulation_checkpoint"), rt.last_checkpoint_error)
 	_complete_retro_from_prep()
 	var t0 := SimClock.get_seconds
@@ -144,6 +145,7 @@ func test_full_mission_pad_to_splashdown_with_checkpoints() -> void:
 	rt = _build()
 	assert_true(rt.load_checkpoint(CKPT + "entry_interface.json"), rt.last_checkpoint_error)
 	assert_eq(Bus.get_value("mission.phase"), "reentry")
+	assert_true(Bus.get_value("seq.rcs_activated", false), "entry checkpoint restores the irreversible activation before resuming")
 	assert_false(rt.controls["O2Recock"].pressed, "resumed mechanical grip is released")
 	assert_false(Bus.get_value("ctl.ecs.o2_recock"))
 	assert_false(Bus.get_value("ecs.o2.high_rate_open"))

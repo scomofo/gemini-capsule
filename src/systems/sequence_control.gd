@@ -22,6 +22,9 @@ const INPUT_CHANNELS := [
 	"ctl.seq.landing_att", "ctl.seq.para_jett", "ctl.seq.emerg_drogue",
 ]
 
+## Physical one-shot isolation state is separate from the K11-5 green latch.
+var rcs_isolation_open: bool = false
+
 ## Accepted one-shot crew actions are kept here so checkpoint/restore cannot
 ## lose a command in the one fixed-step gap between SequenceControl (SYSTEMS)
 ## and MissionSequencer (MISSION) consuming it on the next step.
@@ -132,8 +135,16 @@ func tick(_dt: float) -> void:
 	# TR-5 minute cue group for S/C 3/4 (FAM IV pp. 4-53..4-54).
 	if _edge("ctl.seq.ind_retro_att") and _common_control_powered():
 		latched["ind_retro_att"] = true
-	if _edge("ctl.seq.rcs_activate") and _retro_powered():
-		latched["rcs"] = true
+	# Fig. 4-5 / IV 4-15..16: either RETRO squib bus fires BOTH rings;
+	# neither Common Control nor TR-5 is in the firing path. This contact is
+	# level-held: restoring its supply while held can fire the pyros. K11-5
+	# confirmation needs Common Control while a firing-relay contact is closed.
+	var rcs_held := bool(Bus.get_value("ctl.seq.rcs_activate", false))
+	_prev["ctl.seq.rcs_activate"] = rcs_held
+	if rcs_held and int(Bus.get_value("ctl.seq.retro_power_arm", 0)) == 1 and _squib_power_available():
+		rcs_isolation_open = true
+		if _common_control_powered():
+			latched["rcs"] = true
 
 	# TR-30 second separation/retro-arm group (FAM IV pp. 4-55..4-56).
 	if _edge("ctl.seq.sep_oams") and _retro_powered():
@@ -205,7 +216,7 @@ func publish_state() -> void:
 	var separated := bool(Bus.get_value("mission.event.sep_booster", false))
 	Bus.set_value("seq.ind.sep_spcft", GREEN if separated and _bia_squib_power_available() else OFF)
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
-	Bus.set_value("seq.rcs_activated", bool(latched["rcs"]))
+	Bus.set_value("seq.rcs_activated", rcs_isolation_open)
 	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and _retro_rockets_armed())
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
@@ -247,15 +258,20 @@ func snapshot() -> Dictionary:
 	var inputs := {}
 	for channel in INPUT_CHANNELS:
 		inputs[channel] = bool(_prev.get(channel, false))
-	return {"latched": latched.duplicate(true), "previous_inputs": inputs}
+	return {"latched": latched.duplicate(true), "previous_inputs": inputs,
+		"rcs_isolation_open": rcs_isolation_open}
 
 
 func restore(d: Dictionary) -> void:
 	for k in latched:
 		latched[k] = bool(d.get("latched", {}).get(k, false))
+	# Earlier v7 snapshots had one selection/green latch: true implies an
+	# accepted activation; false remains unactivated. New saves retain both.
+	rcs_isolation_open = bool(d.get("rcs_isolation_open", latched["rcs"]))
 	# Retain rejected/held edges and fresh, not-yet-consumed edges separately.
 	# For legacy checkpoints, synchronize held commands instead of inventing
 	# a new press when power/arming is subsequently restored.
+	# RCS uses its live held contact above, independently of this edge history.
 	var inputs: Dictionary = d.get("previous_inputs", {})
 	for channel in INPUT_CHANNELS:
 		_prev[channel] = bool(inputs.get(channel, Bus.get_value(channel, false)))

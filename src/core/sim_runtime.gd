@@ -173,6 +173,9 @@ func restore(value: Variant) -> bool:
 			sys_node.publish_state()
 		else:
 			sys_node.tick(0.0)
+	# Availability depends on restored owner state (notably the RCS activation
+	# latch). Reconcile only after its publication, without time/fuel advance.
+	dynamics.reconcile_availability()
 	SimClock.paused = was_paused
 	return _checkpoint_succeeded()
 

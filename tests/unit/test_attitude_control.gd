@@ -123,6 +123,10 @@ func _make_vehicle() -> Array:
 	var ace := ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)
+	# Isolated control-law fixture starts with physically activated RCS rings.
+	Bus.set_value("seq.rcs_activated", true)
+	Bus.set_value("ctl.prop.rcs_a", 1)
+	Bus.set_value("ctl.prop.rcs_b", 1)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.RATE_CMD)
 	return [dyn, ace]
 

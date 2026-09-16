@@ -113,7 +113,7 @@ seq.ind.40k,bool,-,sequence_control,40K FT landing cue only
 seq.ind.10_6k,bool,-,sequence_control,10.6K FT landing cue only
 seq.retro_bias_selected,bool,-,sequence_control,IND RETRO ATT crew selection latched
 seq.o2_hi_rate_selected,bool,-,environmental_control,Compatibility alias for high-rate valve open
-seq.rcs_activated,bool,-,sequence_control,RCS isolation-squib activation selected
+seq.rcs_activated,bool,-,sequence_control,RCS physical isolation opened; distinct from green confirmation latch
 # --- SC-4 oxygen routing and relay state ---
 ecs.o2.high_rate_open,bool,-,environmental_control,Mechanically latched high-rate supply path open
 ecs.suit.recirculation_open,bool,-,environmental_control,Normal suit recirculation butterfly open
@@ -174,7 +174,7 @@ guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate
 guid.att.lvlh,quaternion,-,dynamics,Body attitude relative to LVLH-aligned body
 # --- propulsion / dynamics ---
-prop.*.available,bool,-,dynamics,Propulsion system carried and interface connected; not a pressure or fuel guarantee
+prop.*.available,bool,-,dynamics,Propulsion carried and connected with required isolation open; not a fuel guarantee
 prop.thruster.*.cmd,bool,-,ace,Thruster commanded on
 prop.thruster.*.duty,float,fraction,ace,Valve-open fraction commanded by ACE
 prop.thruster.*.level,float,fraction,dynamics,Thrust level after ramp/tail-off

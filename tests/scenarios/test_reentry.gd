@@ -52,6 +52,12 @@ func _fly_to_entry(bank_mode: int) -> void:
 	for i in range(1, 5):
 		Bus.set_value("ctl.elec.main_batt_%d" % i, 1)
 	_squibs_on()
+	# Qualify the real RCS activation command before using either ring for
+	# initial PLATFORM alignment, not only after that alignment succeeds.
+	Bus.set_value("ctl.seq.retro_power_arm", 1)
+	SimClock.advance(0.04)
+	_pulse("ctl.seq.rcs_activate")
+	assert_true(Bus.get_value("seq.rcs_activated", false))
 	Bus.set_value("ctl.ace.power", 1)
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)
@@ -62,13 +68,11 @@ func _fly_to_entry(bank_mode: int) -> void:
 	while not Bus.get_value("guid.retro_att_ok", false) and SimClock.get_seconds - t0 < 150.0:
 		SimClock.advance(1.0)
 	assert_true(Bus.get_value("guid.retro_att_ok", false))
-	Bus.set_value("ctl.seq.retro_power_arm", 1)
 	for i in range(1, 5):
 		Bus.set_value("ctl.seq.retro_squib_%d" % i, 1)
 	SimClock.advance(0.1)
 	assert_eq(Bus.get_value("mission.phase"), "retro_prep")
 	_pulse("ctl.seq.ind_retro_att")
-	_pulse("ctl.seq.rcs_activate")
 	_pulse("ctl.seq.sep_oams")
 	_pulse("ctl.seq.sep_elec")
 	_pulse("ctl.seq.sep_adapt")

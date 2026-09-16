@@ -15,6 +15,7 @@
 extends Node
 
 const ADAPTER_INTERFACE := preload("res://src/systems/adapter_interface.gd")
+const RCS_ISOLATION := preload("res://src/systems/rcs_isolation.gd")
 
 ## Physical ATT CONTROL detents in spec order (C_ATT_MODE). HORIZ SCAN is a
 ## flown detent with no control law here: the ACE publishes
@@ -70,6 +71,8 @@ func active_systems(mode: int) -> Array:
 		sel = "RCS"
 	if sel == "OAMS":
 		return ["OAMS"] if ADAPTER_INTERFACE.connected() else []
+	if not RCS_ISOLATION.activated():
+		return []
 	var out := []
 	if int(Bus.get_value("ctl.prop.rcs_a", 1)) == 1:
 		out.append("RCS_A")
@@ -95,7 +98,7 @@ func _rate_command(axis: String, cmd_rate: float, rate: float, deadband: float) 
 
 
 func tick(dt: float) -> void:
-	_discard_isolated_pulses()
+	_discard_unavailable_pulses()
 	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
 	# On two-point suspension the attitude is set by the parachute harness;
 	# the ACE has nothing to control (and the crew would have it off).
@@ -204,7 +207,7 @@ func command_duty(id: String) -> float:
 ## without evaluating the control law (a zero-dt tick would arm pulse
 ## timers the reference run never had and break deterministic replay).
 func publish_state() -> void:
-	_discard_isolated_pulses()
+	_discard_unavailable_pulses()
 	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
 	if Bus.get_value("recovery.hang_deg", null) != null:
 		powered = false
@@ -224,11 +227,11 @@ func publish_state() -> void:
 		Bus.set_value("prop.thruster.%s.duty" % id, duty)
 
 
-func _discard_isolated_pulses() -> void:
-	if ADAPTER_INTERFACE.connected():
-		return
+func _discard_unavailable_pulses() -> void:
 	for id in _pulse_timer.keys():
-		if table.thrusters[id]["system"] == "OAMS":
+		var system: String = table.thrusters[id]["system"]
+		if (system == "OAMS" and not ADAPTER_INTERFACE.connected()) \
+				or (system in ["RCS_A", "RCS_B"] and not RCS_ISOLATION.activated()):
 			_pulse_timer.erase(id)
 
 

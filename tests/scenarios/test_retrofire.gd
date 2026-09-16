@@ -20,6 +20,12 @@ func before_each() -> void:
 	Bus.set_value("ctl.elec.squib_batt_1", 2) # UMB/OFF/ON
 	Bus.set_value("ctl.elec.squib_batt_2", 2)
 	Bus.set_value("ctl.elec.squib_batt_3", 1)
+	# RCS alignment requires the crew's powered isolation-squib command;
+	# selecting an ACE source or ring does not activate its propellant feed.
+	Bus.set_value("ctl.seq.retro_power_arm", 1)
+	SimClock.advance(0.04)
+	_pulse("ctl.seq.rcs_activate")
+	assert_true(Bus.get_value("seq.rcs_activated", false))
 	Bus.set_value("ctl.ace.power", 1)
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)

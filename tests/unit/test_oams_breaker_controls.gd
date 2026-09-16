@@ -255,6 +255,10 @@ func test_missing_legacy_channels_default_closed_and_do_not_gate_rcs() -> void:
 	assert_gt(dynamics.last_force_body.length(), 1.0, "older headless scenarios retain closed-breaker behavior")
 	Bus.set_value("prop.thruster.oams_1.cmd", false)
 	Bus.set_value(_channel(1), false)
+	# Dynamics-only isolation fixture: the separate RCS system is preactivated.
+	Bus.set_value("seq.rcs_activated", true)
+	Bus.set_value("ctl.prop.rcs_a", 1)
+	Bus.set_value("ctl.prop.rcs_b", 1)
 	Bus.set_value("prop.thruster.rcsa_1.cmd", true)
 	dynamics.tick(0.02)
 	assert_eq(dynamics.level["oams_1"], 0.0)

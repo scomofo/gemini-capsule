@@ -12,6 +12,7 @@ class_name Dynamics
 extends Node
 
 const ADAPTER_INTERFACE := preload("res://src/systems/adapter_interface.gd")
+const RCS_ISOLATION := preload("res://src/systems/rcs_isolation.gd")
 
 ## Thrust ramp-up and tail-off time constants, seconds (PHYSICS.md §3.2).
 ## Valve/chamber transients [estimated] ramp-up 12 ms; the tail-off is
@@ -81,8 +82,13 @@ func set_configuration(name: String) -> void:
 
 
 func system_available(system: String) -> bool:
-	return mass_props.systems_in(config).has(system) \
-		and (system != "OAMS" or ADAPTER_INTERFACE.connected())
+	if not mass_props.systems_in(config).has(system):
+		return false
+	if system == "OAMS":
+		return ADAPTER_INTERFACE.connected()
+	if system in ["RCS_A", "RCS_B"]:
+		return RCS_ISOLATION.activated()
+	return true
 
 
 ## Fig. 3-5 sheet 4 identifies one overhead breaker for every OAMS TCA.
@@ -215,13 +221,24 @@ func restore(d: Dictionary) -> void:
 	landed = bool(d.get("landed", false))
 	failed_thrusters = Array(d.get("failed", []))
 	set_configuration(d["config"])
-	# Old snapshots can retain valve levels after an already-fired separation.
-	# Recompute availability from mission history without integrating time/fuel.
+	_publish()
+
+
+## Restore phase 2, after all persisted system latches have been published.
+## An early check inside restore() would see the cleared Bus and erase valid
+## RCS valve levels before SequenceControl republishes its activation latch.
+func reconcile_availability() -> void:
 	for id in level:
-		if not system_available(table.thrusters[id]["system"]):
+		var t: Dictionary = table.thrusters[id]
+		var sys: String = t["system"]
+		var available := system_available(sys)
+		if not available:
 			level[id] = 0.0
-			Bus.set_value("prop.thruster.%s.level" % id, 0.0)
-			Bus.set_value("prop.thruster.%s.on" % id, false)
+		# Match tick() indication without advancing the saved valve transient.
+		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
+			and tca_breaker_closed(t) and available and propellant[sys] > 0.0 and not failed_thrusters.has(id)
+		Bus.set_value("prop.thruster.%s.level" % id, float(level[id]))
+		Bus.set_value("prop.thruster.%s.on" % id, cmd or float(level[id]) > 0.5)
 	_publish()
 
 
@@ -257,7 +274,8 @@ func tick(dt: float) -> void:
 		if breaker_closed and available:
 			lv += (target - lv) * (1.0 - exp(-dt / tau))
 		else:
-			# A pulled breaker or severed interface cannot leave a saved/ramping valve energised.
+			# An open breaker/interface or unopened RCS isolation cannot leave
+			# a saved/ramping valve energized.
 			# Normal commanded shutdown retains its existing chamber tail-off;
 			# electrical isolation is immediate in this ideal circuit model.
 			lv = 0.0

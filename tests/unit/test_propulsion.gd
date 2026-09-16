@@ -17,6 +17,10 @@ func before_each() -> void:
 	ace = ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)
+	# Isolated actuator/ACE fixture: RCS is already activated; no sequencer runs.
+	Bus.set_value("seq.rcs_activated", true)
+	Bus.set_value("ctl.prop.rcs_a", 1)
+	Bus.set_value("ctl.prop.rcs_b", 1)
 
 
 func _thruster(id: String) -> Dictionary:

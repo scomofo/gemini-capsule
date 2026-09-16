@@ -47,7 +47,8 @@ line volume. Closing the modeled interface immediately removes modeled thrust;
 sub-step residual chamber blowdown, trapped propellant, partial pyro failures
 and individual cable continuity are not simulated. The existing regulator
 pressure channel remains tank pressure, not proof of connected engine supply.
-RCS activation/isolation hardware is still incomplete.
+The subsequent [RCS activation pass](SC4_RCS_ACTIVATION_PASS.md) gates both
+rings on one-shot isolation. Individual RCS hardware remains incomplete.
 
 Electrical event callbacks re-solve at zero elapsed time, so a separation event
 or checkpoint restore cannot consume extra battery charge. New telemetry is

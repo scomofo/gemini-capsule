@@ -565,7 +565,8 @@
         "ctl.seq.sep_elec": false,
         "ctl.seq.sep_oams": false,
         "ctl.seq.sep_spcft": false
-      }
+      },
+      "rcs_isolation_open": false
     }
   }
 }

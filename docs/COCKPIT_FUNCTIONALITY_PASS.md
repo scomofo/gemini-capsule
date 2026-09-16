@@ -8,6 +8,8 @@ not a claim that its entire historical subsystem is simulated.
 
 The subsequent [adapter isolation pass](SC4_ADAPTER_ISOLATION_PASS.md) connects
 SEP OAMS LINES and SEP ELECT to adapter power and aggregate OAMS availability.
+The [RCS activation pass](SC4_RCS_ACTIVATION_PASS.md) then makes one-shot
+isolation activation a prerequisite for re-entry thruster output.
 
 ## Newly connected chains
 
@@ -51,7 +53,8 @@ engine stack. Existing post-insertion checkpoints start after separation.
 | ACE power, source, ring selection and attitude controls | Existing attitude laws drive actual thrusters. HORIZ SCAN remains disabled; platform power is not yet a dependency of platform truth/ACE. Section VIII is missing from the supplied manual. |
 | Computer mode and START COMP | Powered mode/start state and indication only; no flight-computer programs. |
 | ATT IND breaker | Drives the OFF indication; the displayed attitude still follows vehicle truth. |
-| IND RETRO ATT / RCS activation | Selections and indications latch; full FDAI retro bias and RCS isolation effects are incomplete. |
+| IND RETRO ATT | Selection and indication latch; full FDAI retro bias remains incomplete. |
+| RCS activation | Opens both rings' modeled one-shot isolation; physical availability and powered green confirmation are separate. Upper ring controls remain ACE enable proxies; individual valve failures and lower ACME selectors remain unmodeled. |
 | O2 HI RATE | Valve routing, RECOCK, fan relay logic and nominal demand now work. Pressure, delivered flow, reservoir depletion and automatic low-pressure initiation remain pending. |
 | SEP OAMS LINES / SEP ELECT | Accepted events now disconnect adapter battery feeds and aggregate OAMS availability before structural separation. Individual wire/line topology, trapped fluid and partial pyro failures remain unmodeled. |
 | SEP ADAPT / retro controls | Existing armed event, configuration/mass change, retrofire and jettison paths work; separation sensing is idealized. |
