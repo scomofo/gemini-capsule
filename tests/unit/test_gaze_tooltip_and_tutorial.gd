@@ -1,6 +1,6 @@
 ## M5B: the gaze tooltip names a control and its position after a dwell and
 ## hides in authentic mode; the first-run tutorial loads through the
-## checklist assist, its note steps hold for their time, and its control
+## checklist assist, its note steps wait for acknowledgment, and its control
 ## steps follow the bus like a mission procedure.
 extends GutTest
 
@@ -56,18 +56,19 @@ func test_dwell_shows_then_authentic_hides() -> void:
 	assert_false(tip.get_node("Tip").visible)
 
 
-func test_tutorial_note_steps_hold_then_control_steps_follow_bus() -> void:
+func test_tutorial_notes_wait_for_acknowledgment_then_controls_follow_bus() -> void:
 	var a: Node = add_child_autofree(ASSIST.new())
 	a.load(TUTORIAL)
 	assert_eq(Bus.get_value("present.checklist.id"), "TUTORIAL-FIRST-RUN")
 	assert_eq(Bus.get_value("present.checklist.step"), 1)
 	assert_true(str(Bus.get_value("present.checklist.text")).begins_with("Welcome aboard"))
 	assert_eq(Bus.get_value("present.checklist.next_control"), "", "a note points at no control")
-	SimClock.advance(5.0)
-	assert_eq(Bus.get_value("present.checklist.step"), 1, "still reading (hold_s 8)")
-	SimClock.advance(3.1)
+	SimClock.advance(30.0)
+	assert_eq(Bus.get_value("present.checklist.step"), 1, "notes remain until acknowledged")
+	assert_true(a.acknowledge())
 	assert_eq(Bus.get_value("present.checklist.step"), 2)
-	SimClock.advance(16.2)   # two more 8 s notes
+	assert_true(a.acknowledge())
+	assert_true(a.acknowledge())
 	assert_eq(Bus.get_value("present.checklist.step"), 4)
 	assert_eq(Bus.get_value("present.checklist.next_control"), "MainBatt1")
 	# MAIN BATT 1 OFF then ON, as the crew would do it.

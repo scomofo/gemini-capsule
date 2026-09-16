@@ -11,11 +11,12 @@ const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
 const GAZE_TOOLTIP := preload("res://src/presentation/gaze_tooltip.gd")
 const CHECKLIST_HIGHLIGHT := preload("res://src/presentation/checklist_highlight.gd")
+const COCKPIT_GUIDE := preload("res://src/presentation/cockpit_guide.gd")
 const VR_ACCEPTANCE := preload("res://src/presentation/vr_acceptance_recorder.gd")
 const COMFORT := preload("res://src/presentation/comfort.gd")
 const TUTORIAL_PATH := "res://assets/data/tutorials/first_run.json"
 const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
-## The C key and the wrist menu cycle through these; the tutorial comes first.
+## The guide offers named procedures; C opens it and Shift+C selects the next.
 const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/prelaunch_power.json",
 	"res://assets/data/missions/gemini_4/procedures/launch_insertion.json",
@@ -24,6 +25,9 @@ const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/retrofire.json",
 	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json",
 	"res://assets/data/missions/gemini_4/procedures/oxygen_high_rate_check.json"]
+const CHECKLIST_TITLES := ["Start here: cockpit familiarization", "Prelaunch: electrical power",
+	"Launch and insertion", "Orbit: rate-command practice", "Retro preparation",
+	"Retrofire", "Entry and parachutes", "Oxygen high-rate check"]
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).
@@ -42,6 +46,9 @@ var _controls: Dictionary = {}
 
 var _xr_interface: XRInterface
 var _rig: Node3D
+var _guide: Node
+var _menu: WristMenu
+var _show_telemetry := false
 
 
 func _ready() -> void:
@@ -53,6 +60,9 @@ func _ready() -> void:
 		_rig = DESKTOP_RIG.instantiate()
 		print("Main: no OpenXR runtime, using desktop rig")
 	_player_anchor.add_child(_rig)
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.04))
+	_hud.add_theme_constant_override("outline_size", 4)
 	Bus.set_value("player.rig", "xr" if _xr_interface else "desktop")
 	# Comfort aids ride with the camera so the vignette stays on screen.
 	var cam: Node3D = _rig.get_node("XRCamera3D") if _xr_interface else _rig.get_node("Camera3D")
@@ -68,19 +78,21 @@ func _ready() -> void:
 	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
 	# and the checklist highlight in the cabin (M5B).
 	var menu := WRIST_MENU.new()
+	_menu = menu
 	menu.name = "WristMenu"
-	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _next_checklist)
+	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _toggle_checklist)
+	menu.guide_next = _next_checklist
+	menu.guide_continue = _continue_checklist
+	menu.guide_read = _read_control
 	var hl := CHECKLIST_HIGHLIGHT.new()
 	hl.name = "ChecklistHighlight"
 	hl.controls = _controls
 	$Presentation.add_child(hl)
 	var tip := GAZE_TOOLTIP.new()
 	tip.name = "GazeTooltip"
+	if not _xr_interface:
+		tip.pointer_camera = cam
 	cam.add_child(tip)
-	# First run (no saved comfort settings yet): start the guided tutorial.
-	if not FileAccess.file_exists(WristMenu.SETTINGS_PATH) and start_phase != "prelaunch":
-		_checklist_index = 0
-		$Presentation/ChecklistAssist.load(TUTORIAL_PATH)
 	# Headset-gate evidence (VR_ACCEPTANCE.md, issue #49); writes on exit.
 	var rec := VR_ACCEPTANCE.new()
 	rec.name = "VrAcceptanceRecorder"
@@ -99,6 +111,17 @@ func _ready() -> void:
 	_sequencer.start(start_phase)
 	if start_phase != "prelaunch":
 		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))
+	# A visible guide is available on every start, including returning users.
+	# It observes the crew and simulation; selecting a guide never flies steps.
+	var catalog: Array = []
+	for i in CHECKLISTS.size():
+		catalog.append({"title": CHECKLIST_TITLES[i], "path": CHECKLISTS[i]})
+	_guide = COCKPIT_GUIDE.new()
+	_guide.name = "CockpitGuide"
+	$Presentation.add_child(_guide)
+	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
+	if start_phase == "prelaunch":
+		_guide.select_index(1)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
 
 
@@ -132,13 +155,28 @@ func _populate_panels() -> void:
 			_controls[id] = made[id]
 
 
-var _checklist_index := -1
-
-
-## C cycles through the mission procedures as a checklist prompt on the HUD.
 func _next_checklist() -> void:
-	_checklist_index = (_checklist_index + 1) % CHECKLISTS.size()
-	$Presentation/ChecklistAssist.load(CHECKLISTS[_checklist_index])
+	if _guide:
+		_guide.next_checklist()
+
+
+func _toggle_checklist() -> void:
+	if _guide:
+		_guide.toggle()
+
+
+func _continue_checklist() -> void:
+	if _guide:
+		_guide.acknowledge()
+
+
+func _read_control() -> void:
+	if _guide:
+		var target := str(Bus.get_value("present.tooltip.control", ""))
+		if _controls.has(target):
+			_guide.read_control(target)
+		else:
+			_guide.inspect_current()
 
 
 func _try_start_xr() -> Node3D:
@@ -175,6 +213,20 @@ func _on_xr_session_stopping() -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _show_telemetry:
+		_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		_hud.position = Vector2(12.0, get_viewport().get_visible_rect().size.y - 72.0)
+		_hud.text = "GET %s   %s   %sx%s\nPitch %.2f   Yaw %.2f   Roll %.2f deg/s   ACE %s\nP pause   [ / ] time rate   F2 telemetry   F5 save / F9 load" % [
+			SimClock.get_display(), str(Bus.get_value("mission.phase", "?")).replace("_", " ").capitalize(),
+			SimClock.rate, "  PAUSED" if SimClock.paused else ("  CONTROLS LOCKED >10x" if SimClock.controls_locked() else ""),
+			Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0), Bus.get_value("guid.rate.roll", 0.0),
+			"ON" if Bus.get_value("ace.active", false) else "OFF"]
+		if _rig and _rig.has_method("zoom_factor") and _rig.zoom_factor() > 1.01:
+			_hud.text += "\nZoom %.1fx · Esc returns" % _rig.zoom_factor()
+			_hud.position.y -= 24.0
+		return
+	_hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_hud.position = Vector2(12, 12)
 	var capcom: String = Bus.get_value("comms.capcom.text", "")
 	var station: String = Bus.get_value("comms.station", "")
 	var cue: String = Bus.get_value("comms.cue.id", "")
@@ -192,8 +244,6 @@ func _process(_delta: float) -> void:
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),
 		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0),
 		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom + cue] \
-		+ ("\nCHECKLIST %s %d/%d: %s" % [Bus.get_value("present.checklist.id", ""), Bus.get_value("present.checklist.step", 0),
-			Bus.get_value("present.checklist.total", 0), Bus.get_value("present.checklist.text", "")] if Bus.get_value("present.checklist.id", "") != "" else "") \
 		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "") \
 		+ "\nperf %.1f ms (max %.1f)  %d draws  %dk tris  step %.2f ms%s" % [Bus.get_value("perf.frame_ms", 0.0), Bus.get_value("perf.frame_ms_max", 0.0),
 			Bus.get_value("perf.draw_calls", 0), int(Bus.get_value("perf.primitives", 0)) / 1000, Bus.get_value("perf.sim_ms_per_step", 0.0),
@@ -211,8 +261,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rig.recenter()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_F2:
+				_show_telemetry = not _show_telemetry
 			KEY_C:
-				_next_checklist()
+				if event.shift_pressed:
+					_next_checklist()
+				else:
+					_toggle_checklist()
+				get_viewport().set_input_as_handled()
+			KEY_N:
+				_continue_checklist()
+				get_viewport().set_input_as_handled()
 			KEY_V:
 				var c := get_viewport().get_camera_3d().get_node_or_null("Comfort")
 				if c:
@@ -230,6 +289,14 @@ func _unhandled_input(event: InputEvent) -> void:
 					push_error("Main: checkpoint save failed: " + _runtime.last_checkpoint_error)
 			KEY_F9:
 				if _runtime.load_checkpoint(_checkpoint_path):
+					# Checklist progress is presentation state, not flight-save truth.
+					# Re-evaluate it from the restored controls and prerequisites.
+					if _guide:
+						_guide.restart()
+					if _menu:
+						_menu.publish_state()
+					if _rig and _rig.has_method("zoom_factor"):
+						_rig.set_zoom_factor(_rig.zoom_factor())
 					print("Main: checkpoint restored")
 				else:
 					push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)

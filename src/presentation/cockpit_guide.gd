@@ -1,0 +1,455 @@
+## Crew-facing checklist and control reader. Presentation only: finding or
+## reading a control never actuates it, advances simulation time or changes XR FOV.
+extends Node
+
+const INK := Color(0.92, 0.95, 0.98)
+const MUTED := Color(0.64, 0.72, 0.80)
+const ACCENT := Color(0.48, 0.87, 0.73)
+
+var assist: Node
+var controls: Dictionary = {}
+var rig: Node3D
+var camera: Camera3D
+var xr_mode := false
+var catalog: Array = []
+var selected_index := -1
+
+var _layer: CanvasLayer
+var _panel: PanelContainer
+var _reopen: Button
+var _resize_handle: Control
+var _selector: OptionButton
+var _title: Label
+var _progress: Label
+var _action: Label
+var _state: Label
+var _warning: Label
+var _continue: Button
+var _find: Button
+var _rows: VBoxContainer
+var _reader: Label
+var _reader_box: VBoxContainer
+var _xr_card: Node3D
+var _xr_text: Label3D
+var _shown := true
+var _capture_visible := true
+var _reader_id := ""
+var _width := 386.0
+var _resizing := false
+var _elapsed := 0.0
+var _last_rows := ""
+
+
+func setup(assist_node: Node, control_nodes: Dictionary, rig_node: Node3D,
+		camera_node: Camera3D, use_xr: bool, procedures: Array) -> void:
+	assist = assist_node
+	controls = control_nodes
+	rig = rig_node
+	camera = camera_node
+	xr_mode = use_xr
+	catalog = procedures.duplicate(true)
+	if xr_mode:
+		_build_xr()
+	else:
+		_build_desktop()
+	if assist != null and assist.has_signal("changed"):
+		assist.connect("changed", refresh)
+	Bus.subscribe("present.comfort.authentic", _authentic_changed)
+	if not catalog.is_empty():
+		select_index(0)
+	else:
+		refresh()
+	_release_mouse_look()
+
+
+func _exit_tree() -> void:
+	Bus.unsubscribe("present.comfort.authentic", _authentic_changed)
+	if is_instance_valid(_xr_card):
+		_xr_card.queue_free()
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if _elapsed >= 0.1:
+		_elapsed = 0.0
+		refresh()
+
+
+func _authentic_changed(_value: Variant) -> void:
+	_sync_visibility()
+
+
+func is_shown() -> bool:
+	return _shown and _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+
+
+func toggle() -> void:
+	_shown = not _shown
+	if _shown:
+		_reader_id = ""
+		_release_mouse_look()
+	refresh()
+
+
+func _release_mouse_look() -> void:
+	if not xr_mode and is_shown() and rig != null and rig.has_method("release_mouse_look"):
+		rig.release_mouse_look()
+
+
+## Screenshots can suppress helpers without changing the crew's selection.
+func set_capture_visible(value: bool) -> void:
+	_capture_visible = value
+	_sync_visibility()
+
+
+func select_index(index: int) -> void:
+	if catalog.is_empty() or assist == null:
+		return
+	selected_index = posmod(index, catalog.size())
+	_reader_id = ""
+	assist.load(str(catalog[selected_index].get("path", "")))
+	if _selector != null:
+		_selector.select(selected_index)
+	refresh()
+
+
+func next_checklist() -> void:
+	_shown = true
+	select_index(selected_index + 1)
+	_release_mouse_look()
+
+
+func restart() -> void:
+	select_index(selected_index)
+
+
+func acknowledge() -> void:
+	if assist != null and assist.can_acknowledge():
+		assist.acknowledge()
+	refresh()
+
+
+func inspect_current() -> void:
+	read_control(str(Bus.get_value("present.checklist.next_control", "")))
+
+
+func read_control(id: String) -> void:
+	if bool(Bus.get_value("present.comfort.authentic", false)) \
+			or not controls.has(id) or not is_instance_valid(controls[id]):
+		return
+	_reader_id = id
+	_shown = true
+	_release_mouse_look()
+	if not xr_mode and rig != null and rig.has_method("focus_control") and controls[id] is ControlBase:
+		rig.focus_control(controls[id])
+	refresh()
+
+
+func _return_to_step() -> void:
+	_reader_id = ""
+	refresh()
+
+
+func _sync_visibility() -> void:
+	var permitted := _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+	if _panel != null:
+		_panel.visible = permitted and _shown
+		_reopen.visible = permitted and not _shown
+		_resize_handle.visible = permitted and _shown
+	if is_instance_valid(_xr_card):
+		_xr_card.visible = permitted and _shown
+
+
+func _label(parent: Node, node_name: String, size: int, colour: Color = INK) -> Label:
+	var label := Label.new()
+	label.name = node_name
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", colour)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+func _button(parent: Node, node_name: String, text: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.mouse_force_pass_scroll_events = false
+	button.custom_minimum_size.y = 38
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.pressed.connect(callback)
+	parent.add_child(button)
+	return button
+
+
+func _style(colour: Color, border: Color = Color(0.21, 0.30, 0.36)) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = colour
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(9)
+	box.content_margin_left = 15
+	box.content_margin_right = 15
+	box.content_margin_top = 12
+	box.content_margin_bottom = 12
+	return box
+
+
+func _build_desktop() -> void:
+	_layer = CanvasLayer.new()
+	_layer.name = "ChecklistLayer"
+	_layer.layer = 12
+	add_child(_layer)
+	_panel = PanelContainer.new()
+	_panel.name = "ChecklistPanel"
+	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel.mouse_force_pass_scroll_events = false
+	_panel.add_theme_stylebox_override("panel", _style(Color(0.035, 0.055, 0.075, 0.97)))
+	_panel.add_theme_font_size_override("font_size", 17)
+	_layer.add_child(_panel)
+	# Wrapped labels acquire their width during container sorting. Reapply the
+	# viewport bounds after their minimum height settles, including resize.
+	_panel.minimum_size_changed.connect(_layout_desktop, CONNECT_DEFERRED)
+	var body := VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	_panel.add_child(body)
+	var header := HBoxContainer.new()
+	body.add_child(header)
+	var caption := _label(header, "Caption", 14, ACCENT)
+	caption.text = "FLIGHT CHECKLIST"
+	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_button(header, "Collapse", "Hide [C]", toggle).size_flags_horizontal = Control.SIZE_SHRINK_END
+	_selector = OptionButton.new()
+	_selector.name = "ProcedureSelector"
+	_selector.focus_mode = Control.FOCUS_NONE
+	_selector.mouse_force_pass_scroll_events = false
+	_selector.custom_minimum_size.y = 38
+	_selector.fit_to_longest_item = false
+	for item in catalog:
+		_selector.add_item(str(item.get("title", "Checklist")))
+	_selector.item_selected.connect(select_index)
+	_selector.get_popup().popup_hide.connect(func(): _selector.release_focus())
+	body.add_child(_selector)
+	_progress = _label(body, "Progress", 15, MUTED)
+	var scroll := ScrollContainer.new()
+	scroll.name = "ContentScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+	scroll.mouse_force_pass_scroll_events = false
+	body.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 11)
+	scroll.add_child(content)
+	_title = _label(content, "Title", 21)
+	_warning = _label(content, "StartingConditions", 17, Color(1.0, 0.78, 0.44))
+	var current_card := PanelContainer.new()
+	current_card.add_theme_stylebox_override("panel", _style(Color(0.075, 0.12, 0.15), Color(0.26, 0.56, 0.49)))
+	content.add_child(current_card)
+	var current_box := VBoxContainer.new()
+	current_box.add_theme_constant_override("separation", 9)
+	current_card.add_child(current_box)
+	_label(current_box, "CurrentCaption", 13, ACCENT).text = "CURRENT STEP"
+	_action = _label(current_box, "CurrentAction", 22)
+	_state = _label(current_box, "ControlState", 18, Color(0.81, 0.88, 0.95))
+	_reader_box = VBoxContainer.new()
+	_reader_box.name = "ControlReader"
+	content.add_child(_reader_box)
+	_reader = _label(_reader_box, "Reading", 22)
+	_button(_reader_box, "BackToStep", "Return to current step", _return_to_step)
+	_rows = VBoxContainer.new()
+	_rows.name = "NearbySteps"
+	_rows.add_theme_constant_override("separation", 10)
+	content.add_child(_rows)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 8)
+	body.add_child(actions)
+	_continue = _button(actions, "Continue", "Continue [N]", acknowledge)
+	_find = _button(actions, "FindControl", "Find control", inspect_current)
+	_button(body, "Restart", "Restart this checklist", restart)
+	_label(body, "Hint", 13, MUTED).text = "Read controls: Shift + wheel or Z\nEsc returns your view · Drag left edge to resize"
+	_resize_handle = Control.new()
+	_resize_handle.name = "ResizeHandle"
+	_resize_handle.mouse_default_cursor_shape = Control.CURSOR_HSIZE
+	_resize_handle.mouse_filter = Control.MOUSE_FILTER_STOP
+	_resize_handle.mouse_force_pass_scroll_events = false
+	_layer.add_child(_resize_handle)
+	_resize_handle.gui_input.connect(_resize_input)
+	_reopen = Button.new()
+	_reopen.name = "OpenChecklist"
+	_reopen.text = "Checklist [C]"
+	_reopen.focus_mode = Control.FOCUS_NONE
+	_reopen.mouse_force_pass_scroll_events = false
+	_reopen.custom_minimum_size = Vector2(156, 42)
+	_reopen.pressed.connect(toggle)
+	_layer.add_child(_reopen)
+	get_viewport().size_changed.connect(_layout_desktop)
+	_layout_desktop()
+
+
+func _layout_desktop() -> void:
+	if _panel == null or _resize_handle == null or _reopen == null:
+		return
+	var screen := get_viewport().get_visible_rect().size
+	_width = clampf(_width, minf(320.0, screen.x - 28.0), minf(560.0, screen.x - 28.0))
+	_panel.position = Vector2(screen.x - _width - 14.0, 14.0)
+	_panel.size = Vector2(_width, maxf(200.0, screen.y - 28.0))
+	_resize_handle.position = _panel.position
+	_resize_handle.size = Vector2(9, _panel.size.y)
+	_reopen.position = Vector2(screen.x - 170.0, screen.y - 56.0)
+	_reopen.size = Vector2(156, 42)
+
+
+func _resize_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		_resizing = event.pressed
+	elif event is InputEventMouseMotion and _resizing:
+		_width -= event.relative.x
+		_layout_desktop()
+	get_viewport().set_input_as_handled()
+
+
+func _build_xr() -> void:
+	if camera == null:
+		return
+	_xr_card = Node3D.new()
+	_xr_card.name = "ChecklistReadingCard"
+	_xr_card.position = Vector3(0.12, -0.04, -0.80)
+	camera.add_child(_xr_card)
+	var backing := MeshInstance3D.new()
+	backing.name = "Card"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.62, 0.52)
+	backing.mesh = quad
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# An explicit reading aid must remain legible when the cockpit is closer
+	# than the comfortable stereo reading distance. No camera/FOV change.
+	material.no_depth_test = true
+	material.render_priority = 100
+	material.albedo_color = Color(0.035, 0.055, 0.075)
+	backing.material_override = material
+	_xr_card.add_child(backing)
+	_xr_text = Label3D.new()
+	_xr_text.name = "ReadingText"
+	_xr_text.font_size = 42
+	_xr_text.pixel_size = 0.0006
+	_xr_text.width = 940
+	_xr_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_xr_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_xr_text.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_xr_text.outline_size = 2
+	_xr_text.no_depth_test = true
+	_xr_text.render_priority = 101
+	_xr_text.modulate = INK
+	_xr_text.position = Vector3(-0.282, 0.235, 0.002)
+	_xr_card.add_child(_xr_text)
+
+
+func _control_name(id: String) -> String:
+	var control: Node = controls.get(id)
+	if control == null:
+		return id
+	if "label" in control and str(control.get("label")) != "":
+		return str(control.get("label"))
+	return id
+
+
+func _control_state(id: String) -> String:
+	var control: Node = controls.get(id)
+	if control == null:
+		return ""
+	if "closed" in control:
+		return "PUSHED / CLOSED" if bool(control.get("closed")) else "PULLED / OPEN"
+	if "position_index" in control:
+		var index := int(control.get("position_index"))
+		var labels: Variant = control.get("labels") if "labels" in control else null
+		if labels != null and index >= 0 and index < labels.size():
+			return str(labels[index])
+		return "Position %d" % (index + 1)
+	if "value" in control:
+		var value: Variant = control.get("value")
+		if value is bool:
+			if control.has_method("pull"):
+				return "PULLED" if value else "RELEASED"
+			return "PRESSED" if value else "RELEASED"
+		return str(value)
+	return ""
+
+
+func _read_text(id: String) -> String:
+	var control: Node = controls.get(id)
+	if control == null:
+		return ""
+	var text := "%s\nCurrent: %s" % [_control_name(id), _control_state(id)]
+	if "labels" in control:
+		text += "\nPositions: " + " / ".join(control.get("labels"))
+	elif "closed" in control:
+		text += "\nPush to close · Pull to open"
+	elif control.has_method("pull"):
+		text += "\nPull and release"
+	elif control.has_method("press"):
+		text += "\nPress and release"
+	if "guard_open" in control and "guarded" in control and bool(control.get("guarded")):
+		text += "\nGuard: " + ("OPEN" if bool(control.get("guard_open")) else "CLOSED")
+	return text
+
+
+func refresh() -> void:
+	_sync_visibility()
+	if assist == null or not assist.has_method("progress"):
+		return
+	var progress: Dictionary = assist.progress()
+	var done := bool(progress.get("done", false))
+	var title := str(catalog[selected_index].get("title", "")) if selected_index >= 0 else str(assist.title())
+	var summary := "%d of %d complete" % [int(progress.get("completed", 0)), int(progress.get("total", 0))]
+	var action := "Checklist complete" if done else str(assist.step_text())
+	if action.is_empty():
+		action = "Choose a checklist to begin."
+	var target := str(Bus.get_value("present.checklist.next_control", ""))
+	var state := "Current: " + _control_state(target) if controls.has(target) else ""
+	var warning := str(progress.get("warning", ""))
+	var rows: Array = assist.get_rows()
+	var current_index := int(progress.get("completed", 0))
+	var nearby: Array = []
+	for row in rows:
+		if int(row["index"]) >= maxi(0, current_index - 1) and int(row["index"]) <= current_index + 2:
+			nearby.append(row)
+	if _panel != null:
+		_title.text = title
+		_progress.text = summary
+		_action.text = action
+		_state.text = state
+		_state.visible = not state.is_empty()
+		_warning.text = warning
+		_warning.visible = not warning.is_empty() and warning != action
+		_continue.visible = assist.can_acknowledge()
+		_continue.disabled = not assist.can_acknowledge()
+		_find.disabled = not controls.has(target)
+		_reader_box.visible = not _reader_id.is_empty()
+		_reader.text = _read_text(_reader_id)
+		var signature := str(nearby)
+		if signature != _last_rows:
+			_last_rows = signature
+			for child in _rows.get_children():
+				_rows.remove_child(child)
+				child.queue_free()
+			for row in nearby:
+				var tag: String = {"completed": "DONE", "current": "NOW", "upcoming": "NEXT"}.get(row["state"], "NEXT")
+				var line := _label(_rows, "Step%d" % int(row["number"]), 16, ACCENT if tag == "NOW" else MUTED)
+				line.text = "%s  %d. %s" % [tag, int(row["number"]), str(row["text"])]
+	if _xr_text != null:
+		if not _reader_id.is_empty():
+			_xr_text.font_size = 54
+			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"
+		else:
+			_xr_text.font_size = 42
+			_xr_text.text = title + "\n" + summary + "\n\n" + action
+			if not state.is_empty():
+				_xr_text.text += "\n\n" + state
+			_xr_text.text += "\n\n" + ("Wrist CONTINUE when ready" if assist.can_acknowledge() else "Follow the current step in the cockpit")
+			_xr_text.text += "\nWrist READ enlarges a control's text"

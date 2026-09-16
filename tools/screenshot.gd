@@ -62,6 +62,7 @@ func _ready() -> void:
 	SimClock.advance(0.1)
 	var cam: Camera3D = main.get_node("PlayerAnchor").get_child(0).get_node("Camera3D")
 	main.get_node("Hud").visible = false   # captures show the cabin, not the debug text
+	main.get_node("Presentation/CockpitGuide").set_capture_visible(false)
 	for view in VIEWS:
 		cam.rotation = VIEWS[view]
 		for i in range(4):

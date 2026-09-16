@@ -18,6 +18,10 @@ extends Node3D
 ## How long a far-field click "holds" a spring-loaded control.
 @export var far_hold_s: float = 0.25
 
+## Presentation buttons can remain usable during time acceleration. A bound
+## simulation channel always keeps the normal aircraft-control lock.
+var presentation_only: bool = false
+
 var _touch: Area3D
 var _last_touch_time: float = -1.0
 var _touching: Area3D
@@ -41,7 +45,7 @@ func _ready() -> void:
 
 
 func _on_area_entered(area: Area3D) -> void:
-	if not area.is_in_group("interactor") or SimClock.controls_locked():
+	if not area.is_in_group("interactor") or not _interaction_allowed():
 		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now - _last_touch_time < retrigger_s:
@@ -74,11 +78,19 @@ func _touch_direction(v_local: Vector3) -> int:
 
 ## Far-field (pointer) actuation: actuate now, release after far_hold_s.
 func actuate_far(dir: int) -> void:
-	if SimClock.controls_locked():
+	if not _interaction_allowed():
 		return
 	actuate(dir)
 	if is_inside_tree():
 		get_tree().create_timer(far_hold_s).timeout.connect(release)
+
+
+## Shared near/far policy. Hidden in-tree controls cannot receive physical
+## input; direct actuate() remains available to procedure automation.
+func _interaction_allowed() -> bool:
+	if is_inside_tree() and not is_visible_in_tree():
+		return false
+	return not SimClock.controls_locked() or (presentation_only and channel.is_empty())
 
 
 ## Implemented by subclasses.

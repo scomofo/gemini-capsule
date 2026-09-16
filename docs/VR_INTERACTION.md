@@ -102,11 +102,20 @@ player is stationary in a chair. Mitigations:
   `src/presentation/gaze_tooltip.gd` on dwell (0.4 s) rather than pinch,
   so it works the same on the desktop rig.
 - A guided first run (`assets/data/tutorials/first_run.json`) runs through
-  the checklist assist the first time the sim starts: recentre, read a
+  the checklist assist on every orbit start: recentre, read a
   switch, flip MAIN BATT 1, PULSE and RATE CMD, open the wrist menu.
+  Notes wait for **CONTINUE**. A readable card shows the current step and state;
+  wrist **NEXT GUIDE** selects a procedure and **READ CTRL** enlarges a control's
+  text. The headset camera's pose and FOV are unchanged. See
+  [FLYING_WITH_CHECKLISTS.md](FLYING_WITH_CHECKLISTS.md).
 
 ## 6. Desktop fallback
 
 `DesktopRig` implements the same `Interactor` interface: a screen-centre
 pointer, mouse look, WASD to move the head within a small volume,
-scroll for rotaries. All tests use this rig.
+plain scroll for rotaries, Shift+scroll for magnification, and Z for inspection.
+Esc returns the previous view; R resets zoom and recenters. C toggles the
+checklist panel; its Find control button aims and magnifies without actuating.
+Desktop tooltips follow the same free-cursor or captured-centre ray as clicks.
+Hidden wrist buttons cannot intercept rays, and presentation buttons remain
+usable above the flight-control time-rate lock. Automated tests use this rig.

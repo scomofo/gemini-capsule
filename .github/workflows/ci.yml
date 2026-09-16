@@ -252,6 +252,19 @@ jobs:
           ls -la screenshots
           test -s screenshots/forward.png
 
+      - name: Exercise and render checklist reading aids
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/godot --path . \
+            --xr-mode off --audio-driver Dummy \
+            --rendering-driver opengl3 --rendering-method gl_compatibility \
+            tools/guide_readability.tscn -- screenshots
+          test -s screenshots/checklist_1280.png
+          test -s screenshots/checklist_1024.png
+          test -s screenshots/battery_fine_print.png
+          test -s screenshots/xr_reading_card_desktop_preview.png
+
       - uses: actions/upload-artifact@v4
         with:
           name: seat-views

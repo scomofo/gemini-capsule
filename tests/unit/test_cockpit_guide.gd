@@ -1,0 +1,225 @@
+extends GutTest
+
+const GUIDE := preload("res://src/presentation/cockpit_guide.gd")
+const ASSIST := preload("res://src/mission/checklist_assist.gd")
+const TOGGLE := preload("res://scenes/controls/toggle_switch.tscn")
+const NOTE_PATH := "user://guide_test_note.json"
+const ACTION_PATH := "user://guide_test_action.json"
+
+class ReadingRig extends Node3D:
+	var focused: ControlBase
+	var releases := 0
+	func focus_control(control: ControlBase) -> bool:
+		focused = control
+		return true
+	func release_mouse_look() -> void:
+		releases += 1
+
+var viewport: SubViewport
+var rig: ReadingRig
+var camera: Camera3D
+var control: ControlBase
+var assist: Node
+var guide: Node
+
+
+func before_each() -> void:
+	Bus.reset()
+	SimClock.reset()
+	_write(NOTE_PATH, {"id": "GUIDE-TEST", "title": "Power check", "steps": [
+		{"action": "note", "text": "Read this instruction, then continue."},
+		{"action": "set_control", "target": "MainBatt1", "value": "ON"},
+		{"action": "note", "text": "Power selected."}]})
+	_write(ACTION_PATH, {"id": "ACTION-TEST", "title": "Switch check", "steps": [
+		{"action": "set_control", "target": "MainBatt1", "value": "ON"}]})
+	viewport = SubViewport.new()
+	viewport.size = Vector2i(1024, 600)
+	add_child_autofree(viewport)
+	rig = ReadingRig.new()
+	viewport.add_child(rig)
+	camera = Camera3D.new()
+	rig.add_child(camera)
+	control = TOGGLE.instantiate()
+	control.label = "MAIN BATTERY 1"
+	control.channel = "ctl.elec.main_batt_1"
+	viewport.add_child(control)
+	assist = ASSIST.new()
+	viewport.add_child(assist)
+
+
+func after_each() -> void:
+	for path in [NOTE_PATH, ACTION_PATH]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	await get_tree().process_frame
+
+
+func _write(path: String, data: Dictionary) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(JSON.stringify(data))
+
+
+func _build(xr := false) -> void:
+	guide = GUIDE.new()
+	viewport.add_child(guide)
+	guide.setup(assist, {"MainBatt1": control}, rig, camera, xr,
+		[{"title": "Power check", "path": NOTE_PATH}, {"title": "Switch check", "path": ACTION_PATH}])
+
+
+func test_visible_named_selection_and_manual_note_continue() -> void:
+	_build()
+	assert_true(guide.is_shown(), "new crew can discover the guide immediately")
+	assert_eq(guide._selector.get_item_text(0), "Power check")
+	assert_string_contains(guide._action.text, "Read this instruction")
+	assert_true(guide._continue.visible)
+	guide.acknowledge()
+	assert_eq(assist.step, 1)
+	assert_false(guide._continue.visible, "unmet physical actions have no skip button")
+	guide.acknowledge()
+	assert_eq(assist.step, 1, "public wrist callback also cannot skip an unmet action")
+
+
+func test_live_state_and_find_do_not_actuate_or_advance_the_clock() -> void:
+	_build()
+	guide.select_index(1)
+	var epoch := Bus.command_epoch
+	var time := SimClock.get_seconds
+	guide.inspect_current()
+	assert_same(rig.focused, control)
+	assert_eq(Bus.command_epoch, epoch, "reading does not write crew commands")
+	assert_eq(SimClock.get_seconds, time)
+	assert_string_contains(guide._reader.text, "Current: OFF")
+	assert_string_contains(guide._reader.text, "Positions: OFF / ON")
+	control.set_position_index(1)
+	guide.refresh()
+	assert_string_contains(guide._reader.text, "Current: ON", "reader follows the physical control")
+
+
+func test_reader_only_describes_a_guard_when_the_control_has_one() -> void:
+	_build()
+	# MAIN BATT 1 uses the normal toggle prefab, whose dormant guard_open
+	# property must not imply that a physical guard is installed.
+	var row: Dictionary = {}
+	for item in CockpitLayout.load_default().rows:
+		if item["id"] == "MainBatt1":
+			row = item
+	var params := CockpitLayout.parse_params(row["params"])
+	for key in params:
+		control.set(key, CockpitLayout.coerce(control, key, params[key]))
+	guide.read_control("MainBatt1")
+	assert_false(guide._reader.text.contains("Guard:"))
+	assert_string_contains(guide._reader.text, "OFF / ON / TEST", "uses the installed row's actual positions")
+	# No current inventory row enables guarded=true. Exercise the actual
+	# configurable guard prefab without inventing a new historical control.
+	var guarded: ControlBase = TOGGLE.instantiate()
+	guarded.guarded = true
+	guarded.label = "GUARDED TEST CONTROL"
+	viewport.add_child(guarded)
+	guide.controls["GuardedFixture"] = guarded
+	guide.read_control("GuardedFixture")
+	assert_string_contains(guide._reader.text, "Guard: CLOSED")
+	guarded.actuate(1)
+	guide.refresh()
+	assert_string_contains(guide._reader.text, "Guard: OPEN", "reader follows actual guard actuation")
+
+
+func test_selector_restart_and_rows_follow_actual_model_progress() -> void:
+	_build()
+	guide.next_checklist()
+	assert_eq(assist.path, ACTION_PATH)
+	control.set_position_index(1)
+	assist.tick(0.02)
+	guide.refresh()
+	assert_string_contains(guide._action.text, "complete")
+	guide.select_index(0)
+	guide.acknowledge()
+	assist.tick(0.02)
+	guide.refresh()
+	assert_eq(assist.step, 2)
+	assert_string_contains(guide._rows.get_child(0).text, "DONE")
+	guide.restart()
+	assert_eq(assist.step, 0)
+	assert_string_contains(guide._action.text, "Read this instruction")
+
+
+func test_sidebar_fits_small_and_large_windows_and_consumes_pointer_input() -> void:
+	_build()
+	for dimensions in [Vector2i(1024, 600), Vector2i(1280, 720)]:
+		viewport.size = dimensions
+		for width in [320.0, 386.0, 560.0]:
+			guide._width = width
+			guide._layout_desktop()
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_true(Rect2(Vector2.ZERO, Vector2(dimensions)).encloses(guide._panel.get_rect()), "sidebar %s stays inside %s" % [guide._panel.get_rect(), dimensions])
+	assert_eq(guide._panel.mouse_filter, Control.MOUSE_FILTER_STOP)
+	assert_false(guide._panel.mouse_force_pass_scroll_events, "scroll does not reach cockpit controls behind the panel")
+	assert_eq(guide._continue.focus_mode, Control.FOCUS_NONE)
+	guide.toggle()
+	assert_true(guide._reopen.visible, "collapsed guide keeps its visible reopen button")
+	guide.toggle()
+	assert_gt(rig.releases, 1, "opening releases captured mouse look")
+	guide.toggle()
+	guide.next_checklist()
+	assert_true(guide.is_shown(), "NEXT GUIDE opens the selected guide when collapsed")
+
+
+func test_authentic_and_capture_suppression_preserve_selection_without_hidden_focus() -> void:
+	_build()
+	guide.select_index(1)
+	guide.set_capture_visible(false)
+	assert_false(guide._panel.visible)
+	assert_false(guide._reopen.visible)
+	guide.set_capture_visible(true)
+	assert_true(guide._panel.visible)
+	assert_eq(guide.selected_index, 1)
+	Bus.set_value("present.comfort.authentic", true)
+	guide.inspect_current()
+	assert_false(guide._panel.visible)
+	assert_null(rig.focused, "authentic mode cannot invisibly move the view")
+	Bus.set_value("present.comfort.authentic", false)
+	assert_true(guide._panel.visible)
+
+
+func test_xr_card_is_camera_mounted_readable_and_keeps_headset_view_unchanged() -> void:
+	_build(true)
+	var original := camera.transform
+	var fov := camera.fov
+	guide.read_control("MainBatt1")
+	assert_same(guide._xr_card.get_parent(), camera)
+	assert_not_null(guide._xr_card.get_node("Card").mesh, "XR uses an actual 3D card, not an invisible canvas overlay")
+	assert_string_contains(guide._xr_text.text, "MAIN BATTERY 1")
+	assert_string_contains(guide._xr_text.text, "Current: OFF")
+	assert_eq(camera.transform, original)
+	assert_eq(camera.fov, fov)
+	assert_null(rig.focused, "XR reading never invokes desktop focusing")
+	assert_eq(guide._xr_text.font_size, 54, "control reader uses enlarged text")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475, "enlarged physical state readout fits the card")
+	guide.set_capture_visible(false)
+	assert_false(guide._xr_card.visible)
+
+
+func test_starting_warning_is_visible_and_does_not_offer_skip() -> void:
+	_build()
+	assist.load_data({"id": "PHASE-GATED", "title": "Orbit check", "preconditions": [
+		{"expect": "phase", "equals": "orbit_coast"}], "steps": [{"action": "note", "text": "Orbit check starts here."}]})
+	Bus.set_value("mission.phase", "prelaunch")
+	guide.refresh()
+	assert_string_contains(guide._action.text, "Before starting")
+	assert_false(guide._continue.visible)
+
+
+func test_xr_tutorial_text_fits_inside_the_reading_card() -> void:
+	_build(true)
+	guide.catalog[0]["title"] = "Start here: cockpit familiarization"
+	assist.load("res://assets/data/tutorials/first_run.json")
+	for index in assist.proc["steps"].size():
+		assist.step = index
+		guide.refresh()
+		assert_eq(guide._xr_text.font_size, 42, "checklist uses enlarged text")
+		await get_tree().process_frame
+		var text_bounds: AABB = guide._xr_text.get_aabb()
+		assert_lte(text_bounds.size.x, 0.58, "step %d: wrapped text fits card width" % index)
+		assert_lte(text_bounds.size.y, 0.475, "step %d: text fits card height at the intended type size" % index)
+	assert_true(guide._xr_text.no_depth_test)
+	assert_true(guide._xr_card.get_node("Card").material_override.no_depth_test)
