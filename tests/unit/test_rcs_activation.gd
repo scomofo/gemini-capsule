@@ -359,12 +359,12 @@ func test_active_rcs_pulse_and_valve_levels_survive_json_restore_and_replay() ->
 	assert_eq(ace.snapshot(), expected_ace)
 
 
-func test_sparse_version7_sequence_state_defaults_unactivated_and_discards_stale_rcs_state() -> void:
+func test_sparse_current_version_sequence_state_defaults_unactivated_and_discards_stale_rcs_state() -> void:
 	var runtime := _runtime()
 	_activate(runtime)
 	_configure_ace(runtime)
 	var sparse := _checkpoint(runtime)
-	assert_eq(int(sparse["mission_data_version"]), 7)
+	assert_eq(int(sparse["mission_data_version"]), 8)
 	sparse["systems"]["sequence_control"].erase("latched")
 	sparse["systems"]["sequence_control"].erase("previous_inputs")
 	sparse["systems"]["sequence_control"].erase("rcs_isolation_open")
@@ -374,7 +374,7 @@ func test_sparse_version7_sequence_state_defaults_unactivated_and_discards_stale
 		sparse["dynamics"]["level"][id] = 0.8
 		sparse["systems"]["ace"]["pulse_timer"][id] = 0.004
 	assert_true(runtime.restore(sparse), runtime.last_checkpoint_error)
-	assert_false(Bus.get_value("seq.rcs_activated"), "missing v7 latch never grants activation")
+	assert_false(Bus.get_value("seq.rcs_activated"), "missing sequence latch never grants activation")
 	assert_false(Bus.get_value("prop.rcs_a.available"))
 	assert_false(Bus.get_value("prop.rcs_b.available"))
 	assert_eq(Bus.get_value("ace.systems"), "")
@@ -391,19 +391,19 @@ func test_sparse_version7_sequence_state_defaults_unactivated_and_discards_stale
 	assert_almost_eq(runtime.dynamics.last_torque.length(), 0.0, 1e-6)
 
 
-func test_existing_version7_fixtures_use_the_saved_sequence_latch_without_a_new_owner() -> void:
+func test_existing_version8_fixtures_use_the_saved_sequence_latch_without_a_new_owner() -> void:
 	var runtime := _runtime()
 	for name in ["orbit_coast", "retro_prep", "entry_interface"]:
 		var path := "res://assets/data/missions/gemini_4/checkpoints/%s.json" % name
 		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
-		assert_eq(int(saved["mission_data_version"]), 7)
+		assert_eq(int(saved["mission_data_version"]), 8)
 		var sequence: Dictionary = saved["systems"]["sequence_control"]
 		var activated: bool = sequence.get("rcs_isolation_open", sequence["latched"].get("rcs", false))
 		assert_true(runtime.restore(saved), name + ": " + runtime.last_checkpoint_error)
 		assert_eq(Bus.get_value("seq.rcs_activated"), activated, name)
 		assert_eq(Bus.get_value("prop.rcs_a.available"), activated, name + ": restored ring A supply follows the existing latch")
 		assert_eq(Bus.get_value("prop.rcs_b.available"), activated, name + ": restored ring B supply follows the existing latch")
-		assert_eq(runtime.systems.size(), saved["systems"].size(), "no extra state owner makes v7 fixtures unreadable")
+		assert_eq(runtime.systems.size(), saved["systems"].size(), "current fixtures keep the existing set of state owners")
 
 
 func test_optional_physical_isolation_state_is_strictly_boolean_before_restore_mutates_owners() -> void:

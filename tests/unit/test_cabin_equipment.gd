@@ -41,7 +41,9 @@ func test_live_proxy_retains_data_binding_inside_passive_equipment() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var layout := CockpitLayout.load_default()
 	var built := layout.build(cabin)
-	assert_eq(built.size(), 106, "only individually mapped hardware joins the operational inventory")
+	# CB8-14 plus the 19 protected sequence-feed breakers joined the 106
+	# existing controls in the prior systems slices; passive art adds none.
+	assert_eq(built.size(), 126, "only individually mapped hardware joins the operational inventory")
 	var quantity: Node3D = built["OamsQty"]
 	assert_eq(quantity.channel, "prop.oams.qty_pct")
 	assert_eq(quantity.face_style, "vertical")

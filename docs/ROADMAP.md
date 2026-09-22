@@ -290,7 +290,19 @@ Calibration pass (after PR #6): the thruster table now carries the historical TC
 
 ### M4D — Re-entry, guidance, parachutes, splashdown
 
-**Status**: implemented; PHYSICS row 4 software-validated with `[estimated]` aerodynamics. Calibration follow-up: lift is no longer prescribed; the mission-report CG offset trims the body at ~10° through estimated C_A / C_Nα / cp values and the lift (~0.13 L/D, toward the heavy side) follows (`test_aero_trim.gd`). `Atmosphere` (US Standard Atmosphere 1976 table) and `Aero` (axial and normal force about an estimated pressure-centre station, so the CG offset trims the body and the lift follows; rotating atmosphere; `[estimated]` rate damping so the blunt body weathervanes heat-shield-forward; bank measured from the CG-offset direction) act on `Dynamics` in the `reentry` configuration; `guid.bank_deg` is the body lift vector about the relative velocity and the RE-ENT mode closes on it. `guidance.gd` supplies the bank command from a RE-ENT BANK selector (LIFT UP / HALF / LIFT DOWN); the real onboard re-entry guidance law is out of scope for v1.0 and the UI does not present the selector as it. Heating proxy √ρ·v³ drives `aero.blackout` and `aero.plasma`. `recovery.gd`: drogue and main from sequencer events (crew DROGUE / PARA buttons or the AUTO backup at 50,000 / 10,600 ft), inflation ramps, two-point suspension hang attitude 8 s after the main; on the water the module is Earth-fixed (the ECI state co-rotates, so latitude and longitude hold and the LVLH attitude stays defined); the ACE is inhibited on the harness. Scenario tests: lift-up entry to splashdown (4.3 g peak, blackout, drogue 15.1 km, main 3.2 km, 9.4 m/s under the main, no discontinuities, 19.6 kg of RCS left), lift-up vs lift-down footprint 740 km apart with lift-down the harder entry, the Gemini IV flown rolling entry landing between them at 9.1 g peak, manual chute buttons. Procedures `G4-ENTRY-CHUTE-001` (nominal, structural) and `G4-ENTRY-ZERO-LIFT-001` (flown). The entry angle follows from the sourced retro impulse and the `[estimated]` retro attitude.
+**Status**: source-backed crew sequencing with estimated aerodynamics. `Atmosphere`,
+`Aero` and the RCS support the lifting-capability and flown rolling-entry
+scenarios. Recovery now separates normal/emergency pilot initiation, MDF timing,
+R&R separation, and reefed/disreefing/open drogue/main states. The cutter delays
+are 16 s for the drogue, 6 s for the pilot, and 10 s for the main (SEDR 300 XII).
+Drag areas, inflation ramps and canopy loads remain uncalibrated; pilot force
+and R&R recoil/mass effects are omitted. HI ALT DROGUE, PARA/EMERG, LDG ATT and
+post-splashdown PARA JETT remain crew actions; the 40K/10.6K lamps are cues only.
+Both entry procedures wait for full main opening before LDG ATT. Mission data
+version 8 preserves the new chronology and rejects older saves. See
+[priority 6 scope and evidence](PRIORITY6_FLIGHT_SYSTEMS.md). Computer programs,
+validated Titan abort trajectories and physical separation dynamics remain
+follow-on work; this slice does not close historical or headset acceptance.
 
 - Rotating atmosphere, drag/lift, bank steering.
 - Re-entry RCS modes.
