@@ -295,8 +295,8 @@ func snapshot() -> Dictionary:
 
 func restore(d: Dictionary) -> void:
 	var restored_abort_jett_delay_s := float(d.get("abort_jett_delay_s", 45.0))
-	if restored_abort_jett_delay_s not in [7.0, 45.0]:
-		restored_abort_jett_delay_s = 45.0
+	assert(restored_abort_jett_delay_s in [7.0, 45.0],
+		"sequence_control.abort_jett_delay_s must be 7 or 45")
 	for k in latched:
 		latched[k] = bool(d.get("latched", {}).get(k, false))
 	# Earlier v7 snapshots had one selection/green latch: true implies an
