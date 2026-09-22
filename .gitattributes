@@ -41,3 +41,10 @@ docs/images/** -filter diff merge -text
 # a recursive form above, .csv had only the top-level one, so transcription
 # CSVs under reference/incoming/ were still being claimed by the filter.
 reference/**/*.csv -filter diff merge text
+
+# Small, reproducible soft-goods texture tiles are ordinary Git blobs.
+# These exact paths ship without a separate LFS download.
+art/materials/seat_covering/*.png -filter -diff -merge -text
+art/materials/restraint_webbing/*.png -filter -diff -merge -text
+assets/textures/materials/seat_covering/*.png -filter -diff -merge -text
+assets/textures/materials/restraint_webbing/*.png -filter -diff -merge -text
