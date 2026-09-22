@@ -37,8 +37,9 @@ historical calibration. Proportional allocation at collapse is an explicit
 simulator approximation; real electronics may shut down, fold back or oscillate.
 No short impedance, constant-power converter, arc, wiring heat, physical current
 limiter or battery-damage behavior is inferred. Multi-output battery voltage-sag
-coupling, actual breaker identities/ratings/trip curves, and battery-test/source/
-load calibration remain open. Synthetic protection remains disabled by default.
+coupling is implemented in the [shared-source follow-up](SHARED_SQUIB_SOURCE_MODEL.md).
+Actual breaker identities/ratings/trip curves and battery-test/source/load
+calibration remain open. Synthetic protection remains disabled by default.
 
 Checks cover disconnected meters, demand/delivery separation, zero-voltage source
 and branch current balance, discharge, collapse trip/recovery, insufficient

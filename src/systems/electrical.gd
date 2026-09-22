@@ -165,54 +165,28 @@ func tick(dt: float) -> void:
 		if connected:
 			islands[island_of[l["bus"]]]["amps"] += load_amps[l["id"]]
 
-	# 3. Solve each island as parallel Thevenin sources. Source current is
-	# accumulated across independent output buses, then charge is decremented
-	# once per source at the end of the solve.
+	# 3. One source resistance per physical battery. Conducting squib-to-CCB
+	# diodes couple the source terminal buses; blocked diodes isolate them.
+	var network := preload("res://src/systems/electrical_network.gd").solve(islands, _open_circuit)
+	Bus.set_value("elec.network.valid", network.valid)
 	var bus_volts := {}
 	var bus_amps := {}
 	var bus_demand := {}
 	var delivered_fraction := {}
-	var source_amps := {}
-	for s in config["sources"]:
-		source_amps[s["id"]] = 0.0
-	for isl in islands:
-		var srcs: Array = islands[isl]["sources"]
-		var i_total: float = islands[isl]["amps"]
-		var v := 0.0
-		# Ideal diode active-set solve: remove protected outputs that would
-		# absorb current, then re-solve the remaining parallel network.
-		var active: Array = srcs.duplicate()
-		while not active.is_empty():
-			var g_sum := 0.0
-			var gv_sum := 0.0
-			for s in active:
-				var g := 1.0 / float(s["r_int_ohm"])
-				g_sum += g
-				gv_sum += g * _open_circuit(s)
-			v = maxf((gv_sum - i_total) / g_sum, 0.0)
-			var removed := false
-			for index in range(active.size() - 1, -1, -1):
-				var s: Dictionary = active[index]
-				if bool(s.get("reverse_blocked", false)) and _open_circuit(s) < v:
-					active.remove_at(index)
-					removed = true
-			if not removed:
-				break
-		var supplied := 0.0
-		for s in active:
-			var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
-			source_amps[s["id"]] = float(source_amps.get(s["id"], 0.0)) + i_s
-			supplied += i_s
-		# At clamped zero voltage the sources may supply less than the requested
-		# constant-current demand. Allocate that available current proportionally;
-		# demand remains separately observable. This is not short-circuit physics.
-		var delivered := clampf(supplied, 0.0, i_total)
-		delivered_fraction[isl] = delivered / i_total if i_total > 0.0 else 0.0
-		for b in config["buses"]:
-			if island_of[b] == isl:
-				bus_volts[b] = v
-				bus_amps[b] = delivered if b == isl else 0.0
-				bus_demand[b] = i_total if b == isl else 0.0
+	var source_amps: Dictionary = network.source_amps
+	for island in islands:
+		var demand := float(islands[island].amps)
+		var delivered := float(network.delivered.get(island, 0.0))
+		delivered_fraction[island] = delivered / demand if demand > 0.0 else 0.0
+		for bus in config["buses"]:
+			if island_of[bus] == island:
+				bus_volts[bus] = float(network.volts.get(island, 0.0))
+				bus_amps[bus] = delivered if bus == island else 0.0
+				bus_demand[bus] = demand if bus == island else 0.0
+	for source in config["sources"]:
+		if not source_amps.has(source["id"]):
+			source_amps[source["id"]] = 0.0
+
 	var branch_amps := {}
 	for load in config["loads"]:
 		branch_amps[load["id"]] = float(load_amps[load["id"]]) * float(delivered_fraction[island_of[load["bus"]]])
