@@ -24,7 +24,7 @@ const EVENT_SOUNDS := {
 	"splashdown": "splash",
 }
 ## Events with no structural transient of their own.
-const SILENT_EVENTS := ["landing_att"]
+const SILENT_EVENTS := ["abort_salvo", "landing_att"]
 ## Breathing layer: audible above this g (VR_INTERACTION.md §4).
 const BREATH_G := 3.5
 
