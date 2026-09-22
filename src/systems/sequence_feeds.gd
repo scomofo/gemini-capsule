@@ -3,11 +3,15 @@
 extends RefCounted
 
 static var _feeds: Dictionary = {}
+const DEFINITIONS_PATH := "res://assets/data/spacecraft/sequence_feeds.json"
 
 
 static func definitions() -> Dictionary:
 	if _feeds.is_empty():
-		_feeds = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/spacecraft/sequence_feeds.json"))["feeds"]
+		var parsed = JSON.parse_string(FileAccess.get_file_as_string(DEFINITIONS_PATH))
+		var feeds = parsed.get("feeds", null) if parsed is Dictionary else null
+		assert(feeds is Dictionary, "Malformed sequence feed definitions at %s" % DEFINITIONS_PATH)
+		_feeds = feeds
 	return _feeds
 
 
