@@ -66,3 +66,8 @@ current balance and non-recharging primary batteries. Runtime replay tests cover
 both sides of disconnect, fresh-runtime restoration and early liftoff. Regression
 coverage includes adapter separation, platform/indicator behavior, checkpoint
 validation, test-script compilation and the data-driven procedure suite.
+
+The broader procedure run also exposed missing platform power in the standalone
+`entry_chutes`, `entry_zero_lift_manual` and `retrofire` setups. Each now powers
+the platform before selecting PLATFORM mode, as required by the earlier platform
+availability implementation.
