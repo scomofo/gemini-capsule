@@ -8,7 +8,7 @@ flight-dynamics validation, or headset acceptance.
 
 | Workstream | Current implementation | Remaining gate |
 |---|---|---|
-| Computer programs | Powered ASC orbit-adjust subprogram, sampled velocity corrections, crew readouts and checkpoint replay; functional energy-based reconstruction | Flown SC4 constants/code, complete mode laws, hardware interfaces and historical validation; see [computer program scope](COMPUTER_PROGRAMS.md) |
+| Computer programs | Powered functional ASC orbit-adjust reconstruction; offline OBC instruction runner with memory-image validation and replay; identified SC4 program 6444909 C; CTCH-UP/RNDZ correctly excluded for SC4 | Complete same-revision SC4 program/constants/address set, unresolved CPU details, physical interfaces and historical validation; see [computer program scope](COMPUTER_PROGRAMS.md) and [historical execution gate](OBC_EXECUTION.md) |
 | Titan abort dynamics | Powered shutdown/abort consequences and state handoff | Titan mass/aero, engine tail-off, separation clearance and independently validated abort trajectories |
 | Separation effects | Accepted one-shot events and configuration changes; R&R release now has its own timed event | Section mass/inertia changes, recoil, multiple-body motion and clearance validation |
 | Parachute deployment | Separate normal/emergency pilot initiation, MDF delay, R&R release, reefed/disreefing/open states, crew LDG ATT and water-contact jettison | Pilot force, measured reefed drag, line stretch, opening shock, canopy/bridle dynamics and flight-record validation |

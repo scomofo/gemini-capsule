@@ -1,0 +1,120 @@
+{
+  "id": "GEMINI-IV-OBC-EXECUTION",
+  "reviewed_on": "2026-09-22",
+  "target": {
+    "spacecraft": 4,
+    "math_flow": "MF-3 Mod II",
+    "loader_program": "6444909",
+    "revision": "C",
+    "complete_program_available": false,
+    "status": "not located in inspected source collection; not a global claim of nonexistence"
+  },
+  "sources": [
+    {
+      "id": "IBM-SOFTWARE-HISTORY",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiSoftwareHistory.pdf",
+      "sha256": "e9e406ebcf1deb3dfa398ff8359eaa1ceb75da15680be5d3721ecd17c7210ced",
+      "bytes": 71310,
+      "locator": "p.2 GT-4 row and notes",
+      "supports": "SC4 is MF-3 Mod II, loader program 6444909 revision C; flow release date is not flown-revision identity.",
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    },
+    {
+      "id": "FAM-OBC",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1Sec2.pdf",
+      "sha256": "9692763746427f389982dd444b4d7d1784bbcb5a9a6f0395c9a80becf01cbdb5",
+      "bytes": 13300924,
+      "locator": "printed 8-73; 8-78 through 8-108",
+      "supports": "Pre-ATM memory, instruction encoding, sequencing, six-cycle divide, executor; catch-up/rendezvous excluded for SC4.",
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    },
+    {
+      "id": "IBM-OBC-PROGRAMMING",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiProgrammingManual.pdf",
+      "sha256": "42a3ee27e459bd6774eccbb9186d38fb43cc1643dca01b824d48ef8759d3ece9",
+      "bytes": 51370546,
+      "locator": "printed pp.2-7, sections 3 and 4",
+      "supports": "Instruction list and restrictions, with pre-ATM versus ATM distinctions. Page 12 is reconstructed in 2011 and is not an original listing.",
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    }
+  ],
+  "earlier_reconstruction_sources": [
+    {
+      "id": "MF3-DETAIL",
+      "drawing": "6444540 B",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf",
+      "applies_as": "earlier reference, not SC4 flown program"
+    },
+    {
+      "id": "IGS-ASCENT-E",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiAscentAppendixE.pdf",
+      "locator": "E-25",
+      "applies_as": "early FORTRAN simulation explicitly lists unimplemented/unexercised portions"
+    }
+  ],
+  "excluded_confusable_source": {
+    "url": "https://www.ibiblio.org/apollo/Documents/GeminiOBC-MathFlow-III.pdf",
+    "drawing": "6449883",
+    "reason": "later catch-up/rendezvous Module III, not MF-3 Mod II for SC4"
+  },
+  "applicable_modes": [
+    "PRE-LN",
+    "ASC",
+    "RE-ENT"
+  ],
+  "not_flown_on_sc4": [
+    "CTCH-UP",
+    "RNDZ"
+  ],
+  "implemented_model": {
+    "hardware": "gemini-pre-atm",
+    "sectors": 16,
+    "words_per_sector": 256,
+    "syllables_per_word": 3,
+    "bits_per_syllable": 13,
+    "data_bits": 26,
+    "cycle_us": 140,
+    "mpy_spq_cycle_offset": 2,
+    "div_spq_cycle_offset": 5,
+    "flight_integration": false,
+    "bundled_program_kind": "synthetic",
+    "diagnostic_traps_are_hardware_malf": false
+  },
+  "unresolved": [
+    {
+      "id": "HWM-STORE",
+      "sources": [
+        "FAM-OBC 8-92",
+        "IBM-OBC-PROGRAMMING 4.1.2.1"
+      ],
+      "issue": "No write versus ten-low-bit write on pre-ATM hardware.",
+      "action": "trap before mutation"
+    },
+    {
+      "id": "DIV-LATENCY",
+      "sources": [
+        "FAM-OBC 8-73, 8-94, 8-102",
+        "IBM-OBC-PROGRAMMING p.2"
+      ],
+      "issue": "Six-cycle hardware description versus wording of four cycles later.",
+      "action": "use six cycles including DIV and SPQ; retain historical validation gap"
+    },
+    {
+      "id": "NEGATIVE-ROUNDING",
+      "issue": "Negative inexact MPY/DIV rounding not resolved by inspected descriptions.",
+      "action": "trap rather than guess"
+    },
+    {
+      "id": "ARITHMETIC-HARDWARE",
+      "issue": "Product retention, low-amplitude stored multiplicand bits, serial phases and power transients unvalidated.",
+      "action": "document model boundary; do not claim cycle-accurate hardware"
+    }
+  ],
+  "required_for_full_program": [
+    "Same-revision 6444909 C listing, memory-loader tape/core image, or complete detailed math flow",
+    "Memory assignments, constants, scaling and applicable revisions",
+    "Original check vectors or independent verified traces",
+    "Validated peripheral protocols and runtime control integration",
+    "SC4 failure chronology and nominal-versus-flown scenario distinction"
+  ]
+}

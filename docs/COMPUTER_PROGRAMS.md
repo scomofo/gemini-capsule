@@ -1,4 +1,12 @@
-# Computer programs: ASC orbit adjustment
+# Computer programs: current calculations and historical target
+
+The target for full historical execution is Gemini IV **MF-3 Mod II, 6444909 C**.
+That complete flown program has not been recovered in the inspected sources.
+An [offline OBC instruction runner](OBC_EXECUTION.md) now provides the memory,
+instruction and replay machinery for source reconstruction, with explicit
+hardware ambiguities. It is not connected to capsule flight controls and does
+not make the modern routine below a historical program. Catch-up and rendezvous
+were not used on SC4; those detents now report `NOT_FLOWN_ON_SC4`.
 
 The first executable computer subprogram is **ASC orbit velocity adjustment**.
 It computes two signed velocity corrections from the spacecraft's current
@@ -28,7 +36,9 @@ LFS pointers. Runtime and numerical tests do not load these PDFs.
 
 The diagrams were visually inspected. Neither early diagram establishes all
 SC4 coefficients, limits, word scaling, I/O behavior or timing. This change
-does not mark the missing SC4 guidance supplement as recovered. The operational
+does not recover the SC4 flown listing or constants. The separate SEDR guidance
+section has since been acquired and inspected (FAM-OBC; see OBC_EXECUTION.md),
+but it is a systems description. The operational
 description supports the selected task, but **does not validate the substituted
 numerical method as the flown program**.
 
@@ -57,7 +67,8 @@ counter hardware. The existing retro-velocity proxy is retained.
 
 - The existing powered START edge starts the computer latch. Mode changes
   discard an old answer; only ASC has an implemented subprogram. Other modes
-  expose no orbit-adjust answer. `guid.comp.mode_implemented` remains false
+  expose no orbit-adjust answer. CTCH-UP/RNDZ are not applicable to SC4;
+  PRE-LN/RE-ENT remain unimplemented. `guid.comp.mode_implemented` remains false
   because none of the five complete modes is implemented.
 - An accepted SECO must be at least 20 seconds old, and the mission must be in
   `insertion` or `orbit_coast`. The existing direct-orbit preset seeds its
@@ -119,13 +130,15 @@ not historical flight or headset acceptance.
 |---|---|
 | PRE-LN | Original executor, diagnostics and memory checks; platform alignment and initialization |
 | ASC | Boost steering, navigation integration, cutoff calculation, full attitude-error outputs and abort branches; SC4 coefficients and validation |
-| CTCH-UP / RNDZ | Applicable program version, target/radar data, steering and IVI integration |
+| CTCH-UP / RNDZ | Not flown on SC4 (SEDR 300 8-103/8-108); separate later-mission work, not missing Gemini IV programs |
 | RE-ENT | Flown-version prediction and bank guidance, initialization constants, failure chronology and reference cases; the existing development bank selector is unchanged |
-| OBC hardware / interface | Instruction execution, fixed-point behavior, MDIU/DCS/TRS interfaces, authentic display hardware and sampled computer timing |
+| OBC hardware / interface | Offline documented-instruction interpreter implemented; exact hardware ambiguities, physical MDIU/DCS/TRS interfaces, authentic displays and flight integration remain open |
 
-The next source gate is a verified SC4 program/constant set or a clearly chosen
-earlier reference revision with reproducible input/output cases. A larger set
-of modern orbital helpers alone would not close that gate.
+The next source gate is a verified SC4 program/constant/address set or a clearly
+chosen earlier reference revision with reproducible input/output cases. The
+exact acquisition and execution requirements are in [OBC_EXECUTION.md](OBC_EXECUTION.md).
+An earlier revision must remain separately identified; it cannot close the
+Gemini IV flown-program gate.
 
 ## Executed checks (2026-09-22)
 

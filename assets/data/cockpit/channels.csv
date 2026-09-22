@@ -178,6 +178,9 @@ guid.att_error_deg,float,deg,guidance,Angle to retro attitude; null without plat
 guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
 guid.comp.running,bool,-,guidance,START COMP latched while powered
 guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law
+guid.comp.historical_program,string,-,guidance,Identified flown operational program for this spacecraft; UNKNOWN for unresearched variants
+guid.comp.historical_status,string,-,guidance,PROGRAM_SOURCE_UNAVAILABLE or NOT_FLOWN_ON_SC4 or VARIANT_UNRESEARCHED; offline CPU does not supply flight code
+guid.comp.execution,string,-,guidance,FUNCTIONAL_RECONSTRUCTION or NONE; separates current calculations from historical code
 guid.comp.program,string,-,guidance,Selected implemented subprogram or NONE; whole ASC mode remains incomplete
 guid.comp.status,string,-,guidance,Computer power/start/mode/program status
 guid.comp.output_valid,bool,-,guidance,Current orbit-adjust sample available and powered

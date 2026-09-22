@@ -21,6 +21,7 @@ extends Node
 ## Physical COMPUTER MODE detents in spec order (C_COMP_MODE).
 const COMP_MODES := ["PRE-LN", "ASC", "CTCH-UP", "RNDZ", "RE-ENT"]
 const ORBIT_ADJUST := preload("res://src/systems/orbit_adjust_program.gd")
+const OBC_PROGRAMS := preload("res://src/computer/obc_programs.gd")
 
 var retro_cfg: Dictionary = {}
 var comp_running: bool = false
@@ -30,6 +31,7 @@ var _comp_sample: Dictionary = {}
 var _comp_sample_get := -1.0
 var _target_perigee_m := 0.0
 var _target_apogee_m := 0.0
+var _spacecraft := 0
 # Last powered FDAI sample; held through either supply loss and checkpointed.
 var indicated_attitude := Quaternion.IDENTITY
 
@@ -47,6 +49,7 @@ func _exit_tree() -> void:
 
 
 func configure_computer(mission: Mission) -> void:
+	_spacecraft = int(mission.data.get("spacecraft", 0))
 	# Mission insertion apsides are the scenario target, not a recovered
 	# SC4 onboard constant table. Both runtime construction paths call here.
 	var target: Dictionary = mission.data.get("insertion", {})
@@ -95,6 +98,8 @@ func _computer_status() -> String:
 		return "POWER_OFF"
 	if not comp_running:
 		return "WAIT_START"
+	if OBC_PROGRAMS.historical_status(_spacecraft, _computer_mode()) == "NOT_FLOWN_ON_SC4":
+		return "NOT_FLOWN_ON_SC4"
 	if _computer_mode() != 1:
 		return "STANDBY" if _computer_mode() == 0 else "MODE_UNIMPLEMENTED"
 	if not _platform_available():
@@ -132,6 +137,9 @@ func _publish_computer() -> void:
 	Bus.set_value("guid.comp.running", comp_running)
 	# A completed subprogram does not certify the whole ASC mode.
 	Bus.set_value("guid.comp.mode_implemented", false)
+	Bus.set_value("guid.comp.historical_program", OBC_PROGRAMS.program_identity(_spacecraft))
+	Bus.set_value("guid.comp.historical_status", OBC_PROGRAMS.historical_status(_spacecraft, mode))
+	Bus.set_value("guid.comp.execution", "FUNCTIONAL_RECONSTRUCTION" if mode == 1 else "NONE")
 	Bus.set_value("guid.comp.program", "ORBIT_ADJUST" if mode == 1 else "NONE")
 	Bus.set_value("guid.comp.status", status)
 	if not valid:

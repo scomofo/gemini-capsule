@@ -43,6 +43,9 @@ func test_powered_start_runs_subprogram_without_claiming_complete_ascent() -> vo
 	assert_eq(Bus.get_value("guid.comp.status"), "WAIT_START")
 	_start()
 	assert_eq(Bus.get_value("guid.comp.program"), "ORBIT_ADJUST")
+	assert_eq(Bus.get_value("guid.comp.historical_program"), "MF-3 Mod II / 6444909 C")
+	assert_eq(Bus.get_value("guid.comp.historical_status"), "PROGRAM_SOURCE_UNAVAILABLE")
+	assert_eq(Bus.get_value("guid.comp.execution"), "FUNCTIONAL_RECONSTRUCTION")
 	assert_eq(Bus.get_value("guid.comp.status"), "VALID")
 	assert_true(Bus.get_value("guid.comp.output_valid"))
 	assert_false(Bus.get_value("guid.comp.mode_implemented"), "launch steering remains unimplemented")
@@ -103,6 +106,9 @@ func test_other_modes_and_later_phases_cannot_reuse_orbit_adjust_output() -> voi
 		assert_false(Bus.get_value("guid.comp.output_valid"))
 		assert_null(Bus.get_value("guid.comp.dv_perigee_mps"))
 		assert_false(Bus.get_value("guid.comp.mode_implemented"))
+		if mode in [2, 3]:
+			assert_eq(Bus.get_value("guid.comp.status"), "NOT_FLOWN_ON_SC4")
+			assert_eq(Bus.get_value("guid.comp.historical_status"), "NOT_FLOWN_ON_SC4")
 	Bus.set_value("ctl.comp.mode", 1)
 	SimClock.advance(0.02)
 	assert_true(Bus.get_value("guid.comp.output_valid"))
@@ -198,6 +204,18 @@ func test_scene_runtime_uses_its_mission_target() -> void:
 	SimRuntime.from_nodes(rt.mission, rt.dynamics, rt.sequencer, rt.systems)
 	_start()
 	assert_gt(float(Bus.get_value("guid.comp.dv_perigee_mps")), 5.0)
+
+
+func test_unresearched_variant_does_not_inherit_sc4_program_identity() -> void:
+	rt.mission.data.spacecraft = 8
+	SimRuntime.from_nodes(rt.mission, rt.dynamics, rt.sequencer, rt.systems)
+	Bus.set_value("ctl.comp.mode", 2)
+	_start()
+	assert_eq(Bus.get_value("guid.comp.historical_program"), "UNKNOWN")
+	assert_eq(Bus.get_value("guid.comp.historical_status"), "VARIANT_UNRESEARCHED")
+	assert_eq(Bus.get_value("guid.comp.status"), "MODE_UNIMPLEMENTED")
+	assert_eq(Bus.get_value("guid.comp.execution"), "NONE")
+	assert_false(Bus.get_value("guid.comp.output_valid"))
 
 
 func test_installed_controls_displays_and_guided_procedure() -> void:

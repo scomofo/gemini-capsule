@@ -302,7 +302,10 @@ Both entry procedures wait for full main opening before LDG ATT. Mission data
 version 8 preserves the new chronology and rejects older saves. See
 [priority 6 scope and evidence](PRIORITY6_FLIGHT_SYSTEMS.md). ASC now has a
 [functional orbit-adjust subprogram](COMPUTER_PROGRAMS.md), with sampled velocity
-readouts and replay tests; full flown computer programs, validated Titan abort
+readouts and replay tests. The [offline OBC instruction runner](OBC_EXECUTION.md)
+adds memory-image loading, instruction execution and exact integer replay, while
+reporting that SC4's complete 6444909 C program is unavailable in the reviewed
+sources. CTCH-UP/RNDZ were not flown on SC4. Full flown computer programs, validated Titan abort
 trajectories and physical separation dynamics remain follow-on work. These
 slices do not close historical or headset acceptance.
 
