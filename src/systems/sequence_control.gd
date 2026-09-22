@@ -215,7 +215,8 @@ func _abort_controls() -> void:
 
 func _jett_retro_cued() -> bool:
 	var abort_at = Bus.get_value("mission.event_get.abort_salvo", null)
-	var fired = abort_at if abort_at != null else Bus.get_value("mission.event_get.retro_1", null)
+	var retro_at = Bus.get_value("mission.event_get.retro_1", null)
+	var fired = retro_at if retro_at != null else abort_at
 	var delay := abort_jett_delay_s if abort_at != null else 45.0
 	return fired != null and SimClock.get_seconds - float(fired) >= delay
 
