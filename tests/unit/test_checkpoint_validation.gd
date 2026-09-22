@@ -49,6 +49,24 @@ func _assert_rejected_without_mutation(value: Variant, label: String) -> void:
 	assert_false(Bus.get_value("checkpoint.ok"))
 
 
+func test_battery_charge_outside_capacity_is_rejected_without_mutation() -> void:
+	for source in rt.systems["electrical"].config["sources"]:
+		for charge in [-0.001, float(source.capacity_ah) + 0.001]:
+			var checkpoint := rt.snapshot()
+			checkpoint.systems.electrical.charge_ah[source.id] = charge
+			_assert_rejected_without_mutation(checkpoint, "%s charge %s" % [source.id, charge])
+
+
+func test_empty_and_full_battery_checkpoint_boundaries_are_valid() -> void:
+	for full in [false, true]:
+		var checkpoint := rt.snapshot()
+		for source in rt.systems["electrical"].config["sources"]:
+			checkpoint.systems.electrical.charge_ah[source.id] = float(source.capacity_ah) if full else 0.0
+		assert_eq(rt.validate_checkpoint(checkpoint), "")
+		assert_true(rt.restore(checkpoint))
+		assert_eq(rt.systems["electrical"].snapshot()["charge_ah"], checkpoint.systems.electrical.charge_ah)
+
+
 func test_invalid_nested_values_leave_live_state_untouched() -> void:
 	SimClock.paused = true
 	var cases := [

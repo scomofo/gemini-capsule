@@ -32,6 +32,9 @@ a brake: the work proceeds, and this is what a future public release checks.
 | Native cabin layout geometry | NASM `NASM-A19670209000-PANO.jpg`, `NASM2022-02293.jpg`, `NASM2022-02298.jpg`, `NASM2022-02299.jpg` | `src/cabin/cabin_panel_structure.gd`, `cabin_seat_structure.gd`, `cabin_hatch_structure.gd`; provisional photo-fit profiles, seat shells/soft goods and hatch frames. SC-4 topology cross-checked against SEDR 300 Fig. 3-5 sheets 3/4. See `docs/PANORAMA_LAYOUT_PASS.md`. |
 | Native SC-4 equipment detail | NASM `NASM-A19670209000-PANO.jpg`, cross-checked with SEDR 300 Fig. 3-5 sheet 3 | `src/cabin/cabin_centre_equipment.gd`, `cabin_right_equipment.gd`, vertical face in `scenes/instruments/gauge_round.gd`, `assets/textures/cockpit/centre_equipment.svg` and its generator; provisional equipment geometry, finish and authored linework. See `docs/SC4_EQUIPMENT_DETAIL_PASS.md`. |
 
+| `PBR_SEAT_COVERING` | NASM `NASM2022-02293.jpg` | Recorded 20x20 colour sample regions; authored master/runtime texture sets in `art/materials/seat_covering/` and `assets/textures/materials/seat_covering/`. Photographic appearance, with estimated roughness/relief. Private project use. |
+| `PBR_RESTRAINT_WEBBING` | NASM `NASM2022-02293.jpg` | Recorded 20x20 colour sample regions; authored master/runtime texture sets in `art/materials/restraint_webbing/` and `assets/textures/materials/restraint_webbing/`. Photographic appearance, with estimated roughness/relief. Private project use. |
+
 The panel-face material set (`PBR_PANEL_FACE`) is the first expected entry:
 its appearance sources include the NASM panorama, so maps authored from it
 belong here. A measurement record with an explicit capture method does not.

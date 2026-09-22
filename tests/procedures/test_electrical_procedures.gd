@@ -142,12 +142,12 @@ func test_sc4_meter_selector_and_main_battery_test_position() -> void:
 	_step()
 	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.oams_squib_1.volts"), 1e-9)
 	# FAM V 5-18: selector BT + one MAIN BATTERIES switch in TEST displays
-	# that battery voltage/current. Runtime does not invent an unsourced test load.
+	# that battery loaded voltage/current. Load resistance is explicitly estimated.
 	_sw("ctl.elec.main_batt_1", 2)
 	_sw("ctl.elec.meter_sel", 4)
 	_step()
 	assert_gt(Bus.get_value("elec.meter.volts"), 28.0)
-	assert_almost_eq(Bus.get_value("elec.meter.amps"), 0.0, 1e-9, "test-load current source-pending")
+	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), 29.3 / 3.05, 1e-9)
 
 
 func test_power_down() -> void:
@@ -338,3 +338,324 @@ func test_tied_external_outputs_are_counted_once_and_off_keeps_bus_tie_path() ->
 	_sw("ctl.elec.bus_tie_1", 0)
 	_elec.tick(0.0)
 	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"))
+
+
+func test_battery_test_load_consumes_charge_without_powering_main_bus() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.meter_sel", 4)
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(3.6)
+	var amps := 29.3 / 3.05
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.meter.volts")), amps * 3.0, 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - amps * 0.001, 1e-9)
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), amps, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.test.watts")), amps * amps * 3.0, 1e-9)
+	_sw("ctl.elec.meter_sel", 0)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9, "selector does not switch the load")
+	assert_eq(Bus.get_value("elec.meter.volts"), 0.0)
+	_sw("ctl.elec.main_batt_1", 0)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.test.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.test.selected"), [])
+
+
+func test_multiple_test_contacts_share_one_resistor() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.main_batt_2", 2)
+	_elec.tick(0.0)
+	var amps := 29.3 / 3.025
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	for id in ["main_batt_1", "main_batt_2"]:
+		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), amps / 2.0, 1e-9)
+	assert_eq(Bus.get_value("elec.test.selected"), ["main_batt_1", "main_batt_2"])
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+
+
+func test_test_load_is_independent_of_flight_loads_and_depletion_clears_readout() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.main_batt_2", 1)
+	_sw("ctl.elec.meter_sel", 4)
+	_elec.tick(0.0)
+	var amps: float = Bus.get_value("elec.test.amps")
+	_sw("ctl.ace.power", 1)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+	_elec.charge_ah["main_batt_1"] = 4.5
+	_elec.tick(0.0)
+	assert_lt(float(Bus.get_value("elec.test.amps")), amps)
+	_elec.charge_ah["main_batt_1"] = 0.0
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.meter.volts"), 0.0)
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+
+
+func test_invalid_test_load_is_flagged_and_does_not_drain_charge() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.meter_sel", 4)
+	var charge: Dictionary = _elec.charge_ah.duplicate()
+	for resistance in [0.0, -1.0, INF, NAN]:
+		_elec.config["battery_test"]["load_ohm"] = resistance
+		_elec.tick(1.0)
+		assert_false(Bus.get_value("elec.test.model_valid"))
+		assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+		assert_eq(_elec.charge_ah, charge)
+
+
+func test_synthetic_overload_trips_only_its_branch_and_accounts_one_step() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(0.02)
+	assert_false(Bus.get_value("ctl.elec.cb.ace"))
+	assert_false(Bus.get_value("elec.load.ace.powered"))
+	assert_true(Bus.get_value("elec.load.instr.powered"))
+	assert_eq(Bus.get_value("elec.load.ace.demand_amps"), 0.0)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 20.5 * 0.02 / 3600.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 6.5, 1e-9)
+
+
+func test_overload_fault_requires_opt_in_protection_and_energized_branch() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_elec.tick(0.0)
+	var normal: float = Bus.get_value("elec.bus.main.volts")
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "no protection by default")
+	assert_lt(float(Bus.get_value("elec.bus.main.volts")), normal)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.ace.power", 0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "switched-off branch does not trip")
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.main_batt_1", 0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "unenergized branch does not trip")
+
+
+func test_trip_moves_handle_and_persistent_fault_retrips_after_reset() -> void:
+	var breaker = preload("res://scenes/controls/circuit_breaker.tscn").instantiate()
+	breaker.channel = "ctl.elec.cb.ace"
+	add_child_autofree(breaker)
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_false(breaker.closed)
+	assert_almost_eq(breaker.get_node("Stem").position.z, 0.010, 1e-6)
+	breaker.set_closed(true)
+	_elec.tick(0.0)
+	assert_true(breaker.closed, "publication must not consume a pending trip")
+	_elec.tick(0.02)
+	assert_false(breaker.closed, "persistent fault trips again on a real step")
+	_sw("ctl.elec.fault.ace.extra_amps", 0.0)
+	_elec.tick(0.02)
+	assert_false(breaker.closed, "clearing the fault does not auto-close")
+	breaker.set_closed(true)
+	_elec.tick(0.02)
+	assert_true(breaker.closed)
+	assert_true(Bus.get_value("elec.load.ace.powered"))
+
+
+func test_threshold_boundary_and_unspecified_rating_remain_closed() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 3.5) # 4 + 3.5 = fixture rating
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"))
+	_elec.config["protection"]["ratings_amps"].erase("ace")
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "unknown rating is not fabricated")
+
+
+func test_unpowered_bus_reports_demand_but_no_delivered_current() -> void:
+	_sw("ctl.elec.meter_sel", 0)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.bus.main.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 6.5, 1e-9)
+	assert_eq(Bus.get_value("elec.load.instr.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.load.instr.demand_amps"), 2.0)
+
+
+func test_collapsed_bus_conserves_current_and_charge() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
+	_elec.config["sources"][0]["r_int_ohm"] = 1.0 # synthetic weak source
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(0.02)
+	assert_eq(Bus.get_value("elec.bus.main.volts"), 0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.amps")), 29.3, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 110.5, 1e-9)
+	var total := 0.0
+	for load in _elec.config["loads"]:
+		if load["bus"] == "main":
+			total += float(Bus.get_value("elec.load.%s.amps" % load["id"]))
+	assert_almost_eq(total, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 29.3 * 0.02 / 3600.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.load.ace.amps")), 104.0 * 29.3 / 110.5, 1e-9)
+	assert_false(Bus.get_value("elec.load.ace.powered"), "current at collapse does not imply operating voltage")
+
+
+func test_collapse_trip_uses_delivered_current_then_bus_recovers() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
+	_elec.config["sources"][0]["r_int_ohm"] = 1.0
+	_elec.tick(0.02)
+	assert_false(Bus.get_value("ctl.elec.cb.ace"))
+	assert_eq(Bus.get_value("elec.load.ace.amps"), 0.0)
+	assert_true(Bus.get_value("elec.load.instr.powered"))
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 22.8, 1e-9)
+	# Demand alone cannot trip a branch whose source supplies less than rating.
+	_sw("ctl.elec.cb.ace", true)
+	_elec.config["sources"][0]["r_int_ohm"] = 10.0
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"))
+	assert_lt(float(Bus.get_value("elec.load.ace.amps")), 7.5)
+
+
+func test_tied_buses_count_delivered_current_once() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.elec.bus_tie_1", 1)
+	_sw("ctl.elec.bus_tie_2", 1)
+	_elec.tick(0.0)
+	var indicated := 0.0
+	for bus in ["main", "oams_squib_1", "oams_squib_2"]:
+		indicated += float(Bus.get_value("elec.bus.%s.amps" % bus))
+	assert_almost_eq(indicated, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
+	assert_almost_eq(indicated, 6.5, 1e-9)
+
+
+func _squib_test_load(amps: float) -> void:
+	_elec.config["loads"].append({"id": "squib_fixture", "bus": "oams_squib_1",
+		"breaker": "ctl.elec.cb.squib_fixture", "switch": "", "amps": amps})
+	_sw("ctl.elec.squib_batt_1", 2)
+	_sw("ctl.elec.squib_batt_2", 1)
+	_sw("ctl.elec.squib_batt_3", 0)
+
+
+func test_one_squib_battery_has_one_shared_internal_resistance() -> void:
+	_squib_test_load(10.0)
+	var charge: float = _elec.charge_ah["squib_batt_1"]
+	_elec.tick(0.02)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in ["oams_squib_1", "common_control"]:
+		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - 10.5 * 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), 10.5, 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["squib_batt_1"]), charge - 10.5 * 0.02 / 3600.0, 1e-9)
+	_sw("ctl.elec.cb.squib_fixture", false)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.common_control.volts")), 29.3 - 0.5 * 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 29.3 - 0.5 * 0.08, 1e-9)
+
+
+func test_common_control_diode_blocks_backfeed_into_loaded_squib_bus() -> void:
+	_squib_test_load(10.0)
+	_sw("ctl.elec.squib_batt_3", 1)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 28.5, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.common_control.volts")), 29.26, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), 10.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_3.amps")), 0.5, 1e-9)
+	_sw("ctl.elec.squib_batt_1", 1)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.bus.oams_squib_1.volts"), 0.0)
+	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+
+
+func test_bus_ties_do_not_duplicate_shared_source_conductance() -> void:
+	_sw("ctl.elec.squib_batt_1", 2)
+	_sw("ctl.elec.squib_batt_2", 2)
+	_sw("ctl.elec.bus_tie_1", 1)
+	_sw("ctl.elec.bus_tie_2", 1)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in _elec.config["buses"]:
+		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - 7.0 * 0.04, 1e-9)
+	for id in ["squib_batt_1", "squib_batt_2"]:
+		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), 3.5, 1e-9)
+
+
+func test_shared_source_collapse_conserves_total_available_current() -> void:
+	_squib_test_load(400.0)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	assert_eq(Bus.get_value("elec.bus.common_control.volts"), 0.0)
+	assert_eq(Bus.get_value("elec.bus.oams_squib_1.volts"), 0.0)
+	var delivered := float(Bus.get_value("elec.load.sequencer.amps")) + float(Bus.get_value("elec.load.squib_fixture.amps"))
+	assert_almost_eq(delivered, 29.3 / 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), delivered, 1e-9)
+
+
+func test_empty_squib_keeps_selected_terminal_path_without_supplying_or_absorbing() -> void:
+	for number in [1, 2]:
+		_sw("ctl.elec.squib_batt_%d" % number, 2)
+		_elec.charge_ah["squib_batt_%d" % number] = 0.0
+	_sw("ctl.elec.main_batt_1", 1)
+	for mask in range(4):
+		_sw("ctl.elec.bus_tie_1", 1 if mask & 1 else 0)
+		_sw("ctl.elec.bus_tie_2", 1 if mask & 2 else 0)
+		_elec.tick(0.0)
+		assert_true(Bus.get_value("elec.network.valid"))
+		assert_eq(Bus.get_value("elec.bus.common_control.powered"), mask != 0)
+		assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 7.0 if mask != 0 else 6.5, 1e-8)
+		for number in [1, 2]:
+			assert_eq(Bus.get_value("elec.source.squib_batt_%d.amps" % number), 0.0)
+			assert_eq(_elec.charge_ah["squib_batt_%d" % number], 0.0)
+	# OFF removes the selected paths even while the bus ties remain closed.
+	_sw("ctl.elec.squib_batt_1", 1)
+	_sw("ctl.elec.squib_batt_2", 1)
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.bus.common_control.powered"))
+
+
+func test_empty_sources_cannot_energize_any_bus_or_backfeed_from_common_control() -> void:
+	_squibs_on()
+	for source in _elec.config["sources"]:
+		_elec.charge_ah[source.id] = 0.0
+	_elec.tick(0.1)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in _elec.config["buses"]:
+		assert_eq(Bus.get_value("elec.bus.%s.volts" % bus), 0.0)
+	_elec.charge_ah["squib_batt_3"] = 15.0
+	_elec.tick(0.1)
+	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+	for number in [1, 2]:
+		assert_eq(Bus.get_value("elec.bus.oams_squib_%d.volts" % number), 0.0)
+		assert_eq(_elec.charge_ah["squib_batt_%d" % number], 0.0)
+
+
+func test_squib_switch_and_tie_matrix_conserves_network_current() -> void:
+	_squib_test_load(8.0)
+	_sw("ctl.elec.main_batt_1", 1)
+	for mask in range(32):
+		_sw("ctl.elec.squib_batt_1", 2 if mask & 1 else 1)
+		_sw("ctl.elec.squib_batt_2", 2 if mask & 2 else 1)
+		_sw("ctl.elec.squib_batt_3", 1 if mask & 4 else 0)
+		_sw("ctl.elec.bus_tie_1", 1 if mask & 8 else 0)
+		_sw("ctl.elec.bus_tie_2", 1 if mask & 16 else 0)
+		_elec.tick(0.0)
+		assert_true(Bus.get_value("elec.network.valid"), "switch mask %d" % mask)
+		var supplied := 0.0
+		var delivered := 0.0
+		for source in _elec.config["sources"]:
+			supplied += float(Bus.get_value("elec.source.%s.amps" % source["id"]))
+		for load in _elec.config["loads"]:
+			delivered += float(Bus.get_value("elec.load.%s.amps" % load["id"]))
+		assert_almost_eq(supplied, delivered, 1e-8, "switch mask %d" % mask)
+		if mask & 1:
+			assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 29.3 - 0.08 * float(Bus.get_value("elec.source.squib_batt_1.amps")), 1e-8)

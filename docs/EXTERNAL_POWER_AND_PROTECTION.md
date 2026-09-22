@@ -3,7 +3,8 @@
 Priority 4 electrical-fidelity implementation, following the platform/indicator
 and cabin-evidence work. This is a bounded implementation of ground supply and
 protected battery outputs; battery-test loading and breaker trip calibration
-remain pending.
+remain calibration gaps; the follow-up [battery-test load model](BATTERY_TEST_LOAD.md)
+implements the test circuit with explicitly estimated resistance.
 
 ## Evidence and behavior
 
@@ -47,15 +48,18 @@ pre-disconnect checkpoint intentionally returns to the earlier connected state.
   lanyards and remote arming relays are not simulated.
 - Battery resistance, continuous load currents, undervoltage thresholds, diode
   forward drop and discharge curves still require calibration. The solver uses
-  independent output-bus approximations for a multi-output squib battery and
-  accumulates its current once for charge accounting. Cross-output voltage sag
-  coupling and constant-current load behavior at brownout are unresolved.
+  [shared-source solver](SHARED_SQUIB_SOURCE_MODEL.md) for multi-output squib
+  batteries, with one resistance and one charge decrement per physical source. The [current-balance follow-up](ELECTRICAL_CURRENT_BALANCE.md)
+  separates demand from delivery at collapse; calibrated brownout behavior is
+  still unresolved.
 - The manual establishes BT + MAIN TEST current indication (5-18), but the
   reviewed source does not establish the test load resistance. The existing
-  zero-current placeholder remains; no test-load calibration is claimed.
+  [follow-up load model](BATTERY_TEST_LOAD.md) replaces the zero-current placeholder
+  with an explicitly estimated shared resistance; no test-load calibration is claimed.
 - Nine older generic breaker identities/ratings remain source-pending. Breaker
-  opening still gates its configured load; automatic thermal trips, fault loads
-  and trip curves are not implemented. Source-traced logic feeds retain their
+  opening still gates its configured load. The [synthetic overload follow-up](BREAKER_OVERLOAD_SCENARIOS.md)
+  adds opt-in threshold opening and bounded fault loads; historical thermal
+  trips and trip curves remain unimplemented. Source-traced logic feeds retain their
   existing behavior.
 
 ## Verification
