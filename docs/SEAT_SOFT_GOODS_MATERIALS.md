@@ -65,9 +65,9 @@ compilation does not fail on inferred-Variant warnings. Neither changes mission 
 
 ## Remaining priority 5 work
 
-This delivery closes the two material-target asset gaps. It does not promote
-`GEO_SEATS`, `SOFT_SEAT_CUSHIONS` or `SOFT_RESTRAINTS` to final assembly readiness:
-those still require the geometry deliverable and its acceptance. The source-backed
-cabin installation dimensions remain unresolved. Sampled cockpit foley and new
-reviewed/aligned historical recordings are still outstanding; synthesis has not
-been relabelled as sampled sound. Headset acceptance remains assigned to the user.
+The [estimated cockpit data follow-up](ESTIMATED_COCKPIT_DATA.md) now delivers
+the reusable seat GLB and promotes `GEO_SEATS`, `SOFT_SEAT_CUSHIONS` and
+`SOFT_RESTRAINTS` to runtime-ready at blockout maturity. Estimated working
+dimensions and sound recipes are complete. Source-backed cabin installation
+dimensions, sampled cockpit foley and additional reviewed/aligned historical
+recordings remain unresolved. Headset acceptance remains assigned to the user.

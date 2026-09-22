@@ -38,3 +38,8 @@ crew-station geometry source debt.
 The [September 22 cabin calibration assessment](CABIN_CALIBRATION_20260922.md)
 records the remaining dimensional evidence and the corrected independent-panel
 measurement harness. Its synthetic checks do not close M1C/M3C.
+
+The owner-approved [estimated cockpit data delivery](ESTIMATED_COCKPIT_DATA.md)
+completes working seat/soft-goods assets and procedural sound data. Missing
+historical dimensions no longer block that estimated working build. The
+source-calibrated M1C result and headset acceptance remain separate gates.

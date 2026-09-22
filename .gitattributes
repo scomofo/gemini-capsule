@@ -48,3 +48,6 @@ art/materials/seat_covering/*.png -filter -diff -merge -text
 art/materials/restraint_webbing/*.png -filter -diff -merge -text
 assets/textures/materials/seat_covering/*.png -filter -diff -merge -text
 assets/textures/materials/restraint_webbing/*.png -filter -diff -merge -text
+
+# Reproducible native seat delivery embeds its small soft-goods textures.
+assets/models/seats.glb -filter -diff -merge -text

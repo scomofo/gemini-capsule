@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "configuration": "SC-4",
+  "date": "2026-09-22",
+  "state": "runtime_ready",
+  "maturity": "blockout",
+  "confidence": "user_authorized_estimate_and_photo_fit",
+  "working_decision": "reference/OWNER_DECISION-20260922-estimated-cockpit-data.md",
+  "source_ids": [
+    "SEAT",
+    "SEDR-DWG",
+    "NASM",
+    "NASA-IMG"
+  ],
+  "licence": "NASM-derived private-project use; reference/RESTRICTED.md",
+  "historical_calibration": "pending_dimensioned_installation_evidence",
+  "acceptance": {
+    "runtime_delivery": true,
+    "rendered_review": false,
+    "headset_review": false,
+    "source_modelled": false
+  },
+  "asset_id": "SOFT_RESTRAINTS",
+  "owner_geometry_id": "GEO_SEATS",
+  "geometry_provenance": "art/provenance/seats.json",
+  "geometry_path": "src/cabin/cabin_seat_structure.gd",
+  "runtime_asset": "assets/models/seats.glb",
+  "material_dependencies": [
+    "PBR_RESTRAINT_WEBBING"
+  ],
+  "parts_per_seat": [
+    "two shoulder ribbons",
+    "two lap ribbons",
+    "adjusters"
+  ],
+  "working_estimates": {
+    "shoulder_width_m": 0.04,
+    "lap_width_m": 0.045,
+    "shape": "continuous closed ribbons fitted to existing cushion surface",
+    "roughness": 0.98
+  },
+  "limits": "Visual estimated assembly only. Material response, padding/deformation and restraint routing are not historically calibrated."
+}
