@@ -153,6 +153,19 @@ elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
 elec.meter.amps,float,A,electrical,Selected ammeter reading
+# Prior electrical slices: declared outputs consumed by the shared runtime.
+elec.bus.*.demand_amps,float,A,electrical,Requested bus current before source limits
+elec.load.*.amps,float,A,electrical,Delivered branch current
+elec.load.*.demand_amps,float,A,electrical,Requested branch current
+elec.external.amps,float,A,electrical,External supply delivered current
+elec.external.connected,bool,-,electrical,External supply connected
+elec.network.valid,bool,-,electrical,Network solution valid
+elec.protection.enabled,bool,-,electrical,Synthetic current threshold protection enabled
+elec.test.selected,array,-,electrical,Selected main battery test contacts
+elec.test.volts,float,V,electrical,Loaded main battery test voltage
+elec.test.amps,float,A,electrical,Main battery test resistor current
+elec.test.watts,float,W,electrical,Main battery test resistor power
+elec.test.model_valid,bool,-,electrical,Main battery test resistance valid
 # --- ACE / guidance truth ---
 ace.active,bool,-,ace,ACE powered and enabled
 ace.systems,string,-,ace,Thruster systems the ACE is using
@@ -165,6 +178,20 @@ guid.att_error_deg,float,deg,guidance,Angle to retro attitude; null without plat
 guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
 guid.comp.running,bool,-,guidance,START COMP latched while powered
 guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law
+guid.comp.historical_program,string,-,guidance,Identified flown operational program for this spacecraft; UNKNOWN for unresearched variants
+guid.comp.historical_status,string,-,guidance,PROGRAM_SOURCE_UNAVAILABLE or NOT_FLOWN_ON_SC4 or VARIANT_UNRESEARCHED; offline CPU does not supply flight code
+guid.comp.execution,string,-,guidance,FUNCTIONAL_RECONSTRUCTION or NONE; separates current calculations from historical code
+guid.comp.program,string,-,guidance,Selected implemented subprogram or NONE; whole ASC mode remains incomplete
+guid.comp.status,string,-,guidance,Computer power/start/mode/program status
+guid.comp.output_valid,bool,-,guidance,Current orbit-adjust sample available and powered
+guid.comp.sample_get_s,float,s,guidance,GET of held orbit-adjust sample; null when invalid
+guid.comp.requires_fine_step,bool,-,guidance,Active computer needs fine simulation steps
+guid.comp.dv_perigee_mps,float,m/s,guidance,Tangential burn at current perigee to reach target apogee; null when invalid
+guid.comp.dv_apogee_mps,float,m/s,guidance,Tangential burn at current apogee to reach target perigee; recompute after first burn
+guid.comp.perigee_alt_m,float,m,guidance,Computed osculating perigee altitude; null when invalid
+guid.comp.apogee_alt_m,float,m,guidance,Computed osculating apogee altitude; null when invalid
+dyn.r_eci_m,array,m,dynamics,Ideal computer navigation position; three double-precision ECI components
+dyn.v_eci_mps,array,m/s,dynamics,Ideal computer navigation velocity; three double-precision ECI components
 guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for dev RE-ENT mode
 guid.bank_deg,float,deg,dynamics,Aerodynamic bank
 guid.bank_roll_sign,float,-,dynamics,Sign from body roll rate to bank
@@ -215,7 +242,13 @@ aero.plasma,float,-,dynamics,Plasma glow intensity
 recovery.cd_s,float,m2,recovery,Parachute drag area currently inflated
 recovery.hang_deg,float,deg,recovery,Two-point suspension hang angle or null
 recovery.drogue,bool,-,recovery,Drogue deployed and carrying
-recovery.main,bool,-,recovery,Main parachute deployed
+recovery.main,bool,-,recovery,Main parachute deployed and attached
+recovery.drogue_stage,string,-,recovery,Drogue stowed reefed disreefing open or released
+recovery.pilot_stage,string,-,recovery,Pilot stowed reefed or open including after R&R separation
+recovery.pilot_attached,bool,-,recovery,Pilot carrying the still-attached R&R section
+recovery.rr_separated,bool,-,recovery,Accepted R&R separation event
+recovery.main_stage,string,-,recovery,Main stowed reefed disreefing open or released
+recovery.main_full_open,bool,-,recovery,Main has completed the estimated post-cutter inflation ramp
 recovery.landing_att,bool,-,recovery,Landing attitude two-point selected
 recovery.splashdown_get_s,float,s,recovery,GET of splashdown
 # --- comms ---

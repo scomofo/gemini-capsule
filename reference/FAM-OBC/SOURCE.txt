@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: FAM-OBC
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset FAM-OBC]
+Asset ID: FAM-OBC
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiManualVol1Sec2.pdf
+Retrieved UTC: 2026-09-22T19:24:35Z
+Licence: Not established for this archival scan; restricted reference pending rights review.
+Original filename: GeminiManualVol1Sec2.pdf
+Stored filename: FAM-OBC.pdf
+Content type: application/pdf
+Bytes: 13300924
+SHA-256: 9692763746427f389982dd444b4d7d1784bbcb5a9a6f0395c9a80becf01cbdb5
+SHA-512: 0d53a980c0bedcd0035ffa46996505c2c8cffc9688122c82fce3ff80fff86be0a2fdd72f359f4c566d835fdcc838f86a034ff5869f12dd45887bc94173483dfb
+Notes: Downloaded and inspected locally. Source bytes are not a recovered SC4 executable. PDF payload publication pending Git LFS upload; only this manifest is committed, without a dangling pointer. Runtime and tests do not load this PDF.

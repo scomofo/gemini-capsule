@@ -42,6 +42,8 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	]:
 		var n: Node = load(pair[1]).new()
 		n.name = pair[0].capitalize()
+		if pair[0] == "guidance":
+			n.configure_computer(rt.mission)
 		parent.add_child(n)
 		rt.systems[pair[0]] = n
 	rt.sequencer.event_fired.connect(rt._on_mission_event)
@@ -65,6 +67,7 @@ static func from_nodes(mission: Mission, dynamics: Dynamics, sequencer: MissionS
 	rt.sequencer = sequencer
 	rt.systems = systems
 	rt.controls = controls
+	rt.systems["guidance"].configure_computer(mission)
 	rt.sequencer.event_fired.connect(rt._on_mission_event)
 	return rt
 

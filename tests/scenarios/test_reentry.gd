@@ -123,7 +123,7 @@ func _descend(max_s: float = 2500.0, operate_controls: bool = true) -> Dictionar
 		elif operate_controls and phase == "chute_descent" and before_alt <= 3230.0 and not para_cmd:
 			_pulse("ctl.seq.para")
 			para_cmd = true
-		elif operate_controls and phase == "main_descent" and bool(Bus.get_value("recovery.main", false)) and not landing_cmd:
+		elif operate_controls and phase == "main_descent" and bool(Bus.get_value("recovery.main_full_open", false)) and not landing_cmd:
 			_pulse("ctl.seq.landing_att")
 			landing_cmd = true
 		SimClock.advance(1.0)

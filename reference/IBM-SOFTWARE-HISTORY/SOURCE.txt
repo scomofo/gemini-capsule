@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: IBM-SOFTWARE-HISTORY
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset IBM-SOFTWARE-HISTORY]
+Asset ID: IBM-SOFTWARE-HISTORY
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiSoftwareHistory.pdf
+Retrieved UTC: 2026-09-22T19:24:35Z
+Licence: Not established for this archival scan; restricted reference pending rights review.
+Original filename: GeminiSoftwareHistory.pdf
+Stored filename: IBM-SOFTWARE-HISTORY.pdf
+Content type: application/pdf
+Bytes: 71310
+SHA-256: e9e406ebcf1deb3dfa398ff8359eaa1ceb75da15680be5d3721ecd17c7210ced
+SHA-512: 5ccbd02969dcaca58e88fd8f49098a37c780efb2ef955ac626cb439327880255d8d6765f11005bc4a6d1050ea5f2e09722babd0ad23ce11a70f7f9b5875278d6
+Notes: Downloaded and inspected locally. Source bytes are not a recovered SC4 executable. PDF payload publication pending Git LFS upload; only this manifest is committed, without a dangling pointer. Runtime and tests do not load this PDF.

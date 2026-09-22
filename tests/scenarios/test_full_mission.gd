@@ -70,7 +70,7 @@ func _fly_manual_landing() -> void:
 		elif phase == "chute_descent" and alt < 3230.0 and not para:
 			_press("Para")
 			para = true
-		elif phase == "main_descent" and bool(Bus.get_value("recovery.main", false)) and not landing_att:
+		elif phase == "main_descent" and bool(Bus.get_value("recovery.main_full_open", false)) and not landing_att:
 			_press("LandingAtt")
 			landing_att = true
 		SimClock.advance(1.0)
@@ -183,7 +183,7 @@ func test_checkpoint_fixtures_carry_provenance_and_load() -> void:
 		assert_eq(d["provenance"], "simulation_checkpoint", name)
 		assert_eq(d["mission_id"], "gemini_4")
 		assert_eq(int(d["schema_version"]), SimRuntime.SCHEMA_VERSION)
-		assert_eq(int(d["mission_data_version"]), 7, name + ": regenerated with ECS and recovery state owners")
+		assert_eq(int(d["mission_data_version"]), 8, name + ": regenerated for staged recovery timing")
 		var fired: Dictionary = d["mission"]["fired"]
 		assert_eq(float(fired["liftoff"]), 0.0, name + ": liftoff defines GET zero")
 		assert_has(d["systems"]["ace"], "last_rate", name + ": rate history survives save/resume")
