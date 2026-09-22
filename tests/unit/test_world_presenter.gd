@@ -48,11 +48,11 @@ func test_nose_forward_is_along_track() -> void:
 func test_fdai_ball_counter_rotates_pitch() -> void:
 	var fdai := FDAI.instantiate()
 	add_child_autofree(fdai)
-	Bus.set_value("guid.att.lvlh", Quaternion.IDENTITY)
+	Bus.set_value("guid.indicator.attitude", Quaternion.IDENTITY)
 	var ball: MeshInstance3D = fdai.get_node("Ball")
 	assert_almost_eq((ball.global_transform.basis.get_euler()).length(), 0.0, 1e-6)
 	# Nose up 25 deg about body +Y: ball rotates -25 deg about Godot +X.
-	Bus.set_value("guid.att.lvlh", Quaternion(Vector3(0, 1, 0), deg_to_rad(25.0)))
+	Bus.set_value("guid.indicator.attitude", Quaternion(Vector3(0, 1, 0), deg_to_rad(25.0)))
 	var e := ball.global_transform.basis.get_euler()
 	assert_almost_eq(rad_to_deg(e.x), -25.0, 1e-3)
 	assert_almost_eq(e.y, 0.0, 1e-6)

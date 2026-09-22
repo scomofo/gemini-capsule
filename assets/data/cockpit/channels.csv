@@ -161,7 +161,7 @@ ace.autonomous,bool,-,ace,ACE can fire without new crew input
 sys.lamp_test,bool,-,control,Development lamp-test helper retained for non-sequence lamps
 guid.platform.target,quaternion,-,guidance,Platform target attitude relative to LVLH
 guid.retro_att_ok,bool,-,guidance,Spacecraft attitude within retro-target tolerance; not the IND RETRO ATT lamp
-guid.att_error_deg,float,deg,guidance,Angle to retro attitude
+guid.att_error_deg,float,deg,guidance,Angle to retro attitude; null without platform reference
 guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
 guid.comp.running,bool,-,guidance,START COMP latched while powered
 guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law
@@ -339,3 +339,6 @@ ctl.elec.cb.rcs_squib_2,bool,-,control,RCS SQUIB 2 closed
 elec.feed.rcs_squib_2.powered,bool,-,electrical,RCS SQUIB 2 protected feed
 ctl.elec.cb.acme_control,bool,-,control,ACME CNTL closed
 elec.feed.acme_control.powered,bool,-,electrical,ACME CNTL protected feed
+guid.platform.valid,bool,-,guidance,Powered platform reference available
+guid.indicator.valid,bool,-,guidance,Platform reference and ATT IND supply available
+guid.indicator.attitude,quaternion,-,guidance,Last powered FDAI attitude sample

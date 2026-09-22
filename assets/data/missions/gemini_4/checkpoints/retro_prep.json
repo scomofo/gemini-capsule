@@ -79,7 +79,7 @@
     "ctl.hand_controller.pitch": 0.0,
     "ctl.hand_controller.roll": 0.0,
     "ctl.hand_controller.yaw": 0.0,
-    "ctl.platform.on": 0,
+    "ctl.platform.on": 1,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
     "ctl.seq.abort_handle": 0,
@@ -355,7 +355,7 @@
     },
     "PlatformOn": {
       "guard_open": false,
-      "position_index": 0
+      "position_index": 1
     },
     "RcsActivate": {
       "value": false
@@ -571,16 +571,16 @@
     },
     "electrical": {
       "charge_ah": {
-        "adapter_batt_1": 399.815392592052,
-        "adapter_batt_2": 399.815392592052,
-        "adapter_batt_3": 399.815392592052,
-        "adapter_batt_4": 399.815392592052,
-        "adapter_batt_5": 399.815392592052,
-        "adapter_batt_6": 399.815392592052,
-        "main_batt_1": 44.8547097222623,
-        "main_batt_2": 44.8547097222623,
-        "main_batt_3": 44.8547097222623,
-        "main_batt_4": 44.9654597222188,
+        "adapter_batt_1": 399.74438600396,
+        "adapter_batt_2": 399.74438600396,
+        "adapter_batt_3": 399.74438600396,
+        "adapter_batt_4": 399.74438600396,
+        "adapter_batt_5": 399.74438600396,
+        "adapter_batt_6": 399.74438600396,
+        "main_batt_1": 44.7988224359343,
+        "main_batt_2": 44.7988224359343,
+        "main_batt_3": 44.7988224359343,
+        "main_batt_4": 44.9521749999984,
         "squib_batt_1": 14.9797657407358,
         "squib_batt_2": 14.9797657407358,
         "squib_batt_3": 14.9797657407358
@@ -615,6 +615,12 @@
     },
     "guidance": {
       "comp_running": false,
+      "indicated_attitude": [
+        -0.145827740430832,
+        0.00563454302027822,
+        -0.988826632499695,
+        0.0304070748388767
+      ],
       "start_previous": false
     },
     "historical_comms": {

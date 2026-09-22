@@ -44,8 +44,8 @@ TimerStop,LeftInstrumentPanel,pushbutton,STOP,140,105,0,ctl.timer.stop,,L_EVT_TI
 TimerReset,LeftInstrumentPanel,pushbutton,RESET,185,105,0,ctl.timer.reset,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,110,-5,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,175,-5,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,-20,65,0,guid.att.lvlh,,L_FDAI,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-FdaiOffFlag,LeftInstrumentPanel,flag,OFF,30,100,0,elec.load.att_ind.powered,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
+FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,-20,65,0,guid.indicator.attitude,,L_FDAI,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+FdaiOffFlag,LeftInstrumentPanel,flag,OFF,30,100,0,guid.indicator.valid,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
 AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT,-150,-140,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM IV 4-59,D,4,placeholder,historical
 PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,-150,65,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,STRUCTURAL,D,4,placeholder,proxy
 GLoad,LeftInstrumentPanel,gauge,LONG ACCEL,155,220,0,dyn.accel_g,min_value=-6;max_value=16;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM IV 4-51,D,4,placeholder,historical

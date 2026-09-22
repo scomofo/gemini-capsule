@@ -2,10 +2,10 @@
 ## frame (the platform, in orbit-rate mode = LVLH) while the case is fixed
 ## to the vehicle, so the ball's orientation in the instrument is the
 ## inverse of the vehicle's attitude relative to that reference.
-## Reads guid.att.lvlh (Quaternion, body relative to LVLH-aligned body).
+## Reads guid.indicator.attitude (Quaternion, body relative to LVLH-aligned body).
 extends Node3D
 
-@export var channel: String = "guid.att.lvlh"
+@export var channel: String = "guid.indicator.attitude"
 
 @onready var _ball: MeshInstance3D = $Ball
 

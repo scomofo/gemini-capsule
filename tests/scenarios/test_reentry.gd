@@ -62,6 +62,7 @@ func _fly_to_entry(bank_mode: int) -> void:
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)
 	Bus.set_value("ctl.prop.rcs_b", 1)
+	Bus.set_value("ctl.platform.on", 1)
 	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
 	Bus.set_value("ctl.guid.retro_align", 1)
 	var t0 := SimClock.get_seconds
@@ -96,6 +97,7 @@ func _fly_to_entry(bank_mode: int) -> void:
 	while Bus.get_value("mission.phase") != "reentry" and SimClock.get_seconds - t0 < 2000.0:
 		SimClock.advance(1.0)
 	assert_eq(Bus.get_value("mission.phase"), "reentry")
+	Bus.set_value("ctl.platform.on", 1)
 	Bus.set_value("ctl.ace.mode", 4)   # RE-ENT capability path
 
 
@@ -223,6 +225,7 @@ func _fly_zero_lift_rolling() -> Dictionary:
 	while absf(float(Bus.get_value("guid.rate.roll", 0.0))) > 1.0 and SimClock.get_seconds - t0 < 120.0:
 		SimClock.advance(1.0)
 	Bus.set_value("ctl.guid.bank_mode", 0)
+	Bus.set_value("ctl.platform.on", 1)
 	Bus.set_value("ctl.ace.mode", 4)
 	var rep := _descend()
 	rep["banks"] = banks
