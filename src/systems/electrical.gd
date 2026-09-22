@@ -182,6 +182,11 @@ func tick(dt: float) -> void:
 		Bus.set_value("elec.source.%s.volts" % s["id"], _open_circuit(s))
 		Bus.set_value("elec.source.%s.amps" % s["id"], source_amps.get(s["id"], 0.0))
 		Bus.set_value("elec.source.%s.charge" % s["id"], charge_ah[s["id"]] / float(s["capacity_ah"]))
+	# Source-traced logic feeds have no invented continuous current or rating.
+	for feed in config.get("feeds", []):
+		var volts: float = float(bus_volts.get(feed["bus"], 0.0)) if _closed(feed["breaker"]) else 0.0
+		Bus.set_value("elec.feed.%s.volts" % feed["id"], volts)
+		Bus.set_value("elec.feed.%s.powered" % feed["id"], volts >= min_v)
 	for l in config["loads"]:
 		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)

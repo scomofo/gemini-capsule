@@ -150,6 +150,12 @@ func test_clock_displays_get_and_event_timer() -> void:
 	var timer = made["EventTimer"]
 	assert_eq(get_clock.format_seconds(350849.0, "hhh:mm:ss"), "097:27:29", "Gemini IV retrofire-era GET")
 	assert_eq(timer.format_seconds(1509.0, "mm:ss"), "25:09")
+	assert_eq(timer.power_channel, "elec.feed.event_timer.volts")
+	Bus.set_value("time.event_timer_s", 61.0)
+	Bus.set_value("elec.feed.event_timer.volts", 28.0)
+	assert_eq(timer.text(), "01:01")
+	Bus.set_value("elec.feed.event_timer.volts", 0.0)
+	assert_eq(timer.text(), "--:--")
 	Bus.set_value("elec.bus.main.volts", 28.0)
 	SimClock.get_seconds = 3661.0
 	SimClock.advance(0.02)
@@ -160,7 +166,7 @@ func test_clock_displays_get_and_event_timer() -> void:
 
 func test_event_timer_thumbwheels_and_computer_mode_selector() -> void:
 	SimClock.reset()
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	var timer: Node = load("res://src/systems/event_timer.gd").new()
 	add_child_autofree(timer)
 	var guid: Node = load("res://src/systems/guidance.gd").new()

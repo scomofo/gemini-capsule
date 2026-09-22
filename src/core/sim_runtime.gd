@@ -44,6 +44,7 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 		n.name = pair[0].capitalize()
 		parent.add_child(n)
 		rt.systems[pair[0]] = n
+	rt.sequencer.event_fired.connect(rt._on_mission_event)
 	if with_cabin:
 		rt.cabin = load("res://scenes/cabin/cabin_blockout.tscn").instantiate()
 		rt.cabin.name = "CabinBlockout"
@@ -64,7 +65,16 @@ static func from_nodes(mission: Mission, dynamics: Dynamics, sequencer: MissionS
 	rt.sequencer = sequencer
 	rt.systems = systems
 	rt.controls = controls
+	rt.sequencer.event_fired.connect(rt._on_mission_event)
 	return rt
+
+
+func _on_mission_event(id: String) -> void:
+	if id == "liftoff":
+		# A launch command may arrive between fixed ticks, immediately after a
+		# battery/breaker change. Resolve the live feed without draining charge.
+		systems["electrical"].tick(0.0)
+		systems["event_timer"].on_liftoff()
 
 
 func snapshot() -> Dictionary:
@@ -162,6 +172,8 @@ func restore(value: Variant) -> bool:
 			continue
 		var breaker: Node = controls[id]
 		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
+	if controls.has("CbEventTimer") and not d.get("controls", {}).get("CbEventTimer", {}).has("closed"):
+		controls["CbEventTimer"].set("closed", bool(Bus.get_value("ctl.elec.cb.event_timer", true)))
 	# Headless/sparse snapshots still carry the mechanical reset contact on
 	# the bus. Its visible grip must agree, or the next pull/release can stick.
 	if controls.has("O2Recock") and not d.get("controls", {}).get("O2Recock", {}).has("value"):

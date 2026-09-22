@@ -13,7 +13,7 @@ const SYSTEM_FIELDS := {
 	"recovery": {"splashdown_get": "number"},
 	"ground_network": {"delivered": "object"},
 	"historical_comms": {},
-	"event_timer": {"seconds": "number", "running": "bool", "previous_inputs?": "object"},
+	"event_timer": {"seconds": "number", "running": "bool", "previous_inputs?": "object", "liftoff_count_up?": "bool"},
 }
 const CONTROL_FIELDS := {"position_index": "integer", "closed": "bool", "value": "scalar", "guard_open": "bool"}
 

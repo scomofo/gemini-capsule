@@ -37,6 +37,9 @@
     {"id": "bus_tie_1", "switch": "ctl.elec.bus_tie_1", "a": "main", "b": "oams_squib_1"},
     {"id": "bus_tie_2", "switch": "ctl.elec.bus_tie_2", "a": "main", "b": "oams_squib_2"}
   ],
+  "feeds": [
+    {"id": "event_timer", "bus": "main", "breaker": "ctl.elec.cb.event_timer", "_source": "FAM SEDR 300 Vol I IV 4-43: CB8-14 supplies EVENT TIMER and K3-11 contact B", "_note": "Logical feed only; timer current and breaker rating are not calibrated."}
+  ],
   "loads": [
     {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "ctl.ace.power", "amps": 4.0},
     {"id": "att_ind", "bus": "main", "breaker": "ctl.elec.cb.att_ind", "switch": "", "amps": 1.5},

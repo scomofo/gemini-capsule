@@ -23,3 +23,7 @@ track. They do not substitute for the gates above.
 The [ROADMAP.md](ROADMAP.md) gate ledger records which milestone gates
 were deferred with debt carried (M1, M3) and what discharges them; this
 file stays the short version.
+
+The [CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md) adds the
+dedicated feed and live-liftoff start. ABORT CONTROL consequences and the
+remaining documented breaker/feed paths are still open implementation work.
