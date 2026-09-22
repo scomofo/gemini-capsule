@@ -6,7 +6,7 @@ extends RefCounted
 const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
-	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool"},
+	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool", "abort_jett_delay_s?": "number"},
 	"guidance": {"comp_running?": "bool", "start_previous?": "bool"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
@@ -151,6 +151,8 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 				var keys: Array = owners[name].snapshot()["charge_ah"].keys()
 				error = _map(state["charge_ah"], "number", "systems.electrical.charge_ah", keys, keys)
 			"sequence_control":
+				if state.has("abort_jett_delay_s") and float(state["abort_jett_delay_s"]) not in [7.0, 45.0]:
+					return "checkpoint systems.sequence_control.abort_jett_delay_s must be 7 or 45"
 				error = _map(state.get("latched", {}), "bool", "systems.sequence_control.latched")
 				if error != "": return error
 				if state.has("previous_inputs"):

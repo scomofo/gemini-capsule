@@ -45,8 +45,8 @@ func test_installed_brightness_switch_changes_both_lenses_without_changing_cues(
 	var cue_switch: Node3D = installed["IndRetroAtt"]
 	var indicator: Node3D = installed["BtryPwr"]
 	for control in [cue_switch, indicator]:
-		assert_eq(control.power_channel, "elec.bus.main.powered", "installed normal feed uses the sourced main bus")
-		assert_eq(control.test_power_channel, "elec.bus.main.powered", "test is also main-fed; separate breakers remain unmodelled")
+		assert_eq(control.power_channel, "elec.feed.seq_lights.powered", "normal feed passes through CB6-1")
+		assert_eq(control.test_power_channel, "elec.bus.main.powered", "lamp test retains its separate direct main-bus path")
 	assert_eq(brightness.labels, PackedStringArray(["DIM", "BRIGHT"]))
 	assert_eq(brightness.position_index, 1, "the installed initial position is BRIGHT")
 	Bus.set_value("seq.ind.ind_retro_att", 1)
@@ -127,6 +127,8 @@ func test_checkpoint_restore_republishes_dim_to_existing_materials_and_physical_
 	brightness.actuate(-1)
 	for i in range(1, 5):
 		runtime.controls["MainBatt%d" % i].actuate(1)
+	runtime.systems["electrical"].tick(0.0)
+	runtime.controls["SquibBatt3"].actuate(1)
 	runtime.systems["electrical"].tick(0.0)
 	sequence.latched["ind_retro_att"] = true
 	sequence.publish_state()
@@ -223,7 +225,7 @@ func test_installed_sep_spcft_keeps_push_action_and_green_only_test_behavior() -
 	var lamp_test: Node3D = installed["SeqLightsTest"]
 	assert_true(separation is ControlBase, "SEP SPCFT retains its integral push switch")
 	assert_false(separation.amber_test_enabled, "the installed green-only face has no AMBER-test illumination")
-	assert_eq(separation.power_channel, "elec.bus.main.powered")
+	assert_eq(separation.power_channel, "elec.feed.seq_lights.powered")
 	assert_eq(separation.test_power_channel, "elec.bus.main.powered")
 	Bus.set_value(separation.state_channel, 0)
 	brightness.actuate(-1)

@@ -1,0 +1,47 @@
+## Ideal contacts from SEDR 300 IV pp. 4-43..48 and Fig. 4-10 (SC-4).
+## This module evaluates live bus/switch/breaker truth, without advancing state.
+extends RefCounted
+
+static var _feeds: Dictionary = {}
+
+
+static func definitions() -> Dictionary:
+	if _feeds.is_empty():
+		_feeds = JSON.parse_string(FileAccess.get_file_as_string("res://assets/data/spacecraft/sequence_feeds.json"))["feeds"]
+	return _feeds
+
+
+static func bus(name: String) -> bool:
+	return bool(Bus.get_value("elec.bus.%s.powered" % name, false))
+
+
+static func armed(group: String) -> bool:
+	if group == "":
+		return true
+	if group == "retro" and abort_contact():
+		# SC-4 K3-38/K3-88 bypass RETRO PWR; they do NOT arm LANDING.
+		return true
+	var channel: String = {"bia": "boost_insert_arm", "retro": "retro_power_arm", "landing": "landing_arm"}[group]
+	return int(Bus.get_value("ctl.seq." + channel, 0)) == 1
+
+
+static func powered(id: String) -> bool:
+	var feed: Dictionary = definitions()[id]
+	return bus(feed["bus"]) and bool(Bus.get_value(feed["breaker"], true)) and armed(feed.get("arm", ""))
+
+
+static func either(prefix: String) -> bool:
+	return powered(prefix + "_1") or powered(prefix + "_2")
+
+
+static func abort_contact() -> bool:
+	return int(Bus.get_value("ctl.seq.abort_handle", 0)) == 2 and either("boost_insert")
+
+
+static func retro_squib() -> bool:
+	return armed("retro") and (bus("oams_squib_1") or bus("oams_squib_2"))
+
+
+static func publish() -> void:
+	for id in definitions():
+		Bus.set_value("elec.feed.%s.powered" % id, powered(id))

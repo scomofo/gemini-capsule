@@ -159,7 +159,7 @@ func test_tr5_mode_requires_command_power_and_late_power_transfers_the_open_valv
 	assert_false(Bus.get_value("ecs.o2.reentry_mode"), "TR contact cannot energize the mode relay without CC")
 	assert_false(Bus.get_value("ecs.o2.disconnect_latched"))
 	assert_true(Bus.get_value("elec.load.suit_fan.powered"))
-	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 1, "TR5 cue remains an indication, not false relay confirmation")
+	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 0, "unpowered CB8-16 feed cannot energize the TR5 cue relay")
 	_common_control()
 	assert_true(Bus.get_value("ecs.o2.reentry_mode"))
 	assert_true(Bus.get_value("ecs.o2.disconnect_latched"))

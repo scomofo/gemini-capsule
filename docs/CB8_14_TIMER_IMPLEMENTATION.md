@@ -41,22 +41,16 @@ on power loss are explicit idealizations. Manual START or RESET returns to
 the selected structural UP/DOWN mode. The existing digital display blanks
 when its feed is lost; physical mechanical numeral visibility is not modelled.
 
-## Remaining systems work
+## Subsequent systems work
 
-This closes the bounded CB8-14 feed and live-liftoff path. It does not close:
+The [abort and sequence-feed pass](ABORT_AND_SEQUENCE_FEEDS.md) now implements
+functional SHUTDOWN/ABORT consequences and 19 documented BIA, boost-cutoff,
+retro, landing, indication, oxygen and RCS feed paths. It records the exact
+source locators, modeled partial failures and checkpoint behavior.
 
-1. ABORT CONTROL: SHUTDOWN must interrupt the active launch engine and leave
-   the scripted nominal ascent. ABORT must implement source-backed separation,
-   RCS activation and simultaneous retrofire, with checkpointable flight state.
-2. Broader electrical topology: BIA, boost-cutoff, retro, landing and oxygen
-   circuits still need individual documented breaker/contact paths. Generic
-   bus checks are not evidence that those paths have been implemented.
-3. Hardware acceptance, cabin placement calibration, relay timing and
-   component-level electrical fidelity.
-
-The abort source starting points are SEDR 300 IV 4-43 (BOOST CUTOFF feeds),
-IV 4-52 (handle semantics) and the mode-specific sequences/figures. These
-must be traced through dynamics and pyro paths before claiming completion.
+Historically calibrated abort trajectories, component-level relay/electrical
+fidelity, cabin placement calibration and hardware acceptance remain separate
+limits. The validation below describes the original timer revision.
 
 ## Automated validation
 

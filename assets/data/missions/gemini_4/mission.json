@@ -53,7 +53,7 @@
       "events_on_control": {
         "sep_booster": "seq.cmd.sep_spcft"
       },
-      "_note": "SEDR 300 IV 4-10/4-12, Fig. 4-4 and 4-53: SEP SPCFT fires the powered BIA squib path; about 20 s after SECO is a crew thrust-decay procedure, not an electrical interlock. SequenceControl limits this runtime to normal post-SECO insertion because abort dynamics are not modelled. The accepted crew command idealizes confirmed two-of-three separation sensing; clearance motion, residual booster thrust and a separation impulse are not simulated. At SECO the current position/velocity pass continuously to propagation in launch configuration; only confirmed crew separation changes to orbit/coast, without reseeding the orbit."
+      "_note": "SEDR 300 IV 4-10/4-12, Fig. 4-4 and 4-53: SEP SPCFT fires the powered BIA squib path; about 20 s after SECO is a crew thrust-decay procedure, not an electrical interlock. SequenceControl limits this runtime to normal post-SECO insertion for the normal separation path; the separate abort branch handles Z70 separation. The accepted crew command idealizes confirmed two-of-three separation sensing; clearance motion, residual booster thrust and a separation impulse are not simulated. At SECO the current position/velocity pass continuously to propagation in launch configuration; only confirmed crew separation changes to orbit/coast, without reseeding the orbit."
     },
     "orbit_coast": {
       "next": "retro_prep",
@@ -206,6 +206,33 @@
         "para_jett": "seq.cmd.para_jett"
       },
       "_note": "SEDR 300 IV 4-59 and XII 12-7/12-18: PARA JETT is a post-water-contact crew action releasing the main parachute's forward and aft bridles. SequenceControl's dyn.landed guard enforces that procedure; it is not a claimed historical landed-sensor interlock. Recovery clears carrying-canopy drag and hang state while preserving landed state, splashdown time and deployment-event history. Hoist/recovery-light hardware remains outside the modeled consequences."
+    },
+    "launch_shutdown": {
+      "config": "launch",
+      "_note": "Powered crew cutoff interrupts nominal ascent. Unpowered coast of the current spacecraft state is a bounded surrogate: Titan attached mass, aerodynamics and engine tail-off are not simulated.",
+      "events_on_control": {
+        "sep_booster": "seq.cmd.sep_spcft"
+      },
+      "next": "orbit_coast",
+      "on": {
+        "event": "sep_booster"
+      }
+    },
+    "abort_retrofire": {
+      "config": "retro",
+      "next": "coast_to_entry",
+      "on": {
+        "event": "sep_retro"
+      },
+      "events_on_control": {
+        "abort_salvo": "seq.cmd.abort_salvo",
+        "retro_1": "seq.cmd.abort_retro_1",
+        "retro_2": "seq.cmd.abort_retro_2",
+        "retro_3": "seq.cmd.abort_retro_3",
+        "retro_4": "seq.cmd.abort_retro_4",
+        "sep_retro": "seq.cmd.sep_retro"
+      },
+      "_note": "SEDR 300 IV 4-35..41 Fig 4-10, SC-4: Z70 separation and salvo bypass the normal motor delays; individual motor ARM switches and the AUTO feed remain required. RCS activation and separation are accepted by SequenceControl. No nominal ascent, normal staggered retro schedule or automatic orbit reseed is used."
     }
   },
   "retrofire_get_s": 351600.7,

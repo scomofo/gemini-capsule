@@ -117,6 +117,7 @@ not expose one invented cockpit toggle per adapter battery.
 |---|---|---|---|---|---|---|
 | L_SEQ_LIGHT_TEST | toggle_switch | SEQ LIGHTS TEST | AMBER / OFF / RED & GREEN | ctl.seq.lights_test | FAM IV 4-46 | B |
 | L_SEQ_LIGHT_BRIGHT | toggle_switch | SEQ LIGHTS | BRIGHT / DIM | ctl.seq.lights_bright | FAM IV 4-46..4-47 | B |
+| L_SEQUENCE_FEEDS | circuit_breakers | CB3-8/21 CB3-1/11 CB4-1/2/3/28 CB5-2/33/80 CB8-16 CB6-1 CB1-13 CB12-7 | source-identified ideal contacts; placement/rating uncalibrated | ctl.elec.cb.* | FAM IV 4-43..48 and Fig 4-10 | C |
 | L_BOOST_INSERT_ARM | toggle_switch | BOOST-INSERT | SAFE / ARM | ctl.seq.boost_insert_arm | FAM IV 4-47 | B |
 | L_RETRO_PWR_ARM | toggle_switch | RETRO PWR | SAFE / ARM; arms retro common-control and retro squib paths | ctl.seq.retro_power_arm | FAM IV 4-47 | B |
 | L_RETRO_JETT_ARM | toggle_switch | RETRO JETT | SAFE / ARM; jettison interlock | ctl.seq.retro_jett_arm | FAM IV 4-48; V 5-13 | B |

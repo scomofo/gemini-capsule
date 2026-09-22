@@ -191,6 +191,7 @@ func tick(dt: float) -> void:
 		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
+	preload("res://src/systems/sequence_feeds.gd").publish()
 	_publish_meter(bus_volts, bus_amps, source_amps)
 
 

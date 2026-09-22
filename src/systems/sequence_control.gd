@@ -10,6 +10,8 @@
 ## spacecraft has reached the requested attitude.
 extends Node
 
+const FEEDS := preload("res://src/systems/sequence_feeds.gd")
+
 const OFF := 0
 const AMBER := 1
 const GREEN := 2
@@ -24,11 +26,15 @@ const INPUT_CHANNELS := [
 
 ## Physical one-shot isolation state is separate from the K11-5 green latch.
 var rcs_isolation_open: bool = false
+var abort_jett_delay_s: float = 45.0
 
 ## Accepted one-shot crew actions are kept here so checkpoint/restore cannot
 ## lose a command in the one fixed-step gap between SequenceControl (SYSTEMS)
 ## and MissionSequencer (MISSION) consuming it on the next step.
 var latched := {
+	"boost_shutdown": false, "abort_request": false, "abort_separation": false,
+	"abort_salvo": false,
+	"abort_retro_1": false, "abort_retro_2": false, "abort_retro_3": false, "abort_retro_4": false,
 	"sep_spcft": false,
 	"ind_retro_att": false,
 	"rcs": false,
@@ -67,14 +73,6 @@ func _bus_powered(name: String) -> bool:
 	return bool(Bus.get_value("elec.bus.%s.powered" % name, false))
 
 
-func _common_control_powered() -> bool:
-	return _bus_powered("common_control")
-
-
-func _squib_power_available() -> bool:
-	return _bus_powered("oams_squib_1") or _bus_powered("oams_squib_2")
-
-
 func _bia_powered(source_bus: String) -> bool:
 	# SEDR 300 IV 4-47: BOOST-INSERT ARM connects three separate feeds;
 	# Common Control is not an extra series interlock in the SEP squib path.
@@ -83,21 +81,19 @@ func _bia_powered(source_bus: String) -> bool:
 
 
 func _bia_squib_power_available() -> bool:
-	return _bia_powered("oams_squib_1") or _bia_powered("oams_squib_2")
+	return FEEDS.either("boost_insert")
 
 
-func _retro_powered() -> bool:
-	return int(Bus.get_value("ctl.seq.retro_power_arm", 0)) == 1 \
-		and _common_control_powered() and _squib_power_available()
+func _retro_sequence_powered() -> bool:
+	return FEEDS.either("retro_seq")
 
 
 func _landing_powered() -> bool:
-	return int(Bus.get_value("ctl.seq.landing_arm", 0)) == 1 \
-		and _common_control_powered() and _squib_power_available()
+	return FEEDS.either("landing_seq")
 
 
 func _retro_rockets_armed() -> bool:
-	if not _retro_powered():
+	if not FEEDS.retro_squib():
 		return false
 	for i in range(1, 5):
 		if int(Bus.get_value("ctl.seq.retro_squib_%d" % i, 0)) != 1:
@@ -123,17 +119,18 @@ func _retro_cue_active(seconds_before: float) -> bool:
 
 
 func tick(_dt: float) -> void:
+	_abort_controls()
 	# IV 4-10/4-53 and Fig. 4-4: SEP SPCFT is a crew squib command.
 	# The roughly 20 s thrust-decay wait is procedural, not an electrical
-	# interlock. This runtime only implements normal post-SECO separation;
-	# pre-SECO abort dynamics and the individual BIA breakers are unmodelled.
+	# interlock. This path also permits manual separation after crew shutdown
+	# for mode III; the handle-driven Z70 abort chain is separate.
 	if _edge("ctl.seq.sep_spcft") and _bia_squib_power_available() \
-			and str(Bus.get_value("mission.phase", "")) == "insertion" \
-			and bool(Bus.get_value("mission.event.seco", false)):
+			and ((str(Bus.get_value("mission.phase", "")) == "insertion" and bool(Bus.get_value("mission.event.seco", false))) \
+			or (str(Bus.get_value("mission.phase", "")) == "launch_shutdown" and bool(Bus.get_value("mission.event.boost_shutdown", false)))):
 		latched["sep_spcft"] = true
 
 	# TR-5 minute cue group for S/C 3/4 (FAM IV pp. 4-53..4-54).
-	if _edge("ctl.seq.ind_retro_att") and _common_control_powered():
+	if _edge("ctl.seq.ind_retro_att") and FEEDS.powered("att_ind_retro"):
 		latched["ind_retro_att"] = true
 	# Fig. 4-5 / IV 4-15..16: either RETRO squib bus fires BOTH rings;
 	# neither Common Control nor TR-5 is in the firing path. This contact is
@@ -141,21 +138,21 @@ func tick(_dt: float) -> void:
 	# confirmation needs Common Control while a firing-relay contact is closed.
 	var rcs_held := bool(Bus.get_value("ctl.seq.rcs_activate", false))
 	_prev["ctl.seq.rcs_activate"] = rcs_held
-	if rcs_held and int(Bus.get_value("ctl.seq.retro_power_arm", 0)) == 1 and _squib_power_available():
+	if rcs_held and FEEDS.either("rcs_squib"):
 		rcs_isolation_open = true
-		if _common_control_powered():
+		if FEEDS.powered("acme_control"):
 			latched["rcs"] = true
 
 	# TR-30 second separation/retro-arm group (FAM IV pp. 4-55..4-56).
-	if _edge("ctl.seq.sep_oams") and _retro_powered():
+	if _edge("ctl.seq.sep_oams") and _retro_sequence_powered():
 		latched["sep_oams"] = true
-	if _edge("ctl.seq.sep_elec") and _retro_powered():
+	if _edge("ctl.seq.sep_elec") and _retro_sequence_powered():
 		latched["sep_elec"] = true
-	if _edge("ctl.seq.sep_adapt") and _retro_powered():
+	if _edge("ctl.seq.sep_adapt") and _retro_sequence_powered():
 		latched["sep_adapt"] = true
-	if _edge("ctl.seq.arm_auto_retro") and _retro_rockets_armed():
+	if _edge("ctl.seq.arm_auto_retro") and FEEDS.powered("retro_auto") and _retro_rockets_armed():
 		latched["arm_auto_retro"] = true
-	if _edge("ctl.seq.man_fire_retro") and _retro_rockets_armed():
+	if _edge("ctl.seq.man_fire_retro") and FEEDS.powered("retro_man") and _retro_rockets_armed():
 		latched["retro_fire"] = true
 
 	# AUTO retrofire timing belongs to the Time Reference/MissionSequencer:
@@ -164,7 +161,7 @@ func tick(_dt: float) -> void:
 	# cannot cross the timer contact.
 
 	# JETT RETRO is a crew action after the 45 s cue, not an automatic event.
-	if _edge("ctl.seq.jett_retro") and _retro_powered() \
+	if _edge("ctl.seq.jett_retro") and _retro_sequence_powered() \
 			and int(Bus.get_value("ctl.seq.retro_jett_arm", 0)) == 1 \
 			and _jett_retro_cued():
 		latched["jett_retro"] = true
@@ -187,9 +184,40 @@ func tick(_dt: float) -> void:
 	publish_state()
 
 
+func _abort_controls() -> void:
+	var phase := str(Bus.get_value("mission.phase", ""))
+	var handle := int(Bus.get_value("ctl.seq.abort_handle", 0))
+	# Ideal maintained shutdown contact through the ABORT detent. No restart.
+	if phase == "launch" and handle >= 1 and FEEDS.either("boost_cutoff"):
+		latched["boost_shutdown"] = true
+	if phase not in ["launch", "launch_shutdown", "insertion", "abort_retrofire"] or not FEEDS.abort_contact():
+		return
+	if not latched["abort_request"]:
+		var alt := float(Bus.get_value("dyn.alt_m", INF))
+		# IV 4-41: mode I-II permits manual jettison after 7 s at 15-25 kft.
+		abort_jett_delay_s = 7.0 if alt >= 15000.0 * FT_TO_M and alt <= 25000.0 * FT_TO_M else 45.0
+	latched["abort_request"] = true
+	# IV 4-37..40, Fig 4-10: K3-59 -> both RCS rings -> K11-25;
+	# K3-36 plus the retro sequence feed operate the Z70 separation chain.
+	if FEEDS.either("rcs_squib"):
+		rcs_isolation_open = true
+		if FEEDS.powered("acme_control"):
+			latched["rcs"] = true
+		if FEEDS.either("retro_seq"):
+			latched["abort_separation"] = true
+	# Salvo bypasses delay relays, NOT CB4-1 or individual motor ARM switches.
+	if latched["abort_separation"] and FEEDS.powered("retro_auto"):
+		latched["abort_salvo"] = true
+		for i in range(1, 5):
+			if FEEDS.retro_squib() and int(Bus.get_value("ctl.seq.retro_squib_%d" % i, 0)) == 1:
+				latched["abort_retro_%d" % i] = true
+
+
 func _jett_retro_cued() -> bool:
-	var fired = Bus.get_value("mission.event_get.retro_1", null)
-	return fired != null and SimClock.get_seconds - float(fired) >= 45.0
+	var abort_at = Bus.get_value("mission.event_get.abort_salvo", null)
+	var fired = abort_at if abort_at != null else Bus.get_value("mission.event_get.retro_1", null)
+	var delay := abort_jett_delay_s if abort_at != null else 45.0
+	return fired != null and SimClock.get_seconds - float(fired) >= delay
 
 
 func _telelight(name: String, cue: bool) -> int:
@@ -199,8 +227,9 @@ func _telelight(name: String, cue: bool) -> int:
 
 
 func publish_state() -> void:
-	var tr5 := _retro_cue_active(300.0)
-	var tr30 := _retro_cue_active(30.0)
+	FEEDS.publish()
+	var tr5 := FEEDS.powered("tr5") and _retro_cue_active(300.0)
+	var tr30 := FEEDS.powered("retro_man") and _retro_cue_active(30.0)
 	# Old checkpoint fixtures may already carry the historical separation event
 	# without the new SequenceControl state. Treat that truth as jettison done so
 	# a restored re-entry checkpoint cannot resurrect the JETT RETRO amber cue.
@@ -217,7 +246,7 @@ func publish_state() -> void:
 	Bus.set_value("seq.ind.sep_spcft", GREEN if separated and _bia_squib_power_available() else OFF)
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
 	Bus.set_value("seq.rcs_activated", rcs_isolation_open)
-	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and _retro_rockets_armed())
+	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and FEEDS.powered("retro_auto") and _retro_rockets_armed())
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
 	Bus.set_value("seq.ind.ind_retro_att", OFF if retro_jett_done else _telelight("ind_retro_att", tr5))
@@ -225,9 +254,9 @@ func publish_state() -> void:
 	# latch, not just valve position. Unpowered mechanical RECOCK can leave
 	# this indication latched while the normal oxygen route is restored.
 	var o2_latched := bool(Bus.get_value("ecs.o2.disconnect_latched", false))
-	Bus.set_value("seq.ind.o2_hi_rate", (GREEN if o2_latched else AMBER) if tr5 else OFF)
+	Bus.set_value("seq.ind.o2_hi_rate", GREEN if o2_latched else (AMBER if tr5 else OFF))
 	Bus.set_value("seq.ind.rcs", _telelight("rcs", tr5))
-	var btry := GREEN if _all_main_batteries_on() else (AMBER if tr5 else OFF)
+	var btry := GREEN if _all_main_batteries_on() and FEEDS.powered("seq_lights_control") else (AMBER if tr5 else OFF)
 	Bus.set_value("seq.ind.btry_pwr", btry)
 	Bus.set_value("seq.ind.sep_oams", OFF if retro_jett_done else _telelight("sep_oams", tr30))
 	Bus.set_value("seq.ind.sep_elec", OFF if retro_jett_done else _telelight("sep_elec", tr30))
@@ -235,6 +264,8 @@ func publish_state() -> void:
 	Bus.set_value("seq.ind.arm_auto_retro", OFF if retro_jett_done else _telelight("arm_auto_retro", tr30))
 	Bus.set_value("seq.ind.jett_retro", OFF if retro_jett_done else (AMBER if _jett_retro_cued() else OFF))
 
+	for id in ["boost_shutdown", "abort_request", "abort_separation", "abort_salvo", "abort_retro_1", "abort_retro_2", "abort_retro_3", "abort_retro_4"]:
+		Bus.set_value("seq.cmd." + id, bool(latched[id]))
 	# Accepted commands are explicit latched state, not transient Bus leftovers.
 	Bus.set_value("seq.cmd.sep_spcft", bool(latched["sep_spcft"]))
 	Bus.set_value("seq.cmd.sep_oams", bool(latched["sep_oams"]))
@@ -250,8 +281,8 @@ func publish_state() -> void:
 
 	# Barostat indicators are cues only; they do not deploy a parachute.
 	var alt := float(Bus.get_value("dyn.alt_m", INF))
-	Bus.set_value("seq.ind.40k", _landing_powered() and alt <= 40000.0 * FT_TO_M and alt > 0.0)
-	Bus.set_value("seq.ind.10_6k", _landing_powered() and alt <= 10600.0 * FT_TO_M and alt > 0.0)
+	Bus.set_value("seq.ind.40k", FEEDS.powered("para_control") and FEEDS.powered("seq_lights") and alt <= 40000.0 * FT_TO_M and alt > 0.0)
+	Bus.set_value("seq.ind.10_6k", FEEDS.powered("para_control") and FEEDS.powered("seq_lights") and alt <= 10600.0 * FT_TO_M and alt > 0.0)
 
 
 func snapshot() -> Dictionary:
@@ -259,10 +290,11 @@ func snapshot() -> Dictionary:
 	for channel in INPUT_CHANNELS:
 		inputs[channel] = bool(_prev.get(channel, false))
 	return {"latched": latched.duplicate(true), "previous_inputs": inputs,
-		"rcs_isolation_open": rcs_isolation_open}
+		"rcs_isolation_open": rcs_isolation_open, "abort_jett_delay_s": abort_jett_delay_s}
 
 
 func restore(d: Dictionary) -> void:
+	abort_jett_delay_s = float(d.get("abort_jett_delay_s", 45.0))
 	for k in latched:
 		latched[k] = bool(d.get("latched", {}).get(k, false))
 	# Earlier v7 snapshots had one selection/green latch: true implies an

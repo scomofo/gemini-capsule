@@ -25,5 +25,7 @@ were deferred with debt carried (M1, M3) and what discharges them; this
 file stays the short version.
 
 The [CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md) adds the
-dedicated feed and live-liftoff start. ABORT CONTROL consequences and the
-remaining documented breaker/feed paths are still open implementation work.
+dedicated feed and live-liftoff start. The [abort and sequence-feed implementation](ABORT_AND_SEQUENCE_FEEDS.md)
+adds functional SHUTDOWN/ABORT consequences and 19 protected sequence paths.
+Its documented trajectory, relay, and calibration limits remain; neither
+change records physical headset acceptance.

@@ -174,6 +174,11 @@ func restore(value: Variant) -> bool:
 		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
 	if controls.has("CbEventTimer") and not d.get("controls", {}).get("CbEventTimer", {}).has("closed"):
 		controls["CbEventTimer"].set("closed", bool(Bus.get_value("ctl.elec.cb.event_timer", true)))
+	for id in controls:
+		var control: Node = controls[id]
+		if not id.begins_with("CbSeqFeed") or d.get("controls", {}).get(id, {}).has("closed"):
+			continue
+		control.set("closed", bool(Bus.get_value(control.get("channel"), true)))
 	# Headless/sparse snapshots still carry the mechanical reset contact on
 	# the bus. Its visible grip must agree, or the next pull/release can stick.
 	if controls.has("O2Recock") and not d.get("controls", {}).get("O2Recock", {}).has("value"):
