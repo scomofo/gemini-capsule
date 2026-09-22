@@ -451,7 +451,7 @@
   "mission": {
     "fired": {
       "beco": 156.000000000006,
-      "liftoff": -4.94000000000011,
+      "liftoff": 0.0,
       "seco": 338.019999999983,
       "sep_booster": 358.059999999964
     },
@@ -468,6 +468,11 @@
         "pitch": 0,
         "roll": 0,
         "yaw": 0
+      },
+      "last_rate": {
+        "pitch": 0.0,
+        "roll": 0.0,
+        "yaw": 0.0
       },
       "pulse_armed": {
         "pitch": true,
@@ -522,7 +527,8 @@
       }
     },
     "guidance": {
-      "comp_running": false
+      "comp_running": false,
+      "start_previous": false
     },
     "historical_comms": {
 

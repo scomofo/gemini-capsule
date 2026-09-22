@@ -52,6 +52,7 @@ var _buttons: Dictionary = {}
 var _touch_layers: Dictionary = {}
 var _shown := false
 var _pinned := false   # desktop: shown by key, not by palm
+var _palm_dismissed := false   # rearm only after the hand leaves the gesture
 
 
 func _ready() -> void:
@@ -115,7 +116,9 @@ func _process(_delta: float) -> void:
 		var palm: Vector3 = hand.global_transform.basis * palm_axis
 		var to_head: Vector3 = (head.global_position - hand.global_position).normalized()
 		var d := palm.dot(to_head)
-		if not _shown and d > show_dot:
+		if d < hide_dot:
+			_palm_dismissed = false
+		if not _shown and not _palm_dismissed and d > show_dot:
 			_pinned = false
 			_set_shown(true)
 		elif _shown and d < hide_dot and not _pinned:
@@ -125,8 +128,17 @@ func _process(_delta: float) -> void:
 ## Controller toggle, independent of the palm gesture.
 func _on_hand_button(action: String) -> void:
 	if action == TOGGLE_ACTION:
-		_pinned = not _shown
-		_set_shown(not _shown)
+		if _shown:
+			_dismiss()
+		else:
+			_pinned = true
+			_set_shown(true)
+
+
+func _dismiss() -> void:
+	_palm_dismissed = true
+	_pinned = false
+	_set_shown(false)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -219,7 +231,7 @@ func _on_button(id: String) -> void:
 			if guide_read.is_valid():
 				guide_read.call()
 		"hide":
-			_set_shown(false)
+			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
 		comfort.update_from_bus()
 

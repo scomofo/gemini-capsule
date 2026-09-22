@@ -17,8 +17,8 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 |---|---|---|---|
 | S1 | OpenXR runtime is detected; `scenes/main.tscn` starts in the XR rig, not the desktop rig | | |
 | S2 | Session start does not leave a black eye or a stuck loading overlay | | |
-| S3 | Recentre (`R` on desktop, Y/B controller button or session start in XR) puts the tracked head on the command-pilot design eye without moving the cabin | | |
-| S6 | Wrist menu opens on the left Menu button, and note whether the palm-facing gesture also opens it on this controller | | |
+| S3 | Recentre (`R` on desktop, Y/B controller button or session start in XR) puts the tracked head on the calibrated command-pilot design eye without moving the cabin; record any intentional eye-height offset | | |
+| S6 | Wrist menu opens on the left Menu button; note palm-gesture support. Menu/HIDE stays closed while the palm faces you, then the gesture rearms after turning away | | |
 | S4 | Tracking origin stays seated (`LOCAL`). Standing up does not drag the capsule with the player | | |
 | S5 | Clean session end / headset removal does not crash the editor or leak an OpenXR instance | | |
 
@@ -35,7 +35,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 
 | # | Check | Pass? | Notes |
 |---|---|---|---|
-| A1 | MAIN BATT 1 flips only when a fingertip crosses the lever, never on hover | | |
+| A1 | ACE POWER on the centre pedestal flips only when a fingertip crosses the lever, never on hover; keep sticks neutral and finish ON | | |
 | A2 | Same lever works with a controller tip if hand tracking is off | | |
 | A3 | ACE POWER on + ATT CONTROL to RATE CMD + right thumbstick pitches the FDAI | | |
 | A4 | Left thumbstick rolls. No accidental translation of the player | | |
@@ -58,6 +58,17 @@ Follow `HEADSET_RUN.md`. The sim writes `user://vr_acceptance/<utc>.md`
 on session end: these tables with the objective rows' evidence filled in
 from the bus (`VrAcceptanceRecorder`). Fill the Pass column and paste it
 on the gate issue.
+
+The command-pilot near-touch target is **ACE POWER**, not MAIN BATT 1:
+the current source-guided inventory puts MAIN BATT 1 on the pilot's right
+switch bank. Do not move or rescale that historical control to satisfy an
+older test. Optical hand tracking remains an unimplemented input path;
+record that limitation and exercise the supported controller-tip path.
+
+Recorder format 2 writes all S/R/A/C rows individually. The JSON field
+`ace_power` replaces the old `main_batt_1` evidence. Recenter entries retain
+raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
+S3 uses the residual from the requested calibrated eye, not distance from zero.
 
 - Headset + runtime + Godot version + date
 - Two seat-view captures: panels forward, window Earth limb (`tools/screenshot.tscn` on desktop; headset photo is acceptable for XR)

@@ -185,6 +185,9 @@ func test_checkpoint_fixtures_carry_provenance_and_load() -> void:
 		assert_eq(int(d["schema_version"]), SimRuntime.SCHEMA_VERSION)
 		assert_eq(int(d["mission_data_version"]), 7, name + ": regenerated with ECS and recovery state owners")
 		var fired: Dictionary = d["mission"]["fired"]
+		assert_eq(float(fired["liftoff"]), 0.0, name + ": liftoff defines GET zero")
+		assert_has(d["systems"]["ace"], "last_rate", name + ": rate history survives save/resume")
+		assert_has(d["systems"]["guidance"], "start_previous", name + ": computer START history is saved")
 		assert_almost_eq(float(fired["sep_booster"]) - float(fired["seco"]), 20.0, 0.1,
 			name + ": checkpoint retains actual post-SECO crew separation history")
 		assert_has(d["controls"], "SepSpcft", name + ": physical crew control is saved")

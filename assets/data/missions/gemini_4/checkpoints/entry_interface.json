@@ -455,7 +455,7 @@
     "fired": {
       "beco": 156.000000000006,
       "entry_interface": 1051.37999999933,
-      "liftoff": -4.94000000000011,
+      "liftoff": 0.0,
       "retro_1": 432.059999999897,
       "retro_2": 442.779999999887,
       "retro_3": 437.579999999892,
@@ -480,6 +480,11 @@
         "pitch": 0,
         "roll": 0,
         "yaw": 0
+      },
+      "last_rate": {
+        "pitch": 0.207515447693562,
+        "roll": 0.207746059959543,
+        "yaw": 0.00430928824355937
       },
       "pulse_armed": {
         "pitch": true,
@@ -537,7 +542,8 @@
       }
     },
     "guidance": {
-      "comp_running": false
+      "comp_running": false,
+      "start_previous": false
     },
     "historical_comms": {
 

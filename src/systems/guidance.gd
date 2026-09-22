@@ -42,6 +42,20 @@ func retro_attitude() -> Quaternion:
 
 
 func tick(_dt: float) -> void:
+	# Computer mode selector and START COMP: a physical inventory, not a computer.
+	var comp_powered := bool(Bus.get_value("elec.load.computer.powered", false))
+	var start_now := bool(Bus.get_value("ctl.comp.start", false))
+	if start_now and not _start_prev and comp_powered:
+		comp_running = true
+	_start_prev = start_now
+	if not comp_powered:
+		comp_running = false
+	publish_state()
+
+
+## Publish restored state without sampling START or emitting a transient
+## running indication. Pending input belongs to the next real tick.
+func publish_state() -> void:
 	var align := int(Bus.get_value("ctl.guid.retro_align", 0)) == 1
 	var target := retro_attitude() if align else Quaternion.IDENTITY
 	Bus.set_value("guid.platform.target", target)
@@ -55,34 +69,17 @@ func tick(_dt: float) -> void:
 		Bus.set_value("guid.retro_att_ok", ang <= float(retro_cfg["retro_att_tolerance_deg"]))
 	var bank_mode := int(Bus.get_value("ctl.guid.bank_mode", 0))
 	Bus.set_value("guid.bank_cmd_deg", [0.0, 60.0, 180.0][clampi(bank_mode, 0, 2)])
-	# Computer mode selector and START COMP: a physical inventory, not a computer.
-	var comp_powered := bool(Bus.get_value("elec.load.computer.powered", false))
-	var start_now := bool(Bus.get_value("ctl.comp.start", false))
-	if start_now and not _start_prev and comp_powered:
-		comp_running = true
-	_start_prev = start_now
-	if not comp_powered:
-		comp_running = false
 	var comp_mode := clampi(int(Bus.get_value("ctl.comp.mode", 0)), 0, COMP_MODES.size() - 1)
 	Bus.set_value("guid.comp.mode", COMP_MODES[comp_mode])
 	Bus.set_value("guid.comp.running", comp_running)
 	Bus.set_value("guid.comp.mode_implemented", false)
 
-
-## Restore phase 2: same outputs as a tick, but the START COMP edge is
-## left for the next real tick.
-func publish_state() -> void:
-	var prev := _start_prev
-	var running := comp_running
-	tick(0.0)
-	_start_prev = prev
-	comp_running = running
-	Bus.set_value("guid.comp.running", comp_running)
-
-
 func snapshot() -> Dictionary:
-	return {"comp_running": comp_running}
+	return {"comp_running": comp_running, "start_previous": _start_prev}
 
 
 func restore(d: Dictionary) -> void:
 	comp_running = bool(d.get("comp_running", false))
+	# Preserve pending edges in new saves. Legacy saves synchronize held
+	# input so restoring cannot manufacture a START press.
+	_start_prev = bool(d.get("start_previous", Bus.get_value("ctl.comp.start", false)))

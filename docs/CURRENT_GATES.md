@@ -1,4 +1,4 @@
-# Current product gates (2026-09-09)
+# Current product gates (2026-09-22)
 
 M4 physics is deep enough to pause as the *product* path. Do not open a
 new dynamics slice until these gates have a recorded pass:
@@ -8,8 +8,14 @@ new dynamics slice until these gates have a recorded pass:
    interaction path.
 2. **M1C cabin calibration** — graduate crew-station rows off `[estimated]`
    and align a seat-view screenshot against photographs.
-3. **README screenshot** — `tools/screenshot.tscn` already writes seat
-   views; check one PNG into `docs/images/` and embed it in the README.
+
+**Completed:** the README screenshot exists at `docs/images/forward.png`.
+CI also produces current seat/checklist captures. Issue #50's missing-file
+description is stale; screenshot existence is no longer an outstanding gate.
+
+The [replay and acceptance corrections](REPLAY_AND_ACCEPTANCE_FIXES.md)
+repair software defects and the evidence workflow. They do not record a
+hardware pass or promote the cabin's dimensional confidence.
 
 Station-keeping residuals and source fixtures stay on the *validation*
 track. They do not substitute for the gates above.

@@ -7,8 +7,8 @@ const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
 	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool"},
-	"guidance": {"comp_running?": "bool"},
-	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object"},
+	"guidance": {"comp_running?": "bool", "start_previous?": "bool"},
+	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
 	"ground_network": {"delivered": "object"},
@@ -157,6 +157,9 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 					error = _map(state["previous_inputs"], "bool", "systems.sequence_control.previous_inputs", [], owners[name].INPUT_CHANNELS)
 			"ace":
 				var axes := ["pitch", "yaw", "roll"]
+				if state.has("last_rate"):
+					error = _map(state["last_rate"], "number", "systems.ace.last_rate", axes, axes)
+					if error != "": return error
 				error = _map(state["pulse_armed"], "bool", "systems.ace.pulse_armed", axes, axes)
 				if error != "": return error
 				error = _map(state["firing"], "integer", "systems.ace.firing", axes, axes)

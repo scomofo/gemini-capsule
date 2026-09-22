@@ -73,8 +73,8 @@ func start(start_phase: String = "prelaunch", hold_s: float = 10.0) -> void:
 
 func inject_event(id: String) -> void:
 	if id == "liftoff" and phase == "prelaunch":
-		_fire("liftoff")
 		SimClock.get_seconds = 0.0
+		_fire("liftoff")
 		_enter("launch")
 	else:
 		_fire(id)
