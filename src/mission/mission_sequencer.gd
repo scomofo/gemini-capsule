@@ -155,13 +155,13 @@ func _release_ascent() -> void:
 func _apply_abort_commands() -> void:
 	if phase not in ["launch", "launch_shutdown", "insertion"]:
 		return
-	if phase == "launch" and bool(Bus.get_value("seq.cmd.boost_shutdown", false)):
+	if phase == "launch" and bool(Bus.get_value("seq.cmd.boost_shutdown", false)) and not fired.has("boost_shutdown"):
 		_release_ascent()
 		_fire("boost_shutdown")
 		_enter("launch_shutdown")
-	if bool(Bus.get_value("seq.cmd.abort_request", false)):
+	if bool(Bus.get_value("seq.cmd.abort_request", false)) and not fired.has("abort_initiated"):
 		_fire("abort_initiated")
-	if bool(Bus.get_value("seq.cmd.abort_separation", false)):
+	if bool(Bus.get_value("seq.cmd.abort_separation", false)) and not fired.has("abort_separation"):
 		_release_ascent()
 		# Ideal successful pyro chain; do not report normal Z13 booster SEP.
 		for id in ["sep_oams_line", "sep_elec", "sep_equip", "abort_separation"]:
