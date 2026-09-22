@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: IGS-ASCENT-SIM-1963
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset IGS-ASCENT-SIM-1963]
+Asset ID: IGS-ASCENT-SIM-1963
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiPreliminaryAscentGuidanceSimulationReport.pdf
+Retrieved UTC: 2026-09-22T20:09:11Z
+Licence: Not established for this archival scan; restricted reference pending rights review.
+Original filename: GeminiPreliminaryAscentGuidanceSimulationReport.pdf
+Stored filename: IGS-ASCENT-SIM-1963.pdf
+Content type: application/pdf
+Bytes: 13110728
+SHA-256: e9747a2b37081ecc76d3bb08e6d5bce8c90edffbb9883a851e8113892b3c6258
+SHA-512: 8db3c05cd2f1295e0f607a9957f63ab16315bba2a3a7533e4205db269d578877dc80d85b7ac656805af826789264484d59e56e33cfa28bfb430c51dc4f2af2f6
+Notes: 31 January 1963, IBM 63-564-0159. Contents, abstract, IV-E and Appendix F inspected; PDF pages 203-205 visually checked. Not an SC4 flight listing. PDF retained locally; only acquisition manifest is published. No dangling Git LFS pointer. Runtime does not load this PDF.

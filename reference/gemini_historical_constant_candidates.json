@@ -1,0 +1,283 @@
+{
+  "schema": "gemini-historical-constant-candidates-v1",
+  "reviewed_on": "2026-09-22",
+  "requested_target": {
+    "spacecraft": 4,
+    "math_flow": "MF-3 MOD II",
+    "loader_program": "6444909",
+    "revision": "C"
+  },
+  "sc4_load_verified": false,
+  "complete_program_available": false,
+  "runtime_use": false,
+  "scope": "Visually checked factual transcriptions from period source candidates; not a 6444909 C memory image or validated SC4 constant table.",
+  "decimal_encoding": "Strings preserve printed decimal precision. These are not OBC fixed-point words. Unit null means the table does not state a unit.",
+  "memory_addresses": null,
+  "binary_scales": null,
+  "encoded_words": null,
+  "sets": [
+    {
+      "id": "GEMINI-GEOPHYSICS",
+      "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiGeophysicalConstants.pdf",
+      "source_sha256": "f0c4483042d268eb6f46303150c1a0fdec91ec87e16e55f7b6c1c964b5233dfe",
+      "document_date": null,
+      "locator": "PDF pages 1-2",
+      "sc4_load_verified": false,
+      "values": [
+        {
+          "symbol": "a",
+          "decimal": "6378166",
+          "unit_as_printed": "m",
+          "pdf_page": 1,
+          "reported_accuracy_as_printed": "+/-70 m"
+        },
+        {
+          "symbol": "a (alternate unit)",
+          "decimal": "20925741",
+          "unit_as_printed": "international ft",
+          "pdf_page": 1
+        },
+        {
+          "symbol": "b",
+          "decimal": "6356784",
+          "unit_as_printed": "m",
+          "pdf_page": 1
+        },
+        {
+          "symbol": "1/f",
+          "decimal": "298.3",
+          "unit_as_printed": null,
+          "pdf_page": 1,
+          "reported_accuracy_as_printed": "+/-0.1"
+        },
+        {
+          "symbol": "g_E",
+          "decimal": "9.78030",
+          "unit_as_printed": "m/s^2",
+          "pdf_page": 1
+        },
+        {
+          "symbol": "mu_e = GM_e",
+          "decimal": "3.986031e14",
+          "unit_as_printed": "m^3/s^2",
+          "pdf_page": 1,
+          "reported_accuracy_as_printed": "+/-44 x 10^8 m^3/s^2"
+        },
+        {
+          "symbol": "mu_e (alternate unit)",
+          "decimal": "1.407654e16",
+          "unit_as_printed": "international ft^3/s^2",
+          "pdf_page": 1
+        },
+        {
+          "symbol": "J",
+          "decimal": "1623.46e-6",
+          "unit_as_printed": null,
+          "pdf_page": 1,
+          "source_potential_convention_only": true
+        },
+        {
+          "symbol": "H",
+          "decimal": "-0.575e-5",
+          "unit_as_printed": null,
+          "pdf_page": 1,
+          "source_potential_convention_only": true
+        },
+        {
+          "symbol": "D",
+          "decimal": "0.7875e-5",
+          "unit_as_printed": null,
+          "pdf_page": 1,
+          "source_potential_convention_only": true
+        },
+        {
+          "symbol": "T",
+          "decimal": "806.8137",
+          "unit_as_printed": "s",
+          "pdf_page": 1,
+          "consistency_status": "unresolved: printed SI a and mu give approximately 806.81393617 s, not the printed T"
+        },
+        {
+          "symbol": "omega",
+          "decimal": "0.729211508e-4",
+          "unit_as_printed": "rad/s",
+          "pdf_page": 1
+        },
+        {
+          "symbol": "1 international foot",
+          "decimal": "0.3048",
+          "unit_as_printed": "m",
+          "pdf_page": 2,
+          "marked_exact": true
+        },
+        {
+          "symbol": "1 international nautical mile",
+          "decimal": "1852",
+          "unit_as_printed": "m",
+          "pdf_page": 2,
+          "marked_exact": true
+        },
+        {
+          "symbol": "1 international nautical mile (alternate unit)",
+          "decimal": "6076.115486",
+          "unit_as_printed": "international ft",
+          "pdf_page": 2
+        },
+        {
+          "symbol": "1 international pound",
+          "decimal": "0.45359237",
+          "unit_as_printed": "kg",
+          "pdf_page": 2
+        },
+        {
+          "symbol": "1 slug",
+          "decimal": "32.174048",
+          "unit_as_printed": "international lb",
+          "pdf_page": 2
+        },
+        {
+          "symbol": "1 American Survey foot",
+          "decimal": "0.30480061",
+          "unit_as_printed": "m",
+          "pdf_page": 2
+        }
+      ],
+      "numerical_cross_checks": [
+        {
+          "relation": "T = sqrt(a^3 / mu)",
+          "input_units": "SI values as printed",
+          "derived_approximation_s": "806.81393617",
+          "printed_T_s": "806.8137",
+          "difference_approximation_s": "0.00023617",
+          "status": "unresolved discrepancy; exceeds half the last printed T digit; no correction applied"
+        },
+        {
+          "relation": "T = sqrt(a^3 / mu)",
+          "input_units": "international-foot values as printed",
+          "derived_approximation_s": "806.81378378",
+          "printed_T_s": "806.8137",
+          "status": "also does not reproduce printed T to its final decimal place; no correction applied"
+        },
+        {
+          "relation": "alternate-unit a, mu and nautical mile via 0.3048 m/international ft",
+          "status": "consistent within printed rounding precision; not exact equality"
+        }
+      ],
+      "caveats": [
+        "No program number, spacecraft applicability, storage addresses or binary scales are stated.",
+        "The document calls its constants exact for planning except b and mu, which are derived; reported accuracies are informational. This does not establish flight-word precision.",
+        "J/H/D use the source potential expression. J is not labeled J2. Do not substitute these values into another normalization.",
+        "Rendered pages, not searchable OCR, establish the transcribed digits. Potential-expression coordinates are not interpreted here.",
+        "The canonical-time relation does not reproduce the printed T from the printed a and mu. Retain the source discrepancy until independently resolved; no derived replacement is a flight constant."
+      ]
+    },
+    {
+      "id": "IGS-ASCENT-SIM-1963",
+      "source_url": "https://www.ibiblio.org/apollo/Documents/GeminiPreliminaryAscentGuidanceSimulationReport.pdf",
+      "source_sha256": "e9747a2b37081ecc76d3bb08e6d5bce8c90edffbb9883a851e8113892b3c6258",
+      "document_date": "1963-01-31",
+      "report": "IBM 63-564-0159, Analytic Report No. 6",
+      "locator": "Table F-2, printed F-5/6, PDF page 205",
+      "sc4_load_verified": false,
+      "values": [
+        {
+          "symbol": "V_lambda",
+          "decimal": "150",
+          "unit_as_printed": "ft/s",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "V_g",
+          "decimal": "750",
+          "unit_as_printed": "ft/s",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "V_F",
+          "decimal": "25765.9",
+          "unit_as_printed": "ft/s",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "STu",
+          "decimal": "0",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "KQ",
+          "decimal": "0",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "C*",
+          "decimal": "10000",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "T_G",
+          "decimal": "180",
+          "unit_as_printed": "s",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "a_f (overbar)",
+          "decimal": "250",
+          "unit_as_printed": "ft/s^2",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "Q_N",
+          "decimal": "1.66",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "R_f",
+          "decimal": "21411962",
+          "unit_as_printed": "ft",
+          "pdf_page": 205
+        },
+        {
+          "symbol": "V_lambda_f",
+          "decimal": "0",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "t_K",
+          "decimal": "0",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "t_cc",
+          "decimal": "0",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "W_N",
+          "decimal": "5.2593",
+          "unit_as_printed": null,
+          "pdf_page": 205
+        },
+        {
+          "symbol": "g_epf",
+          "decimal": "-0.56",
+          "unit_as_printed": "ft/s^2",
+          "pdf_page": 205
+        }
+      ],
+      "caveats": [
+        "Stage 2 initialization for the preliminary 1963 simulation, not the 1965 SC4 flight load.",
+        "Table F-2 symbols refer to Appendix E. Labels are transcription identifiers, not memory locations. Units absent from this table stay null.",
+        "Table F-I is not transcribed into this data set: its longitude row has an explicit correction and the equatorial-radius scaling is suspect.",
+        "F-4 notes 8/9 explicitly label 0.5 s and 0.05 s computation cycles as estimates. They do not validate those timings for the flown revision.",
+        "Section IV-E discusses possible late updates to constants; program revision alone does not certify the launch or in-flight data state."
+      ]
+    }
+  ]
+}

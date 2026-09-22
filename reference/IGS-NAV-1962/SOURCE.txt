@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: IGS-NAV-1962
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset IGS-NAV-1962]
+Asset ID: IGS-NAV-1962
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiModifiedEulerNav.pdf
+Retrieved UTC: 2026-09-22T20:09:11Z
+Licence: Not established for this archival scan; restricted reference pending rights review.
+Original filename: GeminiModifiedEulerNav.pdf
+Stored filename: IGS-NAV-1962.pdf
+Content type: application/pdf
+Bytes: 351310
+SHA-256: 9ce5aa492625abca65b887e913a6c5365952679a0908cbf473a57530ad738623
+SHA-512: 678e4b56f31b229d00652256836fd700e3b7bef50e3541606b44b0a9202f2713f10197c7d5852e55b36f53846096f3f257a88d8ce369494ce2de1a8c1b1c9f59
+Notes: 26 October 1962 memorandum, two text pages inspected. Equations not yet visually verified for implementation; not an SC4 listing. PDF retained locally; only acquisition manifest is published. No dangling Git LFS pointer. Runtime does not load this PDF.

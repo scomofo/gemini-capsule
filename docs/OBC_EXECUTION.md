@@ -7,6 +7,12 @@ or matching constant/address set for that revision was located in the sources
 reviewed on 2026-09-22. This is a finding about the reviewed collection, not a
 claim that no copy exists anywhere.
 
+The expanded [program/constant search](OBC_SOURCE_SEARCH.md) recovered a period
+geophysical-constant sheet and the full 1963 ascent-simulation report with its
+constant appendix. Their factual values are recorded as **unmatched candidates**;
+neither source verifies a 6444909 C load. The search also identifies concrete
+NARA record-series leads and the exact artifacts an archival request should seek.
+
 `src/computer/obc_cpu.gd` now executes the documented instructions from an OBC
 memory image in an **offline laboratory runner**. It does not supply the missing
 flight program, implement the physical peripherals, or certify hardware timing.
@@ -21,11 +27,11 @@ in [COMPUTER_PROGRAMS.md](COMPUTER_PROGRAMS.md).
 | [IBM software-history memo](https://www.ibiblio.org/apollo/Documents/GeminiSoftwareHistory.pdf), 10 February 1966, p.2 | GT-4 row and notes | MF-3 Mod II; program 6444909 C. A math-flow release date does not identify the flown revision; program numbers through MF-6 refer to memory-loader tapes. |
 | [SEDR 300 Vol.I guidance section](https://www.ibiblio.org/apollo/Documents/GeminiManualVol1Sec2.pdf), printed pp.8-73, 8-78 through 8-108 | Encoding, instruction descriptions, memory organization, sequencing, executor and applicability | 4096 x 39-bit core memory, 13-bit instructions, 26-bit data, nominal 140 microsecond instruction cycle; catch-up/rendezvous not used on S/C 3, 4 or 7. This separate scan recovers the guidance section missing from our earlier main-volume acquisition. |
 | [IBM Gemini Programming Manual](https://www.ibiblio.org/apollo/Documents/GeminiProgrammingManual.pdf), 66-542-01A, 24 May 1966, printed pp.2-7 | Original instruction list and pre-ATM/ATM distinctions | Operand order, SPQ memory destination, precision, startup address and restrictions. The replacement page 12 was written in 2011 and is not used as an original program listing. |
-| [Detailed MF-3 flow](https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf), drawing 6444540 B | Earlier algorithm diagrams, previously inspected | A reconstruction reference, not proof of the GT-4 revision or its memory/constant set. |
+| [Detailed drawing 6444540 B](https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf) | Earlier algorithm diagrams, previously inspected | A reconstruction reference, not proof of the GT-4 revision or its memory/constant set. The archive's MF-2/MF-3 family labels conflict; see the expanded search report. |
 | [IGS Appendix E](https://www.ibiblio.org/apollo/Documents/GeminiAscentAppendixE.pdf), E-25 and following listings | Early simulation description and its stated omissions | The FORTRAN simulation explicitly omits/unexercises several functions, including orbit velocity adjust and Stage 2 SECO. It is not a complete flown ASC listing. |
 | [Later Module III flow](https://www.ibiblio.org/apollo/Documents/GeminiOBC-MathFlow-III.pdf), drawing 6449883 | Title/first sheet | Catch-up/rendezvous **Module III**, not the GT-4 **MF-3 Mod II** program. Similar names do not make these interchangeable. |
 
-The three newly acquired source scans have hashes and acquisition manifests in
+The three instruction/architecture source scans have hashes and acquisition manifests in
 `reference/IBM-OBC-PROGRAMMING`, `reference/FAM-OBC`, and
 `reference/IBM-SOFTWARE-HISTORY`. Only manifests are published; binary archival
 awaits Git LFS upload. No missing binary pointer is committed. The machine-readable

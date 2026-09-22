@@ -7,7 +7,12 @@
     "loader_program": "6444909",
     "revision": "C",
     "complete_program_available": false,
-    "status": "not located in inspected source collection; not a global claim of nonexistence"
+    "status": "not located in inspected source collection; not a global claim of nonexistence",
+    "constant_set_available": false,
+    "candidate_constants_file": "reference/gemini_historical_constant_candidates.json",
+    "source_search_report": "docs/OBC_SOURCE_SEARCH.md",
+    "sell_off_date": "1965-02-15",
+    "initial_math_flow_release": "1964-09"
   },
   "sources": [
     {
@@ -36,6 +41,33 @@
       "locator": "printed pp.2-7, sections 3 and 4",
       "supports": "Instruction list and restrictions, with pre-ATM versus ATM distinctions. Page 12 is reconstructed in 2011 and is not an original listing.",
       "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    },
+    {
+      "id": "GEMINI-GEOPHYSICS",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiGeophysicalConstants.pdf",
+      "sha256": "f0c4483042d268eb6f46303150c1a0fdec91ec87e16e55f7b6c1c964b5233dfe",
+      "bytes": 470842,
+      "supports": "Both pages visually checked; undated mission-planning constants; not matched to 6444909 C.",
+      "verifies_sc4_load": false,
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    },
+    {
+      "id": "IGS-ASCENT-SIM-1963",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiPreliminaryAscentGuidanceSimulationReport.pdf",
+      "sha256": "e9747a2b37081ecc76d3bb08e6d5bce8c90edffbb9883a851e8113892b3c6258",
+      "bytes": 13110728,
+      "supports": "31 January 1963, IBM 63-564-0159. Contents, abstract, IV-E and Appendix F inspected; PDF pages 203-205 visually checked. Not an SC4 flight listing.",
+      "verifies_sc4_load": false,
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
+    },
+    {
+      "id": "IGS-NAV-1962",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiModifiedEulerNav.pdf",
+      "sha256": "9ce5aa492625abca65b887e913a6c5365952679a0908cbf473a57530ad738623",
+      "bytes": 351310,
+      "supports": "26 October 1962 memorandum, two text pages inspected. Equations not yet visually verified for implementation; not an SC4 listing.",
+      "verifies_sc4_load": false,
+      "archival_state": "manifest published; PDF inspected locally; binary publication pending"
     }
   ],
   "earlier_reconstruction_sources": [
@@ -43,7 +75,7 @@
       "id": "MF3-DETAIL",
       "drawing": "6444540 B",
       "url": "https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf",
-      "applies_as": "earlier reference, not SC4 flown program"
+      "applies_as": "earlier detailed-flow drawing; preservation overview calls it MF-3 but the document index tentatively calls it MF-2; neither matches the SC4 load"
     },
     {
       "id": "IGS-ASCENT-E",
@@ -116,5 +148,33 @@
     "Original check vectors or independent verified traces",
     "Validated peripheral protocols and runtime control integration",
     "SC4 failure chronology and nominal-versus-flown scenario distinction"
-  ]
+  ],
+  "source_search": {
+    "reviewed_on": "2026-09-22",
+    "report": "docs/OBC_SOURCE_SEARCH.md",
+    "ntrs_queries": [
+      {
+        "q": "6444909",
+        "count": 0
+      },
+      {
+        "q": "Gemini AND computer",
+        "count": 28
+      },
+      {
+        "q": "Gemini AND constants",
+        "count": 0
+      },
+      {
+        "q": "Gemini AND (\"math flow\" OR \"operational program\" OR \"memory load\")",
+        "count": 0
+      },
+      {
+        "q": "\"Gemini IV\"",
+        "count": 20
+      }
+    ],
+    "coverage_limit": "Catalog and accessible scanned sources only; no global nonexistence claim. CHM and Smithsonian catalog pages could not be inspected. No archive inquiry sent.",
+    "next_record_series": "NARA RG 255 section 255.4.7, Johnson Space Center / Gemini records at Fort Worth; existence of the particular tape or listing is unconfirmed."
+  }
 }

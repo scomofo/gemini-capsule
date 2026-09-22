@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: GEMINI-GEOPHYSICS
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset GEMINI-GEOPHYSICS]
+Asset ID: GEMINI-GEOPHYSICS
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiGeophysicalConstants.pdf
+Retrieved UTC: 2026-09-22T20:09:11Z
+Licence: Not established for this archival scan; restricted reference pending rights review.
+Original filename: GeminiGeophysicalConstants.pdf
+Stored filename: GEMINI-GEOPHYSICS.pdf
+Content type: application/pdf
+Bytes: 470842
+SHA-256: f0c4483042d268eb6f46303150c1a0fdec91ec87e16e55f7b6c1c964b5233dfe
+SHA-512: a969a7a57f691a07369221d336f7741d0f6e2041f388638af1f358884ec4f65a2c45c5b877e820aeca6cbf0fd5c950e4c432284bbd373f0040bc08479a0afb43
+Notes: Both pages visually checked; undated mission-planning constants; not matched to 6444909 C. PDF retained locally; only acquisition manifest is published. No dangling Git LFS pointer. Runtime does not load this PDF.

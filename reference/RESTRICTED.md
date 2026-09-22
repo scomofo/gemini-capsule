@@ -21,6 +21,9 @@ with their locator. Only bytes and things authored from bytes are.
 | IBM-OBC-PROGRAMMING | IBM programming-manual scan; no separate licence statement established | Source inspection and independently authored instruction semantics/tests. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary LFS publication pending |
 | IBM-SOFTWARE-HISTORY | IBM memo scan; no separate licence statement established | Factual program identity and revision mapping. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary LFS publication pending |
 | FAM-OBC | McDonnell familiarization-manual scan; no separate licence statement established for this copy | Source inspection and factual architecture/applicability descriptions. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary LFS publication pending |
+| GEMINI-GEOPHYSICS | Undated archival scan; no separate licence statement established | Source inspection and factual constant transcription; no flight-load applicability inferred. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary publication pending |
+| IGS-ASCENT-SIM-1963 | IBM 1963 simulation-report scan; no separate licence statement established | Source inspection and factual scope/constant transcription. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary publication pending |
+| IGS-NAV-1962 | IBM 1962 memorandum scan; no separate licence statement established | Source inspection and factual research-history description. Resolve rights before distributing the scan. | PDF inspected locally; manifest published; binary publication pending |
 
 A row may be registered before its directory exists, so that an in-flight
 acquisition lands against an agreed obligation rather than after the fact.
