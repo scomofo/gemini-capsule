@@ -20,13 +20,16 @@ const ARCHIVE_SEEK_TOLERANCE_S := 0.25
 const EVENT_SOUNDS := {
 	"liftoff": "shock", "beco": "shock", "seco": "shock",
 	"sep_booster": "shock", "sep_equip": "shock", "sep_elec": "shock", "sep_retro": "shock",
-	"sep_oams_line": "shock",
+	"sep_oams_line": "shock", "mdf_ring": "shock",
 	"retro_1": "retro", "retro_2": "retro", "retro_3": "retro", "retro_4": "retro",
+	"abort_salvo": "retro",
 	"drogue": "shock", "pilot_chute": "shock", "main": "shock", "para_jett": "shock",
 	"splashdown": "splash",
 }
 ## Events with no structural transient of their own.
-const SILENT_EVENTS := ["landing_att"]
+# R&R/main share one extraction boundary. MDF supplies the pyro sound;
+# do not stack another synthetic shock for every bookkeeping transition.
+const SILENT_EVENTS := ["landing_att", "drogue_release", "sep_rr"]
 ## Breathing layer: audible above this g (VR_INTERACTION.md §4).
 const BREATH_G := 3.5
 

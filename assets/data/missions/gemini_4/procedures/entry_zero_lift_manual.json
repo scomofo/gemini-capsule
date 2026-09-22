@@ -68,7 +68,7 @@
     {"action": "wait_until", "target": "dyn.alt_m", "lt": 3230.0, "timeout_s": 600.0},
     {"action": "press_control", "target": "Para"},
     {"expect": "phase", "equals": "main_descent", "within_s": 0.1},
-    {"action": "wait_until", "target": "recovery.main", "is_true": true, "timeout_s": 10.0},
+    {"action": "wait_until", "target": "recovery.main_full_open", "is_true": true, "timeout_s": 20.0},
     {"action": "press_control", "target": "LandingAtt"},
     {"expect": "channel", "target": "recovery.landing_att", "is_true": true, "within_s": 0.1},
     {"action": "wait_until", "expect": "phase", "equals": "splashdown", "timeout_s": 1200.0},

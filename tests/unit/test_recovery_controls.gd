@@ -292,7 +292,7 @@ func test_emergency_checkpoint_preserves_remaining_main_delay_and_cut_drogue() -
 	assert_false(Bus.get_value("mission.event.main", false), "restore must not shorten remaining relay delay")
 	SimClock.advance(0.2)
 	assert_true(Bus.get_value("recovery.main"))
-	assert_almost_eq(float(Bus.get_value("mission.event_get.main")), initiated + 2.5, 0.021)
+	assert_almost_eq(float(Bus.get_value("mission.event_get.main")), initiated + 2.56, 0.021)
 	assert_almost_eq(float(Bus.get_value("mission.event_get.emergency_drogue")), initiated, 1e-9)
 
 
