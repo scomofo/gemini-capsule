@@ -34,6 +34,11 @@
     {"id": "adapter_batt_6", "family": "adapter", "reverse_blocked": true, "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
   ],
   "_protection_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4), V 5-12 and 5-17: squib-to-Common-Control and adapter-output diodes. Ideal zero-drop model; main and OAMS output protection is not invented.",
+  "protection": {
+    "_status": "synthetic",
+    "_note": "Opt-in ctl.elec.protection_enabled. Instantaneous threshold on a positive-voltage branch, evaluated each simulation step; NOT a historical thermal or magnetic curve. Ratings mirror the nine existing untraced controls.csv fixtures. Missing/zero ratings have no automatic protection. Source-traced logic breakers remain manual. Fault extra_amps inputs are bounded synthetic constant-current loads, not short-circuit physics.",
+    "ratings_amps": {"ace": 7.5, "att_ind": 5.0, "instr": 5.0, "cabin_lights": 5.0, "computer": 10.0, "platform": 10.0, "uhf": 5.0, "suit_fan": 5.0, "sequencer": 2.0}
+  },
   "battery_test": {
     "_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4) and V 5-15..5-19: shared MAIN TEST resistor/shunt path, BT current and voltage indication, 0-20 A SC4 ammeter.",
     "_status": "estimated",

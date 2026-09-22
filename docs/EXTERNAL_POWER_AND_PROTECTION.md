@@ -56,8 +56,9 @@ pre-disconnect checkpoint intentionally returns to the earlier connected state.
   [follow-up load model](BATTERY_TEST_LOAD.md) replaces the zero-current placeholder
   with an explicitly estimated shared resistance; no test-load calibration is claimed.
 - Nine older generic breaker identities/ratings remain source-pending. Breaker
-  opening still gates its configured load; automatic thermal trips, fault loads
-  and trip curves are not implemented. Source-traced logic feeds retain their
+  opening still gates its configured load. The [synthetic overload follow-up](BREAKER_OVERLOAD_SCENARIOS.md)
+  adds opt-in threshold opening and bounded fault loads; historical thermal
+  trips and trip curves remain unimplemented. Source-traced logic feeds retain their
   existing behavior.
 
 ## Verification

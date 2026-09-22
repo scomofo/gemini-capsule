@@ -404,3 +404,75 @@ func test_invalid_test_load_is_flagged_and_does_not_drain_charge() -> void:
 		assert_false(Bus.get_value("elec.test.model_valid"))
 		assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
 		assert_eq(_elec.charge_ah, charge)
+
+
+func test_synthetic_overload_trips_only_its_branch_and_accounts_one_step() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(0.02)
+	assert_false(Bus.get_value("ctl.elec.cb.ace"))
+	assert_false(Bus.get_value("elec.load.ace.powered"))
+	assert_true(Bus.get_value("elec.load.instr.powered"))
+	assert_eq(Bus.get_value("elec.load.ace.demand_amps"), 0.0)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 20.5 * 0.02 / 3600.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 6.5, 1e-9)
+
+
+func test_overload_fault_requires_opt_in_protection_and_energized_branch() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_elec.tick(0.0)
+	var normal: float = Bus.get_value("elec.bus.main.volts")
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "no protection by default")
+	assert_lt(float(Bus.get_value("elec.bus.main.volts")), normal)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.ace.power", 0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "switched-off branch does not trip")
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.main_batt_1", 0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "unenergized branch does not trip")
+
+
+func test_trip_moves_handle_and_persistent_fault_retrips_after_reset() -> void:
+	var breaker = preload("res://scenes/controls/circuit_breaker.tscn").instantiate()
+	breaker.channel = "ctl.elec.cb.ace"
+	add_child_autofree(breaker)
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_false(breaker.closed)
+	assert_almost_eq(breaker.get_node("Stem").position.z, 0.010, 1e-6)
+	breaker.set_closed(true)
+	_elec.tick(0.0)
+	assert_true(breaker.closed, "publication must not consume a pending trip")
+	_elec.tick(0.02)
+	assert_false(breaker.closed, "persistent fault trips again on a real step")
+	_sw("ctl.elec.fault.ace.extra_amps", 0.0)
+	_elec.tick(0.02)
+	assert_false(breaker.closed, "clearing the fault does not auto-close")
+	breaker.set_closed(true)
+	_elec.tick(0.02)
+	assert_true(breaker.closed)
+	assert_true(Bus.get_value("elec.load.ace.powered"))
+
+
+func test_threshold_boundary_and_unspecified_rating_remain_closed() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 3.5) # 4 + 3.5 = fixture rating
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"))
+	_elec.config["protection"]["ratings_amps"].erase("ace")
+	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"), "unknown rating is not fabricated")

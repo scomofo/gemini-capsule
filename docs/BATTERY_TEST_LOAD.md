@@ -52,5 +52,5 @@ and same/fresh-runtime checkpoint replay. These verify the chosen circuit model,
 not the historical 3-ohm value or physical meter calibration.
 
 Still open: source the real test resistance; identify/rate the older generic
-breakers; implement automatic breaker trip/fault behavior against defensible
-curves; calibrate source/load analog behavior. Headset acceptance is separate.
+breakers; graduate the [synthetic overload model](BREAKER_OVERLOAD_SCENARIOS.md)
+to historically supported automatic trip/fault behavior and curves; calibrate source/load analog behavior. Headset acceptance is separate.

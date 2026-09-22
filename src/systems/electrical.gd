@@ -150,14 +150,20 @@ func tick(dt: float) -> void:
 	Bus.set_value("elec.external.connected", ground_connected)
 
 	var load_connected := {}
+	var load_amps := {}
 	for l in config["loads"]:
 		var connected := _closed(l["breaker"]) and _on(l["switch"])
 		var inhibit := str(l.get("inhibit", ""))
 		if inhibit != "" and bool(Bus.get_value(inhibit, false)):
 			connected = false
 		load_connected[l["id"]] = connected
+		# Explicit scenario fault, downstream of the existing switch and breaker.
+		var extra := float(Bus.get_value("ctl.elec.fault.%s.extra_amps" % l["id"], 0.0))
+		if not is_finite(extra):
+			extra = 0.0
+		load_amps[l["id"]] = float(l["amps"]) + clampf(extra, 0.0, 100.0) if connected else 0.0
 		if connected:
-			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])
+			islands[island_of[l["bus"]]]["amps"] += load_amps[l["id"]]
 
 	# 3. Solve each island as parallel Thevenin sources. Source current is
 	# accumulated across independent output buses, then charge is decremented
@@ -202,6 +208,24 @@ func tick(dt: float) -> void:
 		var i_s := float(source_amps[s["id"]])
 		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - maxf(i_s, 0.0) * dt / 3600.0, 0.0)
 
+	# Synthetic instantaneous threshold protection: evaluate only on a real
+	# step. Restore/publication must not consume a pending trip. Fault current
+	# is charged for this step; reopening is then solved without advancing time.
+	var protection := _on("ctl.elec.protection_enabled")
+	Bus.set_value("elec.protection.enabled", protection)
+	var opened := false
+	if protection and dt > 0.0:
+		var ratings: Dictionary = config.get("protection", {}).get("ratings_amps", {})
+		for load in config["loads"]:
+			var rating := float(ratings.get(load["id"], 0.0))
+			if is_finite(rating) and rating > 0.0 and float(bus_volts.get(load["bus"], 0.0)) > 0.0 \
+					and float(load_amps[load["id"]]) > rating:
+				Bus.set_value(load["breaker"], false)
+				opened = true
+	if opened:
+		tick(0.0)
+		return
+
 	# Primary batteries cannot recover capacity from reverse current. Negative
 	# current on unprotected main outputs remains visible; damage is unmodeled.
 	Bus.set_value("elec.external.amps", source_amps.get("external", 0.0))
@@ -227,6 +251,7 @@ func tick(dt: float) -> void:
 	for l in config["loads"]:
 		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
+		Bus.set_value("elec.load.%s.demand_amps" % l["id"], load_amps[l["id"]])
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
 	preload("res://src/systems/sequence_feeds.gd").publish()
 	_publish_meter(bus_volts, bus_amps, source_amps)
