@@ -22,17 +22,31 @@
     {"id": "main_batt_3", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_3", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
     {"id": "main_batt_4", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_4", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
 
-    {"id": "squib_batt_1", "family": "squib", "buses": ["common_control", "oams_squib_1"], "switch": "ctl.elec.squib_batt_1", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_2", "family": "squib", "buses": ["common_control", "oams_squib_2"], "switch": "ctl.elec.squib_batt_2", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_3", "family": "squib", "bus": "common_control", "switch": "ctl.elec.squib_batt_3", "on_positions": [1], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_1", "family": "squib", "protected_buses": ["common_control"], "buses": ["common_control", "oams_squib_1"], "switch": "ctl.elec.squib_batt_1", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_2", "family": "squib", "protected_buses": ["common_control"], "buses": ["common_control", "oams_squib_2"], "switch": "ctl.elec.squib_batt_2", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_3", "family": "squib", "protected_buses": ["common_control"], "bus": "common_control", "switch": "ctl.elec.squib_batt_3", "on_positions": [1], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
 
-    {"id": "adapter_batt_1", "family": "adapter", "stack": "1A", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_2", "family": "adapter", "stack": "1B", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_3", "family": "adapter", "stack": "1C", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_4", "family": "adapter", "stack": "2A", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_5", "family": "adapter", "stack": "2B", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_6", "family": "adapter", "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
+    {"id": "adapter_batt_1", "family": "adapter", "reverse_blocked": true, "stack": "1A", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_2", "family": "adapter", "reverse_blocked": true, "stack": "1B", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_3", "family": "adapter", "reverse_blocked": true, "stack": "1C", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_4", "family": "adapter", "reverse_blocked": true, "stack": "2A", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_5", "family": "adapter", "reverse_blocked": true, "stack": "2B", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_6", "family": "adapter", "reverse_blocked": true, "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
   ],
+  "_protection_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4), V 5-12 and 5-17: squib-to-Common-Control and adapter-output diodes. Ideal zero-drop model; main and OAMS output protection is not invented.",
+  "external_power": {
+    "_source": "FAM SEDR 300 Vol I V 5-10..5-12; Fig. 5-4 S/C 3 and 4",
+    "_note": "Opt-in ground-support scenario input ctl.ground.external_power. Nominal voltage and effective output resistance are tuning estimates. Ideal reverse blocking on AGE outputs is a simulator boundary assumption. The documented automatic umbilical disconnect is approximately T-2.9 s; individual umbilical/arming-relay mechanisms are not simulated.",
+    "volts": 29.3,
+    "r_ohm": 0.01,
+    "disconnect_get_s": -2.9,
+    "feeds": [
+      {"bus": "main"},
+      {"bus": "common_control"},
+      {"bus": "oams_squib_1", "switch": "ctl.elec.squib_batt_1", "on_positions": [0]},
+      {"bus": "oams_squib_2", "switch": "ctl.elec.squib_batt_2", "on_positions": [0]}
+    ]
+  },
   "ties": [
     {"id": "bus_tie_1", "switch": "ctl.elec.bus_tie_1", "a": "main", "b": "oams_squib_1"},
     {"id": "bus_tie_2", "switch": "ctl.elec.bus_tie_2", "a": "main", "b": "oams_squib_2"}

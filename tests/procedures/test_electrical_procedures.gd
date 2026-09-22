@@ -247,3 +247,94 @@ func test_sc4_elec_05_adapter_capacity_brackets_reported_margin() -> void:
 	assert_lt(essential, avg_lo)
 	assert_gt(everything, avg_hi)
 	assert_gt(2400.0 - essential * 97.9, 400.0)
+
+
+func test_ground_power_umb_selection_and_battery_conservation() -> void:
+	Bus.set_value("mission.phase", "prelaunch")
+	SimClock.get_seconds = -10.0
+	_sw("ctl.ground.external_power", true)
+	var before: Dictionary = _elec.charge_ah.duplicate()
+	_elec.tick(1.0)
+	for bus in ["main", "common_control", "oams_squib_1", "oams_squib_2"]:
+		assert_true(Bus.get_value("elec.bus.%s.powered" % bus), bus)
+	assert_gt(Bus.get_value("elec.external.amps"), 0.0)
+	assert_eq(_elec.charge_ah, before, "AGE conserves disconnected batteries")
+	_sw("ctl.elec.squib_batt_1", 1) # OFF
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"))
+	assert_true(Bus.get_value("elec.bus.oams_squib_2.powered"))
+	_sw("ctl.elec.squib_batt_1", 2) # ON uses battery, not AGE
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
+	_sw("ctl.ground.external_power", false)
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
+
+
+func test_ground_disconnect_boundary_and_flight_inhibition() -> void:
+	Bus.set_value("mission.phase", "prelaunch")
+	_sw("ctl.ground.external_power", true)
+	for get_s in [-2.901, -2.9, 0.0]:
+		SimClock.get_seconds = get_s
+		_elec.tick(0.0)
+		assert_eq(Bus.get_value("elec.external.connected"), get_s < -2.9)
+		assert_eq(Bus.get_value("elec.bus.main.powered"), get_s < -2.9)
+	SimClock.get_seconds = -10.0
+	Bus.set_value("mission.phase", "orbit_coast")
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.external.connected"), "flight cannot reconnect AGE")
+	assert_eq(Bus.get_value("elec.external.amps"), 0.0)
+
+
+func test_adapter_diodes_block_reverse_current_and_conserve_network_current() -> void:
+	_adapter_on()
+	_elec.charge_ah["adapter_batt_1"] = 40.0
+	_elec.tick(1.0)
+	assert_almost_eq(Bus.get_value("elec.source.adapter_batt_1.amps"), 0.0, 1e-9)
+	assert_eq(_elec.charge_ah["adapter_batt_1"], 40.0)
+	var total := 0.0
+	for i in range(2, 7):
+		total += float(Bus.get_value("elec.source.adapter_batt_%d.amps" % i))
+	assert_almost_eq(total, float(Bus.get_value("elec.bus.main.amps")), 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 29.3 - 6.5 * 0.03 / 5.0, 1e-9)
+
+
+func test_squib_common_control_diodes_isolate_weak_battery() -> void:
+	_squibs_on()
+	_elec.charge_ah["squib_batt_1"] = 1.5
+	_elec.tick(1.0)
+	assert_almost_eq(Bus.get_value("elec.source.squib_batt_1.amps"), 0.0, 1e-9)
+	assert_eq(_elec.charge_ah["squib_batt_1"], 1.5)
+	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"), "unprotected separate output retains weak voltage")
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_2.amps")) + float(Bus.get_value("elec.source.squib_batt_3.amps")), 0.5, 1e-9)
+
+
+func test_reverse_current_does_not_recharge_primary_main_battery() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.elec.main_batt_2", 1)
+	_elec.charge_ah["main_batt_1"] = 4.5
+	_elec.tick(1.0)
+	assert_lt(Bus.get_value("elec.source.main_batt_1.amps"), 0.0, "no invented main-battery diode")
+	assert_eq(_elec.charge_ah["main_batt_1"], 4.5, "reverse current cannot create usable capacity")
+
+
+func test_tied_external_outputs_are_counted_once_and_off_keeps_bus_tie_path() -> void:
+	Bus.set_value("mission.phase", "prelaunch")
+	SimClock.get_seconds = -10.0
+	_sw("ctl.ground.external_power", true)
+	_elec.tick(0.0)
+	var voltage: float = Bus.get_value("elec.bus.main.volts")
+	var amps: float = Bus.get_value("elec.external.amps")
+	_sw("ctl.elec.bus_tie_1", 1)
+	_sw("ctl.elec.bus_tie_2", 1)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), voltage, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.external.amps")), amps, 1e-9)
+	_sw("ctl.elec.squib_batt_1", 1)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"), "OFF removes UMB feed, not the separate bus tie")
+	_sw("ctl.elec.bus_tie_1", 0)
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"))
