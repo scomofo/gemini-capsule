@@ -4,19 +4,19 @@ This document is an implementation contract for geometry, materials, export, his
 
 ## 1. Tools and formats
 
-- Blender 4.x, one `.blend` per major assembly under `art/` (Git LFS):
+- Blender 4.x, one `.blend` per Blender-authored major assembly under `art/` (Git LFS):
   - `reentry_module.blend`
   - `adapter.blend`
   - `cabin_structure.blend`
   - `panels.blend`
-  - `seats.blend`
   - `controls_library.blend`
   - `instruments_library.blend`
   - `props.blend`
 - Export glTF 2.0 (`.glb`) into `assets/models/` using a versioned export preset.
 - Texture delivery: PNG for source/interchange, KTX2/Basis where appropriate for runtime builds.
-- Scale: **1 Blender unit = 1 metre**.
-- Simulation/cockpit dimensions come from `reference/datum_sheet.md` and the cockpit data contract, never from eyeballing photos.
+- Native Godot geometry may use a versioned generator in place of a Blender master. `GEO_SEATS` uses `tools/export_seat_assets.gd`, with its canonical procedural geometry, datums and provenance recorded in `art/provenance/seats.json`.
+- Scale: **1 authoring unit = 1 metre**.
+- Simulation/cockpit dimensions come from `reference/datum_sheet.md` and the cockpit data contract. User-approved working estimates are allowed when explicitly recorded; photo-fit dimensions retain that confidence. See `reference/OWNER_DECISION-20260922-estimated-cockpit-data.md`.
 
 ### Coordinate contract
 

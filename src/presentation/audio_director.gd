@@ -12,6 +12,21 @@ extends Node
 
 const SAMPLE_RATE := 22050.0
 const AUDIO_ASSET_REGISTRY_PATH := "res://assets/data/presentation/audio_assets.json"
+const GENERATED_FRAMES_META := &"_generated_audio_frames"
+## Recovery defaults only. Editable working estimates live in the registry;
+## these preserve sound when a row/field is absent or malformed.
+const DEFAULT_ONE_SHOTS := {
+	"click": [0.03, 3200.0, 0.7], "breaker": [0.06, 900.0, 0.8],
+	"rotary": [0.04, 1800.0, 0.5], "button": [0.05, 1200.0, 0.6],
+	"thump": [0.12, 90.0, 0.9], "retro": [0.5, 60.0, 1.0],
+	"shock": [0.3, 70.0, 0.9], "splash": [0.8, 50.0, 1.0],
+	"quindar": [0.25, 2525.0, 0.0], "squelch": [0.15, 300.0, 0.9],
+}
+const DEFAULT_LAYERS := {
+	"rumble": {"harmonics": [], "noise_amplitude": 0.5, "modulation_frequency_hz": 0.0, "modulation_depth": 0.0},
+	"fan": {"harmonics": [{"frequency_hz": 118.0, "amplitude": 0.5}, {"frequency_hz": 236.0, "amplitude": 0.25}], "noise_amplitude": 0.15, "modulation_frequency_hz": 0.0, "modulation_depth": 0.0},
+	"breath": {"harmonics": [], "noise_amplitude": 0.6, "modulation_frequency_hz": 0.4, "modulation_depth": 1.0},
+}
 ## Presentation tolerance, not a historical sample-alignment claim.
 const ARCHIVE_SEEK_TOLERANCE_S := 0.25
 
@@ -47,7 +62,6 @@ var _archive: AudioStreamPlayer
 var _archive_cue_id := ""
 var _archive_asset_path := ""
 var _archive_sync_queued := false
-var _phase_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 ## Off in headless tests: no stream playback, only counters.
 var enabled: bool = true
@@ -109,7 +123,48 @@ func _registered_sample(kind: String):
 	return stream if stream is AudioStream else null
 
 
+func _recipe_number(row: Dictionary, key: String, fallback: float, minimum: float, maximum: float) -> float:
+	var value = row.get(key, fallback)
+	if not (value is float or value is int):
+		return fallback
+	var number := float(value)
+	return number if is_finite(number) and number >= minimum and number <= maximum else fallback
+
+
+## Return bounded usable sound parameters; provenance never makes an estimate
+## eligible for the recorded-sample promotion path above.
+func _fallback_recipe(kind: String) -> Dictionary:
+	var row = _sample_assets.get(kind, {})
+	var recipe = row.get("fallback_recipe", {}) if row is Dictionary else {}
+	if not recipe is Dictionary:
+		recipe = {}
+	if not DEFAULT_LAYERS.has(kind):
+		var defaults: Array = DEFAULT_ONE_SHOTS.get(kind, [0.08, 2000.0, 0.6])
+		return {
+			"duration_s": _recipe_number(recipe, "duration_s", defaults[0], 0.001, 10.0),
+			"frequency_hz": _recipe_number(recipe, "frequency_hz", defaults[1], 0.0, SAMPLE_RATE * 0.5),
+			"noise_mix": _recipe_number(recipe, "noise_mix", defaults[2], 0.0, 1.0),
+			"decay_time_fraction": _recipe_number(recipe, "decay_time_fraction", 0.35, 0.001, 10.0),
+		}
+	var defaults: Dictionary = DEFAULT_LAYERS[kind]
+	var harmonics = recipe.get("harmonics", defaults["harmonics"])
+	var valid_harmonics: bool = harmonics is Array and harmonics.size() <= 8
+	if valid_harmonics:
+		for harmonic in harmonics:
+			if not harmonic is Dictionary or _recipe_number(harmonic, "frequency_hz", -1.0, 0.0, SAMPLE_RATE * 0.5) < 0.0 or _recipe_number(harmonic, "amplitude", -1.0, 0.0, 1.0) < 0.0:
+				valid_harmonics = false
+				break
+	return {
+		"harmonics": harmonics if valid_harmonics else defaults["harmonics"],
+		"noise_amplitude": _recipe_number(recipe, "noise_amplitude", defaults["noise_amplitude"], 0.0, 1.0),
+		"modulation_frequency_hz": _recipe_number(recipe, "modulation_frequency_hz", defaults["modulation_frequency_hz"], 0.0, 20.0),
+		"modulation_depth": _recipe_number(recipe, "modulation_depth", defaults["modulation_depth"], 0.0, 1.0),
+	}
+
+
 func _setup_continuous_layer(player: AudioStreamPlayer, kind: String) -> void:
+	if player.has_meta(GENERATED_FRAMES_META):
+		player.remove_meta(GENERATED_FRAMES_META)
 	var sample = _registered_sample(kind)
 	if sample != null:
 		player.stream = sample
@@ -118,6 +173,7 @@ func _setup_continuous_layer(player: AudioStreamPlayer, kind: String) -> void:
 		gen.mix_rate = SAMPLE_RATE
 		gen.buffer_length = 0.2
 		player.stream = gen
+		player.set_meta(GENERATED_FRAMES_META, 0)
 	player.volume_db = -80.0
 	player.play()
 
@@ -250,9 +306,22 @@ func _process(_delta: float) -> void:
 	Bus.set_value("audio.breath_gain", breath_gain)
 	if not enabled:
 		return
-	_fill(_rumble, gain, func(_t): return (_rng.randf() * 2.0 - 1.0) * 0.5)
-	_fill(_fan, fan_gain, func(t): return 0.5 * sin(TAU * 118.0 * t) + 0.25 * sin(TAU * 236.0 * t) + (_rng.randf() * 2.0 - 1.0) * 0.15)
-	_fill(_breath, breath_gain, func(t): return (_rng.randf() * 2.0 - 1.0) * 0.6 * (0.5 + 0.5 * sin(TAU * 0.4 * t)))
+	var rumble_recipe := _fallback_recipe("rumble")
+	var fan_recipe := _fallback_recipe("fan")
+	var breath_recipe := _fallback_recipe("breath")
+	_fill(_rumble, gain, func(t): return _layer_sample(rumble_recipe, t))
+	_fill(_fan, fan_gain, func(t): return _layer_sample(fan_recipe, t))
+	_fill(_breath, breath_gain, func(t): return _layer_sample(breath_recipe, t))
+
+
+func _layer_sample(recipe: Dictionary, t: float) -> float:
+	var value := 0.0
+	for harmonic in recipe["harmonics"]:
+		value += float(harmonic["amplitude"]) * sin(TAU * float(harmonic["frequency_hz"]) * t)
+	value += (_rng.randf() * 2.0 - 1.0) * float(recipe["noise_amplitude"])
+	var depth := float(recipe["modulation_depth"])
+	var modulation := 1.0 - depth * 0.5 + depth * 0.5 * sin(TAU * float(recipe["modulation_frequency_hz"]) * t)
+	return clampf(value * modulation, -1.0, 1.0)
 
 
 ## Push a generator layer's frames from [param f](t) at [param gain]. For a
@@ -260,15 +329,30 @@ func _process(_delta: float) -> void:
 func _fill(p: AudioStreamPlayer, gain: float, f: Callable) -> void:
 	p.volume_db = linear_to_db(maxf(gain, 0.0001))
 	if not p.stream is AudioStreamGenerator:
+		if p.has_meta(GENERATED_FRAMES_META):
+			p.remove_meta(GENERATED_FRAMES_META)
 		return
 	var pb := p.get_stream_playback() as AudioStreamGeneratorPlayback
 	if pb == null:
 		return
 	var n := pb.get_frames_available()
-	for _i in range(n):
-		_phase_t += 1.0 / SAMPLE_RATE
-		var s: float = f.call(_phase_t)
-		pb.push_frame(Vector2(s, s))
+	if n > 0:
+		pb.push_buffer(_generate_layer_frames(p, n, f))
+
+
+## Each player owns its sample clock. Other layers and unequal buffer sizes
+## cannot skip this layer's phase or change the recipe's frequency in Hz.
+## Player metadata also disappears with the player, without retained ids.
+func _generate_layer_frames(p: AudioStreamPlayer, n: int, f: Callable) -> PackedVector2Array:
+	var frame_count := int(p.get_meta(GENERATED_FRAMES_META, 0))
+	var frames := PackedVector2Array()
+	frames.resize(n)
+	for i in range(n):
+		frame_count += 1
+		var s: float = f.call(float(frame_count) / SAMPLE_RATE)
+		frames[i] = Vector2(s, s)
+	p.set_meta(GENERATED_FRAMES_META, frame_count)
+	return frames
 
 
 func _play(kind: String) -> void:
@@ -284,26 +368,16 @@ func _play(kind: String) -> void:
 ## Tiny synthesised one-shots retained as deterministic fallbacks until a
 ## registry row is promoted to runtime_ready/release_ready.
 func _synth(kind: String) -> AudioStreamWAV:
-	var dur := 0.08
-	var freq := 2000.0
-	var noise := 0.6
-	match kind:
-		"click": dur = 0.03; freq = 3200.0; noise = 0.7
-		"breaker": dur = 0.06; freq = 900.0; noise = 0.8
-		"rotary": dur = 0.04; freq = 1800.0; noise = 0.5
-		"button": dur = 0.05; freq = 1200.0; noise = 0.6
-		"thump": dur = 0.12; freq = 90.0; noise = 0.9
-		"retro": dur = 0.5; freq = 60.0; noise = 1.0
-		"shock": dur = 0.3; freq = 70.0; noise = 0.9
-		"splash": dur = 0.8; freq = 50.0; noise = 1.0
-		"quindar": dur = 0.25; freq = 2525.0; noise = 0.0
-		"squelch": dur = 0.15; freq = 300.0; noise = 0.9
+	var recipe := _fallback_recipe(kind)
+	var dur: float = recipe["duration_s"]
+	var freq: float = recipe["frequency_hz"]
+	var noise: float = recipe["noise_mix"]
 	var n := int(dur * SAMPLE_RATE)
 	var data := PackedByteArray()
 	data.resize(n * 2)
 	for i in range(n):
 		var t := float(i) / SAMPLE_RATE
-		var env := exp(-t / (dur * 0.35))
+		var env := exp(-t / (dur * float(recipe["decay_time_fraction"])))
 		var v := (1.0 - noise) * sin(TAU * freq * t) + noise * (_rng.randf() * 2.0 - 1.0)
 		var sample := int(clampf(v * env, -1.0, 1.0) * 32767.0)
 		data.encode_s16(i * 2, sample)

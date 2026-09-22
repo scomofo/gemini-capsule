@@ -22,15 +22,18 @@ mean M5A is visually or acoustically complete. Rows in `blocked_source`,
 `release_ready`
 
 If a source datum changes, regress the affected asset and re-run its QA.
-`runtime_ready` requires source/provenance records, authored masters, runtime
-exports and ready dependencies. `release_ready` additionally requires the
+`runtime_ready` requires provenance records, reproducible authoring inputs, runtime
+exports and ready dependencies. User-authorized estimated working delivery is
+allowed when its assumptions and confidence remain explicit; it does not graduate
+historical accuracy. `release_ready` additionally requires the
 ART_PIPELINE overlay, VR/readability and performance gates.
 
-## 1. Measured PBR sets
+## 1. PBR sets and working estimates
 
-The manifest reserves final sets for cabin painted metal, panel faces, bare
-aluminium, window glass, seat covering and restraint webbing. Do **not** put
-guessed colour/roughness values into the manifest. A PBR row cannot become
+The manifest reserves sets for cabin painted metal, panel faces, beryllium,
+Rene 41, window glass, seat covering and restraint webbing. Record estimated
+colour/roughness values with their method, assumptions and confidence; do not
+label them physical measurements. A PBR row cannot become
 `runtime_ready` until its `MEASUREMENT.json` exists and records an explicit
 measurement/capture method plus non-empty sample locators. The validator then
 requires matching base-colour, roughness and normal maps for the authoring
@@ -41,10 +44,11 @@ material measurements by implication.
 
 ## 2. Soft goods
 
-Soft goods are sub-assets of major Blender assemblies rather than independent
-free-floating scenes. The first explicit targets are seat cushions/covering and
+Soft goods are sub-assets of major Blender or native Godot assemblies. The first explicit targets are seat cushions/covering and
 restraint/harness webbing. Their rows point to `GEO_SEATS` and the measured
-material sets they depend on, so they cannot be promoted independently.
+material sets they depend on, so they cannot be promoted independently. The seat
+assembly and both soft-goods rows now have estimated runtime delivery at blockout
+maturity; see `ESTIMATED_COCKPIT_DATA.md`.
 
 Do not bake padding thickness, seam placement, webbing width or deformation
 into master datums unless the applicable source supports it. Photographic shape
@@ -66,6 +70,11 @@ signal generator unless a cited recording is intentionally adopted.
 Source masters are 48 kHz PCM WAV by pipeline convention. Runtime delivery may
 be compressed under `assets/audio/` after listening/loop QA. The validator
 checks WAV sample-rate/channel constraints once a row is promoted.
+
+Each registry key also has a `fallback_recipe` consumed by `AudioDirector`.
+These user-approved procedural estimates provide complete working sound data.
+Recording acquisition status stays separate: synthesis does not satisfy a
+sampled-recording row or a historical CAPCOM cue.
 
 ## 4. CAPCOM archive ingestion
 
@@ -165,16 +174,15 @@ synthesized squelch/no-recording fallback remains.
 See `docs/CAPCOM_AUDIO_ACQUISITION.md` and
 `docs/AUDIO_ARCHIVE_AND_SYNC.md` for the detailed acquisition/alignment rules.
 
-## 5. Blender geometry
+## 5. Geometry authoring
 
-The eight major `.blend` assemblies remain the ART_PIPELINE contract:
+Blender-authored assemblies retain the ART_PIPELINE contract:
 
 ```text
 reentry_module.blend
 adapter.blend
 cabin_structure.blend
 panels.blend
-seats.blend
 controls_library.blend
 instruments_library.blend
 props.blend
@@ -194,6 +202,20 @@ markers, unapplied/negative scales, and excludes authoring-only `QA_`/`REF_`
 objects. It exports glTF 2.0 GLB to the manifest path while preserving custom
 properties/datum empties.
 
+`godot_geometry` is the equivalent native authoring path: `generator_path`
+replaces `blend_path`, with the same scale, datum, provenance and runtime GLB
+requirements. `GEO_SEATS` is generated from current `CabinDatum`,
+`CabinSeatStructure` and `CabinMaterials`:
+
+```bash
+godot --headless --xr-mode off --path . -s tools/export_seat_assets.gd
+```
+
+The exporter verifies the two installed seats and their datums, mesh bounds,
+triangle geometry/winding and embedded texture presence after GLB reimport.
+Native runtime retains triplanar materials; GLB uses estimated dominant-axis UVs
+at the same tile scale. Visual equivalence across those material paths is unreviewed.
+
 This export gate does not promote geometry confidence. Drawing overlay,
 seat-view, reach/readability, headset and performance evidence still control
 ART_PIPELINE maturity.
@@ -202,8 +224,8 @@ ART_PIPELINE maturity.
 
 1. Acquire and ingest the source package needed by the target asset.
 2. Capture material measurements and foley masters while provenance is fresh.
-3. Build datum-aligned cabin/panel/seat assemblies in Blender.
-4. Export GLBs with the versioned Blender gate.
+3. Build datum-aligned assemblies in Blender or the registered native generator.
+4. Export GLBs with the corresponding versioned export gate.
 5. Promote sampled audio and historical CAPCOM files only through their
    provenance gates.
 6. Run `validate_asset_pipeline.py`.
