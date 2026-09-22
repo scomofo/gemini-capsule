@@ -12,6 +12,8 @@ extends Node
 
 const SAMPLE_RATE := 22050.0
 const AUDIO_ASSET_REGISTRY_PATH := "res://assets/data/presentation/audio_assets.json"
+## Presentation tolerance, not a historical sample-alignment claim.
+const ARCHIVE_SEEK_TOLERANCE_S := 0.25
 
 ## Every mission event id has a sound or is listed as deliberately silent
 ## (test_presentation.gd checks mission.json against these two tables).
@@ -42,6 +44,7 @@ var _breath: AudioStreamPlayer
 var _archive: AudioStreamPlayer
 var _archive_cue_id := ""
 var _archive_asset_path := ""
+var _archive_sync_queued := false
 var _phase_t: float = 0.0
 var _rng := RandomNumberGenerator.new()
 ## Off in headless tests: no stream playback, only counters.
@@ -53,6 +56,8 @@ func _ready() -> void:
 	enabled = DisplayServer.get_name() != "headless"
 	_sample_assets = _load_audio_asset_registry()
 	Bus.value_changed.connect(_on_bus)
+	SimClock.paused_changed.connect(_queue_archive_sync)
+	SimClock.rate_changed.connect(_queue_archive_sync)
 	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch"]:
 		var p := AudioStreamPlayer.new()
 		p.name = id
@@ -158,42 +163,70 @@ func _on_bus(channel: String, value: Variant) -> void:
 		# A promoted archive recording replaces it once asset_ready is true.
 		if not bool(Bus.get_value("comms.cue.asset_ready", false)):
 			_play("squelch")
-		call_deferred("_sync_archive")
+		_queue_archive_sync()
 	elif channel in ["comms.cue.id", "comms.cue.offset_s", "comms.cue.asset_ready", "comms.cue.asset_path"]:
+		_queue_archive_sync()
+
+
+func _queue_archive_sync(_value: Variant = null) -> void:
+	if not _archive_sync_queued:
+		_archive_sync_queued = true
 		call_deferred("_sync_archive")
 
 
-## Start a promoted historical recording at the GET-derived offset. Repeated
-## offset publications do not restart a stream; a mute/cue change clears it.
+func _stop_archive() -> void:
+	_archive.stop()
+	_archive.stream_paused = false
+	_archive_cue_id = ""
+	_archive_asset_path = ""
+
+
+## Native-speed speech follows GET, including pause and same-pass restores.
+## Time acceleration mutes archival speech; returning to 1x starts at current
+## GET instead of playing stale dialogue or pitch-shifting historical voices.
 func _sync_archive() -> void:
+	_archive_sync_queued = false
 	if not enabled or _archive == null:
 		return
 	var active := bool(Bus.get_value("comms.cue.active", false))
 	var ready := bool(Bus.get_value("comms.cue.asset_ready", false))
 	var cue_id := String(Bus.get_value("comms.cue.id", ""))
 	var asset_path := String(Bus.get_value("comms.cue.asset_path", ""))
-	if not active or not ready or cue_id == "" or asset_path == "":
-		if _archive.playing:
-			_archive.stop()
-		_archive_cue_id = ""
-		_archive_asset_path = ""
+	if not active or not ready or cue_id == "" or asset_path == "" or SimClock.rate != 1.0:
+		_stop_archive()
+		return
+	var offset := float(Bus.get_value("comms.cue.offset_s", 0.0))
+	if not is_finite(offset) or offset < 0.0:
+		_stop_archive()
 		return
 	if cue_id == _archive_cue_id and asset_path == _archive_asset_path and _archive.playing:
+		if offset >= _archive.stream.get_length():
+			_stop_archive()
+			return
+		var resuming := _archive.stream_paused and not SimClock.paused
+		_archive.stream_paused = SimClock.paused
+		if resuming or absf(_archive.get_playback_position() - offset) > ARCHIVE_SEEK_TOLERANCE_S:
+			_archive.seek(offset)
 		return
+	_stop_archive()
 	if not ResourceLoader.exists(asset_path):
 		return
 	var stream = load(asset_path)
 	if not stream is AudioStream:
 		push_warning("Historical comms asset is not AudioStream: " + asset_path)
 		return
+	if offset >= stream.get_length():
+		return
 	_archive.stream = stream
 	_archive_cue_id = cue_id
 	_archive_asset_path = asset_path
-	_archive.play(float(Bus.get_value("comms.cue.offset_s", 0.0)))
+	_archive.play(offset)
+	_archive.stream_paused = SimClock.paused
 
 
 ## Continuous layers: thruster hiss, retro rumble, ascent g, aero noise.
 func _process(_delta: float) -> void:
+	_sync_archive()
 	var thrust := float(Bus.get_value("retro.thrust_n", 0.0))
 	var g := float(Bus.get_value("dyn.accel_g", 0.0))
 	var q := float(Bus.get_value("aero.q_dyn_pa", 0.0))
