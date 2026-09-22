@@ -294,7 +294,9 @@ func snapshot() -> Dictionary:
 
 
 func restore(d: Dictionary) -> void:
-	abort_jett_delay_s = float(d.get("abort_jett_delay_s", 45.0))
+	var restored_abort_jett_delay_s := float(d.get("abort_jett_delay_s", 45.0))
+	if restored_abort_jett_delay_s not in [7.0, 45.0]:
+		restored_abort_jett_delay_s = 45.0
 	for k in latched:
 		latched[k] = bool(d.get("latched", {}).get(k, false))
 	# Earlier v7 snapshots had one selection/green latch: true implies an
@@ -307,3 +309,4 @@ func restore(d: Dictionary) -> void:
 	var inputs: Dictionary = d.get("previous_inputs", {})
 	for channel in INPUT_CHANNELS:
 		_prev[channel] = bool(inputs.get(channel, Bus.get_value(channel, false)))
+	abort_jett_delay_s = restored_abort_jett_delay_s
