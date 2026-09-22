@@ -173,17 +173,17 @@ static func measure_panel_placement(current_size: Vector2, current_transform: Tr
 
 ## Metadata is a reviewer declaration, not automatic source authentication.
 ## A local-size comparison cannot certify panel placement, let alone all M3C.
-static func evidence_gaps(source_status: String, evidence: Dictionary,
-		has_independent_pose: bool) -> Array[String]:
+static func evidence_gaps(source_status: String, evidence: Variant, has_independent_pose: bool) -> Array[String]:
+	var info: Dictionary = evidence if evidence is Dictionary else {}
 	var gaps: Array[String] = []
 	if source_status != "drawing":
 		gaps.append("source is not a reviewed drawing transcription")
 	if not has_independent_pose:
 		gaps.append("independent reference panel pose missing; local edges measure size only")
 	for key in ["source_id", "locator", "effectivity_locator", "frame_mapping", "pose_locator"]:
-		if not evidence.get(key) is String or String(evidence.get(key, "")).strip_edges().is_empty():
+		if not info.get(key) is String or String(info.get(key, "")).strip_edges().is_empty():
 			gaps.append("missing evidence." + key)
-	if evidence.get("spacecraft", "") != "SC-4":
+	if String(info.get("spacecraft", "")) != "SC-4":
 		gaps.append("SC-4 applicability not declared")
 	return gaps
 
@@ -191,7 +191,7 @@ static func evidence_gaps(source_status: String, evidence: Dictionary,
 ## This is only panel-envelope acceptance. Whole-cabin/seat-view M3C is a
 ## separate gate, even when independent dimensioned evidence is available.
 static func acceptance_status(report: Dictionary, tolerance_m: float,
-		source_status: String, evidence: Dictionary = {}, has_independent_pose: bool = false) -> String:
+		source_status: String, evidence: Variant = {}, has_independent_pose: bool = false) -> String:
 	var maximum = report.get("max_abs_m")
 	if not (maximum is float or maximum is int) or not is_finite(float(maximum)) \
 			or float(maximum) < 0.0 or not is_finite(tolerance_m) or tolerance_m <= 0.0:
