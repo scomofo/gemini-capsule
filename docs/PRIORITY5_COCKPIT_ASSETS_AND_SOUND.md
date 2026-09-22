@@ -5,9 +5,14 @@ finish seats/cushions/restraints, source remaining cabin/control geometry, and
 expand historical comms and sampled cockpit audio. Cabin metric calibration is
 related but remains a separate source-dependent acceptance gate.
 
-Follow-up: [seat soft-goods material delivery](SEAT_SOFT_GOODS_MATERIALS.md) now supplies the two covering/webbing texture sets to both installed seats. The historical review below describes the baseline before that delivery. Final geometry and audio gaps remain open.
+Current follow-up: [estimated cockpit data delivery](ESTIMATED_COCKPIT_DATA.md)
+completes working seat/soft-goods assets and procedural sound data using the
+owner-authorized estimates. Seven material targets, four geometry targets and
+both soft-goods targets are runtime-ready; confidence remains provisional where
+documented. Sampled recordings and additional aligned archival passes remain
+source-dependent. The review below records the earlier baseline.
 
-## Reconciled asset state
+## Earlier baseline before estimated delivery
 
 The old M5A paragraph claiming no runtime-ready assets is stale. The current
 manifest has 19 targets. These are manifest declarations, not new visual,

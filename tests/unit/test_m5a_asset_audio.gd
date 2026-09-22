@@ -43,10 +43,165 @@ func test_audio_registry_covers_every_runtime_sound_key() -> void:
 	assert_eq(rows.size(), expected.size())
 	for id in expected:
 		assert_true(rows.has(id), id)
+		var recipe: Dictionary = rows[id].get("fallback_recipe", {})
+		assert_eq(recipe.get("origin"), "procedural_estimate", id)
+		assert_eq(recipe.get("status"), "user_authorized_estimate", id)
+		assert_true(FileAccess.file_exists("res://" + String(recipe.get("provenance_path", ""))), id)
 	assert_eq(rows["quindar"]["state"], "synthetic_allowed")
 	for id in expected:
 		if id != "quindar":
 			assert_eq(rows[id]["state"], "blocked_source", id + " starts honestly blocked")
+			assert_eq(rows[id]["recording_status"], "source_pending", id)
+
+
+func test_estimated_recipes_generate_audio_for_every_runtime_key() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	for id in director._sample_assets:
+		var raw: Dictionary = director._sample_assets[id]["fallback_recipe"]
+		var recipe: Dictionary = director._fallback_recipe(id)
+		# No field may silently fall back to code because the working estimate
+		# is incomplete. Exercise generated audio as well as recipe coverage.
+		for field in recipe:
+			assert_true(raw.has(field), id + "." + field)
+		if raw["generator"] == "decaying_tone_noise":
+			var wav: AudioStreamWAV = director._synth(id)
+			assert_almost_eq(wav.get_length(), float(raw["duration_s"]), 1.0 / 22050.0, id)
+			assert_gt(wav.data.size(), 0, id)
+			var pcm_energy := 0
+			for i in range(64):
+				pcm_energy += absi(wav.data.decode_s16(i * 2))
+			assert_gt(pcm_energy, 0, id)
+		else:
+			var energy := 0.0
+			var bounded := true
+			for i in range(200):
+				var value: float = director._layer_sample(recipe, float(i) / 22050.0)
+				bounded = bounded and is_finite(value) and absf(value) <= 1.0
+				energy += value * value
+			assert_true(bounded, id)
+			assert_gt(energy, 0.0, id)
+
+
+func test_one_shot_recipe_controls_pcm_duration_tone_noise_and_decay() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	var recipe: Dictionary = director._sample_assets["click"]["fallback_recipe"]
+	recipe.merge({"duration_s": 0.04, "frequency_hz": 100.0, "noise_mix": 0.0, "decay_time_fraction": 0.5}, true)
+	var wav: AudioStreamWAV = director._synth("click")
+	assert_eq(wav.data.size(), 882 * 2)
+	var sample_index := 55 # Near the first quarter-cycle of 100 Hz.
+	var t := float(sample_index) / 22050.0
+	var expected := int(sin(TAU * 100.0 * t) * exp(-t / 0.02) * 32767.0)
+	assert_almost_eq(wav.data.decode_s16(sample_index * 2), expected, 1)
+	recipe["frequency_hz"] = 200.0
+	var changed: AudioStreamWAV = director._synth("click")
+	assert_lt(absi(changed.data.decode_s16(sample_index * 2)), 327, "Double-frequency tone is within 1% of full scale near its first zero crossing")
+	recipe["frequency_hz"] = 100.0
+	recipe["decay_time_fraction"] = 0.1
+	changed = director._synth("click")
+	assert_lt(absi(changed.data.decode_s16(sample_index * 2)), absi(expected))
+	recipe["noise_mix"] = 1.0
+	director._rng.seed = 4
+	changed = director._synth("click")
+	assert_ne(changed.data.decode_s16(0), 0, "Noise recipe changes PCM, including the zero-phase first sample")
+	recipe["duration_s"] = 0.08
+	assert_eq(director._synth("click").data.size(), 1764 * 2)
+	assert_null(director._registered_sample("click"), "An estimate never promotes a recording")
+
+
+func test_continuous_recipes_control_hum_noise_and_breath_modulation() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	var recipe: Dictionary = director._sample_assets["fan"]["fallback_recipe"]
+	recipe.merge({"harmonics": [{"frequency_hz": 100.0, "amplitude": 0.4}], "noise_amplitude": 0.0}, true)
+	assert_almost_eq(director._layer_sample(director._fallback_recipe("fan"), 0.0025), 0.4, 0.00001)
+	recipe["harmonics"][0]["frequency_hz"] = 200.0
+	assert_almost_eq(director._layer_sample(director._fallback_recipe("fan"), 0.0025), 0.0, 0.00001)
+	recipe = director._sample_assets["rumble"]["fallback_recipe"]
+	recipe["noise_amplitude"] = 0.0
+	assert_eq(director._layer_sample(director._fallback_recipe("rumble"), 0.5), 0.0)
+	recipe["noise_amplitude"] = 0.8
+	director._rng.seed = 4
+	assert_ne(director._layer_sample(director._fallback_recipe("rumble"), 0.5), 0.0)
+	recipe = director._sample_assets["breath"]["fallback_recipe"]
+	recipe["modulation_frequency_hz"] = 1.0
+	director._rng.seed = 4
+	var inhale: float = director._layer_sample(director._fallback_recipe("breath"), 0.25)
+	director._rng.seed = 4
+	var pause: float = director._layer_sample(director._fallback_recipe("breath"), 0.75)
+	assert_ne(inhale, 0.0)
+	assert_almost_eq(pause, 0.0, 0.00001)
+	recipe["modulation_depth"] = 0.0
+	director._rng.seed = 4
+	assert_almost_eq(director._layer_sample(director._fallback_recipe("breath"), 0.75), inhale, 0.00001)
+
+
+func test_missing_and_invalid_recipes_keep_usable_defaults() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	director._sample_assets = {}
+	director._rng.seed = 4
+	var fallback: AudioStreamWAV = director._synth("click")
+	assert_almost_eq(fallback.get_length(), 0.03, 1.0 / 22050.0)
+	director._sample_assets["click"] = {"fallback_recipe": {"duration_s": NAN, "frequency_hz": "invalid", "noise_mix": -1.0, "decay_time_fraction": 0.0}}
+	director._rng.seed = 4
+	assert_eq(director._synth("click").data, fallback.data)
+	director._sample_assets["click"] = {"fallback_recipe": "invalid"}
+	director._rng.seed = 4
+	assert_eq(director._synth("click").data, fallback.data)
+	director._sample_assets["fan"] = {"fallback_recipe": {"harmonics": ["invalid"], "noise_amplitude": INF}}
+	var malformed: Dictionary = director._fallback_recipe("fan")
+	director._sample_assets.clear()
+	director._rng.seed = 4
+	var valid_value: float = director._layer_sample(director._fallback_recipe("fan"), 0.002)
+	director._rng.seed = 4
+	assert_almost_eq(director._layer_sample(malformed, 0.002), valid_value, 0.00001)
+
+
+func test_continuous_layers_advance_independently_across_unequal_chunks() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	director.set_process(false)
+	# Expose the production sample clock directly as the generated amplitude.
+	# Filling all three layers must not accelerate any layer's time coordinate.
+	var clock_sample := func(t): return t
+	var sizes := [137, 89, 211]
+	var players := [director._rumble, director._fan, director._breath]
+	for i in range(players.size()):
+		var frames: PackedVector2Array = director._generate_layer_frames(players[i], sizes[i], clock_sample)
+		assert_almost_eq(frames[0].x, 1.0 / 22050.0, 0.00000001)
+		assert_almost_eq(frames[-1].x, float(sizes[i]) / 22050.0, 0.00000001)
+		assert_eq(frames[0].x, frames[0].y)
+	# Interleave another complete round, with different lengths and ordering.
+	for i in [2, 0, 1]:
+		var frames: PackedVector2Array = director._generate_layer_frames(players[i], 73, clock_sample)
+		assert_almost_eq(frames[0].x, float(sizes[i] + 1) / 22050.0, 0.00000001)
+		assert_almost_eq(frames[-1].x, float(sizes[i] + 73) / 22050.0, 0.00000001)
+
+
+func test_generated_hum_is_contiguous_and_sample_promotion_clears_clock() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	director.set_process(false)
+	var player: AudioStreamPlayer = director._fan
+	var reference := AudioStreamPlayer.new()
+	add_child_autofree(reference)
+	var tone := func(t): return 0.5 * sin(TAU * 118.0 * t)
+	var joined: PackedVector2Array = director._generate_layer_frames(player, 117, tone)
+	director._generate_layer_frames(director._breath, 999, tone)
+	joined.append_array(director._generate_layer_frames(player, 183, tone))
+	assert_eq(joined, director._generate_layer_frames(reference, 300, tone), "Chunked hum equals uninterrupted synthesis")
+	director._setup_continuous_layer(player, "fan")
+	assert_eq(player.get_meta(director.GENERATED_FRAMES_META), 0, "New generator starts its own clock")
+	director._generate_layer_frames(player, 200, tone)
+	director._sample_assets["fan"]["state"] = "runtime_ready"
+	director._sample_assets["fan"]["asset_path"] = archive_clip
+	director._setup_continuous_layer(player, "fan")
+	assert_false(player.has_meta(director.GENERATED_FRAMES_META), "Promoted sample does not retain procedural state")
+	assert_false(player.stream is AudioStreamGenerator)
+	director._fill(player, 0.35, tone)
+	assert_false(player.has_meta(director.GENERATED_FRAMES_META), "Sample gain updates never create a generator clock")
 
 
 func test_uningested_historical_cue_exposes_empty_runtime_asset_path() -> void:

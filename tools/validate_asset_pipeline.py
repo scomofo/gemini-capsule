@@ -11,6 +11,7 @@ import argparse
 import csv
 import hashlib
 import json
+import math
 import struct
 import sys
 import wave
@@ -21,8 +22,9 @@ DEFAULT_MANIFEST = Path("assets/data/art/m5a_asset_manifest.json")
 VALID_STATES = {"blocked_source", "ready_for_authoring", "authoring", "runtime_ready", "release_ready"}
 STATE_RANK = {"blocked_source": 0, "ready_for_authoring": 1, "authoring": 2, "runtime_ready": 3, "release_ready": 4}
 AUDIO_STATES = VALID_STATES | {"synthetic_allowed"}
+GEOMETRY_KINDS = {"blender_geometry", "godot_geometry"}
 VALID_KINDS = {"pbr_set", "transmissive_material", "soft_goods", "sampled_audio_library",
-               "capcom_collection", "blender_geometry"}
+               "capcom_collection"} | GEOMETRY_KINDS
 PBR_MAPS = {"base_color", "roughness", "normal"}
 CAPCOM_PROVENANCE_COLUMNS = {
     "source_ref",
@@ -239,18 +241,19 @@ def _validate_glb(path: Path) -> None:
 
 def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
     aid, state = asset["id"], asset["state"]
+    authoring_path = "generator_path" if asset["kind"] == "godot_geometry" else "blend_path"
     if float(asset.get("expected_scale_m", 0.0)) != 1.0:
         errors.append(f"{aid}: expected_scale_m must be 1.0")
     markers = asset.get("required_datum_markers", [])
     if not isinstance(markers, list) or not markers or any(not str(m).startswith("DATUM_") for m in markers):
         errors.append(f"{aid}: required_datum_markers must contain DATUM_* names")
-    for label in ("blend_path", "glb_path", "provenance_path"):
+    for label in (authoring_path, "glb_path", "provenance_path"):
         try:
             _repo_path(root, str(asset.get(label, "")))
         except AssetValidationError as exc:
             errors.append(f"{aid}: {label}: {exc}")
     if STATE_RANK[state] >= STATE_RANK["authoring"]:
-        _require_file(root, aid, "blend_path", asset.get("blend_path", ""), errors)
+        _require_file(root, aid, authoring_path, asset.get(authoring_path, ""), errors)
         _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
     if STATE_RANK[state] >= STATE_RANK["runtime_ready"]:
         glb = _require_file(root, aid, "glb_path", asset.get("glb_path", ""), errors)
@@ -264,8 +267,8 @@ def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
 def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors: list[str]) -> None:
     aid, state = asset["id"], asset["state"]
     owner = asset.get("owner_geometry_id", "")
-    if owner not in by_id or by_id[owner].get("kind") != "blender_geometry":
-        errors.append(f"{aid}: owner_geometry_id must name a blender_geometry asset")
+    if owner not in by_id or by_id[owner].get("kind") not in GEOMETRY_KINDS:
+        errors.append(f"{aid}: owner_geometry_id must name a blender_geometry or godot_geometry asset")
     deps = asset.get("material_dependencies", [])
     if not deps:
         errors.append(f"{aid}: material_dependencies must not be empty")
@@ -281,6 +284,49 @@ def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors
         _require_file(root, aid, "provenance_path", asset.get("provenance_path", ""), errors)
 
 
+def _validate_audio_recipe(root: Path, key: str, row: dict, errors: list[str]) -> None:
+    """Schema 2 requires complete working estimates independently of sample gates."""
+    aid = f"audio {key}: fallback_recipe"
+    recipe = row.get("fallback_recipe")
+    if not isinstance(recipe, dict):
+        errors.append(f"{aid} must be an object")
+        return
+    for field, expected in (("origin", "procedural_estimate"), ("status", "user_authorized_estimate")):
+        if recipe.get(field) != expected:
+            errors.append(f"{aid}.{field} must be {expected!r}")
+    _require_file(root, aid, "provenance_path", str(recipe.get("provenance_path", "")), errors)
+
+    def number(values: dict, field: str, minimum: float, maximum: float, label: str = aid) -> None:
+        value = values.get(field)
+        if (type(value) not in (int, float) or not math.isfinite(value)
+                or not minimum <= value <= maximum):
+            errors.append(f"{label}.{field} must be a finite number in {minimum}..{maximum}")
+
+    continuous = key in {"rumble", "fan", "breath"}
+    expected_generator = "continuous_tone_noise" if continuous else "decaying_tone_noise"
+    if recipe.get("generator") != expected_generator:
+        errors.append(f"{aid}.generator must be {expected_generator!r}")
+    if not continuous:
+        for field, minimum, maximum in (("duration_s", 0.001, 10.0), ("frequency_hz", 0.0, 11025.0),
+                                        ("noise_mix", 0.0, 1.0), ("decay_time_fraction", 0.001, 10.0)):
+            number(recipe, field, minimum, maximum)
+        return
+    harmonics = recipe.get("harmonics")
+    if not isinstance(harmonics, list) or len(harmonics) > 8:
+        errors.append(f"{aid}.harmonics must be an array of at most 8 objects")
+    else:
+        for index, harmonic in enumerate(harmonics):
+            label = f"{aid}.harmonics[{index}]"
+            if not isinstance(harmonic, dict):
+                errors.append(f"{label} must be an object")
+                continue
+            number(harmonic, "frequency_hz", 0.0, 11025.0, label)
+            number(harmonic, "amplitude", 0.0, 1.0, label)
+    for field, minimum, maximum in (("noise_amplitude", 0.0, 1.0),
+                                    ("modulation_frequency_hz", 0.0, 20.0), ("modulation_depth", 0.0, 1.0)):
+        number(recipe, field, minimum, maximum)
+
+
 def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> dict:
     rel = str(manifest.get("required_audio_registry", ""))
     try:
@@ -288,8 +334,8 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
     except AssetValidationError as exc:
         errors.append(str(exc))
         return {}
-    if registry.get("schema") != 1:
-        errors.append(f"{rel}: schema must be 1")
+    if registry.get("schema") not in (1, 2):
+        errors.append(f"{rel}: schema must be 1 or 2")
     rows = registry.get("assets")
     if not isinstance(rows, dict) or not rows:
         errors.append(f"{rel}: assets must be a non-empty object")
@@ -300,10 +346,15 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
     if set(rows) - required:
         errors.append(f"{rel}: unknown runtime audio keys {sorted(set(rows) - required)}")
     for key, row in rows.items():
+        if not isinstance(row, dict):
+            errors.append(f"audio {key}: row must be an object")
+            continue
         state = row.get("state")
         if state not in AUDIO_STATES:
             errors.append(f"audio {key}: invalid state {state!r}")
             continue
+        if registry.get("schema") == 2:
+            _validate_audio_recipe(root, key, row, errors)
         for label in ("master_path", "asset_path", "provenance_path"):
             value = str(row.get(label, ""))
             if value:
@@ -572,7 +623,7 @@ def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tup
             _validate_pbr(root, asset, errors)
         elif kind == "transmissive_material":
             _validate_transmissive(root, asset, errors)
-        elif kind == "blender_geometry":
+        elif kind in GEOMETRY_KINDS:
             _validate_geometry(root, asset, errors)
         elif kind == "soft_goods":
             _validate_soft_goods(root, asset, by_id, errors)

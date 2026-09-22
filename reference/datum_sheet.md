@@ -18,7 +18,7 @@ to be replaced.
 | Heat shield diameter | 2.286 m (90 in) | FAM; corroborated 52-00103 Rev B sheet 1 (90.00 DIA at Z103.44) | [drawing] |
 | Spacecraft overall length with adapter | 5.79 m (228 in) | GSFC-NEWS | [drawing] |
 | Adapter max diameter | 3.05 m (120 in) | GSFC-NEWS; corroborated 52-00103 Rev B sheet 1 (120.00 DIA) | [drawing] |
-| Cabin pressure vessel, max internal width | TBD | SEDR-DWG | [estimated] |
+| Cabin pressure vessel, working aft-envelope diameter | 2.00 m = 2 × `CabinDatum.aft_radius`; model envelope, not free cabin clear width | OWNER_DECISION-20260922-estimated-cockpit-data; derived from the estimated 1.00 m aft radius | [derived] from [estimated] |
 | Body origin (simulator) = legacy Gemini structural origin, 13.44 in aft of the LV/spacecraft mating plane; axes legacy +Z → body +X (nose), +X → +Y (starboard), +Y → −Z (crew-down) | `GeminiFrame` | NESC-IB-22-05 App. B; convention corroborated by 52-00103 Rev B, which prints Z13.44 at the booster-separation end of the adapter | [drawing] |
 | Re-entry module overall, museum object (post-flight configuration, R&R section absent) | 228.6 × 251.5 cm (90 × 99 in), 1369.9 kg (3020 lb) | NASM A19670209000 object record | [measured] |
 | RCS (cylindrical) section, museum object, approx. | 64.8 × 100.3 cm (25½ × 39½ in) | NASM A19670209000 object record | [measured] |
@@ -181,9 +181,17 @@ profile.
 ## Cabin blockout
 
 Working numbers live in `src/cabin/cabin_datum.gd`. Vessel radii, vessel
-length, shoulder offset and reach stay `[estimated]`. Eye, seat, hatch,
-window remain `[owner]` per the 2026-09-11 decisions. The panel layout now
+length and shoulder offset stay `[estimated]`. Eye, seat, hatch,
+window remain `[owner]` per the 2026-09-11 decisions; reach is `[owner]` per
+the 2026-09-12 decision documented below. The panel layout now
 includes explicitly `[estimated]` photo fits from the 2026-09-15 pass below.
+
+The [2026-09-22 estimated cockpit working-data decision](OWNER_DECISION-20260922-estimated-cockpit-data.md)
+records the owner's authorization to complete missing working data with estimates,
+lists every current datum field and panel, and preserves their existing confidence.
+Its 2.00 m aft-envelope diameter is arithmetic from the estimated radius, not a
+measurement of usable cabin width. Source-backed installation calibration remains
+separate from this estimated asset-delivery basis.
 
 | Item | value | Basis |
 |---|---|---|
