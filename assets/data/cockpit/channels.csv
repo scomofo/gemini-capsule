@@ -286,3 +286,8 @@ perf.memory_mb,float,MB,presentation,Static memory use
 perf.sim_ms_per_step,float,ms,presentation,Last fixed-step wall cost
 sys.controls_locked,bool,-,clock,Interactive controls locked at high time acceleration
 sys.coast_ok,bool,-,dynamics,Coarse coast step allowed
+
+# --- sourced CB8-14 event timer feed ---
+ctl.elec.cb.event_timer,bool,-,control,CB8-14 EVENT TIMER closed
+elec.feed.event_timer.powered,bool,-,electrical,Main bus through CB8-14
+elec.feed.event_timer.volts,float,V,electrical,EVENT TIMER feed voltage

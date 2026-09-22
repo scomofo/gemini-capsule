@@ -37,7 +37,7 @@ AttControl,Pedestal,rotary,ATT CONTROL,-85,-55,0,ctl.ace.mode,positions=7;labels
 RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-20,125,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
 # --- command-pilot instruments ---
 GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-145,-45,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM,D,4,placeholder,historical
-EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,125,55,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.bus.main.volts,L_EVT_TIMER,FAM IV 4-42,D,4,placeholder,historical
+EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,125,55,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.feed.event_timer.volts,L_EVT_TIMER,FAM IV 4-42,D,4,placeholder,historical
 TimerDir,LeftInstrumentPanel,toggle,UP/DOWN,190,55,0,ctl.timer.count_down,labels=UP|DOWN,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerStart,LeftInstrumentPanel,pushbutton,START,95,105,0,ctl.timer.start,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerStop,LeftInstrumentPanel,pushbutton,STOP,140,105,0,ctl.timer.stop,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
@@ -79,6 +79,7 @@ CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-20,110,0,ctl.elec.cb.comput
 CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,25,110,0,ctl.elec.cb.platform,rated_amps=10,-,STRUCTURAL,D,4,placeholder,untraced
 CbUhf,LeftCircuitBreakerPanel,breaker,UHF,70,110,0,ctl.elec.cb.uhf,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
 CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,115,110,0,ctl.elec.cb.suit_fan,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
+CbEventTimer,LeftCircuitBreakerPanel,breaker,EVENT TIMER,205,110,0,ctl.elec.cb.event_timer,initial_closed=true;rated_amps=0,L_EVT_TIMER,FAM IV 4-43 CB8-14 (placement estimated),D,4,placeholder,historical
 CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,160,110,0,ctl.elec.cb.sequencer,rated_amps=2,-,STRUCTURAL,D,4,placeholder,untraced
 SeqLightsTest,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS TEST,-145,30,0,ctl.seq.lights_test,positions=3;labels=AMBER|OFF|RED & GREEN;initial_position=1,L_SEQ_LIGHT_TEST,FAM IV 4-46,D,4,placeholder,historical
 SeqLightsBright,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS,-75,30,0,ctl.seq.lights_bright,labels=DIM|BRIGHT;initial_position=1,L_SEQ_LIGHT_BRIGHT,FAM IV 4-46,D,4,placeholder,historical

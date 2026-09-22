@@ -41,7 +41,7 @@ func test_unpowered_commands_do_not_change_retained_setting_or_replay_on_power_u
 	assert_eq(timer.seconds, 42.0, "no unpowered reset, preset transfer or count")
 	assert_false(timer.running)
 	assert_false(Bus.get_value("time.event_timer_running"))
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	timer.tick(3.0)
 	assert_eq(timer.seconds, 42.0, "held off-power commands stay consumed")
 	assert_false(timer.running)
@@ -53,16 +53,16 @@ func test_unpowered_commands_do_not_change_retained_setting_or_replay_on_power_u
 
 func test_supply_loss_stops_drive_without_reset_or_automatic_restart() -> void:
 	var timer := _timer()
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	Bus.set_value("ctl.timer.start", true)
 	timer.tick(2.5)
 	assert_eq(timer.seconds, 2.5)
 	assert_true(timer.running)
-	Bus.set_value("elec.bus.main.powered", false)
+	Bus.set_value("elec.feed.event_timer.powered", false)
 	timer.tick(100.0)
 	assert_eq(timer.seconds, 2.5, "no backup drive during loss")
 	assert_false(timer.running)
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	timer.tick(4.0)
 	assert_eq(timer.seconds, 2.5, "held START does not restart on restoration")
 	assert_false(timer.running)
@@ -75,7 +75,7 @@ func test_supply_loss_stops_drive_without_reset_or_automatic_restart() -> void:
 
 func test_powered_thumbwheel_countdown_stop_and_zero_limit_remain_functional() -> void:
 	var timer := _timer()
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	Bus.set_value("ctl.timer.set_min", 2)
 	Bus.set_value("ctl.timer.set_sec10", 3)
 	Bus.set_value("ctl.timer.count_down", 1)
@@ -125,7 +125,7 @@ func test_real_electrical_stage_drives_timer_from_main_bus_without_invented_inst
 
 func test_legacy_restore_retains_value_and_does_not_fire_held_buttons() -> void:
 	var timer := _timer()
-	Bus.set_value("elec.bus.main.powered", true)
+	Bus.set_value("elec.feed.event_timer.powered", true)
 	Bus.set_value("ctl.timer.preset_s", 900.0)
 	Bus.set_value("ctl.timer.count_down", 1)
 	Bus.set_value("ctl.timer.start", true)
@@ -210,6 +210,122 @@ func test_shipped_checkpoint_data_accepts_legacy_two_field_timer_state() -> void
 		# Rebaked current-mission fixtures may carry the new optional field;
 		# remove only that field to exercise the older timer owner contract.
 		checkpoint["systems"]["event_timer"].erase("previous_inputs")
+		checkpoint["systems"]["event_timer"].erase("liftoff_count_up")
 		assert_eq(checkpoint["systems"]["event_timer"].size(), 2, "legacy timer requires only seconds/running")
 		assert_true(runtime.restore(checkpoint), name + ": " + runtime.last_checkpoint_error)
 		assert_eq(runtime.systems["event_timer"].seconds, float(checkpoint["systems"]["event_timer"]["seconds"]))
+
+
+func test_cb8_14_isolates_timer_without_cutting_main_bus_or_using_instr() -> void:
+	var runtime := _runtime()
+	var timer: Node = runtime.systems["event_timer"]
+	Bus.set_value("ctl.elec.main_batt_1", 1)
+	Bus.set_value("ctl.elec.cb.instr", false)
+	Bus.set_value("ctl.timer.start", true)
+	SimClock.advance(0.1)
+	assert_true(timer.running)
+	Bus.set_value("ctl.elec.cb.event_timer", false)
+	SimClock.advance(0.1)
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+	assert_false(Bus.get_value("elec.feed.event_timer.powered"))
+	assert_eq(Bus.get_value("elec.feed.event_timer.volts"), 0.0)
+	assert_almost_eq(timer.seconds, 0.1, 0.000001)
+	assert_false(timer.running)
+	Bus.set_value("ctl.elec.cb.event_timer", true)
+	SimClock.advance(0.1)
+	assert_false(timer.running, "closing CB8-14 does not manufacture a START edge")
+
+
+func test_live_liftoff_starts_count_up_through_cb8_14_and_replays() -> void:
+	var runtime := _runtime()
+	runtime.sequencer.start("prelaunch")
+	var timer: Node = runtime.systems["event_timer"]
+	timer.seconds = 77.0
+	Bus.set_value("ctl.timer.count_down", 1)
+	# No intervening electrical tick: the launch event must use the live feed.
+	Bus.set_value("ctl.elec.main_batt_1", 1)
+	runtime.sequencer.inject_event("liftoff")
+	assert_eq(timer.seconds, 0.0)
+	assert_true(timer.running)
+	SimClock.advance(0.1)
+	assert_almost_eq(timer.seconds, 0.1, 0.000001, "liftoff counts UP even with the structural DOWN control selected")
+	var saved: Dictionary = SimRuntime.from_json(SimRuntime.to_json(runtime.snapshot()))
+	SimClock.advance(0.2)
+	var expected: Dictionary = timer.snapshot()
+	assert_true(runtime.restore(saved), runtime.last_checkpoint_error)
+	assert_almost_eq(timer.seconds, 0.1, 0.000001, "history publication is not a second liftoff")
+	SimClock.advance(0.2)
+	assert_eq(timer.snapshot(), expected)
+	runtime.sequencer.inject_event("liftoff")
+	assert_eq(timer.snapshot(), expected, "duplicate event cannot reset the timer")
+
+
+func test_open_cb8_14_or_dead_main_bus_blocks_liftoff_start() -> void:
+	var runtime := _runtime()
+	var timer: Node = runtime.systems["event_timer"]
+	for main_on in [false, true]:
+		runtime.sequencer.start("prelaunch")
+		timer.seconds = 31.0
+		timer.running = false
+		Bus.set_value("ctl.elec.main_batt_1", 1 if main_on else 0)
+		Bus.set_value("ctl.elec.cb.event_timer", not main_on)
+		runtime.sequencer.inject_event("liftoff")
+		assert_eq(timer.seconds, 31.0)
+		assert_false(timer.running)
+		Bus.set_value("ctl.elec.main_batt_1", 1)
+		Bus.set_value("ctl.elec.cb.event_timer", true)
+		SimClock.advance(0.1)
+		assert_false(timer.running, "persistent event history is not a delayed liftoff contact")
+
+
+func test_direct_orbit_start_does_not_start_timer_from_historical_liftoff() -> void:
+	var runtime := _runtime()
+	Bus.set_value("ctl.elec.main_batt_1", 1)
+	SimClock.advance(0.1)
+	assert_false(runtime.systems["event_timer"].running)
+	assert_eq(runtime.systems["event_timer"].seconds, 0.0)
+
+
+func test_malformed_liftoff_count_direction_is_rejected_atomically() -> void:
+	var runtime := _runtime()
+	var before := runtime.snapshot()
+	var corrupt := before.duplicate(true)
+	corrupt.systems.event_timer.liftoff_count_up = "true"
+	assert_false(runtime.restore(corrupt))
+	assert_true(runtime.last_checkpoint_error.contains("liftoff_count_up"))
+	assert_eq(runtime.snapshot(), before)
+
+
+func test_scene_owned_runtime_wires_the_same_liftoff_contact() -> void:
+	var original := _runtime()
+	original.sequencer.event_fired.disconnect(original._on_mission_event)
+	# Main uses from_nodes with scene-owned systems instead of build().
+	var runtime := SimRuntime.from_nodes(original.mission, original.dynamics,
+		original.sequencer, original.systems)
+	runtime.sequencer.start("prelaunch")
+	Bus.set_value("ctl.elec.main_batt_1", 1)
+	runtime.sequencer.inject_event("liftoff")
+	assert_true(runtime.systems["event_timer"].running)
+
+
+func test_installed_cb8_14_and_sparse_restore_match_electrical_truth() -> void:
+	var holder: Node = add_child_autofree(Node.new())
+	var runtime := SimRuntime.build(holder, "", true)
+	runtime.sequencer.start("orbit_coast")
+	var breaker: Node = runtime.controls["CbEventTimer"]
+	assert_eq(breaker.channel, "ctl.elec.cb.event_timer")
+	assert_eq(breaker.rated_amps, 0.0, "unknown rating is not invented")
+	runtime.controls["MainBatt1"].set("position_index", 1)
+	breaker.actuate(0)
+	SimClock.advance(0.02)
+	assert_false(Bus.get_value("elec.feed.event_timer.powered"))
+	var saved := runtime.snapshot()
+	saved.controls.erase("CbEventTimer")
+	breaker.actuate(0)
+	assert_true(breaker.closed)
+	assert_true(runtime.restore(saved), runtime.last_checkpoint_error)
+	assert_false(breaker.closed, "sparse restore synchronizes the physical handle")
+	assert_false(Bus.get_value("elec.feed.event_timer.powered"))
+	breaker.actuate(0)
+	SimClock.advance(0.02)
+	assert_true(Bus.get_value("elec.feed.event_timer.powered"))

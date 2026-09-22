@@ -69,3 +69,7 @@ Quest run, comfort acceptance, or historical geometry promotion is claimed.
 The separate source-backed feature work remains: CB8-14/liftoff coupling for
 the panel EVENT TIMER, SHUTDOWN/ABORT trajectory consequences, and additional
 documented electrical-feed paths. Those are not implemented by this repair.
+
+Follow-up: [CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md)
+now covers the dedicated feed and live-liftoff path. Abort consequences and
+broader electrical-feed implementation remain outstanding.
