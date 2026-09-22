@@ -132,6 +132,41 @@ jobs:
       - name: Run unit tests
         run: ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 
+  apollo:
+    # The Apollo CSM simulator is a separate Godot project in apollo/ (the
+    # Gemini project ignores the nested project.godot). Its GUT suite
+    # includes full mission-segment scenarios; it runs in about 3 minutes.
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Cache Godot
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux
+
+      - name: Download Godot
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/godot
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          chmod +x ~/godot/godot
+
+      - name: Import Apollo project
+        run: timeout 300 ~/godot/godot --headless --path apollo --import
+
+      - name: Run Apollo unit and scenario tests
+        run: ~/godot/godot --headless --path apollo -s addons/gut/gut_cmdln.gd -gexit
+
   m3c-panel-qa:
     # Fast end-to-end calibration gate for the overlay/report tooling. Keep it
     # independent of the long-running full GUT suite so geometry-tool failures

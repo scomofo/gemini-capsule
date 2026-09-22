@@ -14,6 +14,11 @@ Repository: [scomofo/gemini-capsule](https://github.com/scomofo/gemini-capsule).
 
 Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 
+> **Apollo CSM simulator.** [`apollo/`](apollo/README.md) is a second,
+> self-contained Godot project built from this one as a template. It flies
+> the Apollo 11 lunar mission (TLI, LOI, TEI, entry) through a working
+> DSKY and a simulated Mission Control.
+
 **Current product gates** (do these before more physics): headset
 acceptance in [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) and M1C cabin
 calibration. The screenshot above is already checked in; current CI also
