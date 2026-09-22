@@ -537,3 +537,87 @@ func test_tied_buses_count_delivered_current_once() -> void:
 		indicated += float(Bus.get_value("elec.bus.%s.amps" % bus))
 	assert_almost_eq(indicated, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
 	assert_almost_eq(indicated, 6.5, 1e-9)
+
+
+func _squib_test_load(amps: float) -> void:
+	_elec.config["loads"].append({"id": "squib_fixture", "bus": "oams_squib_1",
+		"breaker": "ctl.elec.cb.squib_fixture", "switch": "", "amps": amps})
+	_sw("ctl.elec.squib_batt_1", 2)
+	_sw("ctl.elec.squib_batt_2", 1)
+	_sw("ctl.elec.squib_batt_3", 0)
+
+
+func test_one_squib_battery_has_one_shared_internal_resistance() -> void:
+	_squib_test_load(10.0)
+	var charge: float = _elec.charge_ah["squib_batt_1"]
+	_elec.tick(0.02)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in ["oams_squib_1", "common_control"]:
+		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - 10.5 * 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), 10.5, 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["squib_batt_1"]), charge - 10.5 * 0.02 / 3600.0, 1e-9)
+	_sw("ctl.elec.cb.squib_fixture", false)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.common_control.volts")), 29.3 - 0.5 * 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 29.3 - 0.5 * 0.08, 1e-9)
+
+
+func test_common_control_diode_blocks_backfeed_into_loaded_squib_bus() -> void:
+	_squib_test_load(10.0)
+	_sw("ctl.elec.squib_batt_3", 1)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 28.5, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.common_control.volts")), 29.26, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), 10.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_3.amps")), 0.5, 1e-9)
+	_sw("ctl.elec.squib_batt_1", 1)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.bus.oams_squib_1.volts"), 0.0)
+	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+
+
+func test_bus_ties_do_not_duplicate_shared_source_conductance() -> void:
+	_sw("ctl.elec.squib_batt_1", 2)
+	_sw("ctl.elec.squib_batt_2", 2)
+	_sw("ctl.elec.bus_tie_1", 1)
+	_sw("ctl.elec.bus_tie_2", 1)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in _elec.config["buses"]:
+		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - 7.0 * 0.04, 1e-9)
+	for id in ["squib_batt_1", "squib_batt_2"]:
+		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), 3.5, 1e-9)
+
+
+func test_shared_source_collapse_conserves_total_available_current() -> void:
+	_squib_test_load(400.0)
+	_elec.tick(0.0)
+	assert_true(Bus.get_value("elec.network.valid"))
+	assert_eq(Bus.get_value("elec.bus.common_control.volts"), 0.0)
+	assert_eq(Bus.get_value("elec.bus.oams_squib_1.volts"), 0.0)
+	var delivered := float(Bus.get_value("elec.load.sequencer.amps")) + float(Bus.get_value("elec.load.squib_fixture.amps"))
+	assert_almost_eq(delivered, 29.3 / 0.08, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), delivered, 1e-9)
+
+
+func test_squib_switch_and_tie_matrix_conserves_network_current() -> void:
+	_squib_test_load(8.0)
+	_sw("ctl.elec.main_batt_1", 1)
+	for mask in range(32):
+		_sw("ctl.elec.squib_batt_1", 2 if mask & 1 else 1)
+		_sw("ctl.elec.squib_batt_2", 2 if mask & 2 else 1)
+		_sw("ctl.elec.squib_batt_3", 1 if mask & 4 else 0)
+		_sw("ctl.elec.bus_tie_1", 1 if mask & 8 else 0)
+		_sw("ctl.elec.bus_tie_2", 1 if mask & 16 else 0)
+		_elec.tick(0.0)
+		assert_true(Bus.get_value("elec.network.valid"), "switch mask %d" % mask)
+		var supplied := 0.0
+		var delivered := 0.0
+		for source in _elec.config["sources"]:
+			supplied += float(Bus.get_value("elec.source.%s.amps" % source["id"]))
+		for load in _elec.config["loads"]:
+			delivered += float(Bus.get_value("elec.load.%s.amps" % load["id"]))
+		assert_almost_eq(supplied, delivered, 1e-8, "switch mask %d" % mask)
+		if mask & 1:
+			assert_almost_eq(float(Bus.get_value("elec.bus.oams_squib_1.volts")), 29.3 - 0.08 * float(Bus.get_value("elec.source.squib_batt_1.amps")), 1e-8)
