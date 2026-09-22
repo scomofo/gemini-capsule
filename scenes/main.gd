@@ -3,6 +3,8 @@
 ## the same interface so systems and tests never know which one is active.
 extends Node3D
 
+signal flight_restarted(replacement: Node)
+
 const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
@@ -50,6 +52,9 @@ var _rig: Node3D
 var _guide: Node
 var _menu: WristMenu
 var _show_telemetry := false
+var _restart_pending := false
+var _starting_checklist_path := ""
+var _starting_preferences: Dictionary = {}
 
 
 func _ready() -> void:
@@ -82,9 +87,13 @@ func _ready() -> void:
 	_menu = menu
 	menu.name = "WristMenu"
 	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _toggle_checklist)
+	if not _starting_preferences.is_empty():
+		menu.apply_preferences(_starting_preferences)
 	menu.guide_next = _next_checklist
 	menu.guide_continue = _continue_checklist
 	menu.guide_read = _read_control
+	menu.guide_start = _start_checklist_flight_prompt
+	menu.guide_cancel_start = _cancel_checklist_flight_prompt
 	var hl := CHECKLIST_HIGHLIGHT.new()
 	hl.name = "ChecklistHighlight"
 	hl.controls = _controls
@@ -112,6 +121,8 @@ func _ready() -> void:
 	_sequencer.start(start_phase)
 	if start_phase != "prelaunch":
 		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))
+	# Publish the actual starting power before the crew can touch a switch.
+	$Systems/Electrical.tick(0.0)
 	# A visible guide is available on every start, including returning users.
 	# It observes the crew and simulation; selecting a guide never flies steps.
 	var catalog: Array = []
@@ -120,8 +131,13 @@ func _ready() -> void:
 	_guide = COCKPIT_GUIDE.new()
 	_guide.name = "CockpitGuide"
 	$Presentation.add_child(_guide)
+	_guide.start_flight_requested.connect(_request_checklist_flight)
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
-	if start_phase == "prelaunch":
+	if CHECKLISTS.has(_starting_checklist_path):
+		_guide.select_index(CHECKLISTS.find(_starting_checklist_path))
+		if not _guide.is_shown():
+			_guide.toggle()
+	elif start_phase == "prelaunch":
 		_guide.select_index(1)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
 
@@ -171,6 +187,47 @@ func _continue_checklist() -> void:
 		_guide.acknowledge()
 
 
+func _start_checklist_flight_prompt() -> void:
+	if _guide:
+		_guide.start_or_confirm_flight()
+
+
+func _cancel_checklist_flight_prompt() -> void:
+	if _guide:
+		_guide.cancel_flight_start()
+
+
+func _request_checklist_flight(phase: String, checklist_path: String) -> void:
+	if _restart_pending or phase not in ["prelaunch", "orbit_coast"] or not CHECKLISTS.has(checklist_path):
+		return
+	if str(ProcedureRunner.load_json(checklist_path).get("start", "")) != phase:
+		return
+	_restart_pending = true
+	# Leave the button/input callback before detaching the old cockpit.
+	_replace_flight.call_deferred(phase, checklist_path)
+
+
+func _replace_flight(phase: String, checklist_path: String) -> void:
+	var replacement: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	replacement.start_phase = phase
+	replacement._starting_checklist_path = checklist_path
+	replacement._starting_preferences = _menu.settings()
+	replacement._checkpoint_path = _checkpoint_path
+	var parent := get_parent()
+	var tree := get_tree()
+	var was_current := tree.current_scene == self
+	# A phase label alone cannot reset spent fuel, separation latches, controls
+	# or event history. Remove every old owner before starting a fresh scene.
+	parent.remove_child(self)
+	Bus.reset()
+	SimClock.reset()
+	parent.add_child(replacement)
+	if was_current:
+		tree.current_scene = replacement
+	flight_restarted.emit(replacement)
+	queue_free()
+
+
 func _read_control() -> void:
 	if _guide:
 		var target := str(Bus.get_value("present.tooltip.control", ""))
@@ -182,7 +239,7 @@ func _read_control() -> void:
 
 func _try_start_xr() -> Node3D:
 	_xr_interface = XRServer.find_interface("OpenXR")
-	if _xr_interface == null or not _xr_interface.initialize():
+	if _xr_interface == null or (not _xr_interface.is_initialized() and not _xr_interface.initialize()):
 		_xr_interface = null
 		return null
 	get_viewport().use_xr = true

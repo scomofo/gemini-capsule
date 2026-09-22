@@ -107,6 +107,22 @@ func test_comfort_buttons_toggle_and_persist() -> void:
 	assert_true(c2.authentic)
 
 
+func test_new_flight_buttons_delegate_and_preferences_carry_without_a_file_write() -> void:
+	var calls: Array = []
+	_menu.guide_start = func(): calls.append("start")
+	_menu.guide_cancel_start = func(): calls.append("cancel")
+	var epoch := Bus.command_epoch
+	_menu.activate("start_flight")
+	_menu.activate("cancel_start")
+	assert_eq(calls, ["start", "cancel"])
+	var preferences := {"authentic": true, "vignette": false, "horizon": true,
+		"highlight": false, "eye_height_offset_m": 0.06}
+	_menu.apply_preferences(preferences)
+	assert_eq(_menu.settings(), preferences)
+	assert_eq(Bus.command_epoch, epoch)
+	assert_false(FileAccess.file_exists(SETTINGS), "a new flight carries current choices without overwriting the saved file")
+
+
 func test_eye_height_calibration_applies_on_recenter_and_is_clamped() -> void:
 	assert_almost_eq(_cam.position.y, 0.0, 1e-9)
 	_menu.activate("eye_up")

@@ -192,6 +192,15 @@ func test_authentic_and_capture_suppression_preserve_selection_without_hidden_fo
 	assert_true(guide._panel.visible)
 
 
+func test_deferred_layout_does_not_use_a_detached_flight_viewport() -> void:
+	_build()
+	guide._panel.minimum_size_changed.emit()
+	viewport.remove_child(guide)
+	await get_tree().process_frame
+	assert_false(guide.is_inside_tree())
+	guide.free()
+
+
 func test_xr_card_is_camera_mounted_readable_and_keeps_headset_view_unchanged() -> void:
 	_build(true)
 	var original := camera.transform
@@ -219,6 +228,74 @@ func test_starting_warning_is_visible_and_does_not_offer_skip() -> void:
 	guide.refresh()
 	assert_string_contains(guide._action.text, "Before starting")
 	assert_false(guide._continue.visible)
+
+
+func test_wrong_phase_offers_a_confirmed_new_flight_without_skipping_the_gate() -> void:
+	_build()
+	Bus.set_value("mission.phase", "orbit_coast")
+	Bus.set_value("elec.bus.main.powered", true)
+	var path := "res://assets/data/missions/gemini_4/procedures/prelaunch_power.json"
+	assist.load(path)
+	guide.refresh()
+	var requests: Array = []
+	guide.start_flight_requested.connect(func(phase, file): requests.append([phase, file]))
+	var epoch := Bus.command_epoch
+	var time := SimClock.get_seconds
+	assert_string_contains(guide._action.text, "current phase is Orbital coast")
+	assert_true(guide._start_flight.visible)
+	assert_eq(guide._start_flight.text, "Start on launch pad")
+	assert_false(guide._continue.visible)
+	guide._start_flight.pressed.emit()
+	assert_true(guide._start_confirmation.visible)
+	assert_string_contains(guide._start_message.text, "Unsaved flight progress")
+	_press_key(KEY_N)
+	assert_true(requests.is_empty(), "N cannot confirm a new flight or bypass a phase check")
+	guide._cancel_start.pressed.emit()
+	assert_false(guide._start_confirmation.visible)
+	assert_true(requests.is_empty())
+	guide._start_flight.pressed.emit()
+	guide._confirm_start.pressed.emit()
+	guide.confirm_flight_start()
+	assert_eq(requests, [["prelaunch", path]], "only confirmation requests one new flight from its owner")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.get_value("mission.phase"), "orbit_coast", "the guide never manufactures a phase match")
+	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, time)
+
+
+func test_new_flight_confirmation_cancels_when_the_guide_or_prerequisites_change() -> void:
+	_build()
+	Bus.set_value("mission.phase", "orbit_coast")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.request_flight_start()
+	guide.select_index(0)
+	assert_false(guide._start_confirmation.visible)
+	assert_eq(guide.offered_start_phase(), "")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.request_flight_start()
+	Bus.set_value("mission.phase", "prelaunch")
+	Bus.set_value("elec.bus.main.powered", false)
+	assist.tick(0.0)
+	guide.refresh()
+	assert_false(guide._start_confirmation.visible, "a satisfied gate no longer offers a reset")
+	assert_eq(guide._pending_start_phase, "")
+	assert_false(guide._start_flight.visible)
+	assert_string_contains(guide._action.text, "SECT 1 PWR")
+
+
+func test_xr_flight_start_confirmation_is_readable_and_can_be_cancelled() -> void:
+	_build(true)
+	Bus.set_value("mission.phase", "orbit_coast")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "START FLT")
+	guide.start_or_confirm_flight()
+	assert_string_contains(guide._xr_text.text, "Unsaved flight progress")
+	assert_string_contains(guide._xr_text.text, "CANCEL")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475, "new-flight warning fits the existing reading card")
+	guide.cancel_flight_start()
+	assert_eq(guide._pending_start_phase, "")
 
 
 func test_explicit_toggle_opens_with_saved_authentic_mode_without_changing_preferences() -> void:

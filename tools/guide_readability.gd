@@ -95,6 +95,114 @@ func _check_shortcuts(guide: Node, comfort: Node) -> bool:
 	return true
 
 
+func _follow_controls(path: String, stop_at_liftoff := false) -> bool:
+	var proc := ProcedureRunner.load_json(path)
+	var runner := ProcedureRunner.new(main._runtime)
+	# Model a crew who leaves a simulation tick between actions. An automation
+	# run can otherwise select AMBER and OFF in the same tick, unlike GUI input.
+	for step in proc["steps"]:
+		if stop_at_liftoff and step.get("event", "") == "liftoff":
+			return true
+		var one := proc.duplicate(true)
+		one["preconditions"] = []
+		one["steps"] = [step]
+		if not runner.run(one):
+			push_error("Crew checklist action failed: " + "\n".join(runner.failures))
+			return false
+		SimClock.advance(SimClock.FIXED_DT)
+	return true
+
+
+func _check_pad_start() -> bool:
+	SimClock.manual = true
+	var guide: Node = main._guide
+	guide.set_capture_visible(true)
+	guide.select_index(1)
+	if not guide.is_shown():
+		await _key(KEY_C)
+	var epoch: int = Bus.command_epoch
+	var time: float = SimClock.get_seconds
+	if guide.offered_start_phase() != "prelaunch" or Bus.get_value("mission.phase") != "orbit_coast":
+		push_error("Orbit start must offer the launch pad for the prelaunch guide")
+		return false
+	await _click(guide._start_flight)
+	await _capture("checklist_new_flight_confirmation")
+	await _click(guide._cancel_start)
+	if Bus.get_value("mission.phase") != "orbit_coast" or Bus.command_epoch != epoch or SimClock.get_seconds != time:
+		push_error("Cancelling a new flight must preserve the existing flight")
+		return false
+	var checkpoint := "user://guide_new_flight_test.json"
+	main._checkpoint_path = checkpoint
+	if not main._runtime.save_checkpoint(checkpoint):
+		push_error("Could not create the new-flight checkpoint preservation fixture")
+		return false
+	var saved := FileAccess.get_file_as_string(checkpoint)
+	var old: Node = main
+	var tickers := SimClock.ticker_count()
+	old.flight_restarted.connect(func(replacement): main = replacement)
+	get_tree().current_scene = old
+	await _click(guide._start_flight)
+	await _click(guide._confirm_start)
+	await _frames()
+	if is_instance_valid(old) or get_tree().current_scene != main or SimClock.ticker_count() != tickers:
+		push_error("New flight must replace the old scene and tickers completely")
+		return false
+	guide = main._guide
+	if Bus.get_value("mission.phase") != "prelaunch" or bool(Bus.get_value("elec.bus.main.powered", true)) \
+			or bool(Bus.get_value("mission.event.sep_booster", false)) or bool(Bus.get_value("mission.event.liftoff", false)):
+		push_error("Fresh pad start must have cold power and no stale orbit event history")
+		return false
+	if guide.selected_index != 1 or not guide.is_shown() or not guide.assist.warning().is_empty():
+		push_error("Pad start must reopen the requested prelaunch guide past its starting gate")
+		return false
+	if main._checkpoint_path != checkpoint or FileAccess.get_file_as_string(checkpoint) != saved:
+		push_error("A new flight must preserve the saved checkpoint")
+		return false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(checkpoint))
+	await _capture("checklist_prelaunch_ready")
+	if not _follow_controls("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json"):
+		return false
+	if not guide.assist.progress()["done"]:
+		push_error("The crew must be able to finish the actual prelaunch electrical checklist")
+		return false
+	guide.select_index(2)
+	if not guide.assist.warning().is_empty():
+		push_error("Launch guide must continue the same powered prelaunch flight")
+		return false
+	if not _follow_controls("res://assets/data/missions/gemini_4/procedures/launch_insertion.json", true):
+		return false
+	await _key(KEY_T)
+	SimClock.advance(SimClock.FIXED_DT)
+	if Bus.get_value("mission.phase") != "launch" or not bool(Bus.get_value("mission.event.liftoff", false)):
+		push_error("T must start liftoff after the crew's launch checklist")
+		return false
+	# The same action is available from the wrist menu for an orbit checklist.
+	main._menu.comfort.authentic = true
+	main._menu.comfort.update_from_bus()
+	var preferences: Dictionary = main._menu.settings()
+	guide.select_index(8)
+	main._menu.activate("start_flight")
+	main._menu.activate("cancel_start")
+	if Bus.get_value("mission.phase") != "launch":
+		push_error("Wrist CANCEL must preserve the flight")
+		return false
+	old = main
+	old.flight_restarted.connect(func(replacement): main = replacement)
+	main._menu.activate("start_flight")
+	main._menu.activate("start_flight")
+	await _frames()
+	if is_instance_valid(old) or get_tree().current_scene != main or SimClock.ticker_count() != tickers:
+		push_error("Repeated new-flight requests must replace, not accumulate, runtime owners")
+		return false
+	if Bus.get_value("mission.phase") != "orbit_coast" or not bool(Bus.get_value("elec.bus.main.powered", false)) \
+			or main._guide.selected_index != 8 or not main._guide.is_shown() or main._menu.settings() != preferences:
+		push_error("New orbit flight must restore power, the requested guide and the crew's comfort preferences")
+		return false
+	print("Confirmed pad start, checkpoint preservation, prelaunch completion and keyboard liftoff passed")
+	print("Wrist new-orbit start, cancellation, repeated reset and comfort preservation passed")
+	return true
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if args.size() > 0 else "guide-screenshots"
@@ -146,5 +254,10 @@ func _run() -> void:
 		main._rig, main._rig.get_node("Camera3D"), true, guide.catalog)
 	xr_reader.read_control("RcsActivate")
 	await _capture("xr_reading_card_desktop_preview")
+	xr_reader.queue_free()
+	await _frames()
 	print("Guide GUI clicks and read-only Find passed")
+	if not await _check_pad_start():
+		get_tree().quit(1)
+		return
 	get_tree().quit()

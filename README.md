@@ -59,8 +59,10 @@ only adds another input surface. Open the project in Godot 4.4.1 and
 press Play, or run `godot4 --path .`. Without an OpenXR runtime the
 console prints "no OpenXR runtime, using desktop rig" and the mission
 starts in orbit coast at the command pilot's eye point with the spacecraft
-powered (`mission.json` `orbit_start_controls`); set `start_phase` to
-`prelaunch` on the Main node to start on the pad.
+powered (`mission.json` `orbit_start_controls`). To begin on the pad, open
+the checklist with **C**, select **Prelaunch: electrical power**, choose
+**Start on launch pad**, then confirm **Start new flight**. Save with **F5**
+first if you want to keep your current flight.
 
 | Input | Action |
 |---|---|
@@ -124,8 +126,10 @@ keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
 in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
 the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly. `F5` saves a
 checkpoint, `F9` restores it and restarts the selected checklist. `C` opens the guide, `V` toggles the
-vignette, `H` the horizon aid. Set `start_phase` on the Main node to
-`prelaunch` to begin on the pad and press `T` for liftoff.
+vignette, `H` the horizon aid. To begin on the pad, select **Prelaunch:
+electrical power** in the guide, choose **Start on launch pad**, and confirm
+**Start new flight**. Complete that checklist, then select **Launch and
+insertion** and press `T` when it requests liftoff.
 
 ## License
 
