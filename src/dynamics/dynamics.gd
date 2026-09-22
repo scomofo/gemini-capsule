@@ -356,6 +356,8 @@ func coast_ok() -> bool:
 		return false
 	if bool(Bus.get_value("ace.autonomous", false)):
 		return false
+	if bool(Bus.get_value("guid.comp.requires_fine_step", false)):
+		return false # Preserve the active computer's half-second sampling cadence.
 	if config == "reentry" and orbit.altitude() < float(aero.cfg["atmosphere_top_m"]):
 		return false
 	for id in level:
@@ -381,6 +383,10 @@ func _hang_attitude(hang_deg: float) -> void:
 
 
 func _publish() -> void:
+	# Ideal navigation tap for the computer. Keep ECI values double precision;
+	# Vector3 would quantize positions at Earth radius. IMU errors are not modeled.
+	Bus.set_value("dyn.r_eci_m", [orbit.r.x, orbit.r.y, orbit.r.z])
+	Bus.set_value("dyn.v_eci_mps", [orbit.v.x, orbit.v.y, orbit.v.z])
 	Bus.set_value("dyn.alt_m", orbit.altitude())
 	Bus.set_value("dyn.speed_mps", orbit.v.length())
 	Bus.set_value("dyn.mass_kg", mass)

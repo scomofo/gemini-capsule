@@ -1,0 +1,27 @@
+{
+  "id": "G4-COMPUTER-ORBIT-ADJUST-001",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [{"id": "IGS-ASCENT-E", "locator": "Appendix E E-15/E-16; Fig. E-1B A249/A281 and A246/A247"}],
+  "_note": "Simulator exercise for the functional orbit-adjust reconstruction, not a flown checklist. The two display proxies give signed tangential burns at the CURRENT perigee/apogee, in ft/s. Recompute after a maneuver before using the other burn. Placement, navigation inputs and onboard constants remain approximations documented in COMPUTER_PROGRAMS.md. This exercise performs no maneuver.",
+  "start": "orbit_coast",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
+  "steps": [
+    {"action": "set_control", "target": "MainBatt1", "value": "ON"},
+    {"action": "push_breaker", "target": "CbComputer"},
+    {"action": "push_breaker", "target": "CbPlatform"},
+    {"action": "set_control", "target": "PlatformOn", "value": "ON"},
+    {"action": "set_control", "target": "ComputerOn", "value": "ON"},
+    {"action": "set_control", "target": "CompMode", "value": "ASC"},
+    {"expect": "channel", "target": "elec.load.computer.powered", "is_true": true, "within_s": 0.1},
+    {"action": "press_control", "target": "StartComp"},
+    {"expect": "channel", "target": "guid.comp.output_valid", "is_true": true, "within_s": 1.0, "text": "Verify PERIGEE and APOGEE velocity readouts are available"},
+    {"action": "pull_breaker", "target": "CbComputer"},
+    {"expect": "channel", "target": "guid.comp.output_valid", "is_true": false, "within_s": 0.1, "text": "Verify velocity readouts blank with computer power removed"},
+    {"action": "push_breaker", "target": "CbComputer"},
+    {"expect": "channel", "target": "elec.load.computer.powered", "is_true": true, "within_s": 0.1},
+    {"action": "press_control", "target": "StartComp"},
+    {"expect": "channel", "target": "guid.comp.output_valid", "is_true": true, "within_s": 1.0, "text": "Verify velocity readouts return after START COMP"}
+  ]
+}

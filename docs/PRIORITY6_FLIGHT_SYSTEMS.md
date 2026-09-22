@@ -1,13 +1,14 @@
 # Priority 6: higher-fidelity flight systems
 
-The first implemented slice is **staged parachute deployment**. This does not
-complete priority 6, historical flight-dynamics validation, or headset acceptance.
+Implemented slices are **staged parachute deployment** and a **functional ASC
+orbit-adjust computer subprogram**. These do not complete priority 6, historical
+flight-dynamics validation, or headset acceptance.
 
 ## Current scope
 
 | Workstream | Current implementation | Remaining gate |
 |---|---|---|
-| Computer programs | Mode selector and powered START latch; mode laws still explicitly unimplemented | Source and implement individual computer programs with independent reference cases |
+| Computer programs | Powered ASC orbit-adjust subprogram, sampled velocity corrections, crew readouts and checkpoint replay; functional energy-based reconstruction | Flown SC4 constants/code, complete mode laws, hardware interfaces and historical validation; see [computer program scope](COMPUTER_PROGRAMS.md) |
 | Titan abort dynamics | Powered shutdown/abort consequences and state handoff | Titan mass/aero, engine tail-off, separation clearance and independently validated abort trajectories |
 | Separation effects | Accepted one-shot events and configuration changes; R&R release now has its own timed event | Section mass/inertia changes, recoil, multiple-body motion and clearance validation |
 | Parachute deployment | Separate normal/emergency pilot initiation, MDF delay, R&R release, reefed/disreefing/open states, crew LDG ATT and water-contact jettison | Pilot force, measured reefed drag, line stretch, opening shock, canopy/bridle dynamics and flight-record validation |
@@ -102,8 +103,9 @@ equipment inventory assertion includes CB8-14 and the 19 sequence-feed breakers
 already present in the baseline. Geometry and interaction checks are retained.
 
 No hardware, measured canopy loads or historical Titan trajectory validation is
-claimed. This work is a reviewable first priority 6 slice; the other three
-workstreams remain open.
+claimed. The parachute work is the first priority 6 slice. The later computer
+slice is documented separately in [COMPUTER_PROGRAMS.md](COMPUTER_PROGRAMS.md);
+every workstream still has unresolved fidelity gates.
 
 ## Executed validation (2026-09-22)
 

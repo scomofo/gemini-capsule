@@ -178,6 +178,17 @@ guid.att_error_deg,float,deg,guidance,Angle to retro attitude; null without plat
 guid.comp.mode,string,-,guidance,COMPUTER MODE detent label
 guid.comp.running,bool,-,guidance,START COMP latched while powered
 guid.comp.mode_implemented,bool,-,guidance,Selected computer mode has a control law
+guid.comp.program,string,-,guidance,Selected implemented subprogram or NONE; whole ASC mode remains incomplete
+guid.comp.status,string,-,guidance,Computer power/start/mode/program status
+guid.comp.output_valid,bool,-,guidance,Current orbit-adjust sample available and powered
+guid.comp.sample_get_s,float,s,guidance,GET of held orbit-adjust sample; null when invalid
+guid.comp.requires_fine_step,bool,-,guidance,Active computer needs fine simulation steps
+guid.comp.dv_perigee_mps,float,m/s,guidance,Tangential burn at current perigee to reach target apogee; null when invalid
+guid.comp.dv_apogee_mps,float,m/s,guidance,Tangential burn at current apogee to reach target perigee; recompute after first burn
+guid.comp.perigee_alt_m,float,m,guidance,Computed osculating perigee altitude; null when invalid
+guid.comp.apogee_alt_m,float,m,guidance,Computed osculating apogee altitude; null when invalid
+dyn.r_eci_m,array,m,dynamics,Ideal computer navigation position; three double-precision ECI components
+dyn.v_eci_mps,array,m/s,dynamics,Ideal computer navigation velocity; three double-precision ECI components
 guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for dev RE-ENT mode
 guid.bank_deg,float,deg,dynamics,Aerodynamic bank
 guid.bank_roll_sign,float,-,dynamics,Sign from body roll rate to bank

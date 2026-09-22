@@ -1,0 +1,48 @@
+{
+  "scope": "Functional ASC orbit-velocity-adjust reconstruction; not flown object code or a transcription of the MF-3 equations",
+  "sources": [
+    {
+      "id": "IGS-ASCENT-E",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiAscentAppendixE.pdf",
+      "sha256": "4b264c02ad870f51b53d2dc2862ebde85066740061153b2ad415279a0685e00f",
+      "locators": "Appendix E: E-3 computation interval; E-15/E-16 orbit velocity adjust; Fig. E-1B (PDF p.4) A249/A281 delay, A246/A247 sensitivity equations and velocity outputs",
+      "limitation": "Early IGS design, not the final SC4 constant table. The runtime uses exact two-body energy and current mission insertion apsides instead of this draft's local sensitivity coefficients."
+    },
+    {
+      "id": "MF3-DETAIL",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf",
+      "sha256": "ae51e23343f317ed550a93c7588bd7b4d6c409db1ed63c072f841019daebf2d8",
+      "locators": "Drawing 6444540 / 62-542-3: sheets 21-22, columns 71 and 76; sheet 23 executor; sheet 27 standby",
+      "limitation": "Pre-SC4 MF-3 detailed chart inspected for program structure. No source-code or bit-level equivalence claim."
+    },
+    {
+      "id": "IBM-SOFTWARE-HISTORY",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiSoftwareHistory.pdf",
+      "locators": "H. F. Branniff memo dated 10 February 1966, attached history table: GT-4 = MF-3 MOD II, 6444909 revision C"
+    }
+  ],
+  "post_seco_delay_s": 20.0,
+  "sample_period_s": 0.5,
+  "timing_status": "Nominal intervals from early IGS description, represented on the 20-ms simulation grid; not recovered SC4 execution timing",
+  "case_provenance": "Independent analytic two-body apsis cases evaluated offline using Python Decimal at 50-digit precision, mu=398600441800000 m^3/s^2 and RE=6378137 m. Speeds are derived from known apsides using v=sqrt(mu*(2/r-2/(rp+ra))). Burn differences target 162/282 km. These are mathematical reference cases, not Gemini telemetry.",
+  "cases": [
+    {
+      "id": "nominal_162_282",
+      "r_eci_m": [6540137.0, 0.0, 0.0],
+      "v_eci_mps": [0.0, 7842.247982365738, 0.0],
+      "expected": {"perigee_alt_m": 162000.0, "apogee_alt_m": 282000.0, "dv_perigee_mps": 0.0, "dv_apogee_mps": 0.0}
+    },
+    {
+      "id": "high_perigee_low_apogee",
+      "r_eci_m": [6559137.0, 0.0, 0.0],
+      "v_eci_mps": [0.0, 7818.825551168029, 0.0],
+      "expected": {"perigee_alt_m": 181000.0, "apogee_alt_m": 260000.0, "dv_perigee_mps": 6.42611751459789, "dv_apogee_mps": -5.638519747047071}
+    },
+    {
+      "id": "circular_200",
+      "r_eci_m": [6578137.0, 0.0, 0.0],
+      "v_eci_mps": [0.0, 7784.261748565626, 0.0],
+      "expected": {"perigee_alt_m": 200000.0, "apogee_alt_m": 200000.0, "dv_perigee_mps": 24.0712673342107, "dv_apogee_mps": -11.282599803494744}
+    }
+  ]
+}

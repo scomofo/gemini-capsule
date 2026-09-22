@@ -15,6 +15,7 @@ const TITLES := {
 	"G4-ENTRY-ZERO-LIFT-001": "Manual zero-lift entry",
 	"G4-OXYGEN-HIGH-RATE-CHECK-001": "Oxygen high-rate check",
 	"G4-ELEC-BREAKER-PROTECT-001": "Breaker protection check",
+	"G4-COMPUTER-ORBIT-ADJUST-001": "Computer orbit adjustment",
 }
 const CHANNEL_NAMES := {
 	"mission.phase": "mission phase",
@@ -30,6 +31,8 @@ const CHANNEL_NAMES := {
 	"elec.bus.oams_squib_1.powered": "squib bus 1 powered",
 	"elec.load.ace.powered": "attitude electronics powered",
 	"elec.load.instr.powered": "instruments powered",
+	"elec.load.computer.powered": "computer powered",
+	"guid.comp.output_valid": "orbit adjustment available",
 	"ace.active": "attitude control active",
 	"guid.retro_att_ok": "retro attitude reached",
 	"guid.att_error_deg": "retro attitude error",

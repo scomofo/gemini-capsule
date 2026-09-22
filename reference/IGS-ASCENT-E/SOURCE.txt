@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: IGS-ASCENT-E
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset IGS-ASCENT-E]
+Asset ID: IGS-ASCENT-E
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiAscentAppendixE.pdf
+Retrieved UTC: 2026-09-22T14:38:00Z
+Licence: Not established: IBM engineering document in a public archive; no separate licence statement located. Restricted-reference pending rights review.
+Original filename: GeminiAscentAppendixE.pdf
+Stored filename: IGS-ASCENT-E.pdf
+Content type: application/pdf
+Bytes: 2187957
+SHA-256: 4b264c02ad870f51b53d2dc2862ebde85066740061153b2ad415279a0685e00f
+SHA-512: c08ddc52b6d4a827ec3fd3cf954dabde1ef03f22ce01bb29c17424cc693afd85348ba76373dbaa6902b8905a2ad9216d7573e982790ec6a5eff2d0b4e537bcde
+Notes: Downloaded and visually inspected locally for operational description, not a claim to SC4 flown code. PDF payload publication is pending: the available GitHub connector exposes no Git LFS upload. Only this manifest is committed; no dangling LFS pointer. Runtime/tests do not depend on the PDF.

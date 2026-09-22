@@ -97,6 +97,8 @@ Para,Pedestal,pushbutton,PARA,-30,-125,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,pl
 LandingAtt,Pedestal,pushbutton,LDG ATT,30,-125,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
 ParaJett,Pedestal,pushbutton,PARA JETT,90,-125,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
 RetroDeltaV,LeftInstrumentPanel,numeric,RETRO DV FT/S,0,-135,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,STRUCTURAL,D,4,placeholder,proxy
+ComputerDvPerigee,LeftInstrumentPanel,numeric,PERIGEE DV FT/S,-80,-135,0,guid.comp.dv_perigee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
+ComputerDvApogee,LeftInstrumentPanel,numeric,APOGEE DV FT/S,80,-135,0,guid.comp.dv_apogee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
 # --- development / still-source-pending helpers ---
 BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS 3.4,D,4,placeholder,dev
 BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS 3.4,D,4,placeholder,dev

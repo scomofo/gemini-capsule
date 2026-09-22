@@ -24,10 +24,11 @@ const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/retro_prep.json",
 	"res://assets/data/missions/gemini_4/procedures/retrofire.json",
 	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json",
-	"res://assets/data/missions/gemini_4/procedures/oxygen_high_rate_check.json"]
+	"res://assets/data/missions/gemini_4/procedures/oxygen_high_rate_check.json",
+	"res://assets/data/missions/gemini_4/procedures/computer_orbit_adjust.json"]
 const CHECKLIST_TITLES := ["Start here: cockpit familiarization", "Prelaunch: electrical power",
 	"Launch and insertion", "Orbit: rate-command practice", "Retro preparation",
-	"Retrofire", "Entry and parachutes", "Oxygen high-rate check"]
+	"Retrofire", "Entry and parachutes", "Oxygen high-rate check", "Computer: orbit adjustment"]
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).

@@ -7,7 +7,7 @@ const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
 	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool", "abort_jett_delay_s?": "number"},
-	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array"},
+	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array", "comp_mode_previous?": "integer", "comp_sample?": "object", "comp_sample_get?": "number"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
@@ -90,6 +90,9 @@ static func validate(d: Dictionary, mission: Mission, dynamics: Dynamics, system
 	if error != "": return error
 	error = _systems(d["systems"], systems, dynamics)
 	if error != "": return error
+	var comp_sample_get := float(d["systems"].get("guidance", {}).get("comp_sample_get", -1.0))
+	if comp_sample_get >= 0.0 and comp_sample_get > float(d["clock"]["get_s"]) + 1e-9:
+		return "checkpoint systems.guidance.comp_sample_get cannot be in the future"
 	error = _controls(d.get("controls", {}), controls)
 	if error != "": return error
 	for channel in d.get("bus", {}):
@@ -141,6 +144,8 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 		var state: Dictionary = d[name]
 		match name:
 			"guidance":
+				error = _computer_sample(state)
+				if error != "": return error
 				if state.has("indicated_attitude"):
 					var q: Array = state["indicated_attitude"]
 					error = _vector(q, 4, "systems.guidance.indicated_attitude")
@@ -190,6 +195,30 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 					if not key.is_valid_int() or str(int(key)) != key or int(key) < 0:
 						return "checkpoint systems.ground_network.delivered requires nonnegative integer keys"
 		if error != "": return error
+	return ""
+
+
+static func _computer_sample(state: Dictionary) -> String:
+	var path := "systems.guidance"
+	var mode := float(state.get("comp_mode_previous", -1))
+	if mode < -1.0 or mode > 4.0:
+		return "checkpoint %s.comp_mode_previous must be -1 through 4" % path
+	var get_s := float(state.get("comp_sample_get", -1.0))
+	if get_s < -1.0:
+		return "checkpoint %s.comp_sample_get must be -1 or nonnegative" % path
+	var sample: Dictionary = state.get("comp_sample", {})
+	if sample.is_empty():
+		return "" if get_s == -1.0 else "checkpoint %s empty computer sample must have GET -1" % path
+	if get_s < 0.0:
+		return "checkpoint %s computer sample must have a nonnegative GET" % path
+	var program := preload("res://src/systems/orbit_adjust_program.gd")
+	if not sample.get("status") is String or not program.STATUSES.has(sample.status):
+		return "checkpoint %s.comp_sample.status is unknown" % path
+	for key in program.RESULT_FIELDS:
+		if not is_number(sample.get(key)):
+			return "checkpoint %s.comp_sample.%s must be a finite number" % [path, key]
+	if sample.status == "VALID" and (float(sample.perigee_alt_m) <= 0.0 or float(sample.apogee_alt_m) < float(sample.perigee_alt_m)):
+		return "checkpoint %s.comp_sample apsides are invalid" % path
 	return ""
 
 
