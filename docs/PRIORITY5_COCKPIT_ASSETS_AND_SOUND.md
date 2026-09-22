@@ -5,6 +5,8 @@ finish seats/cushions/restraints, source remaining cabin/control geometry, and
 expand historical comms and sampled cockpit audio. Cabin metric calibration is
 related but remains a separate source-dependent acceptance gate.
 
+Follow-up: [seat soft-goods material delivery](SEAT_SOFT_GOODS_MATERIALS.md) now supplies the two covering/webbing texture sets to both installed seats. The historical review below describes the baseline before that delivery. Final geometry and audio gaps remain open.
+
 ## Reconciled asset state
 
 The old M5A paragraph claiming no runtime-ready assets is stale. The current
