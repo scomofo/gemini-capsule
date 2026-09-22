@@ -124,8 +124,30 @@ func tick(dt: float) -> void:
 		for bus in _source_buses(s):
 			var isl: String = island_of[String(bus)]
 			if not islands[isl]["source_ids"].has(s["id"]):
-				islands[isl]["sources"].append(s)
+				var output: Dictionary = s.duplicate()
+				output["reverse_blocked"] = s.get("reverse_blocked", false) or bus in s.get("protected_buses", [])
+				islands[isl]["sources"].append(output)
 				islands[isl]["source_ids"][s["id"]] = true
+
+	# Ground support is a scenario input, not an extra cockpit switch. GET and
+	# mission phase already persist in checkpoints, so availability is derived.
+	var external: Dictionary = config.get("external_power", {})
+	var ground_connected := not external.is_empty() and _on("ctl.ground.external_power") \
+		and str(Bus.get_value("mission.phase", "")) == "prelaunch" \
+		and SimClock.get_seconds < float(external.get("disconnect_get_s", -2.9)) \
+		and not bool(Bus.get_value("mission.event.liftoff", false))
+	if ground_connected:
+		for feed in external.get("feeds", []):
+			if not _source_switch_on(feed):
+				continue
+			var isl: String = island_of[feed["bus"]]
+			# An AGE output on tied buses is one supply, not extra conductance.
+			if not islands[isl]["source_ids"].has("external"):
+				islands[isl]["sources"].append({"id": "external",
+					"volts_oc": external["volts"], "r_int_ohm": external["r_ohm"],
+					"reverse_blocked": true})
+				islands[isl]["source_ids"]["external"] = true
+	Bus.set_value("elec.external.connected", ground_connected)
 
 	var load_connected := {}
 	for l in config["loads"]:
@@ -149,25 +171,39 @@ func tick(dt: float) -> void:
 		var srcs: Array = islands[isl]["sources"]
 		var i_total: float = islands[isl]["amps"]
 		var v := 0.0
-		if not srcs.is_empty():
+		# Ideal diode active-set solve: remove protected outputs that would
+		# absorb current, then re-solve the remaining parallel network.
+		var active: Array = srcs.duplicate()
+		while not active.is_empty():
 			var g_sum := 0.0
 			var gv_sum := 0.0
-			for s in srcs:
+			for s in active:
 				var g := 1.0 / float(s["r_int_ohm"])
 				g_sum += g
 				gv_sum += g * _open_circuit(s)
 			v = maxf((gv_sum - i_total) / g_sum, 0.0)
-			for s in srcs:
-				var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
-				source_amps[s["id"]] = float(source_amps[s["id"]]) + i_s
+			var removed := false
+			for index in range(active.size() - 1, -1, -1):
+				var s: Dictionary = active[index]
+				if bool(s.get("reverse_blocked", false)) and _open_circuit(s) < v:
+					active.remove_at(index)
+					removed = true
+			if not removed:
+				break
+		for s in active:
+			var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
+			source_amps[s["id"]] = float(source_amps.get(s["id"], 0.0)) + i_s
 		for b in config["buses"]:
 			if island_of[b] == isl:
 				bus_volts[b] = v
 				bus_amps[b] = i_total if b == isl else 0.0
 	for s in config["sources"]:
 		var i_s := float(source_amps[s["id"]])
-		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
+		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - maxf(i_s, 0.0) * dt / 3600.0, 0.0)
 
+	# Primary batteries cannot recover capacity from reverse current. Negative
+	# current on unprotected main outputs remains visible; damage is unmodeled.
+	Bus.set_value("elec.external.amps", source_amps.get("external", 0.0))
 	# 4. Publish buses, sources and loads.
 	Bus.set_value("elec.adapter.interface_connected", ADAPTER_INTERFACE.connected() \
 		and vehicle_config in ["", "launch", "orbit"])
@@ -234,6 +270,8 @@ static func source_carried(s: Dictionary, vehicle_config: String) -> bool:
 
 
 func _open_circuit(s: Dictionary) -> float:
+	if s["id"] == "external":
+		return float(s["volts_oc"])
 	var frac: float = charge_ah[s["id"]] / float(s["capacity_ah"])
 	return float(s["volts_oc"]) * clampf(frac / 0.2, 0.6, 1.0)
 

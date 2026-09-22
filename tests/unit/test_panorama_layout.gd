@@ -142,7 +142,7 @@ func test_all_control_centres_land_on_their_shaped_rendered_face() -> void:
 	for panel in cabin.datum.panels:
 		panels[panel["name"]] = panel
 	var rows := CockpitLayout.load_default().rows
-	assert_eq(rows.size(), 126, "89 retained entries plus 16 OAMS breakers, 19 sequence-feed breakers, SEP SPCFT and O2 RECOCK")
+	assert_eq(rows.size(), 126, "106 prior controls plus CB8-14 and 19 protected sequence-feed breakers")
 	for row in rows:
 		var point := Vector2(float(row["x_mm"]), float(row["y_mm"])) / 1000.0
 		var panel: Dictionary = panels[row["panel"]]

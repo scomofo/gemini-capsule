@@ -1,59 +1,83 @@
 # M3C panel geometry QA harness
 
-M3C remains source-blocked for the command-pilot design eye point and primary
-panel-plane dimensions. This harness is intentionally separable from those
-values so the projection, overlay and measurement path can be validated now
-without turning a photo fit into geometry authority.
+The cabin calibration milestone remains open. The design eye point, primary
+panel placements and other crew-station dimensions still lack SC-4-applicable
+metric sources. This tool measures supplied evidence; it does not create it.
 
-## Contract
+## Two different measurements
 
-A drawing transcription supplies the four physical panel-edge segments in the
-panel's local XY plane, in millimetres. The harness:
+The original local-edge mode projects drawing endpoints through the **current**
+panel transform, then intersects them with that same plane. It checks local
+size/edge shape only: moving or rotating the whole panel cannot change that
+round-trip result. It must not certify installation geometry.
 
-1. takes the current panel transform from `CabinDatum`;
-2. projects both the current blockout rectangle and the transcribed drawing
-   edges into a documented seat-view pinhole camera;
-3. writes an SVG overlay for visual QA;
-4. ray-intersects the projected drawing endpoints back onto the physical panel
-   plane; and
-5. reports endpoint, mean, skew, RMS and maximum edge offsets in millimetres.
+Schema 2 adds an independent `reference_panel` pose. The tool projects drawing
+edges from that pose and compares corresponding runtime/reference endpoints in
+the cabin frame. This detects centre, tilt, toe and roll errors as well as size
+errors. It reports:
 
-The inverse projection in step 4 is important: the acceptance number is a
-physical panel-plane error, not a pixel error that changes with viewport size
-or FOV.
+- local edge offsets (the original size/shape diagnostic);
+- independent endpoint distances, maximum/RMS error and centre displacement;
+- current and reference panel poses, camera parameters, evidence gaps and scope;
+- an SVG showing the current and reference envelopes.
 
-`source_status` is part of the acceptance boundary:
+The four edge endpoint orders are fixed: left/right bottom-to-top, bottom/top
+left-to-right. These are rectangular **validation envelopes**, not claims that
+the shaped physical panel silhouette or every control matches a drawing.
 
-- `synthetic` and `estimated` always produce `CALIBRATION_ONLY`;
-- only `drawing` can produce `PASS` or `FAIL` against the requested tolerance.
+## Evidence and acceptance
 
-This is the mechanical guard against tuning the blockout to an unsolved photo.
-The current M3C target remains **< 10 mm only after the relevant SC-4 drawing
-and camera/datum inputs are source-backed**.
+`source_status: drawing` alone no longer produces PASS. A panel-envelope result
+requires both an independent pose and an `evidence` object containing nonempty
+`source_id`, `locator`, `effectivity_locator`, `frame_mapping`, `pose_locator`,
+and `spacecraft: SC-4`. These are review declarations, not automatic verification
+of the cited document. Review the source, dimensions, axis mapping and
+applicability before supplying them.
 
-## Synthetic calibration run
+- Missing declarations/pose or synthetic/estimated data: `CALIBRATION_ONLY`.
+- Eligible independent envelope: `PANEL_ENVELOPE_PASS` or `PANEL_ENVELOPE_FAIL`
+  against the explicit tolerance (strictly less than; equality fails).
+- Missing/nonfinite measurements or invalid inputs cannot pass. The command
+  rejects malformed vectors/cameras, nonpositive tolerances and geometry behind
+  the camera with exit code 2.
+
+`m3c_acceptance_eligible` is always false for this single-panel tool. A passing
+panel envelope does not establish the eye point, reach, control layout,
+hatch/window geometry, pressure vessel or camera-solved photo agreement.
+`panel_envelope_acceptance_eligible` records the narrower declaration check.
+
+## Independent pose input
+
+Keep `drawing_edges_mm` as the four transcribed local edge segments. Add
+`reference_panel` with `centre_m` (three cabin-frame coordinates) and explicit
+`tilt_deg`, `toe_deg`, `roll_deg`. The basis order matches `CabinDatum`:
+`Ry(toe) * Rx(tilt) * Rz(roll)`. Record how drawing coordinates map to this frame
+in `evidence.frame_mapping`; never copy runtime estimates and call them an
+independent source. Camera defaults remain the working eye and a pinhole model.
+An unsolved photo/fisheye is not a dimensioned reference plane.
+
+## Reproducible calibration checks
 
 ```bash
 godot --headless --path . tools/panel_geometry_qa.tscn -- \
   tests/fixtures/panel_geometry_synthetic.json \
-  build/panel_geometry_qa.json \
-  build/panel_geometry_qa.svg
+  build/m3c-qa/local.json build/m3c-qa/local.svg
+
+godot --headless --path . tools/panel_geometry_qa.tscn -- \
+  tests/fixtures/panel_placement_synthetic.json \
+  build/m3c-qa/placement.json build/m3c-qa/placement.svg
 ```
 
-The fixture deliberately moves the four edges by -12, +7, -4 and +9 mm. The
-report must recover those physical offsets after perspective projection and
-must say `CALIBRATION_ONLY`, even though the numerical pipeline is working.
+The first recovers -12/+7/-4/+9 mm local offsets. The second has matching
+600 × 600 mm envelopes but places the reference 100 mm aft: local size errors
+are zero while placement error is 100 mm. Both remain `CALIBRATION_ONLY`.
+CI executes both and uploads their reports/overlays. Unit tests also exercise
+rotation error, the strict tolerance boundary and invalid input/evidence.
 
-## SC-4 handoff
+## Source handoff
 
-When a dimensioned SC-4 panel drawing is acquired and transcribed:
-
-- create a QA spec with the exact source ID used by the reference library;
-- set `source_status` to `drawing` only after provenance/effectivity review;
-- transcribe edge endpoints directly from the drawing datum in millimetres;
-- use a source-backed command-pilot eye/camera pose; and
-- keep the generated JSON/SVG with the review evidence.
-
-Do not adjust `CabinDatum` from the overlay first. A failing report identifies
-which edge/datum needs source reconciliation; it is not permission to eye-fit
-the panel.
+The next dimensional input must supply a readable SC-4-effective installation
+source with panel centre/orientation, dimensions, datum mapping and exact
+locators. Then run this tool before changing `CabinDatum`. Eye/seat/hatch/window
+sources and a solved photo comparison remain separate milestone requirements.
+See [the September 22 calibration assessment](CABIN_CALIBRATION_20260922.md).
