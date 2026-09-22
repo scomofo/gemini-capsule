@@ -601,6 +601,44 @@ func test_shared_source_collapse_conserves_total_available_current() -> void:
 	assert_almost_eq(float(Bus.get_value("elec.source.squib_batt_1.amps")), delivered, 1e-9)
 
 
+func test_empty_squib_keeps_selected_terminal_path_without_supplying_or_absorbing() -> void:
+	for number in [1, 2]:
+		_sw("ctl.elec.squib_batt_%d" % number, 2)
+		_elec.charge_ah["squib_batt_%d" % number] = 0.0
+	_sw("ctl.elec.main_batt_1", 1)
+	for mask in range(4):
+		_sw("ctl.elec.bus_tie_1", 1 if mask & 1 else 0)
+		_sw("ctl.elec.bus_tie_2", 1 if mask & 2 else 0)
+		_elec.tick(0.0)
+		assert_true(Bus.get_value("elec.network.valid"))
+		assert_eq(Bus.get_value("elec.bus.common_control.powered"), mask != 0)
+		assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 7.0 if mask != 0 else 6.5, 1e-8)
+		for number in [1, 2]:
+			assert_eq(Bus.get_value("elec.source.squib_batt_%d.amps" % number), 0.0)
+			assert_eq(_elec.charge_ah["squib_batt_%d" % number], 0.0)
+	# OFF removes the selected paths even while the bus ties remain closed.
+	_sw("ctl.elec.squib_batt_1", 1)
+	_sw("ctl.elec.squib_batt_2", 1)
+	_elec.tick(0.0)
+	assert_false(Bus.get_value("elec.bus.common_control.powered"))
+
+
+func test_empty_sources_cannot_energize_any_bus_or_backfeed_from_common_control() -> void:
+	_squibs_on()
+	for source in _elec.config["sources"]:
+		_elec.charge_ah[source.id] = 0.0
+	_elec.tick(0.1)
+	assert_true(Bus.get_value("elec.network.valid"))
+	for bus in _elec.config["buses"]:
+		assert_eq(Bus.get_value("elec.bus.%s.volts" % bus), 0.0)
+	_elec.charge_ah["squib_batt_3"] = 15.0
+	_elec.tick(0.1)
+	assert_true(Bus.get_value("elec.bus.common_control.powered"))
+	for number in [1, 2]:
+		assert_eq(Bus.get_value("elec.bus.oams_squib_%d.volts" % number), 0.0)
+		assert_eq(_elec.charge_ah["squib_batt_%d" % number], 0.0)
+
+
 func test_squib_switch_and_tie_matrix_conserves_network_current() -> void:
 	_squib_test_load(8.0)
 	_sw("ctl.elec.main_batt_1", 1)
