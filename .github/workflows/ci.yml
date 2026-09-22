@@ -198,6 +198,24 @@ jobs:
               assert abs(actual - expected_mm) < 0.001, (edge, actual, expected_mm)
           PY
 
+      - name: Exercise independent panel placement comparison
+        run: |
+          timeout 30s ~/godot/godot --headless --path . tools/panel_geometry_qa.tscn -- \
+            tests/fixtures/panel_placement_synthetic.json \
+            build/m3c-qa/placement.json \
+            build/m3c-qa/placement.svg
+          python3 - <<'PYQA'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("build/m3c-qa/placement.json").read_text())
+          assert report["measurement_scope"] == "panel_envelope_placement", report
+          assert report["status"] == "CALIBRATION_ONLY", report
+          assert report["m3c_acceptance_eligible"] is False, report
+          assert report["panel_envelope_acceptance_eligible"] is False, report
+          assert abs(report["max_abs_mm"] - 100.0) < 0.001, report
+          assert max(abs(v["mean_mm"]) for v in report["edge_offsets_mm"].values()) < 0.001, report
+          PYQA
+
       - name: Upload M3C calibration evidence
         uses: actions/upload-artifact@v4
         with:

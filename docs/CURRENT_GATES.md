@@ -6,7 +6,7 @@ new dynamics slice until these gates have a recorded pass:
 1. **Headset acceptance** — tick every row in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md)
    on Quest Link or SteamVR, following [HEADSET_RUN.md](HEADSET_RUN.md). Desktop-only XR code is not a shippable
    interaction path.
-2. **M1C cabin calibration** — graduate crew-station rows off `[estimated]`
+2. **M1C cabin calibration** — replace owner/estimated crew-station values with source-backed dimensions
    and align a seat-view screenshot against photographs.
 
 **Completed:** the README screenshot exists at `docs/images/forward.png`.
@@ -34,3 +34,7 @@ The [platform-power and attitude-indicator slice](PLATFORM_POWER_AND_ATTITUDE.md
 makes powered references and held FDAI indication functional. Cabin calibration
 remains the next product milestone; instrument wiring does not resolve the
 crew-station geometry source debt.
+
+The [September 22 cabin calibration assessment](CABIN_CALIBRATION_20260922.md)
+records the remaining dimensional evidence and the corrected independent-panel
+measurement harness. Its synthetic checks do not close M1C/M3C.

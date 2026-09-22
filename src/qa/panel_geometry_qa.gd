@@ -146,11 +146,112 @@ static func measure_edge_offsets(screen_edges: Dictionary, current_size: Vector2
 	}
 
 
-## Acceptance is only meaningful for transcribed, source-backed drawing data.
-## Synthetic/estimated overlays remain calibration-only even if numerically
-## perfect, preventing the harness from laundering placeholder geometry.
-static func acceptance_status(report: Dictionary, tolerance_m: float,
-		source_status: String) -> String:
+## Compare independent reference and runtime envelopes in the cabin frame.
+## Unlike the local-edge round trip, this detects centre/tilt/toe/roll errors.
+static func measure_panel_placement(current_size: Vector2, current_transform: Transform3D,
+		reference_edges: Dictionary, reference_transform: Transform3D) -> Dictionary:
+	var current_edges := rectangle_edges_local(current_size)
+	var distances := {}
+	var maximum := 0.0
+	var sum_sq := 0.0
+	for edge in EDGE_NAMES:
+		var current: PackedVector2Array = current_edges[edge]
+		var reference: PackedVector2Array = reference_edges[edge]
+		var values: Array[float] = []
+		for i in range(2):
+			var a := current_transform * Vector3(current[i].x, current[i].y, 0.0)
+			var b := reference_transform * Vector3(reference[i].x, reference[i].y, 0.0)
+			var distance := a.distance_to(b)
+			values.append(distance)
+			maximum = maxf(maximum, distance)
+			sum_sq += distance * distance
+		distances[edge] = values
+	return {"endpoint_distances_m": distances, "max_abs_m": maximum,
+		"rms_m": sqrt(sum_sq / 8.0),
+		"centre_distance_m": current_transform.origin.distance_to(reference_transform.origin)}
+
+
+## Metadata is a reviewer declaration, not automatic source authentication.
+## A local-size comparison cannot certify panel placement, let alone all M3C.
+static func evidence_gaps(source_status: String, evidence: Dictionary,
+		has_independent_pose: bool) -> Array[String]:
+	var gaps: Array[String] = []
 	if source_status != "drawing":
+		gaps.append("source is not a reviewed drawing transcription")
+	if not has_independent_pose:
+		gaps.append("independent reference panel pose missing; local edges measure size only")
+	for key in ["source_id", "locator", "effectivity_locator", "frame_mapping", "pose_locator"]:
+		if not evidence.get(key) is String or String(evidence.get(key, "")).strip_edges().is_empty():
+			gaps.append("missing evidence." + key)
+	if evidence.get("spacecraft", "") != "SC-4":
+		gaps.append("SC-4 applicability not declared")
+	return gaps
+
+
+## This is only panel-envelope acceptance. Whole-cabin/seat-view M3C is a
+## separate gate, even when independent dimensioned evidence is available.
+static func acceptance_status(report: Dictionary, tolerance_m: float,
+		source_status: String, evidence: Dictionary = {}, has_independent_pose: bool = false) -> String:
+	var maximum = report.get("max_abs_m")
+	if not (maximum is float or maximum is int) or not is_finite(float(maximum)) \
+			or float(maximum) < 0.0 or not is_finite(tolerance_m) or tolerance_m <= 0.0:
+		return "INVALID_MEASUREMENT"
+	if not evidence_gaps(source_status, evidence, has_independent_pose).is_empty():
 		return "CALIBRATION_ONLY"
-	return "PASS" if float(report["max_abs_m"]) <= tolerance_m else "FAIL"
+	# The documented gate is strictly less than 10 mm, not less than or equal.
+	return "PANEL_ENVELOPE_PASS" if float(maximum) < tolerance_m else "PANEL_ENVELOPE_FAIL"
+
+
+static func _finite_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
+
+
+static func _finite_array(value: Variant, count: int) -> bool:
+	if not value is Array or value.size() != count:
+		return false
+	for component in value:
+		if not _finite_number(component):
+			return false
+	return true
+
+
+## Validate before indexing vectors, building transforms, or projecting.
+static func validate_spec(spec: Dictionary) -> String:
+	if not spec.get("panel") is String:
+		return "panel must be a name"
+	var tolerance = spec.get("tolerance_mm", 10.0)
+	if not _finite_number(tolerance) or float(tolerance) <= 0.0:
+		return "tolerance_mm must be positive and finite"
+	if not spec.get("camera", {}) is Dictionary or not spec.get("evidence", {}) is Dictionary:
+		return "camera and evidence must be objects"
+	var camera: Dictionary = spec.get("camera", {})
+	var fov = camera.get("vertical_fov_deg", 68.0)
+	if not _finite_number(fov) or float(fov) <= 0.0 or float(fov) >= 179.0:
+		return "vertical_fov_deg must be between 0 and 179"
+	var viewport = camera.get("viewport_px", [1600, 900])
+	if not _finite_array(viewport, 2) or float(viewport[0]) <= 0 or float(viewport[1]) <= 0:
+		return "viewport_px must contain two positive finite numbers"
+	for key in ["position_m", "rotation_deg"]:
+		if camera.has(key) and not _finite_array(camera[key], 3):
+			return "camera." + key + " must contain three finite numbers"
+	if spec.has("reference_panel"):
+		if not spec.reference_panel is Dictionary:
+			return "reference_panel must be an object"
+		var pose: Dictionary = spec.reference_panel
+		if not _finite_array(pose.get("centre_m"), 3):
+			return "reference_panel.centre_m must contain three finite numbers"
+		for key in ["tilt_deg", "toe_deg", "roll_deg"]:
+			if not _finite_number(pose.get(key)):
+				return "reference_panel." + key + " must be finite"
+	if not spec.get("drawing_edges_mm") is Dictionary:
+		return "drawing_edges_mm must be an object"
+	for edge in EDGE_NAMES:
+		var points = spec.drawing_edges_mm.get(edge)
+		if not points is Array or points.size() != 2:
+			return edge + " must contain two endpoints"
+		for point in points:
+			if not _finite_array(point, 2):
+				return edge + " endpoints must contain two finite numbers"
+		if points[0] == points[1]:
+			return edge + " endpoints must be distinct"
+	return ""

@@ -66,10 +66,68 @@ func test_skew_is_not_hidden_by_mean_edge_error() -> void:
 	assert_almost_eq(float(report["edges"]["top"]["max_abs_m"]), 0.011, 1.0e-6)
 
 
-func test_only_drawing_evidence_can_produce_m3c_pass_or_fail() -> void:
+func _declared_evidence() -> Dictionary:
+	# Synthetic metadata used only to exercise the review contract.
+	return {"source_id": "TEST-DRAWING", "locator": "test sheet 1", "spacecraft": "SC-4",
+		"effectivity_locator": "test effectivity note", "frame_mapping": "test cabin frame",
+		"pose_locator": "test installation view"}
+
+
+func test_source_label_alone_cannot_claim_acceptance() -> void:
 	var good := {"max_abs_m": 0.006}
-	var bad := {"max_abs_m": 0.014}
-	assert_eq(QA.acceptance_status(good, 0.010, "synthetic"), "CALIBRATION_ONLY")
-	assert_eq(QA.acceptance_status(good, 0.010, "estimated"), "CALIBRATION_ONLY")
-	assert_eq(QA.acceptance_status(good, 0.010, "drawing"), "PASS")
-	assert_eq(QA.acceptance_status(bad, 0.010, "drawing"), "FAIL")
+	for source in ["synthetic", "estimated", "drawing"]:
+		assert_eq(QA.acceptance_status(good, 0.010, source), "CALIBRATION_ONLY")
+	var evidence := _declared_evidence()
+	assert_eq(QA.acceptance_status(good, 0.010, "drawing", evidence, false), "CALIBRATION_ONLY")
+	assert_eq(QA.acceptance_status(good, 0.010, "drawing", evidence, true), "PANEL_ENVELOPE_PASS")
+	assert_eq(QA.acceptance_status({"max_abs_m": 0.014}, 0.010, "drawing", evidence, true), "PANEL_ENVELOPE_FAIL")
+	assert_eq(QA.acceptance_status({"max_abs_m": 0.010}, 0.010, "drawing", evidence, true), "PANEL_ENVELOPE_FAIL", "strictly less than 10 mm")
+	for key in evidence:
+		var incomplete := evidence.duplicate()
+		incomplete.erase(key)
+		assert_eq(QA.acceptance_status(good, 0.010, "drawing", incomplete, true), "CALIBRATION_ONLY", key)
+	assert_eq(QA.acceptance_status(good, 0.010, "synthetic", evidence, true), "CALIBRATION_ONLY")
+
+
+func test_independent_reference_pose_exposes_misplaced_panel() -> void:
+	var edges := QA.rectangle_edges_local(_panel.size)
+	var reference := _panel_xf
+	reference.origin += Vector3(0.0, 0.0, 0.10)
+	var screen := QA.project_edges(edges, reference, _camera_xf, FOV_DEG, VIEWPORT)
+	var local_only := QA.measure_edge_offsets(screen, _panel.size, reference, _camera_xf, FOV_DEG, VIEWPORT)
+	assert_almost_eq(float(local_only.max_abs_m), 0.0, 1e-6, "size-only check misses placement")
+	var placement := QA.measure_panel_placement(_panel.size, _panel_xf, edges, reference)
+	assert_almost_eq(float(placement.max_abs_m), 0.10, 1e-6)
+	assert_almost_eq(float(placement.centre_distance_m), 0.10, 1e-6)
+	assert_eq(QA.acceptance_status(placement, 0.010, "drawing", _declared_evidence(), true), "PANEL_ENVELOPE_FAIL")
+
+
+func test_rotation_error_is_detected_even_with_matching_centre_and_size() -> void:
+	var edges := QA.rectangle_edges_local(_panel.size)
+	var reference := _panel_xf
+	reference.basis = reference.basis * Basis(Vector3.BACK, deg_to_rad(5.0))
+	var placement := QA.measure_panel_placement(_panel.size, _panel_xf, edges, reference)
+	assert_almost_eq(float(placement.centre_distance_m), 0.0, 1e-6)
+	assert_gt(float(placement.max_abs_m), 0.03)
+	assert_eq(QA.acceptance_status(placement, 0.010, "drawing", _declared_evidence(), true), "PANEL_ENVELOPE_FAIL")
+
+
+func test_nonfinite_or_missing_measurement_cannot_pass() -> void:
+	for report in [{}, {"max_abs_m": NAN}, {"max_abs_m": INF}, {"max_abs_m": -1}, {"max_abs_m": "0"}]:
+		assert_eq(QA.acceptance_status(report, 0.010, "drawing", _declared_evidence(), true), "INVALID_MEASUREMENT")
+	for tolerance in [0.0, -0.01, INF, NAN]:
+		assert_eq(QA.acceptance_status({"max_abs_m": 0.0}, tolerance, "drawing", _declared_evidence(), true), "INVALID_MEASUREMENT")
+
+
+func test_tool_spec_rejects_malformed_camera_pose_and_edges() -> void:
+	var valid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/panel_geometry_synthetic.json"))
+	assert_eq(QA.validate_spec(valid), "")
+	for patch in [{"camera": {"position_m": [0, 1]}}, {"camera": {"vertical_fov_deg": 0}},
+			{"camera": {"viewport_px": [0, 900]}}, {"camera": {"rotation_deg": [0, INF, 0]}},
+			{"reference_panel": {"centre_m": [0, 0, 0]}}, {"reference_panel": []},
+			{"drawing_edges_mm": {}}, {"evidence": []}, {"tolerance_mm": -1}]:
+		var invalid := valid.duplicate(true)
+		invalid.merge(patch, true)
+		assert_ne(QA.validate_spec(invalid), "", str(patch))
+	valid.drawing_edges_mm.left = [[0, 0], [0, 0]]
+	assert_ne(QA.validate_spec(valid), "")
