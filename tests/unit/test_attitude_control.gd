@@ -228,6 +228,7 @@ func test_platform_hold_on_both_rcs_rings_does_not_chatter() -> void:
 	var dyn: Dynamics = v[0]
 	Bus.set_value("seq.config", "reentry")
 	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("elec.load.platform.powered", true) # isolated powered-reference fixture
 	Bus.set_value("ctl.ace.mode", ACE.Mode.PLATFORM)
 	Bus.set_value("guid.platform.target", Quaternion.IDENTITY)
 	# Kick the loop the way a retrofire transient would.

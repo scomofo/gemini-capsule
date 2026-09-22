@@ -35,6 +35,8 @@
     {"expect": "channel", "target": "ctl.seq.lights_test", "equals": 0},
     {"action": "set_control", "target": "SeqLightsTest", "value": "OFF"},
     {"action": "set_control", "target": "AcePower", "value": "ON"},
+    {"action": "set_control", "target": "PlatformOn", "value": "ON"},
+    {"expect": "channel", "target": "guid.platform.valid", "is_true": true, "within_s": 0.1},
     {"action": "set_control", "target": "UhfSel", "value": "T-R"},
     {"expect": "channel", "target": "ace.active", "is_true": true, "within_s": 0.1}
   ],

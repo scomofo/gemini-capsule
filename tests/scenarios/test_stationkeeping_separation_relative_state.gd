@@ -84,6 +84,7 @@ func _run_source_endpoint(stage_ii_delta_v_ft_s: float) -> Array[Dictionary]:
 	var ace := ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)
+	Bus.set_value("elec.load.platform.powered", true) # isolated powered-reference fixture
 	Bus.set_value("ctl.ace.mode", ACE.Mode.PLATFORM)
 	Bus.set_value("ctl.ace.source", 0)
 	harness.bind(dyn, Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED, ace)

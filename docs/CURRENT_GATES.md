@@ -29,3 +29,8 @@ dedicated feed and live-liftoff start. The [abort and sequence-feed implementati
 adds functional SHUTDOWN/ABORT consequences and 19 protected sequence paths.
 Its documented trajectory, relay, and calibration limits remain; neither
 change records physical headset acceptance.
+
+The [platform-power and attitude-indicator slice](PLATFORM_POWER_AND_ATTITUDE.md)
+makes powered references and held FDAI indication functional. Cabin calibration
+remains the next product milestone; instrument wiring does not resolve the
+crew-station geometry source debt.

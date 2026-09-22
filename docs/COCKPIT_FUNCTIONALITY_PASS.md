@@ -50,16 +50,16 @@ engine stack. Existing post-insertion checkpoints start after separation.
 | Main and adapter battery controls, bus ties | Supply topology and estimated loads are modeled. MAIN TEST has voltage but no verified test-load current; SQUIB 1/2 UMB has no external supply model. |
 | Nine older generic breakers | Gate configured electrical loads; labels/ratings are source-pending. CbSequencer does not yet gate sequence commands. No automatic thermal trip model. |
 | Cabin lighting and UHF | Working binary floodlight and receiver/audio proxies; not the complete historical rheostats or voice-control centre. |
-| ACE power, source, ring selection and attitude controls | Existing attitude laws drive actual thrusters. HORIZ SCAN remains disabled; platform power is not yet a dependency of platform truth/ACE. Section VIII is missing from the supplied manual. |
+| ACE power, source, ring selection and attitude controls | Existing attitude laws drive actual thrusters. PLATFORM and automatic RE-ENT now require platform power/reference; manual modes remain independent. HORIZ SCAN remains disabled; alignment/drift are not modeled. Section VIII is missing from the supplied manual. |
 | Computer mode and START COMP | Powered mode/start state and indication only; no flight-computer programs. |
-| ATT IND breaker | Drives the OFF indication; the displayed attitude still follows vehicle truth. |
+| ATT IND breaker | Loss holds the checkpointed FDAI sample and shows OFF. Platform-reference loss also invalidates the display; recovery resumes sampling. Servo coast and full retro bias remain unmodeled. |
 | IND RETRO ATT | Selection and indication latch; full FDAI retro bias remains incomplete. |
 | RCS activation | Opens both rings' modeled one-shot isolation; physical availability and powered green confirmation are separate. Upper ring controls remain ACE enable proxies; individual valve failures and lower ACME selectors remain unmodeled. |
 | O2 HI RATE | Valve routing, RECOCK, fan relay logic and nominal demand now work. Pressure, delivered flow, reservoir depletion and automatic low-pressure initiation remain pending. |
 | SEP OAMS LINES / SEP ELECT | Accepted events now disconnect adapter battery feeds and aggregate OAMS availability before structural separation. Individual wire/line topology, trapped fluid and partial pyro failures remain unmodeled. |
 | SEP ADAPT / retro controls | Existing armed event, configuration/mass change, retrofire and jettison paths work; separation sensing is idealized. |
 | Landing controls | Main drogue/parachute/hang paths use simplified recovery dynamics. EMERG now starts its timed pilot/main path; PARA JETT releases carrying/suspension forces. Pilot-only drag and detailed pyrotechnics/disreefing remain pending. |
-| ABORT CONTROL | Positions are interactive but do not alter trajectory. Historical ABORT uses RCS activation, Z70 separation and simultaneous retro firing, which cannot reuse the normal ripple-retro path. |
+| ABORT CONTROL | SHUTDOWN and ABORT consequences, independent RCS/Z70 feeds and salvo firing are implemented; validated Titan trajectories, ejection seats and detailed separation physics remain pending. See ABORT_AND_SEQUENCE_FEEDS.md. |
 | Remaining overhead, side, centre and pilot equipment | Source-guided appearance; individual controls require transcription and matching subsystem behavior before activation. |
 
 ## Compatibility and validation
@@ -79,3 +79,5 @@ all existing cabin visibility checks and cover all 106 entries, with only the
 two already documented LeftConsole seat-occlusion exceptions. The dense new
 breaker targets are checked with actual physics rays from both seated eyes.
 Desktop verification is not a Quest performance or hardware-input claim.
+
+See [platform power and attitude indication](PLATFORM_POWER_AND_ATTITUDE.md) for the power dependencies, save/resume contract and fidelity limits.
