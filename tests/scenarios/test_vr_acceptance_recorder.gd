@@ -1,6 +1,6 @@
 ## The headset-gate evidence recorder runs on the desktop rig too, so the
 ## record format and the objective-row logic are checked here without
-## hardware: a far-field (scripted) MAIN BATT 1 flip is recorded as not by
+## hardware: a far-field (scripted) ACE POWER flip is recorded as not by
 ## touch, a fingertip crossing is, RATE CMD stick response is measured, the
 ## desktop rig is reported as such, and the Markdown tables are written.
 extends GutTest
@@ -23,41 +23,36 @@ func before_each() -> void:
 	await get_tree().process_frame
 
 
-func test_desktop_rig_records_s1_fail_and_scripted_batt_not_by_touch() -> void:
+func test_desktop_rig_records_s1_fail_and_scripted_ace_not_by_touch() -> void:
 	assert_eq(_rec.record["rig"], "desktop")
 	assert_eq(int(_rec.record["reference_space"]), 1, "LOCAL reference space configured")
-	# The scripted flip is performed here rather than leaned on as a side
-	# effect of the orbit start. mission.json's orbit_start_controls follow
-	# the SC-4 adapter-module topology (SEDR 300 V 5-7/5-11): the Main Bus is
-	# carried by SECT 1/2 PWR+CNTL and the stack controls, and the four
-	# re-entry MAIN BATTERIES stay conserved until retro preparation. A test
-	# of the recorder should not depend on a battery being on at orbit start,
-	# because historically it is not.
-	var scripted: ControlBase = _main._controls["MainBatt1"]
+	# Scripted startup/clicks cannot satisfy a physical crossing check.
+	var scripted: ControlBase = _main._controls["AcePower"]
+	scripted.set_position_index(0)
 	scripted.set_position_index(1)
 	await get_tree().process_frame
-	assert_gte(float(_rec.record["main_batt_1"]["on_at_s"]), 0.0)
-	assert_false(bool(_rec.record["main_batt_1"]["by_touch"]))
+	assert_gte(float(_rec.record["ace_power"]["on_at_s"]), 0.0)
+	assert_false(bool(_rec.record["ace_power"]["by_touch"]))
 	var md := _rec.markdown()
 	assert_true(md.contains("| S1 |") and md.contains("evidence: FAIL (`player.rig` = desktop)"))
 	assert_true(md.contains("NOT by touch"))
 
 
 func test_fingertip_crossing_counts_as_touch() -> void:
-	var batt: ControlBase = _main._controls["MainBatt1"]
-	batt.set_position_index(0)
+	var control: ControlBase = _main._controls["AcePower"]
+	control.set_position_index(0)
 	assert_eq(int(Bus.get_value("player.touch_actuations", 0)), 0)
 	# A fingertip interactor moving up through the lever.
 	var finger := Interactor.new()
 	_main.add_child(finger)
 	autofree(finger)
-	finger.global_position = batt.global_position
-	finger.velocity = batt.global_transform.basis * Vector3(0, 0.5, 0)
-	batt._on_area_entered(finger)
+	finger.global_position = control.global_position
+	finger.velocity = control.global_transform.basis * Vector3(0, 0.5, 0)
+	control._on_area_entered(finger)
 	assert_eq(int(Bus.get_value("player.touch_actuations", 0)), 1)
-	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.elec.main_batt_1")
-	assert_eq(batt.position_index, 1)
-	assert_true(bool(_rec.record["main_batt_1"]["by_touch"]), "flip after a crossing is recorded as touch")
+	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.ace.power")
+	assert_eq(control.position_index, 1)
+	assert_true(bool(_rec.record["ace_power"]["by_touch"]), "flip after a crossing is recorded as touch")
 
 
 func test_rate_cmd_stick_response_is_measured() -> void:
@@ -84,8 +79,58 @@ func test_write_produces_json_and_markdown() -> void:
 	assert_eq(d["rig"], "desktop")
 	assert_true(d["frames"]["count"] > 0)
 	var md := FileAccess.get_file_as_string(base + ".md")
-	for row in ["| S1 |", "| S5 |", "| S6 |", "| A1 |", "| A4 |", "| pacing |"]:
+	for row in ["| S1 |", "| S2 |", "| S3 |", "| S4 |", "| S5 |", "| S6 |",
+		"| R1 |", "| R2 |", "| R3 |", "| R4 |",
+		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |",
+		"| C1 |", "| C2 |", "| C3 |", "| C4 |", "| C5 |", "| pacing |"]:
 		assert_true(md.contains(row), row)
 	assert_eq(_rec.write(), "", "second write is a no-op")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(base + ".json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(base + ".md"))
+
+
+func test_recenter_measures_error_from_calibrated_eye_not_zero() -> void:
+	var rig: Node3D = _rec.rig
+	for height in [-0.15, 0.0, 0.05, 0.15]:
+		_rec.record.recenters.clear()
+		rig.height_offset = height
+		rig.recenter()
+		_rec._on_recenter(1)
+		var measured: Dictionary = _rec.record.recenters.back()
+		assert_almost_eq(float(measured.target_height_m), height, 1e-9)
+		assert_almost_eq(float(measured.residual_m), 0.0, 1e-6)
+		assert_string_contains(_rec.markdown(), "evidence: pass: 1 recenters, calibration residual 0.000 m")
+	# An actual 5cm calibration error must still fail.
+	var cam: Node3D = rig.get_node("Camera3D")
+	cam.position.x += 0.05
+	_rec._on_recenter(2)
+	assert_almost_eq(float(_rec.record.recenters.back().residual_m), 0.05, 1e-6)
+	assert_string_contains(_rec.markdown(), "evidence: FAIL: 2 recenters, calibration residual 0.050 m")
+
+
+func test_xr_recenter_uses_calibrated_target_with_translated_and_rotated_tracking_pose() -> void:
+	var rig: Node3D = load("res://scenes/player/xr_rig.tscn").instantiate()
+	add_child_autofree(rig)
+	await get_tree().process_frame
+	_rec.rig = rig
+	var cam: Node3D = rig.get_node("XRCamera3D")
+	for height in [-0.15, 0.05, 0.15]:
+		_rec.record.recenters.clear()
+		cam.transform = Transform3D(Basis(Vector3.UP, 0.4), Vector3(0.2, 1.6, 0.1))
+		rig.height_offset = height
+		rig.recenter()
+		assert_eq(_rec.record.recenters.size(), 1)
+		assert_almost_eq(float(_rec.record.recenters.back().residual_m), 0.0, 1e-6)
+		assert_string_contains(_rec.markdown(), "evidence: pass: 1 recenters, calibration residual 0.000 m")
+
+
+func test_touching_pilot_battery_cannot_satisfy_command_pilot_actuation() -> void:
+	var control: ControlBase = _main._controls["MainBatt1"]
+	control.set_position_index(0)
+	var finger := Interactor.new()
+	_main.add_child(finger)
+	autofree(finger)
+	finger.velocity = control.global_transform.basis * Vector3(0, 0.5, 0)
+	control._on_area_entered(finger)
+	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.elec.main_batt_1")
+	assert_false(bool(_rec.record.ace_power.by_touch))

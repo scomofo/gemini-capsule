@@ -52,27 +52,40 @@ respond immediately.
 
 Do these in order; the objective rows record themselves.
 
-1. **S1/S2**: put the headset on, confirm you are in the cabin, not a
-   black eye. Focus is recorded when the runtime hands the app input.
-2. **S3**: press B/Y to recentre. The design-eye marker (small sphere at
-   the seat) should be at your eyes and the centre panel straight ahead.
-3. **S4**: stand up and sit down. The cabin must not drag with you.
-4. **A1**: find MAIN BATT 1 on the left switch panel. Hover a fingertip
-   over it without crossing the lever: nothing should happen. Then push
-   the fingertip down through the lever (OFF), then up through it (ON).
-   The bus lamp beside it follows.
-5. **A2**: same with the other controller.
-6. **A3**: ACE POWER is already on and ATT CONTROL is at RATE CMD.
-   Deflect the right stick fully forward for a couple of seconds; the FDAI
-   ball pitches and the rates line on the HUD moves.
-7. **A4**: left stick fully to one side; the ball rolls and you do not
-   translate.
-8. **A5/A6**: pull a circuit breaker on the left breaker panel; step the
-   ATT CONTROL rotary one detent and back.
-9. **C-rows**: coast for ten minutes at 1x. `V` on the keyboard toggles
-   the vignette, `H` the horizon aid, `]` raises the time rate (controls
-   lock above 10x).
-10. **S5**: take the headset off, then close the window (not kill).
+1. **S1/S2**: put the headset on and confirm both eyes show the cabin.
+   Record the commit/build, headset/controllers, OpenXR runtime and refresh.
+2. **S3**: press B/Y to recentre. Start with zero eye-height offset, then
+   try the wrist menu's eye-height adjustment and recentre again. Confirm
+   the requested calibrated eye position without moving cabin geometry.
+   The recorder measures error from that target and records the offset separately.
+3. **S6**: open and close the wrist menu with the left Menu button. If the
+   palm gesture works, dismiss with Menu/HIDE while still facing the palm
+   toward yourself: it must stay closed. Turn the palm away and back to
+   rearm it. A controller without a usable palm gesture can use Menu;
+   record that controller limitation explicitly.
+4. **S4 / R1–R4**: stand/sit to check that the cabin does not follow your
+   head. From the command-pilot seat, check reachable panels, appropriately
+   unreachable pilot-side panels, window alignment/clipping and use of
+   primary switches without desktop head movement. Record each row separately.
+5. **A1/A2**: keep both sticks neutral. Find **ACE POWER on the centre
+   pedestal**, which starts ON in the orbital preset. Hover the controller
+   tip without crossing the lever: nothing should happen. Cross downward
+   to OFF, then upward to ON; repeat using the other controller and finish
+   ON. Optical hand-tracking actuation is not implemented; record that as
+   a limitation, not a passed hand test. MAIN BATT 1 is on the pilot's right
+   switch bank and is not this command-pilot near-touch target.
+6. **A3**: with ACE POWER ON and ATT CONTROL at RATE CMD, deflect the right
+   stick forward briefly; confirm the FDAI pitches and the HUD rates respond.
+7. **A4**: use the left stick to roll; the player position must remain fixed.
+8. **A5/A6**: deliberately pull/push a left-side breaker and step ATT
+   CONTROL one detent and back. Return controls to the orbital configuration.
+9. **C1–C5**: check the fixed cabin, vignette and optional horizon aid;
+   above 10×, attitude input must lock. Return to 1× and coast for ten
+   minutes. Record comfort, visible hitches and frame pacing individually.
+10. **S5 / focus recovery**: open/close the runtime overlay and remove/replace
+    the headset; verify there are no unintended control commands on return.
+    Close normally and collect the evidence. A desktop run cannot pass these
+    physical session observations.
 
 ## Get the record
 
@@ -90,8 +103,8 @@ macOS.
 
 The `.md` file is the `VR_ACCEPTANCE.md` tables with the evidence column
 filled from the bus: rig type, time to session, recenter residual on the
-eye point, reference space and origin drift, clean stop, whether MAIN
-BATT 1 was flipped by a fingertip crossing, stick deflection and body-rate
+eye point, reference space and origin drift, clean stop, whether ACE
+POWER was flipped by a fingertip crossing, stick deflection and body-rate
 response in RATE CMD, and frame pacing against the headset refresh. Rows
 marked `tester` are yours: fill Pass/Fail, add the headset, runtime and
 date at the top, and paste the whole thing as a comment on #49. Any Fail

@@ -56,6 +56,35 @@ func test_controller_menu_button_toggles_and_pins() -> void:
 	assert_false(_menu.is_shown())
 
 
+func test_dismissal_survives_palm_facing_frames_and_rearms_after_turning_away() -> void:
+	var hand := Node3D.new()
+	_rig.add_child(hand)
+	_menu.hand = hand
+	hand.global_position = _cam.global_position - Vector3.RIGHT
+	for dismiss in ["menu_button", "hide"]:
+		_menu._process(0.02)
+		assert_true(_menu.is_shown(), "palm opens menu")
+		if dismiss == "hide":
+			_menu.activate("hide")
+		else:
+			_menu._on_hand_button(dismiss)
+		for i in range(3):
+			_menu._process(0.02)
+			assert_false(_menu.is_shown(), "dismissed menu stays closed while palm faces head")
+		hand.rotation.y = PI
+		_menu._process(0.02)
+		assert_false(_menu.is_shown())
+		hand.rotation.y = 0.0
+		_menu._process(0.02)
+		assert_true(_menu.is_shown(), "leaving and reentering gesture rearms it")
+	_menu.activate("hide")
+	_menu._on_hand_button("menu_button")
+	assert_true(_menu.is_shown(), "button can reopen before palm moves away")
+	hand.rotation.y = PI
+	_menu._process(0.02)
+	assert_true(_menu.is_shown(), "button-opened menu remains pinned")
+
+
 func test_comfort_buttons_toggle_and_persist() -> void:
 	assert_true(_comfort.vignette_enabled)
 	_menu.activate("vignette")

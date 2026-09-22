@@ -3,13 +3,13 @@
 ## on session end or exit, writes a JSON record plus a pre-filled Markdown
 ## copy of the acceptance tables to user://vr_acceptance/. Objective rows
 ## (runtime detected, session up, recenter on the eye point, reference
-## space, clean stop, fingertip actuation of MAIN BATT 1, RATE CMD response
+## space, clean stop, fingertip actuation of ACE POWER, RATE CMD response
 ## to the sticks, origin drift, frame pacing) carry measured evidence; the
 ## subjective rows are left for the tester. Presentation only: reads the
 ## bus and the rig, never writes a ctl.* channel.
 ##
-## Reads:  player.*, ctl.elec.main_batt_1, ctl.ace.power, ctl.ace.mode,
-##         ctl.hand_controller.*, guid.rate.*, perf.*, elec.bus.main.volts
+## Reads:  player.*, ctl.ace.power, ctl.ace.mode,
+##         ctl.hand_controller.*, guid.rate.*, perf.*, elec.load.ace.powered
 ## Writes: player.touch_actuations is written by ControlBase; this node
 ##         writes nothing to the bus.
 class_name VrAcceptanceRecorder
@@ -25,6 +25,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
+	"format_version": 2,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -34,7 +35,7 @@ var record := {
 	"refresh_hz": 0.0,
 	"recenters": [],
 	"origin_moves_outside_recenter": 0,
-	"main_batt_1": {"on_at_s": -1.0, "by_touch": false, "bus_live_after": false},
+	"ace_power": {"on_at_s": -1.0, "by_touch": false, "powered_after": false},
 	"rate_cmd": {"selected_at_s": -1.0, "max_pitch_stick": 0.0, "max_pitch_rate_deg_s": 0.0,
 		"max_roll_stick": 0.0, "max_roll_rate_deg_s": 0.0},
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
@@ -46,7 +47,7 @@ var record := {
 var _t0_ms := 0
 var _last_origin := Vector3.INF
 var _ignore_origin_until_ms := 0
-var _touch_count_at_batt := 0
+var _touch_count_at_control := 0
 var _written := false
 
 
@@ -59,7 +60,7 @@ func _ready() -> void:
 	Bus.subscribe("player.xr_focus", func(v): if bool(v): record["focus_seen"] = true)
 	Bus.subscribe("player.xr_refresh_hz", func(v): record["refresh_hz"] = float(v))
 	Bus.subscribe("player.recenter_count", _on_recenter)
-	Bus.subscribe("ctl.elec.main_batt_1", _on_main_batt)
+	Bus.subscribe("ctl.ace.power", _on_ace_power)
 	Bus.subscribe("ctl.ace.mode", _on_ace_mode)
 	Bus.subscribe("present.menu.visible", func(v): if bool(v): record["menu_opened"] = true)
 	if xr_interface:
@@ -76,31 +77,40 @@ func _on_session(up) -> void:
 
 
 ## S3 evidence: right after a recenter the tracked head must sit on the
-## anchor, i.e. the camera's position in rig-parent space is ~0.
+## calibrated eye target in rig-parent space, including the intentional
+## height offset. Save the raw offset separately from calibration error.
 func _on_recenter(count) -> void:
 	var residual := -1.0
+	var head_offset := -1.0
+	var target_height := 0.0
 	if rig:
+		if "height_offset" in rig:
+			target_height = float(rig.height_offset)
 		var cam: Node3D = rig.get_node_or_null("XRCamera3D")
 		if cam == null:
 			cam = rig.get_node_or_null("Camera3D")
 		if cam:
-			residual = (rig.transform * cam.position).length()
+			var actual: Vector3 = rig.transform * cam.position
+			head_offset = actual.length()
+			residual = actual.distance_to(Vector3(0.0, target_height, 0.0))
 		_last_origin = rig.position
 	_ignore_origin_until_ms = Time.get_ticks_msec() + 500
-	record["recenters"].append({"n": int(count), "at_s": _elapsed_s(), "head_offset_m": residual})
+	record["recenters"].append({"n": int(count), "at_s": _elapsed_s(), "head_offset_m": head_offset,
+		"target_height_m": target_height, "residual_m": residual})
 
 
-## A1 evidence. The latest OFF->ON transition wins: an orbit start switches
-## the battery on by script, and the tester then cycles it by touch.
-func _on_main_batt(v) -> void:
+## A1 evidence. The latest OFF->ON transition wins: an orbit start enables
+## ACE by script, and the tester then cycles the reachable pedestal switch
+## OFF/ON by touch with neutral hand-controller inputs.
+func _on_ace_power(v) -> void:
 	if int(v) == 1:
-		record["main_batt_1"]["on_at_s"] = _elapsed_s()
-		record["main_batt_1"]["bus_live_after"] = false
+		record["ace_power"]["on_at_s"] = _elapsed_s()
+		record["ace_power"]["powered_after"] = false
 		var touches := int(Bus.get_value("player.touch_actuations", 0))
-		record["main_batt_1"]["by_touch"] = touches > _touch_count_at_batt \
-			and str(Bus.get_value("player.last_touch_channel", "")) == "ctl.elec.main_batt_1"
+		record["ace_power"]["by_touch"] = touches > _touch_count_at_control \
+			and str(Bus.get_value("player.last_touch_channel", "")) == "ctl.ace.power"
 	else:
-		_touch_count_at_batt = int(Bus.get_value("player.touch_actuations", 0))
+		_touch_count_at_control = int(Bus.get_value("player.touch_actuations", 0))
 
 
 func _on_ace_mode(v) -> void:
@@ -116,8 +126,8 @@ func _process(delta: float) -> void:
 		rc["max_roll_stick"] = maxf(rc["max_roll_stick"], absf(float(Bus.get_value("ctl.hand_controller.roll", 0.0))))
 		rc["max_pitch_rate_deg_s"] = maxf(rc["max_pitch_rate_deg_s"], absf(float(Bus.get_value("guid.rate.pitch", 0.0))))
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
-	if float(record["main_batt_1"]["on_at_s"]) >= 0.0 and float(Bus.get_value("elec.bus.main.volts", 0.0)) > 20.0:
-		record["main_batt_1"]["bus_live_after"] = true
+	if float(record["ace_power"]["on_at_s"]) >= 0.0 and bool(Bus.get_value("elec.load.ace.powered", false)):
+		record["ace_power"]["powered_after"] = true
 	# A4/S4: the origin must only move on a recenter.
 	if rig and Time.get_ticks_msec() > _ignore_origin_until_ms:
 		if _last_origin != Vector3.INF and rig.position.distance_to(_last_origin) > 0.01:
@@ -177,12 +187,14 @@ func markdown() -> String:
 	var rec: Array = r["recenters"]
 	var last_res := -1.0
 	if rec.size() > 0:
-		last_res = float(rec[rec.size() - 1]["head_offset_m"])
+		last_res = float(rec[rec.size() - 1]["residual_m"])
 	var fr: Dictionary = r["frames"]
 	var drop_pct := 100.0 * float(fr["dropped"]) / maxf(1.0, float(fr["count"]))
 	var rc: Dictionary = r["rate_cmd"]
 	var lines := PackedStringArray()
 	lines.append("Headset run %s, Godot %s, rig `%s`, refresh %.0f Hz" % [r["started_utc"], r["godot"], r["rig"], r["refresh_hz"]])
+	lines.append("")
+	lines.append("Commit/build: ______; headset/controllers: ______; OpenXR runtime: ______")
 	lines.append("")
 	lines.append("## Session")
 	lines.append("| # | Check | Pass? | Notes |")
@@ -190,19 +202,27 @@ func markdown() -> String:
 	lines.append("| S1 | OpenXR runtime detected; XR rig, not desktop | | %s (`player.rig` = %s) |" % [_yn(r["rig"] == "xr"), r["rig"]])
 	lines.append("| S2 | Session start, no black eye / stuck overlay | | %s: session up after %.1f s, focus %s; black-eye check is the tester's |" % [
 		_yn(float(r["session_begun_after_s"]) >= 0.0 and bool(r["focus_seen"])), r["session_begun_after_s"], "seen" if r["focus_seen"] else "never seen"])
-	lines.append("| S3 | Recentre puts the head on the design eye without moving the cabin | | %s: %d recenters, head offset after last %.3f m |" % [
+	lines.append("| S3 | Recentre puts the head on the calibrated design eye without moving the cabin | | %s: %d recenters, calibration residual %.3f m |" % [
 		_yn(rec.size() > 0 and last_res >= 0.0 and last_res < 0.02), rec.size(), last_res])
 	lines.append("| S4 | Tracking origin stays seated (LOCAL) | | %s: reference_space %d (1 = LOCAL), origin moved outside recenter %d times |" % [
 		_yn(int(r["reference_space"]) == 1 and int(r["origin_moves_outside_recenter"]) == 0), r["reference_space"], r["origin_moves_outside_recenter"]])
 	lines.append("| S5 | Clean session end / headset removal | | %s: %s |" % [_yn(bool(r["clean_stop"])), "session_stopping or close request seen, record written" if r["clean_stop"] else "record written from exit without a session stop"])
 	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works | | %s: menu %s during the session; which input opened it is the tester's note |" % [_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened"])
 	lines.append("")
+	lines.append("## Reach and cabin")
+	lines.append("| # | Check | Pass? | Notes |")
+	lines.append("|---|---|---|---|")
+	lines.append("| R1 | Command-pilot panels reachable from strapped-in posture | | tester |")
+	lines.append("| R2 | Pilot-side plates appropriately out of reach from left seat | | tester |")
+	lines.append("| R3 | Windows aligned; no headset clipping | | tester |")
+	lines.append("| R4 | Primary XR switches usable without desktop head movement | | tester |")
+	lines.append("")
 	lines.append("## Actuation")
 	lines.append("| # | Check | Pass? | Notes |")
 	lines.append("|---|---|---|---|")
-	var mb: Dictionary = r["main_batt_1"]
-	lines.append("| A1 | MAIN BATT 1 flips on a fingertip crossing, never on hover | | %s: switched ON at %.1f s %s, bus live after: %s; hover-no-flip is the tester's |" % [
-		_yn(float(mb["on_at_s"]) >= 0.0 and bool(mb["by_touch"])), mb["on_at_s"], "by touch" if mb["by_touch"] else "NOT by touch (far-field or scripted)", str(mb["bus_live_after"])])
+	var actuation: Dictionary = r["ace_power"]
+	lines.append("| A1 | ACE POWER (centre pedestal) flips on a fingertip crossing, never on hover | | %s: switched ON at %.1f s %s, ACE powered after: %s; hover-no-flip is the tester's |" % [
+		_yn(float(actuation["on_at_s"]) >= 0.0 and bool(actuation["by_touch"])), actuation["on_at_s"], "by touch" if actuation["by_touch"] else "NOT by touch (far-field or scripted)", str(actuation["powered_after"])])
 	lines.append("| A2 | Same lever with a controller tip | | tester |")
 	lines.append("| A3 | ACE POWER on, RATE CMD, right stick pitches the FDAI | | %s: RATE CMD at %.1f s, max pitch stick %.2f, max pitch rate %.2f deg/s |" % [
 		_yn(float(rc["selected_at_s"]) >= 0.0 and float(rc["max_pitch_stick"]) > 0.5 and float(rc["max_pitch_rate_deg_s"]) > 0.5), rc["selected_at_s"], rc["max_pitch_stick"], rc["max_pitch_rate_deg_s"]])
@@ -214,6 +234,10 @@ func markdown() -> String:
 	lines.append("## Comfort / pacing")
 	lines.append("| # | Check | Pass? | Notes |")
 	lines.append("|---|---|---|---|")
-	lines.append("| C1-C5 | see VR_ACCEPTANCE.md | | tester |")
+	lines.append("| C1 | Cabin fixed; only window world moves | | tester |")
+	lines.append("| C2 | Vignette reduces window FOV at high rates; rig unchanged | | tester |")
+	lines.append("| C3 | Horizon aid optional and off with default settings | | tester |")
+	lines.append("| C4 | Attitude input locked above 10x | | tester |")
+	lines.append("| C5 | Ten minutes coast at 1x; record comfort and symptoms | | tester |")
 	lines.append("| pacing | frames over %.1fx the %.1f ms budget | | %d of %d frames (%.1f %%), worst %.1f ms |" % [DROP_FACTOR, fr["budget_ms"], fr["dropped"], fr["count"], drop_pct, fr["worst_ms"]])
 	return "\n".join(lines) + "\n"

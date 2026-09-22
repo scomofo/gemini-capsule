@@ -3,22 +3,21 @@
 A precise, interactive VR simulation of the NASA Project Gemini spacecraft
 built with Godot **4.4.1** and OpenXR.
 
-The GitHub repository is still named `GodotVR` (it collides with the
-[GodotVR](https://github.com/GodotVR) org). Intended name: **`gemini-capsule`**.
-GitHub Settings → General → Repository name. Old URLs redirect.
+Repository: [scomofo/gemini-capsule](https://github.com/scomofo/gemini-capsule).
 
-![Command-pilot seat view of the M1 cabin blockout](docs/images/forward.png)
+![Archived command-pilot seat view of the M1 cabin blockout](docs/images/forward.png)
 
-> Command-pilot seat view of the current cabin **blockout**: primitive
-> panels and switches placed from `reference/datum_sheet.md`, where every
-> crew-station row except the seat cant is still `[estimated]`. Regenerate
-> with `tools/screenshot.tscn` (`docs/images/README.md`).
+> Earlier command-pilot **blockout**, retained as a development reference.
+> The current cockpit is rebuilt from NASM/SC-4 references; current seat and
+> checklist captures are in CI's `seat-views` artifact. Crew-station geometry
+> still includes provisional dimensions. Regenerate with `tools/screenshot.tscn`.
 
 Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
 
 **Current product gates** (do these before more physics): headset
-acceptance in [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md), M1C cabin
-calibration, and the screenshot above. Details in
+acceptance in [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) and M1C cabin
+calibration. The screenshot above is already checked in; current CI also
+renders the rebuilt cockpit and checklist. Details in
 [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Document | Contents |
