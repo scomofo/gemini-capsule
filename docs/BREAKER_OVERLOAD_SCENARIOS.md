@@ -20,8 +20,8 @@ successfully. The dedicated cockpit integration test runs the complete procedure
   breaker and inhibit gating. This is demand, not a calibrated current sensor.
 - `elec.protection.enabled`: current protection mode.
 
-On a real simulation step, an energized branch with positive bus voltage opens
-when its demand exceeds its configured rating. Equality does not trip. An open,
+On a real simulation step, a branch opens when its delivered current exceeds
+its configured rating. Delivered current is separate from requested demand. Equality does not trip. An open,
 switched-off or inhibited branch draws no fault load. No supply means no trip.
 Fault current is accounted for over that step; the system then recalculates with
 the opened breaker at zero elapsed time. Other branches remain connected.
@@ -43,8 +43,10 @@ their branch currents/ratings have not been calibrated.
 
 This discrete overload approximation has no thermal accumulation, cooldown,
 magnetic delay, arcing, hard-short impedance, wire damage or true current limiting.
-Very large demand can collapse the lumped bus model; zero-voltage collapse is
-outside this positive-voltage overload-trip model. Trip timing is one simulation
+Very large demand can collapse the lumped bus model. The
+[current-balance follow-up](ELECTRICAL_CURRENT_BALANCE.md) allocates available
+source current proportionally and permits threshold trips at zero bus voltage;
+this still does not model real short-circuit or fault-energy behavior. Trip timing is one simulation
 step, not a specified hardware response time. Do not use it to claim fault-energy
 or flight protection fidelity.
 

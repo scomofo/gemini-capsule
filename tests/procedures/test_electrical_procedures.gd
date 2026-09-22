@@ -476,3 +476,64 @@ func test_threshold_boundary_and_unspecified_rating_remain_closed() -> void:
 	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
 	_elec.tick(0.02)
 	assert_true(_elec._closed("ctl.elec.cb.ace"), "unknown rating is not fabricated")
+
+
+func test_unpowered_bus_reports_demand_but_no_delivered_current() -> void:
+	_sw("ctl.elec.meter_sel", 0)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.bus.main.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 6.5, 1e-9)
+	assert_eq(Bus.get_value("elec.load.instr.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.load.instr.demand_amps"), 2.0)
+
+
+func test_collapsed_bus_conserves_current_and_charge() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
+	_elec.config["sources"][0]["r_int_ohm"] = 1.0 # synthetic weak source
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(0.02)
+	assert_eq(Bus.get_value("elec.bus.main.volts"), 0.0)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.amps")), 29.3, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 110.5, 1e-9)
+	var total := 0.0
+	for load in _elec.config["loads"]:
+		if load["bus"] == "main":
+			total += float(Bus.get_value("elec.load.%s.amps" % load["id"]))
+	assert_almost_eq(total, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 29.3 * 0.02 / 3600.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.load.ace.amps")), 104.0 * 29.3 / 110.5, 1e-9)
+	assert_false(Bus.get_value("elec.load.ace.powered"), "current at collapse does not imply operating voltage")
+
+
+func test_collapse_trip_uses_delivered_current_then_bus_recovers() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.ace.power", 1)
+	_sw("ctl.elec.protection_enabled", true)
+	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
+	_elec.config["sources"][0]["r_int_ohm"] = 1.0
+	_elec.tick(0.02)
+	assert_false(Bus.get_value("ctl.elec.cb.ace"))
+	assert_eq(Bus.get_value("elec.load.ace.amps"), 0.0)
+	assert_true(Bus.get_value("elec.load.instr.powered"))
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 22.8, 1e-9)
+	# Demand alone cannot trip a branch whose source supplies less than rating.
+	_sw("ctl.elec.cb.ace", true)
+	_elec.config["sources"][0]["r_int_ohm"] = 10.0
+	_elec.tick(0.02)
+	assert_true(_elec._closed("ctl.elec.cb.ace"))
+	assert_lt(float(Bus.get_value("elec.load.ace.amps")), 7.5)
+
+
+func test_tied_buses_count_delivered_current_once() -> void:
+	_sw("ctl.elec.main_batt_1", 1)
+	_sw("ctl.elec.bus_tie_1", 1)
+	_sw("ctl.elec.bus_tie_2", 1)
+	_elec.tick(0.0)
+	var indicated := 0.0
+	for bus in ["main", "oams_squib_1", "oams_squib_2"]:
+		indicated += float(Bus.get_value("elec.bus.%s.amps" % bus))
+	assert_almost_eq(indicated, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
+	assert_almost_eq(indicated, 6.5, 1e-9)

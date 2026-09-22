@@ -170,6 +170,8 @@ func tick(dt: float) -> void:
 	# once per source at the end of the solve.
 	var bus_volts := {}
 	var bus_amps := {}
+	var bus_demand := {}
+	var delivered_fraction := {}
 	var source_amps := {}
 	for s in config["sources"]:
 		source_amps[s["id"]] = 0.0
@@ -196,13 +198,24 @@ func tick(dt: float) -> void:
 					removed = true
 			if not removed:
 				break
+		var supplied := 0.0
 		for s in active:
 			var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
 			source_amps[s["id"]] = float(source_amps.get(s["id"], 0.0)) + i_s
+			supplied += i_s
+		# At clamped zero voltage the sources may supply less than the requested
+		# constant-current demand. Allocate that available current proportionally;
+		# demand remains separately observable. This is not short-circuit physics.
+		var delivered := clampf(supplied, 0.0, i_total)
+		delivered_fraction[isl] = delivered / i_total if i_total > 0.0 else 0.0
 		for b in config["buses"]:
 			if island_of[b] == isl:
 				bus_volts[b] = v
-				bus_amps[b] = i_total if b == isl else 0.0
+				bus_amps[b] = delivered if b == isl else 0.0
+				bus_demand[b] = i_total if b == isl else 0.0
+	var branch_amps := {}
+	for load in config["loads"]:
+		branch_amps[load["id"]] = float(load_amps[load["id"]]) * float(delivered_fraction[island_of[load["bus"]]])
 	_solve_battery_test(source_amps)
 	for s in config["sources"]:
 		var i_s := float(source_amps[s["id"]])
@@ -218,8 +231,7 @@ func tick(dt: float) -> void:
 		var ratings: Dictionary = config.get("protection", {}).get("ratings_amps", {})
 		for load in config["loads"]:
 			var rating := float(ratings.get(load["id"], 0.0))
-			if is_finite(rating) and rating > 0.0 and float(bus_volts.get(load["bus"], 0.0)) > 0.0 \
-					and float(load_amps[load["id"]]) > rating:
+			if is_finite(rating) and rating > 0.0 and float(branch_amps[load["id"]]) > rating:
 				Bus.set_value(load["breaker"], false)
 				opened = true
 	if opened:
@@ -236,6 +248,7 @@ func tick(dt: float) -> void:
 	for b in config["buses"]:
 		Bus.set_value("elec.bus.%s.volts" % b, bus_volts.get(b, 0.0))
 		Bus.set_value("elec.bus.%s.amps" % b, bus_amps.get(b, 0.0))
+		Bus.set_value("elec.bus.%s.demand_amps" % b, bus_demand.get(b, 0.0))
 		Bus.set_value("elec.bus.%s.powered" % b, float(bus_volts.get(b, 0.0)) >= min_v)
 		Bus.set_value("elec.bus.%s.undervolt" % b, float(bus_volts.get(b, 0.0)) > 0.0 and float(bus_volts.get(b, 0.0)) < float(config["undervolt_volts"]))
 		Bus.set_value("elec.ind.%s" % b, float(bus_volts.get(b, 0.0)) >= min_v)
@@ -252,6 +265,7 @@ func tick(dt: float) -> void:
 		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
 		Bus.set_value("elec.load.%s.demand_amps" % l["id"], load_amps[l["id"]])
+		Bus.set_value("elec.load.%s.amps" % l["id"], branch_amps[l["id"]])
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
 	preload("res://src/systems/sequence_feeds.gd").publish()
 	_publish_meter(bus_volts, bus_amps, source_amps)

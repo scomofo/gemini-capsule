@@ -50,7 +50,9 @@ pre-disconnect checkpoint intentionally returns to the earlier connected state.
   forward drop and discharge curves still require calibration. The solver uses
   independent output-bus approximations for a multi-output squib battery and
   accumulates its current once for charge accounting. Cross-output voltage sag
-  coupling and constant-current load behavior at brownout are unresolved.
+  coupling remains unresolved. The [current-balance follow-up](ELECTRICAL_CURRENT_BALANCE.md)
+  separates demand from delivery at collapse; calibrated brownout behavior is
+  still unresolved.
 - The manual establishes BT + MAIN TEST current indication (5-18), but the
   reviewed source does not establish the test load resistance. The existing
   [follow-up load model](BATTERY_TEST_LOAD.md) replaces the zero-current placeholder
