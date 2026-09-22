@@ -2,6 +2,10 @@
 ## reading a control never actuates it, advances simulation time or changes XR FOV.
 extends Node
 
+## The mission owner handles this explicit new-flight request. Merely choosing
+## or reading a checklist never changes the running spacecraft.
+signal start_flight_requested(phase: String, checklist_path: String)
+
 const INK := Color(0.92, 0.95, 0.98)
 const MUTED := Color(0.64, 0.72, 0.80)
 const ACCENT := Color(0.48, 0.87, 0.73)
@@ -24,6 +28,12 @@ var _progress: Label
 var _action: Label
 var _state: Label
 var _warning: Label
+var _start_flight: Button
+var _start_confirmation: VBoxContainer
+var _start_message: Label
+var _confirm_start: Button
+var _cancel_start: Button
+var _pending_start_phase := ""
 var _continue: Button
 var _find: Button
 var _rows: VBoxContainer
@@ -33,6 +43,9 @@ var _xr_card: Node3D
 var _xr_text: Label3D
 var _shown := true
 var _capture_visible := true
+## Authentic mode suppresses automatic helpers, but an explicit request may
+## open this checklist without changing comfort preferences or flight state.
+var _authentic_open := false
 var _reader_id := ""
 var _width := 386.0
 var _resizing := false
@@ -76,19 +89,48 @@ func _process(delta: float) -> void:
 
 
 func _authentic_changed(_value: Variant) -> void:
+	_authentic_open = false
 	_sync_visibility()
 
 
 func is_shown() -> bool:
-	return _shown and _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+	return _shown and _capture_visible and (_authentic_open or not bool(Bus.get_value("present.comfort.authentic", false)))
 
 
 func toggle() -> void:
-	_shown = not _shown
+	if not _capture_visible:
+		return
+	# Toggle the visible result, not a flag that authentic mode may suppress.
+	_shown = not is_shown()
+	_authentic_open = _shown and bool(Bus.get_value("present.comfort.authentic", false))
+	if not _shown:
+		_pending_start_phase = ""
 	if _shown:
 		_reader_id = ""
 		_release_mouse_look()
 	refresh()
+
+
+## Own these shortcuts alongside their panel. Some embedded/forwarded events
+## provide only keycode. Leave text editing, modifier shortcuts and repeats alone.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _capture_visible or not event is InputEventKey or not event.pressed or event.echo \
+			or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	match code:
+		KEY_C:
+			if event.shift_pressed:
+				next_checklist()
+			else:
+				toggle()
+		KEY_N:
+			if not is_shown():
+				return
+			acknowledge()
+		_:
+			return
+	get_viewport().set_input_as_handled()
 
 
 func _release_mouse_look() -> void:
@@ -107,6 +149,7 @@ func select_index(index: int) -> void:
 		return
 	selected_index = posmod(index, catalog.size())
 	_reader_id = ""
+	_pending_start_phase = ""
 	assist.load(str(catalog[selected_index].get("path", "")))
 	if _selector != null:
 		_selector.select(selected_index)
@@ -114,7 +157,10 @@ func select_index(index: int) -> void:
 
 
 func next_checklist() -> void:
+	if not _capture_visible:
+		return
 	_shown = true
+	_authentic_open = bool(Bus.get_value("present.comfort.authentic", false))
 	select_index(selected_index + 1)
 	_release_mouse_look()
 
@@ -124,8 +170,50 @@ func restart() -> void:
 
 
 func acknowledge() -> void:
-	if assist != null and assist.can_acknowledge():
+	if _pending_start_phase.is_empty() and assist != null and assist.can_acknowledge():
 		assist.acknowledge()
+	refresh()
+
+
+func offered_start_phase() -> String:
+	if assist == null or assist.warning().is_empty():
+		return ""
+	var phase := str(assist.proc.get("start", ""))
+	return phase if phase in ["prelaunch", "orbit_coast"] else ""
+
+
+func request_flight_start() -> void:
+	var phase := offered_start_phase()
+	if not _capture_visible or phase.is_empty():
+		return
+	_pending_start_phase = phase
+	_shown = true
+	_authentic_open = bool(Bus.get_value("present.comfort.authentic", false))
+	_reader_id = ""
+	_release_mouse_look()
+	refresh()
+
+
+## The wrist button uses a second deliberate press after displaying the warning.
+func start_or_confirm_flight() -> void:
+	if _pending_start_phase.is_empty():
+		request_flight_start()
+	else:
+		confirm_flight_start()
+
+
+func cancel_flight_start() -> void:
+	_pending_start_phase = ""
+	refresh()
+
+
+func confirm_flight_start() -> void:
+	if not is_shown() or _pending_start_phase.is_empty():
+		return
+	var phase := _pending_start_phase
+	_pending_start_phase = ""
+	if phase == offered_start_phase():
+		start_flight_requested.emit(phase, assist.path)
 	refresh()
 
 
@@ -134,7 +222,7 @@ func inspect_current() -> void:
 
 
 func read_control(id: String) -> void:
-	if bool(Bus.get_value("present.comfort.authentic", false)) \
+	if not _capture_visible or (bool(Bus.get_value("present.comfort.authentic", false)) and not _authentic_open) \
 			or not controls.has(id) or not is_instance_valid(controls[id]):
 		return
 	_reader_id = id
@@ -151,13 +239,13 @@ func _return_to_step() -> void:
 
 
 func _sync_visibility() -> void:
-	var permitted := _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+	var shown := is_shown()
 	if _panel != null:
-		_panel.visible = permitted and _shown
-		_reopen.visible = permitted and not _shown
-		_resize_handle.visible = permitted and _shown
+		_panel.visible = shown
+		_reopen.visible = _capture_visible and not shown
+		_resize_handle.visible = shown
 	if is_instance_valid(_xr_card):
-		_xr_card.visible = permitted and _shown
+		_xr_card.visible = shown
 
 
 func _label(parent: Node, node_name: String, size: int, colour: Color = INK) -> Label:
@@ -247,6 +335,13 @@ func _build_desktop() -> void:
 	scroll.add_child(content)
 	_title = _label(content, "Title", 21)
 	_warning = _label(content, "StartingConditions", 17, Color(1.0, 0.78, 0.44))
+	_start_flight = _button(content, "StartFlight", "Start on launch pad", request_flight_start)
+	_start_confirmation = VBoxContainer.new()
+	_start_confirmation.name = "NewFlightConfirmation"
+	content.add_child(_start_confirmation)
+	_start_message = _label(_start_confirmation, "Message", 18, Color(1.0, 0.78, 0.44))
+	_confirm_start = _button(_start_confirmation, "ConfirmStart", "Start new flight", confirm_flight_start)
+	_cancel_start = _button(_start_confirmation, "CancelStart", "Keep current flight", cancel_flight_start)
 	var current_card := PanelContainer.new()
 	current_card.add_theme_stylebox_override("panel", _style(Color(0.075, 0.12, 0.15), Color(0.26, 0.56, 0.49)))
 	content.add_child(current_card)
@@ -292,7 +387,9 @@ func _build_desktop() -> void:
 
 
 func _layout_desktop() -> void:
-	if _panel == null or _resize_handle == null or _reopen == null:
+	# A new flight can detach this guide while a minimum-size notification is
+	# already deferred. It no longer has a viewport at that point.
+	if not is_inside_tree() or _panel == null or _resize_handle == null or _reopen == null:
 		return
 	var screen := get_viewport().get_visible_rect().size
 	_width = clampf(_width, minf(320.0, screen.x - 28.0), minf(560.0, screen.x - 28.0))
@@ -413,6 +510,13 @@ func refresh() -> void:
 	var target := str(Bus.get_value("present.checklist.next_control", ""))
 	var state := "Current: " + _control_state(target) if controls.has(target) else ""
 	var warning := str(progress.get("warning", ""))
+	var start_phase := offered_start_phase()
+	if _pending_start_phase != start_phase:
+		_pending_start_phase = ""
+	var confirming := not _pending_start_phase.is_empty()
+	var destination := "the launch pad" if start_phase == "prelaunch" else "orbit"
+	var start_message := "Start a new flight on the launch pad?" if start_phase == "prelaunch" else "Start a new flight in orbit?"
+	start_message += " Unsaved flight progress will be replaced. F5 saves the current flight first."
 	var rows: Array = assist.get_rows()
 	var current_index := int(progress.get("completed", 0))
 	var nearby: Array = []
@@ -427,8 +531,12 @@ func refresh() -> void:
 		_state.visible = not state.is_empty()
 		_warning.text = warning
 		_warning.visible = not warning.is_empty() and warning != action
-		_continue.visible = assist.can_acknowledge()
-		_continue.disabled = not assist.can_acknowledge()
+		_start_flight.visible = not start_phase.is_empty() and not confirming
+		_start_flight.text = "Start on launch pad" if start_phase == "prelaunch" else "Start a new orbit flight"
+		_start_confirmation.visible = confirming
+		_start_message.text = start_message
+		_continue.visible = not confirming and assist.can_acknowledge()
+		_continue.disabled = confirming or not assist.can_acknowledge()
 		_find.disabled = not controls.has(target)
 		_reader_box.visible = not _reader_id.is_empty()
 		_reader.text = _read_text(_reader_id)
@@ -443,7 +551,13 @@ func refresh() -> void:
 				var line := _label(_rows, "Step%d" % int(row["number"]), 16, ACCENT if tag == "NOW" else MUTED)
 				line.text = "%s  %d. %s" % [tag, int(row["number"]), str(row["text"])]
 	if _xr_text != null:
-		if not _reader_id.is_empty():
+		if confirming:
+			_xr_text.font_size = 42
+			_xr_text.text = "NEW FLIGHT\n\n" + start_message + "\n\nWrist START FLT confirms.\nCANCEL keeps the current flight."
+		elif not start_phase.is_empty():
+			_xr_text.font_size = 42
+			_xr_text.text = title + "\n\n" + warning + "\n\nWrist START FLT offers a fresh start at " + destination + "."
+		elif not _reader_id.is_empty():
 			_xr_text.font_size = 54
 			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"
 		else:

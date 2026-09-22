@@ -6,6 +6,26 @@ familiarization** to learn the controls without starting a retrofire sequence.
 The checklist observes what you do; choosing a checklist does not operate the
 spacecraft or change its mission phase.
 
+## Starting on the launch pad
+
+The normal start is already in orbit. If you select **Prelaunch: electrical
+power** there, the phase warning means you need a different starting scenario;
+it is not a check you can acknowledge with Continue.
+
+1. Press **C** and choose **Prelaunch: electrical power**.
+2. Choose **Start on launch pad**. Save with **F5** first if you want to keep
+   the current flight.
+3. Confirm **Start new flight**, or choose **Keep current flight** to cancel.
+4. The spacecraft restarts on the pad with power off and the checklist open.
+   Begin with **SECT 1 PWR — ON**, using **Find control** as needed.
+5. Finish that checklist, then choose **Launch and insertion** in the same
+   flight. Follow its steps and press **T** when instructed to start liftoff.
+
+A new flight resets spacecraft systems, fuel and event history. It preserves
+your saved checkpoint and comfort preferences. **Restart this checklist**
+only restarts guidance against the current spacecraft state. Orbit checklists
+also offer **Start a new orbit flight** when their starting conditions are unmet.
+
 ## Your first sitting
 
 1. Press **P** if you want to stop mission time while reading. Press it again
@@ -53,7 +73,7 @@ it. Use **Hide** when you need the full view.
 | Guide | Starting point and purpose |
 |---|---|
 | Cockpit familiarization | Default powered orbit start; learn navigation, zoom, switches and attitude input |
-| Prelaunch: electrical power | Cold pad start; set `start_phase` to `prelaunch` on the Main node before running |
+| Prelaunch: electrical power | Cold pad start; choose **Start on launch pad** and confirm if your flight is already in orbit |
 | Launch and insertion | Pad, after configuring electrical power; press **T** when the guide requests liftoff |
 | Orbit: rate-command practice | Orbit coast; hold **Shift+K** for the requested 20 simulated seconds, then release all attitude keys |
 | Retro preparation | Orbit coast; configure RCS and prepare separation/retro controls |
@@ -67,6 +87,13 @@ they are not continuation pages for a flight that has already reached reentry.
 The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges reading notes only; it cannot bypass a physical step.
+
+If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
+click **Checklist [C]** at the bottom right. An explicit request opens the
+checklist even in Authentic mode; the other comfort aids stay disabled.
+**Shift+C** opens the next guide. **N** acknowledges notes only while the
+checklist is visible. Click inside the running game first if keyboard focus
+is still in the editor or another window.
 
 **P** pauses; **[ / ]** changes the time rate. Flight controls lock above 10×,
 but the wrist menu remains usable to reduce the rate. **F5** saves the flight;
@@ -84,11 +111,15 @@ the controller's **Menu** button or the palm-facing gesture:
 - **READ CTRL** enlarges the name, live state and positions of the control you
   have looked at long enough to show its tooltip; otherwise it reads the
   current checklist target.
+- **START FLT** offers a new flight when the selected checklist's starting
+  conditions are unmet. Read the warning, then press **START FLT** again to
+  confirm. **CANCEL** keeps your current flight.
 
 Operate the actual cockpit switches with the other hand. The reading card
 does not alter tracked head pose, headset field of view or flight state.
-If the helpers are hidden, turn **AUTHENTIC** off in the wrist menu. In
-authentic mode they remain hidden by design.
+**CHECKLIST** and **NEXT GUIDE** also open the reading card in Authentic mode.
+Choosing **AUTHENTIC** hides the helpers initially; explicitly requesting the
+checklist brings back that reading aid without changing the saved preference.
 
 Desktop rendering and interaction tests cover this feature. Headset text size,
 comfort, reach and controller-specific gestures still need the hardware checks
@@ -97,7 +128,13 @@ in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md).
 ## Repeatable desktop review
 
 Run `godot --xr-mode off --path . tools/guide_readability.tscn -- output_directory`
-with a display. It clicks the actual Continue and Find buttons, checks that
-inspection does not send control commands, and captures the guide at 1280×720
+with a display. It exercises C / Shift+C with both keyboard event formats,
+opens the guide in Authentic mode through its key and visible button, clicks
+the actual Continue and Find buttons, checks that inspection does not send
+control commands, and captures the guide at 1280×720
 and 1024×600, magnified controls, starting-condition warnings and a desktop
 preview of the XR reading card.
+Add `--headless` to run the same input checks without producing screenshots.
+The harness also checks cancelling and confirming a pad start, checkpoint
+preservation, completion of the prelaunch checklist, keyboard liftoff, and
+starting a fresh orbit flight through the wrist-menu callbacks.

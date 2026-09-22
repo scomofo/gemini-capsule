@@ -23,6 +23,7 @@ const BUTTONS := [
 	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
 	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
+	["start_flight", "START FLT"], ["cancel_start", "CANCEL"],
 ]
 const COLS := 3
 const PITCH := Vector2(0.045, 0.03)
@@ -46,6 +47,8 @@ var checklist_next: Callable
 var guide_next: Callable
 var guide_continue: Callable
 var guide_read: Callable
+var guide_start: Callable
+var guide_cancel_start: Callable
 var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
@@ -230,6 +233,12 @@ func _on_button(id: String) -> void:
 		"read":
 			if guide_read.is_valid():
 				guide_read.call()
+		"start_flight":
+			if guide_start.is_valid():
+				guide_start.call()
+		"cancel_start":
+			if guide_cancel_start.is_valid():
+				guide_cancel_start.call()
 		"hide":
 			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
@@ -279,3 +288,11 @@ func apply_settings() -> void:
 		Bus.set_value("player.eye_height_offset_m", rig.height_offset)
 		if rig.has_method("recenter"):
 			rig.recenter()
+
+
+## Carry the crew's current comfort choices into a new flight without saving
+## over the preferences file or changing any spacecraft command.
+func apply_preferences(values: Dictionary) -> void:
+	_loaded = values.duplicate(true)
+	apply_settings()
+	publish_state()

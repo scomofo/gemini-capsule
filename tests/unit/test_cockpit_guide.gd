@@ -34,6 +34,7 @@ func before_each() -> void:
 		{"action": "set_control", "target": "MainBatt1", "value": "ON"}]})
 	viewport = SubViewport.new()
 	viewport.size = Vector2i(1024, 600)
+	viewport.handle_input_locally = true
 	add_child_autofree(viewport)
 	rig = ReadingRig.new()
 	viewport.add_child(rig)
@@ -63,6 +64,17 @@ func _build(xr := false) -> void:
 	viewport.add_child(guide)
 	guide.setup(assist, {"MainBatt1": control}, rig, camera, xr,
 		[{"title": "Power check", "path": NOTE_PATH}, {"title": "Switch check", "path": ACTION_PATH}])
+
+
+func _press_key(code: Key, logical_only := false, shifted := false) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = 0 if logical_only else code
+		event.unicode = code + 32 if code >= KEY_A and code <= KEY_Z else 0
+		event.pressed = down
+		event.shift_pressed = shifted
+		viewport.push_input(event, true)
 
 
 func test_visible_named_selection_and_manual_note_continue() -> void:
@@ -180,6 +192,15 @@ func test_authentic_and_capture_suppression_preserve_selection_without_hidden_fo
 	assert_true(guide._panel.visible)
 
 
+func test_deferred_layout_does_not_use_a_detached_flight_viewport() -> void:
+	_build()
+	guide._panel.minimum_size_changed.emit()
+	viewport.remove_child(guide)
+	await get_tree().process_frame
+	assert_false(guide.is_inside_tree())
+	guide.free()
+
+
 func test_xr_card_is_camera_mounted_readable_and_keeps_headset_view_unchanged() -> void:
 	_build(true)
 	var original := camera.transform
@@ -207,6 +228,158 @@ func test_starting_warning_is_visible_and_does_not_offer_skip() -> void:
 	guide.refresh()
 	assert_string_contains(guide._action.text, "Before starting")
 	assert_false(guide._continue.visible)
+
+
+func test_wrong_phase_offers_a_confirmed_new_flight_without_skipping_the_gate() -> void:
+	_build()
+	Bus.set_value("mission.phase", "orbit_coast")
+	Bus.set_value("elec.bus.main.powered", true)
+	var path := "res://assets/data/missions/gemini_4/procedures/prelaunch_power.json"
+	assist.load(path)
+	guide.refresh()
+	var requests: Array = []
+	guide.start_flight_requested.connect(func(phase, file): requests.append([phase, file]))
+	var epoch := Bus.command_epoch
+	var time := SimClock.get_seconds
+	assert_string_contains(guide._action.text, "current phase is Orbital coast")
+	assert_true(guide._start_flight.visible)
+	assert_eq(guide._start_flight.text, "Start on launch pad")
+	assert_false(guide._continue.visible)
+	guide._start_flight.pressed.emit()
+	assert_true(guide._start_confirmation.visible)
+	assert_string_contains(guide._start_message.text, "Unsaved flight progress")
+	_press_key(KEY_N)
+	assert_true(requests.is_empty(), "N cannot confirm a new flight or bypass a phase check")
+	guide._cancel_start.pressed.emit()
+	assert_false(guide._start_confirmation.visible)
+	assert_true(requests.is_empty())
+	guide._start_flight.pressed.emit()
+	guide._confirm_start.pressed.emit()
+	guide.confirm_flight_start()
+	assert_eq(requests, [["prelaunch", path]], "only confirmation requests one new flight from its owner")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.get_value("mission.phase"), "orbit_coast", "the guide never manufactures a phase match")
+	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, time)
+
+
+func test_new_flight_confirmation_cancels_when_the_guide_or_prerequisites_change() -> void:
+	_build()
+	Bus.set_value("mission.phase", "orbit_coast")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.request_flight_start()
+	guide.select_index(0)
+	assert_false(guide._start_confirmation.visible)
+	assert_eq(guide.offered_start_phase(), "")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.request_flight_start()
+	Bus.set_value("mission.phase", "prelaunch")
+	Bus.set_value("elec.bus.main.powered", false)
+	assist.tick(0.0)
+	guide.refresh()
+	assert_false(guide._start_confirmation.visible, "a satisfied gate no longer offers a reset")
+	assert_eq(guide._pending_start_phase, "")
+	assert_false(guide._start_flight.visible)
+	assert_string_contains(guide._action.text, "SECT 1 PWR")
+
+
+func test_xr_flight_start_confirmation_is_readable_and_can_be_cancelled() -> void:
+	_build(true)
+	Bus.set_value("mission.phase", "orbit_coast")
+	assist.load("res://assets/data/missions/gemini_4/procedures/prelaunch_power.json")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "START FLT")
+	guide.start_or_confirm_flight()
+	assert_string_contains(guide._xr_text.text, "Unsaved flight progress")
+	assert_string_contains(guide._xr_text.text, "CANCEL")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475, "new-flight warning fits the existing reading card")
+	guide.cancel_flight_start()
+	assert_eq(guide._pending_start_phase, "")
+
+
+func test_explicit_toggle_opens_with_saved_authentic_mode_without_changing_preferences() -> void:
+	Bus.set_value("present.comfort.authentic", true)
+	_build()
+	var epoch := Bus.command_epoch
+	var time := SimClock.get_seconds
+	assert_false(guide.is_shown(), "automatic opening respects the saved authentic preference")
+	assert_true(guide._reopen.visible, "the hidden panel keeps an accessible opening button")
+	guide.toggle()
+	assert_true(guide.is_shown(), "an explicit checklist request must produce a visible response")
+	assert_true(guide._panel.visible)
+	assert_true(Bus.get_value("present.comfort.authentic"), "opening a checklist does not change the preference")
+	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, time)
+	guide.toggle()
+	assert_false(guide.is_shown())
+
+
+func test_real_key_events_toggle_select_and_continue_once_with_either_key_encoding() -> void:
+	_build()
+	var epoch := Bus.command_epoch
+	var time := SimClock.get_seconds
+	for logical_only in [false, true]:
+		guide.select_index(0)
+		_press_key(KEY_C, logical_only)
+		assert_false(guide.is_shown(), "C closes exactly once, including key release")
+		_press_key(KEY_N, logical_only)
+		assert_eq(assist.step, 0, "hidden notes are not acknowledged by a stray N")
+		_press_key(KEY_C, logical_only)
+		assert_true(guide._panel.visible, "C reopens through the viewport input route")
+		_press_key(KEY_N, logical_only)
+		assert_eq(assist.step, 1, "N acknowledges one visible note")
+		_press_key(KEY_N, logical_only)
+		assert_eq(assist.step, 1, "N cannot skip a physical control action")
+		_press_key(KEY_C, logical_only, true)
+		assert_eq(guide.selected_index, 1, "Shift+C selects exactly one guide")
+		assert_true(guide.is_shown())
+	assert_eq(Bus.command_epoch, epoch, "checklist keys issue no spacecraft commands")
+	assert_eq(SimClock.get_seconds, time)
+
+
+func test_shortcuts_leave_text_focus_modifier_chords_and_key_repeats_alone() -> void:
+	_build()
+	for modifier in ["ctrl_pressed", "alt_pressed", "meta_pressed", "echo"]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_C
+		event.physical_keycode = KEY_C
+		event.pressed = true
+		event.set(modifier, true)
+		viewport.push_input(event, true)
+		assert_true(guide.is_shown(), modifier + " must not toggle the checklist")
+	var field := LineEdit.new()
+	viewport.add_child(field)
+	field.grab_focus()
+	_press_key(KEY_C)
+	assert_true(guide.is_shown(), "typing into a focused field is handled by the GUI")
+	assert_eq(field.text, "c")
+	field.release_focus()
+
+
+func test_authentic_xr_open_and_next_guide_respect_capture_suppression() -> void:
+	Bus.set_value("present.comfort.authentic", true)
+	_build(true)
+	assert_false(guide._xr_card.visible)
+	_press_key(KEY_C, true)
+	assert_true(guide._xr_card.visible, "the same explicit opening reaches the XR card")
+	guide.read_control("MainBatt1")
+	assert_string_contains(guide._xr_text.text, "CONTROL READER")
+	assert_null(rig.focused, "XR reading still leaves the camera pose alone")
+	guide.set_capture_visible(false)
+	_press_key(KEY_C, true, true)
+	_press_key(KEY_N, true)
+	assert_false(guide._xr_card.visible)
+	assert_eq(guide.selected_index, 0, "screenshot suppression blocks guide shortcuts")
+	assert_eq(assist.step, 0)
+	guide.set_capture_visible(true)
+	assert_true(guide._xr_card.visible)
+	_press_key(KEY_C, true)
+	assert_false(guide._xr_card.visible)
+	_press_key(KEY_C, true, true)
+	assert_true(guide._xr_card.visible, "NEXT GUIDE explicitly opens even with Authentic saved")
+	assert_eq(guide.selected_index, 1)
+	assert_true(Bus.get_value("present.comfort.authentic"))
 
 
 func test_xr_tutorial_text_fits_inside_the_reading_card() -> void:

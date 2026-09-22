@@ -150,6 +150,11 @@ func warning() -> String:
 		return ""
 	for condition in proc.get("preconditions", []):
 		if not _condition_holds(condition):
+			if condition.get("expect", "") == "phase" and condition.has("equals"):
+				var required := str(condition["equals"])
+				var actual := str(Bus.get_value("mission.phase", "unknown"))
+				return "Before starting: this checklist needs %s; current phase is %s." % [
+					PHASE_NAMES.get(required, _humanize(required)), PHASE_NAMES.get(actual, _humanize(actual))]
 			return "Before starting: " + describe_step(condition)
 	return ""
 
