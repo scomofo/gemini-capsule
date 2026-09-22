@@ -66,10 +66,10 @@ recorded event history; this repair does not rewrite their historical timestamps
 These are software tests using synthetic input. No headset sitting, on-device
 Quest run, comfort acceptance, or historical geometry promotion is claimed.
 
-The separate source-backed feature work remains: CB8-14/liftoff coupling for
-the panel EVENT TIMER, SHUTDOWN/ABORT trajectory consequences, and additional
-documented electrical-feed paths. Those are not implemented by this repair.
-
-Follow-up: [CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md)
-now covers the dedicated feed and live-liftoff path. Abort consequences and
-broader electrical-feed implementation remain outstanding.
+Subsequent feature work is documented separately: the
+[CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md) provides the
+dedicated feed and live-liftoff start, and the
+[abort and sequence-feed pass](ABORT_AND_SEQUENCE_FEEDS.md) implements functional
+shutdown/abort and 19 protected sequence paths. Those notes record their own
+validation and remaining fidelity limits; the repair test counts above apply
+to the original repair revision.

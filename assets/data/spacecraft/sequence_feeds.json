@@ -1,0 +1,138 @@
+{
+  "_note": "SC-4 functional sequence feeds. Ideal closed/open contacts, no thermal trips or invented load currents. Upstream common-control redundancy remains a lumped bus. Individual downstream fuses and relay delays are not modelled.",
+  "feeds": {
+    "boost_cutoff_1": {
+      "bus": "common_control",
+      "arm": "bia",
+      "breaker": "ctl.elec.cb.boost_cutoff_1",
+      "designation": "CB3-8",
+      "source": "SEDR 300 Vol I IV 4-43"
+    },
+    "boost_cutoff_2": {
+      "bus": "common_control",
+      "arm": "bia",
+      "breaker": "ctl.elec.cb.boost_cutoff_2",
+      "designation": "CB3-21",
+      "source": "SEDR 300 Vol I IV 4-43"
+    },
+    "boost_insert_1": {
+      "bus": "oams_squib_1",
+      "arm": "bia",
+      "breaker": "ctl.elec.cb.boost_insert_1",
+      "designation": "CB3-1",
+      "source": "SEDR 300 Vol I IV 4-45"
+    },
+    "boost_insert_2": {
+      "bus": "oams_squib_2",
+      "arm": "bia",
+      "breaker": "ctl.elec.cb.boost_insert_2",
+      "designation": "CB3-11",
+      "source": "SEDR 300 Vol I IV 4-46"
+    },
+    "retro_seq_1": {
+      "bus": "oams_squib_1",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.retro_seq_1",
+      "designation": "CB4-3",
+      "source": "SEDR 300 Vol I IV 4-46"
+    },
+    "retro_seq_2": {
+      "bus": "oams_squib_2",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.retro_seq_2",
+      "designation": "CB4-28",
+      "source": "SEDR 300 Vol I IV 4-46"
+    },
+    "retro_auto": {
+      "bus": "common_control",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.retro_auto",
+      "designation": "CB4-1",
+      "source": "SEDR 300 Vol I IV 4-43"
+    },
+    "retro_man": {
+      "bus": "common_control",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.retro_man",
+      "designation": "CB4-2",
+      "source": "SEDR 300 Vol I IV 4-43"
+    },
+    "tr5": {
+      "bus": "common_control",
+      "arm": "",
+      "breaker": "ctl.elec.cb.tr5",
+      "designation": "CB8-16",
+      "source": "SEDR 300 Vol I IV 4-44"
+    },
+    "seq_lights": {
+      "bus": "main",
+      "arm": "",
+      "breaker": "ctl.elec.cb.seq_lights",
+      "designation": "CB6-1",
+      "source": "SEDR 300 Vol I IV 4-44"
+    },
+    "seq_lights_control": {
+      "bus": "common_control",
+      "arm": "",
+      "breaker": "ctl.elec.cb.seq_lights_control",
+      "designation": "CB1-13",
+      "source": "SEDR 300 Vol I IV 4-44"
+    },
+    "para_control": {
+      "bus": "common_control",
+      "arm": "landing",
+      "breaker": "ctl.elec.cb.para_control",
+      "designation": "CB5-80",
+      "source": "SEDR 300 Vol I IV 4-45"
+    },
+    "att_ind_retro": {
+      "bus": "common_control",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.att_ind_retro",
+      "designation": "CB12-7",
+      "source": "SEDR 300 Vol I IV 4-45"
+    },
+    "landing_seq_1": {
+      "bus": "oams_squib_1",
+      "arm": "landing",
+      "breaker": "ctl.elec.cb.landing_seq_1",
+      "designation": "CB5-2",
+      "source": "SEDR 300 Vol I IV 4-46"
+    },
+    "landing_seq_2": {
+      "bus": "oams_squib_2",
+      "arm": "landing",
+      "breaker": "ctl.elec.cb.landing_seq_2",
+      "designation": "CB5-33",
+      "source": "SEDR 300 Vol I IV 4-46"
+    },
+    "o2_hi_rate": {
+      "bus": "common_control",
+      "arm": "",
+      "breaker": "ctl.elec.cb.o2_hi_rate",
+      "designation": "O2 HI RATE",
+      "source": "SEDR 300 Vol I IV Fig 4-5 pp4-14..15 (SC-3/4 circuit)"
+    },
+    "rcs_squib_1": {
+      "bus": "oams_squib_1",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.rcs_squib_1",
+      "designation": "RCS SQUIB 1",
+      "source": "SEDR 300 Vol I IV Fig 4-5 pp4-14..15 (SC-3/4 circuit)"
+    },
+    "rcs_squib_2": {
+      "bus": "oams_squib_2",
+      "arm": "retro",
+      "breaker": "ctl.elec.cb.rcs_squib_2",
+      "designation": "RCS SQUIB 2",
+      "source": "SEDR 300 Vol I IV Fig 4-5 pp4-14..15 (SC-3/4 circuit)"
+    },
+    "acme_control": {
+      "bus": "common_control",
+      "arm": "",
+      "breaker": "ctl.elec.cb.acme_control",
+      "designation": "ACME CNTL",
+      "source": "SEDR 300 Vol I IV Fig 4-5 pp4-14..15 (SC-3/4 circuit)"
+    }
+  }
+}

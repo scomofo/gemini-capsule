@@ -30,6 +30,7 @@ func before_each() -> void:
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)
 	Bus.set_value("ctl.prop.rcs_b", 1)
+	Bus.set_value("ctl.platform.on", 1)
 	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
 	SimClock.advance(0.05)
 

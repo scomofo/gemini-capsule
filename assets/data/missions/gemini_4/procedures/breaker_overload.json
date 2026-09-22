@@ -1,0 +1,87 @@
+{
+  "id": "G4-ELEC-OVERLOAD-001",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "start": "orbit_coast",
+  "fidelity": "synthetic",
+  "sources": [],
+  "_note": "Opt-in instantaneous threshold fixture. Existing generic breaker ratings are untraced; this is not a historical thermal-trip procedure. The 10 A extra load is a bounded scenario stimulus.",
+  "steps": [
+    {
+      "action": "set_control",
+      "target": "MainBatt1",
+      "value": "ON"
+    },
+    {
+      "action": "set_control",
+      "target": "AcePower",
+      "value": "ON"
+    },
+    {
+      "action": "set_channel",
+      "target": "ctl.elec.protection_enabled",
+      "value": true
+    },
+    {
+      "expect": "channel",
+      "target": "elec.load.ace.powered",
+      "is_true": true,
+      "within_s": 0.1
+    },
+    {
+      "action": "set_channel",
+      "target": "ctl.elec.fault.ace.extra_amps",
+      "value": 10.0
+    },
+    {
+      "expect": "channel",
+      "target": "ctl.elec.cb.ace",
+      "is_true": false,
+      "within_s": 0.1
+    },
+    {
+      "expect": "channel",
+      "target": "elec.load.ace.powered",
+      "is_true": false
+    },
+    {
+      "expect": "channel",
+      "target": "elec.load.instr.powered",
+      "is_true": true
+    },
+    {
+      "action": "push_breaker",
+      "target": "CbAce"
+    },
+    {
+      "expect": "channel",
+      "target": "ctl.elec.cb.ace",
+      "is_true": false,
+      "within_s": 0.1
+    },
+    {
+      "action": "set_channel",
+      "target": "ctl.elec.fault.ace.extra_amps",
+      "value": 0.0
+    },
+    {
+      "action": "advance_time",
+      "seconds": 0.1
+    },
+    {
+      "expect": "channel",
+      "target": "ctl.elec.cb.ace",
+      "is_true": false
+    },
+    {
+      "action": "push_breaker",
+      "target": "CbAce"
+    },
+    {
+      "expect": "channel",
+      "target": "elec.load.ace.powered",
+      "is_true": true,
+      "within_s": 0.1
+    }
+  ]
+}

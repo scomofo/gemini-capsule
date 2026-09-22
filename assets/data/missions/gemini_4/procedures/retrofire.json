@@ -27,6 +27,7 @@
     {"expect": "phase", "equals": "retro_prep", "within_s": 0.1},
     {"action": "press_control", "target": "RcsActivate"},
     {"expect": "channel", "target": "seq.rcs_activated", "is_true": true},
+    {"action": "set_control", "target": "PlatformOn", "value": "ON"},
     {"action": "set_control", "target": "AttControl", "value": "PLATFORM"},
     {"action": "set_control", "target": "RetroAttAlign", "value": "RETRO"},
     {"action": "wait_until", "target": "guid.retro_att_ok", "is_true": true, "timeout_s": 150.0},

@@ -6,7 +6,7 @@ new dynamics slice until these gates have a recorded pass:
 1. **Headset acceptance** — tick every row in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md)
    on Quest Link or SteamVR, following [HEADSET_RUN.md](HEADSET_RUN.md). Desktop-only XR code is not a shippable
    interaction path.
-2. **M1C cabin calibration** — graduate crew-station rows off `[estimated]`
+2. **M1C cabin calibration** — replace owner/estimated crew-station values with source-backed dimensions
    and align a seat-view screenshot against photographs.
 
 **Completed:** the README screenshot exists at `docs/images/forward.png`.
@@ -25,5 +25,16 @@ were deferred with debt carried (M1, M3) and what discharges them; this
 file stays the short version.
 
 The [CB8-14 timer implementation](CB8_14_TIMER_IMPLEMENTATION.md) adds the
-dedicated feed and live-liftoff start. ABORT CONTROL consequences and the
-remaining documented breaker/feed paths are still open implementation work.
+dedicated feed and live-liftoff start. The [abort and sequence-feed implementation](ABORT_AND_SEQUENCE_FEEDS.md)
+adds functional SHUTDOWN/ABORT consequences and 19 protected sequence paths.
+Its documented trajectory, relay, and calibration limits remain; neither
+change records physical headset acceptance.
+
+The [platform-power and attitude-indicator slice](PLATFORM_POWER_AND_ATTITUDE.md)
+makes powered references and held FDAI indication functional. Cabin calibration
+remains the next product milestone; instrument wiring does not resolve the
+crew-station geometry source debt.
+
+The [September 22 cabin calibration assessment](CABIN_CALIBRATION_20260922.md)
+records the remaining dimensional evidence and the corrected independent-panel
+measurement harness. Its synthetic checks do not close M1C/M3C.

@@ -1,5 +1,5 @@
 {
-  "_note": "Spacecraft 4 electrical power system. Source-backed topology and crew semantics from SEDR 300 Vol I Section V: four 45 Ah re-entry main batteries; three 15 Ah squib batteries; six 400 Ah adapter-module batteries; Main Bus, Common Control Bus, OAMS Squib Bus #1/#2; two BUS-TIE paths from Main Bus to the OAMS squib buses. S/C 3/4 adapter batteries are controlled by SECT 1/2 PWR and CNTL plus stack controls 1A-2C. Internal resistance, load currents, undervoltage thresholds and test-load current remain estimated/tuning values.",
+  "_note": "Spacecraft 4 electrical power system. Source-backed topology and crew semantics from SEDR 300 Vol I Section V: four 45 Ah re-entry main batteries; three 15 Ah squib batteries; six 400 Ah adapter-module batteries; Main Bus, Common Control Bus, OAMS Squib Bus #1/#2; two BUS-TIE paths from Main Bus to the OAMS squib buses. S/C 3/4 adapter batteries are controlled by SECT 1/2 PWR and CNTL plus stack controls 1A-2C. Internal resistance, load currents, undervoltage thresholds and test-load resistance remain estimated/tuning values.",
   "_provenance": {
     "source": "FAM",
     "locator": "SEDR 300 Vol I Section V pp. 5-7 to 5-18; Gemini IV Mission Report MSC-G-R-65-3 electrical performance",
@@ -22,17 +22,42 @@
     {"id": "main_batt_3", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_3", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
     {"id": "main_batt_4", "family": "reentry_main", "bus": "main", "switch": "ctl.elec.main_batt_4", "on_positions": [1], "capacity_ah": 45, "volts_oc": 29.3, "r_int_ohm": 0.05},
 
-    {"id": "squib_batt_1", "family": "squib", "buses": ["common_control", "oams_squib_1"], "switch": "ctl.elec.squib_batt_1", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_2", "family": "squib", "buses": ["common_control", "oams_squib_2"], "switch": "ctl.elec.squib_batt_2", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
-    {"id": "squib_batt_3", "family": "squib", "bus": "common_control", "switch": "ctl.elec.squib_batt_3", "on_positions": [1], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_1", "family": "squib", "protected_buses": ["common_control"], "buses": ["common_control", "oams_squib_1"], "switch": "ctl.elec.squib_batt_1", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_2", "family": "squib", "protected_buses": ["common_control"], "buses": ["common_control", "oams_squib_2"], "switch": "ctl.elec.squib_batt_2", "on_positions": [2], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
+    {"id": "squib_batt_3", "family": "squib", "protected_buses": ["common_control"], "bus": "common_control", "switch": "ctl.elec.squib_batt_3", "on_positions": [1], "capacity_ah": 15, "volts_oc": 29.3, "r_int_ohm": 0.08},
 
-    {"id": "adapter_batt_1", "family": "adapter", "stack": "1A", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_2", "family": "adapter", "stack": "1B", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_3", "family": "adapter", "stack": "1C", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_4", "family": "adapter", "stack": "2A", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_5", "family": "adapter", "stack": "2B", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
-    {"id": "adapter_batt_6", "family": "adapter", "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
+    {"id": "adapter_batt_1", "family": "adapter", "reverse_blocked": true, "stack": "1A", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_2", "family": "adapter", "reverse_blocked": true, "stack": "1B", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_3", "family": "adapter", "reverse_blocked": true, "stack": "1C", "bus": "main", "switches_all": ["ctl.elec.sect1_pwr", "ctl.elec.sect1_cntl", "ctl.elec.stack_1c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_4", "family": "adapter", "reverse_blocked": true, "stack": "2A", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2a"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_5", "family": "adapter", "reverse_blocked": true, "stack": "2B", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2b"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]},
+    {"id": "adapter_batt_6", "family": "adapter", "reverse_blocked": true, "stack": "2C", "bus": "main", "switches_all": ["ctl.elec.sect2_pwr", "ctl.elec.sect2_cntl", "ctl.elec.stack_2c"], "capacity_ah": 400, "volts_oc": 29.3, "r_int_ohm": 0.03, "configurations": ["launch", "orbit"]}
   ],
+  "_protection_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4), V 5-12 and 5-17: squib-to-Common-Control and adapter-output diodes. Ideal zero-drop model; main and OAMS output protection is not invented.",
+  "protection": {
+    "_status": "synthetic",
+    "_note": "Opt-in ctl.elec.protection_enabled. Instantaneous threshold on delivered branch current, evaluated each simulation step; NOT a historical thermal or magnetic curve. Ratings mirror the nine existing untraced controls.csv fixtures. Missing/zero ratings have no automatic protection. Source-traced logic breakers remain manual. Fault extra_amps inputs are bounded synthetic constant-current loads. At zero-voltage collapse, available source current is allocated in proportion to branch demand; this is not short-circuit physics.",
+    "ratings_amps": {"ace": 7.5, "att_ind": 5.0, "instr": 5.0, "cabin_lights": 5.0, "computer": 10.0, "platform": 10.0, "uhf": 5.0, "suit_fan": 5.0, "sequencer": 2.0}
+  },
+  "battery_test": {
+    "_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4) and V 5-15..5-19: shared MAIN TEST resistor/shunt path, BT current and voltage indication, 0-20 A SC4 ammeter.",
+    "_status": "estimated",
+    "_note": "3 ohms is a simulator tuning choice, NOT a historical resistance: about 9.6 A from one nominal 29.3 V battery with the estimated 0.05 ohm internal resistance. Figure 5-4 provides no resistor value. Multiple TEST contacts share this load; the selector only changes indication. No current limiting, temperature or depleted-cell reverse-damage model is claimed.",
+    "load_ohm": 3.0
+  },
+  "external_power": {
+    "_source": "FAM SEDR 300 Vol I V 5-10..5-12; Fig. 5-4 S/C 3 and 4",
+    "_note": "Opt-in ground-support scenario input ctl.ground.external_power. Nominal voltage and effective output resistance are tuning estimates. Ideal reverse blocking on AGE outputs is a simulator boundary assumption. The documented automatic umbilical disconnect is approximately T-2.9 s; individual umbilical/arming-relay mechanisms are not simulated.",
+    "volts": 29.3,
+    "r_ohm": 0.01,
+    "disconnect_get_s": -2.9,
+    "feeds": [
+      {"bus": "main"},
+      {"bus": "common_control"},
+      {"bus": "oams_squib_1", "switch": "ctl.elec.squib_batt_1", "on_positions": [0]},
+      {"bus": "oams_squib_2", "switch": "ctl.elec.squib_batt_2", "on_positions": [0]}
+    ]
+  },
   "ties": [
     {"id": "bus_tie_1", "switch": "ctl.elec.bus_tie_1", "a": "main", "b": "oams_squib_1"},
     {"id": "bus_tie_2", "switch": "ctl.elec.bus_tie_2", "a": "main", "b": "oams_squib_2"}

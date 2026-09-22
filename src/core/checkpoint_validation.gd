@@ -6,8 +6,8 @@ extends RefCounted
 const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
-	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool"},
-	"guidance": {"comp_running?": "bool", "start_previous?": "bool"},
+	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool", "abort_jett_delay_s?": "number"},
+	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
@@ -140,6 +140,14 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 		if error != "": return error
 		var state: Dictionary = d[name]
 		match name:
+			"guidance":
+				if state.has("indicated_attitude"):
+					var q: Array = state["indicated_attitude"]
+					error = _vector(q, 4, "systems.guidance.indicated_attitude")
+					if error != "": return error
+					var attitude := Quaternion(q[0], q[1], q[2], q[3])
+					if not attitude.is_finite() or not is_finite(attitude.length_squared()) or attitude.length_squared() <= 0.0:
+						return "checkpoint systems.guidance.indicated_attitude must have finite nonzero length"
 			"environmental_control":
 				if state.has("previous_inputs"):
 					error = _map(state["previous_inputs"], "bool", "systems.environmental_control.previous_inputs", [], owners[name].INPUT_CHANNELS)
@@ -150,7 +158,14 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 			"electrical":
 				var keys: Array = owners[name].snapshot()["charge_ah"].keys()
 				error = _map(state["charge_ah"], "number", "systems.electrical.charge_ah", keys, keys)
+				if error != "": return error
+				for source in owners[name].config["sources"]:
+					var charge := float(state["charge_ah"][source["id"]])
+					if charge < 0.0 or charge > float(source["capacity_ah"]):
+						return "checkpoint systems.electrical.charge_ah.%s must be within battery capacity" % source["id"]
 			"sequence_control":
+				if state.has("abort_jett_delay_s") and float(state["abort_jett_delay_s"]) not in [7.0, 45.0]:
+					return "checkpoint systems.sequence_control.abort_jett_delay_s must be 7 or 45"
 				error = _map(state.get("latched", {}), "bool", "systems.sequence_control.latched")
 				if error != "": return error
 				if state.has("previous_inputs"):

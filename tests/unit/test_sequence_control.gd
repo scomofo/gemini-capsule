@@ -68,7 +68,7 @@ func test_tr30_separation_telelight_requires_retro_power_and_latches_green() -> 
 	Bus.set_value("mission.retrofire_get_s", 1000.0)
 	SimClock.get_seconds = 969.9
 	_advance(0.2)
-	assert_eq(Bus.get_value("seq.ind.sep_oams"), 1, "TR-30 cue appears even before arming")
+	assert_eq(Bus.get_value("seq.ind.sep_oams"), 0, "TR-30 contact needs the CB4-2 retro common-control feed")
 	_pulse("ctl.seq.sep_oams")
 	assert_false(Bus.get_value("seq.cmd.sep_oams", false), "cue press cannot fire with retro bus unpowered")
 	_retro_power()
@@ -130,6 +130,7 @@ func test_jett_retro_is_crew_action_after_45_second_cue() -> void:
 
 
 func test_landing_barostats_are_cues_and_never_auto_deploy() -> void:
+	Bus.set_value("ctl.elec.main_batt_1", 1)
 	_squibs_on()
 	Bus.set_value("ctl.seq.landing_arm", 1)
 	Bus.set_value("dyn.alt_m", 12000.0)

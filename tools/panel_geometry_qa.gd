@@ -33,6 +33,11 @@ func _ready() -> void:
 		get_tree().quit(2)
 		return
 	var spec: Dictionary = parsed
+	var input_error := QA.validate_spec(spec)
+	if input_error != "":
+		push_error("panel_geometry_qa: " + input_error)
+		get_tree().quit(2)
+		return
 	var cabin: Node3D = CABIN.instantiate()
 	add_child(cabin)
 	var datum: CabinDatum = cabin.datum
@@ -57,24 +62,54 @@ func _ready() -> void:
 		push_error("panel_geometry_qa: drawing_edges_mm requires left/right/bottom/top, two endpoints each")
 		get_tree().quit(2)
 		return
-	var drawing_screen := QA.project_edges(drawing_edges, panel_xf, camera_xf, fov_deg, viewport_px)
+	var independent_pose := spec.has("reference_panel")
+	var reference_xf := panel_xf
+	if independent_pose:
+		var pose: Dictionary = spec.reference_panel
+		reference_xf = CabinDatum.panel_transform({"centre": _vector3(pose.centre_m),
+			"tilt_deg": pose.tilt_deg, "toe_deg": pose.toe_deg, "roll_deg": pose.roll_deg})
+	var drawing_screen := QA.project_edges(drawing_edges, reference_xf, camera_xf, fov_deg, viewport_px)
 	var blockout_local := QA.rectangle_edges_local(panel["size"])
 	var blockout_screen := QA.project_edges(blockout_local, panel_xf, camera_xf, fov_deg, viewport_px)
-	var measured := QA.measure_edge_offsets(drawing_screen, panel["size"], panel_xf,
+	for projected in [drawing_screen, blockout_screen]:
+		for edge in QA.EDGE_NAMES:
+			for point in projected[edge]:
+				if not point.is_finite():
+					push_error("panel_geometry_qa: geometry is behind the camera or cannot be projected")
+					get_tree().quit(2)
+					return
+	var measured := QA.measure_edge_offsets(drawing_screen, panel["size"], reference_xf,
 		camera_xf, fov_deg, viewport_px)
 	var tolerance_mm := float(spec.get("tolerance_mm", 10.0))
 	var source_status := String(spec.get("source_status", "synthetic"))
-	var status := QA.acceptance_status(measured, tolerance_mm / 1000.0, source_status)
+	var placement := QA.measure_panel_placement(panel["size"], panel_xf, drawing_edges, reference_xf)
+	var metric: Dictionary = placement if independent_pose else measured
+	var evidence: Dictionary = spec.get("evidence", {})
+	var gaps := QA.evidence_gaps(source_status, evidence, independent_pose)
+	var status := QA.acceptance_status(metric, tolerance_mm / 1000.0, source_status, evidence, independent_pose)
+	if status == "INVALID_MEASUREMENT":
+		push_error("panel_geometry_qa: nonfinite or invalid measurement")
+		get_tree().quit(2)
+		return
 	var report := {
-		"schema": 1,
+		"schema": 2,
 		"panel": panel["name"],
-		"source_id": spec.get("source_id", ""),
+		"source_id": evidence.get("source_id", spec.get("source_id", "")),
 		"source_status": source_status,
-		"m3c_acceptance_eligible": source_status == "drawing",
+		"m3c_acceptance_eligible": false,
+		"panel_envelope_acceptance_eligible": gaps.is_empty() and status != "INVALID_MEASUREMENT",
+		"evidence_gaps": gaps,
+		"evidence": evidence,
+		"measurement_scope": "panel_envelope_placement" if independent_pose else "panel_local_edges_only",
+		"current_panel": {"centre_m": [panel.centre.x, panel.centre.y, panel.centre.z],
+			"size_m": [panel.size.x, panel.size.y], "tilt_deg": panel.tilt_deg,
+			"toe_deg": panel.toe_deg, "roll_deg": panel.get("roll_deg", 0.0)},
+		"reference_panel": spec.get("reference_panel", null),
+		"placement": placement if independent_pose else null,
 		"status": status,
 		"tolerance_mm": tolerance_mm,
-		"max_abs_mm": float(measured["max_abs_m"]) * 1000.0,
-		"rms_mm": float(measured["rms_m"]) * 1000.0,
+		"max_abs_mm": float(metric["max_abs_m"]) * 1000.0,
+		"rms_mm": float(metric["rms_m"]) * 1000.0,
 		"edge_offsets_mm": _edge_report_mm(measured["edges"]),
 		"camera": {
 			"position_m": [camera_position.x, camera_position.y, camera_position.z],
@@ -84,13 +119,21 @@ func _ready() -> void:
 		},
 		"drawing_edges_screen_px": _screen_edges_json(drawing_screen),
 		"blockout_edges_screen_px": _screen_edges_json(blockout_screen),
-		"warning": "Overlay measurements do not create geometry authority. Only source_status=drawing may produce M3C PASS/FAIL.",
+		"warning": "Overlay measurements do not create geometry authority. Panel-envelope acceptance does not validate the eye point, physical panel silhouette, controls, hatch/window geometry or whole-cabin M3C. Evidence metadata is a reviewer declaration; source documents must still be reviewed.",
 	}
 	_ensure_parent(report_path)
 	_ensure_parent(svg_path)
 	var out := FileAccess.open(report_path, FileAccess.WRITE)
+	if out == null:
+		push_error("panel_geometry_qa: cannot write report")
+		get_tree().quit(2)
+		return
 	out.store_string(JSON.stringify(report, "  ") + "\n")
 	var svg := FileAccess.open(svg_path, FileAccess.WRITE)
+	if svg == null:
+		push_error("panel_geometry_qa: cannot write SVG")
+		get_tree().quit(2)
+		return
 	svg.store_string(_make_svg(viewport_px, blockout_screen, drawing_screen, status,
 		String(panel["name"]), tolerance_mm, float(report["max_abs_mm"])))
 	print("panel_geometry_qa: %s %s max=%.3f mm -> %s" % [panel["name"], source_status,

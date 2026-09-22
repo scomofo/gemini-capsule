@@ -25,9 +25,8 @@ func _exit_tree() -> void:
 
 
 static func command_powered() -> bool:
-	# The dedicated O2 HI RATE breaker/feed is not individually mapped.
-	# Do not substitute the generic CbSequencer or MAIN supply for it.
-	return bool(Bus.get_value("elec.bus.common_control.powered", false))
+	# SC-3/4 circuit in SEDR 300 IV Fig 4-5: Common Control -> O2 HI RATE.
+	return preload("res://src/systems/sequence_feeds.gd").powered("o2_hi_rate")
 
 
 func _edge(channel: String) -> bool:
@@ -45,7 +44,7 @@ func tick(_dt: float) -> void:
 	var recock_held := bool(Bus.get_value("ctl.ecs.o2_recock", false))
 	var powered := command_powered()
 	var tr := float(Bus.get_value("mission.retrofire_get_s", -1.0))
-	if powered and tr >= 0.0 and SimClock.get_seconds >= tr - 300.0:
+	if powered and preload("res://src/systems/sequence_feeds.gd").powered("tr5") and tr >= 0.0 and SimClock.get_seconds >= tr - 300.0:
 		reentry_mode = true
 	# VI 6-29/6-41: cable motion closes the high-rate path and reopens the
 	# normal butterfly; the de-energized solenoid latch holds that position.

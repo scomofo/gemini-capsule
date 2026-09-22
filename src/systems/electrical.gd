@@ -118,56 +118,106 @@ func tick(dt: float) -> void:
 			islands[isl] = {"sources": [], "source_ids": {}, "amps": 0.0}
 	var vehicle_config: String = str(Bus.get_value("seq.config", ""))
 	for s in config["sources"]:
-		if not _source_switch_on(s) or charge_ah[s["id"]] <= 0.0 or not source_carried(s, vehicle_config) \
+		if not _source_switch_on(s) or not source_carried(s, vehicle_config) \
 				or (s.get("family", "") == "adapter" and not ADAPTER_INTERFACE.connected()):
 			continue
 		for bus in _source_buses(s):
 			var isl: String = island_of[String(bus)]
 			if not islands[isl]["source_ids"].has(s["id"]):
-				islands[isl]["sources"].append(s)
+				var output: Dictionary = s.duplicate()
+				# Empty chemistry supplies no current, but cannot open a crew-selected
+				# terminal/diode path carrying power from a different source.
+				output["available"] = charge_ah[s["id"]] > 0.0
+				output["reverse_blocked"] = s.get("reverse_blocked", false) or bus in s.get("protected_buses", [])
+				islands[isl]["sources"].append(output)
 				islands[isl]["source_ids"][s["id"]] = true
 
+	# Ground support is a scenario input, not an extra cockpit switch. GET and
+	# mission phase already persist in checkpoints, so availability is derived.
+	var external: Dictionary = config.get("external_power", {})
+	var ground_connected := not external.is_empty() and _on("ctl.ground.external_power") \
+		and str(Bus.get_value("mission.phase", "")) == "prelaunch" \
+		and SimClock.get_seconds < float(external.get("disconnect_get_s", -2.9)) \
+		and not bool(Bus.get_value("mission.event.liftoff", false))
+	if ground_connected:
+		for feed in external.get("feeds", []):
+			if not _source_switch_on(feed):
+				continue
+			var isl: String = island_of[feed["bus"]]
+			# An AGE output on tied buses is one supply, not extra conductance.
+			if not islands[isl]["source_ids"].has("external"):
+				islands[isl]["sources"].append({"id": "external",
+					"volts_oc": external["volts"], "r_int_ohm": external["r_ohm"],
+					"reverse_blocked": true})
+				islands[isl]["source_ids"]["external"] = true
+	Bus.set_value("elec.external.connected", ground_connected)
+
 	var load_connected := {}
+	var load_amps := {}
 	for l in config["loads"]:
 		var connected := _closed(l["breaker"]) and _on(l["switch"])
 		var inhibit := str(l.get("inhibit", ""))
 		if inhibit != "" and bool(Bus.get_value(inhibit, false)):
 			connected = false
 		load_connected[l["id"]] = connected
+		# Explicit scenario fault, downstream of the existing switch and breaker.
+		var extra := float(Bus.get_value("ctl.elec.fault.%s.extra_amps" % l["id"], 0.0))
+		if not is_finite(extra):
+			extra = 0.0
+		load_amps[l["id"]] = float(l["amps"]) + clampf(extra, 0.0, 100.0) if connected else 0.0
 		if connected:
-			islands[island_of[l["bus"]]]["amps"] += float(l["amps"])
+			islands[island_of[l["bus"]]]["amps"] += load_amps[l["id"]]
 
-	# 3. Solve each island as parallel Thevenin sources. Source current is
-	# accumulated across independent output buses, then charge is decremented
-	# once per source at the end of the solve.
+	# 3. One source resistance per physical battery. Conducting squib-to-CCB
+	# diodes couple the source terminal buses; blocked diodes isolate them.
+	var network := preload("res://src/systems/electrical_network.gd").solve(islands, _open_circuit)
+	Bus.set_value("elec.network.valid", network.valid)
 	var bus_volts := {}
 	var bus_amps := {}
-	var source_amps := {}
-	for s in config["sources"]:
-		source_amps[s["id"]] = 0.0
-	for isl in islands:
-		var srcs: Array = islands[isl]["sources"]
-		var i_total: float = islands[isl]["amps"]
-		var v := 0.0
-		if not srcs.is_empty():
-			var g_sum := 0.0
-			var gv_sum := 0.0
-			for s in srcs:
-				var g := 1.0 / float(s["r_int_ohm"])
-				g_sum += g
-				gv_sum += g * _open_circuit(s)
-			v = maxf((gv_sum - i_total) / g_sum, 0.0)
-			for s in srcs:
-				var i_s := (_open_circuit(s) - v) / float(s["r_int_ohm"])
-				source_amps[s["id"]] = float(source_amps[s["id"]]) + i_s
-		for b in config["buses"]:
-			if island_of[b] == isl:
-				bus_volts[b] = v
-				bus_amps[b] = i_total if b == isl else 0.0
+	var bus_demand := {}
+	var delivered_fraction := {}
+	var source_amps: Dictionary = network.source_amps
+	for island in islands:
+		var demand := float(islands[island].amps)
+		var delivered := float(network.delivered.get(island, 0.0))
+		delivered_fraction[island] = delivered / demand if demand > 0.0 else 0.0
+		for bus in config["buses"]:
+			if island_of[bus] == island:
+				bus_volts[bus] = float(network.volts.get(island, 0.0))
+				bus_amps[bus] = delivered if bus == island else 0.0
+				bus_demand[bus] = demand if bus == island else 0.0
+	for source in config["sources"]:
+		if not source_amps.has(source["id"]):
+			source_amps[source["id"]] = 0.0
+
+	var branch_amps := {}
+	for load in config["loads"]:
+		branch_amps[load["id"]] = float(load_amps[load["id"]]) * float(delivered_fraction[island_of[load["bus"]]])
+	_solve_battery_test(source_amps)
 	for s in config["sources"]:
 		var i_s := float(source_amps[s["id"]])
-		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - i_s * dt / 3600.0, 0.0)
+		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - maxf(i_s, 0.0) * dt / 3600.0, 0.0)
 
+	# Synthetic instantaneous threshold protection: evaluate only on a real
+	# step. Restore/publication must not consume a pending trip. Fault current
+	# is charged for this step; reopening is then solved without advancing time.
+	var protection := _on("ctl.elec.protection_enabled")
+	Bus.set_value("elec.protection.enabled", protection)
+	var opened := false
+	if protection and dt > 0.0:
+		var ratings: Dictionary = config.get("protection", {}).get("ratings_amps", {})
+		for load in config["loads"]:
+			var rating := float(ratings.get(load["id"], 0.0))
+			if is_finite(rating) and rating > 0.0 and float(branch_amps[load["id"]]) > rating:
+				Bus.set_value(load["breaker"], false)
+				opened = true
+	if opened:
+		tick(0.0)
+		return
+
+	# Primary batteries cannot recover capacity from reverse current. Negative
+	# current on unprotected main outputs remains visible; damage is unmodeled.
+	Bus.set_value("elec.external.amps", source_amps.get("external", 0.0))
 	# 4. Publish buses, sources and loads.
 	Bus.set_value("elec.adapter.interface_connected", ADAPTER_INTERFACE.connected() \
 		and vehicle_config in ["", "launch", "orbit"])
@@ -175,6 +225,7 @@ func tick(dt: float) -> void:
 	for b in config["buses"]:
 		Bus.set_value("elec.bus.%s.volts" % b, bus_volts.get(b, 0.0))
 		Bus.set_value("elec.bus.%s.amps" % b, bus_amps.get(b, 0.0))
+		Bus.set_value("elec.bus.%s.demand_amps" % b, bus_demand.get(b, 0.0))
 		Bus.set_value("elec.bus.%s.powered" % b, float(bus_volts.get(b, 0.0)) >= min_v)
 		Bus.set_value("elec.bus.%s.undervolt" % b, float(bus_volts.get(b, 0.0)) > 0.0 and float(bus_volts.get(b, 0.0)) < float(config["undervolt_volts"]))
 		Bus.set_value("elec.ind.%s" % b, float(bus_volts.get(b, 0.0)) >= min_v)
@@ -190,8 +241,46 @@ func tick(dt: float) -> void:
 	for l in config["loads"]:
 		var powered: bool = load_connected[l["id"]] and float(bus_volts.get(l["bus"], 0.0)) >= min_v
 		Bus.set_value("elec.load.%s.powered" % l["id"], powered)
+		Bus.set_value("elec.load.%s.demand_amps" % l["id"], load_amps[l["id"]])
+		Bus.set_value("elec.load.%s.amps" % l["id"], branch_amps[l["id"]])
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
+	preload("res://src/systems/sequence_feeds.gd").publish()
 	_publish_meter(bus_volts, bus_amps, source_amps)
+
+
+func _solve_battery_test(source_amps: Dictionary) -> void:
+	# Fig. 5-4: MAIN TEST contacts share the resistor/shunt path. Selector
+	# position changes indication, not loading. Resistance is estimated in data.
+	var test: Dictionary = config.get("battery_test", {})
+	var resistance := float(test.get("load_ohm", 0.0))
+	var valid := is_finite(resistance) and resistance > 0.0
+	var selected: Array = []
+	var active: Array = []
+	var conductance := 0.0
+	var weighted_voltage := 0.0
+	for source in config["sources"]:
+		if source.get("family", "") != "reentry_main" \
+				or not _position_is(str(source.get("switch", "")), [2]):
+			continue
+		selected.append(source["id"])
+		if not valid or float(charge_ah[source["id"]]) <= 0.0:
+			continue
+		active.append(source)
+		var g := 1.0 / float(source["r_int_ohm"])
+		conductance += g
+		weighted_voltage += g * _open_circuit(source)
+	var volts := 0.0
+	var amps := 0.0
+	if not active.is_empty():
+		volts = weighted_voltage / (conductance + 1.0 / resistance)
+		amps = volts / resistance
+		for source in active:
+			source_amps[source["id"]] = (_open_circuit(source) - volts) / float(source["r_int_ohm"])
+	Bus.set_value("elec.test.selected", selected)
+	Bus.set_value("elec.test.model_valid", valid)
+	Bus.set_value("elec.test.volts", volts)
+	Bus.set_value("elec.test.amps", amps)
+	Bus.set_value("elec.test.watts", volts * amps)
 
 
 func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Dictionary) -> void:
@@ -203,17 +292,10 @@ func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Di
 		Bus.set_value("elec.meter.amps", bus_amps[pick])
 		return
 	if pick == "battery_test":
-		for i in range(1, 5):
-			if int(Bus.get_value("ctl.elec.main_batt_%d" % i, 0)) == 2:
-				var id := "main_batt_%d" % i
-				Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % id, 0.0))
-				# The manual establishes test-current indication but not the test
-				# load value in this source set; do not invent one.
-				Bus.set_value("elec.meter.amps", 0.0)
-				return
-		Bus.set_value("elec.meter.volts", 0.0)
-		Bus.set_value("elec.meter.amps", 0.0)
+		Bus.set_value("elec.meter.volts", Bus.get_value("elec.test.volts", 0.0))
+		Bus.set_value("elec.meter.amps", Bus.get_value("elec.test.amps", 0.0))
 		return
+
 	# An isolated battery retains open-circuit voltage in its own state, but
 	# the cabin meter cannot read it across the severed adapter wiring.
 	for source in config["sources"]:
@@ -233,6 +315,8 @@ static func source_carried(s: Dictionary, vehicle_config: String) -> bool:
 
 
 func _open_circuit(s: Dictionary) -> float:
+	if s["id"] == "external":
+		return float(s["volts_oc"])
 	var frac: float = charge_ah[s["id"]] / float(s["capacity_ah"])
 	return float(s["volts_oc"]) * clampf(frac / 0.2, 0.6, 1.0)
 

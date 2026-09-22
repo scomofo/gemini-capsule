@@ -19,7 +19,15 @@ func _ready() -> void:
 	super()
 	if face_style == "overhead":
 		_build_overhead_face()
-	set_closed(initial_closed)
+	set_closed(bool(Bus.get_value(channel, initial_closed)))
+	if channel != "":
+		Bus.subscribe(channel, _on_circuit_changed)
+
+
+func _on_circuit_changed(value: Variant) -> void:
+	# Automatic trips and sparse checkpoint restores move the physical handle.
+	# Bus suppresses equal writes, so set_closed does not recurse indefinitely.
+	set_closed(bool(value))
 
 
 func set_closed(value: bool) -> void:

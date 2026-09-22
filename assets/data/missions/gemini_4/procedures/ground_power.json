@@ -1,0 +1,86 @@
+{
+  "id": "G4-ELEC-GROUND-001",
+  "mission": "gemini_4",
+  "phase": "prelaunch",
+  "fidelity": "synthetic",
+  "sources": [
+    {
+      "id": "FAM",
+      "locator": "SEDR 300 Vol I V 5-10..5-12; Fig. 5-4"
+    }
+  ],
+  "_note": "Ground-support scenario input, not a crew checklist or calibrated AGE load model. Exercise UMB, battery handover and automatic umbilical disconnect.",
+  "start": "prelaunch",
+  "steps": [
+    {
+      "action": "set_channel",
+      "target": "ctl.ground.external_power",
+      "value": true
+    },
+    {
+      "action": "set_control",
+      "target": "SquibBatt1",
+      "value": "UMB"
+    },
+    {
+      "expect": "channel",
+      "target": "elec.bus.main.powered",
+      "is_true": true,
+      "within_s": 0.1
+    },
+    {
+      "expect": "channel",
+      "target": "elec.bus.oams_squib_1.powered",
+      "is_true": true
+    },
+    {
+      "action": "set_control",
+      "target": "SquibBatt1",
+      "value": "OFF"
+    },
+    {
+      "expect": "channel",
+      "target": "elec.bus.oams_squib_1.powered",
+      "is_true": false,
+      "within_s": 0.1
+    },
+    {
+      "action": "set_control",
+      "target": "SquibBatt1",
+      "value": "ON"
+    },
+    {
+      "action": "set_control",
+      "target": "MainBatt1",
+      "value": "ON"
+    },
+    {
+      "action": "advance_time",
+      "seconds": 7.2
+    },
+    {
+      "expect": "channel",
+      "target": "elec.external.connected",
+      "is_true": false
+    },
+    {
+      "expect": "channel",
+      "target": "elec.bus.main.powered",
+      "is_true": true
+    },
+    {
+      "expect": "channel",
+      "target": "elec.bus.oams_squib_1.powered",
+      "is_true": true
+    },
+    {
+      "action": "inject_mission_event",
+      "event": "liftoff"
+    },
+    {
+      "expect": "channel",
+      "target": "elec.external.connected",
+      "is_true": false
+    }
+  ]
+}

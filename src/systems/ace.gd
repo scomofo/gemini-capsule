@@ -97,6 +97,11 @@ func _rate_command(axis: String, cmd_rate: float, rate: float, deadband: float) 
 	return fire
 
 
+func _platform_available(mode: int) -> bool:
+	return bool(Bus.get_value("elec.load.platform.powered", false)) and Bus.get_value("guid.att.lvlh") is Quaternion \
+		and (mode != Mode.PLATFORM or Bus.get_value("guid.platform.target") is Quaternion)
+
+
 func tick(dt: float) -> void:
 	_discard_unavailable_pulses()
 	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
@@ -109,10 +114,13 @@ func tick(dt: float) -> void:
 	var systems := active_systems(mode)
 	Bus.set_value("ace.systems", ",".join(systems))
 	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
-	if mode == Mode.HORIZ_SCAN:
+	if mode == Mode.HORIZ_SCAN or (mode in [Mode.PLATFORM, Mode.REENTRY] and not _platform_available(mode)):
 		powered = false
 		Bus.set_value("ace.active", false)
 	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
+	if not powered:
+		_pulse_timer.clear()
+		_firing = {"pitch": 0, "yaw": 0, "roll": 0}
 	var cmds := {}  # group -> bool
 	# PLATFORM: attitude error to the platform target, as a body-axis rotation.
 	var platform_cmd := Vector3.ZERO
@@ -212,12 +220,14 @@ func publish_state() -> void:
 	if Bus.get_value("recovery.hang_deg", null) != null:
 		powered = false
 	var mode: int = int(Bus.get_value("ctl.ace.mode", Mode.RATE_CMD))
-	if mode == Mode.HORIZ_SCAN:
+	if mode == Mode.HORIZ_SCAN or (mode in [Mode.PLATFORM, Mode.REENTRY] and not _platform_available(mode)):
 		powered = false
 	Bus.set_value("ace.active", powered)
 	Bus.set_value("ace.systems", ",".join(active_systems(mode)))
 	Bus.set_value("ace.mode_implemented", mode != Mode.HORIZ_SCAN)
 	Bus.set_value("ace.autonomous", powered and (mode == Mode.PLATFORM or mode == Mode.REENTRY))
+	if not powered:
+		_pulse_timer.clear()
 	last_duty_by_id.clear()
 	for id in table.thrusters:
 		var active: bool = float(_pulse_timer.get(id, 0.0)) > 0.0

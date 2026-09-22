@@ -107,6 +107,7 @@ func _fire(id: String) -> void:
 
 
 func tick(_dt: float) -> void:
+	_apply_abort_commands()
 	var spec: Dictionary = mission.phases().get(phase, {})
 	var t := SimClock.get_seconds
 	if phase == "launch" and dynamics:
@@ -139,6 +140,33 @@ func tick(_dt: float) -> void:
 		_enter(destination)
 		_timed_events(mission.phases().get(phase, {}), t)
 	_publish()
+
+
+func _release_ascent() -> void:
+	if dynamics == null:
+		return
+	if phase == "launch":
+		var s := mission.ascent_state(SimClock.get_seconds)
+		dynamics.set_state_eci(s["r"], s["v"], s["q"])
+	dynamics.driven = false
+	dynamics.accel_g = 0.0
+
+
+func _apply_abort_commands() -> void:
+	if phase not in ["launch", "launch_shutdown", "insertion"]:
+		return
+	if phase == "launch" and bool(Bus.get_value("seq.cmd.boost_shutdown", false)):
+		_release_ascent()
+		_fire("boost_shutdown")
+		_enter("launch_shutdown")
+	if bool(Bus.get_value("seq.cmd.abort_request", false)):
+		_fire("abort_initiated")
+	if bool(Bus.get_value("seq.cmd.abort_separation", false)):
+		_release_ascent()
+		# Ideal successful pyro chain; do not report normal Z13 booster SEP.
+		for id in ["sep_oams_line", "sep_elec", "sep_equip", "abort_separation"]:
+			_fire(id)
+		_enter("abort_retrofire")
 
 
 func _timed_events(spec: Dictionary, t: float) -> void:
