@@ -1,5 +1,7 @@
 # Gemini IV Electrical Evidence
 
+Implementation follow-up: [external power and reverse-current protection](EXTERNAL_POWER_AND_PROTECTION.md) implements documented AGE/UMB behavior and protected outputs; BT load calibration and automatic breaker trips remain pending.
+
 This note resolves the highest-value SC-4 electrical source questions without changing the active electrical implementation. It separates **source-backed topology/capacity facts** from values that remain modelling/tuning estimates.
 
 ## Primary sources
