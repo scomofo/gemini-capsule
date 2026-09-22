@@ -1,8 +1,8 @@
 # Gemini IV Electrical Evidence
 
-Implementation follow-up: [external power and reverse-current protection](EXTERNAL_POWER_AND_PROTECTION.md) implements documented AGE/UMB behavior and protected outputs; BT load calibration and automatic breaker trips remain pending.
+Implementation status: AGE/UMB support, protected outputs, MAIN TEST loading, opt-in synthetic trips, current balance and shared-source sag are implemented in the priority 4 PR stack. Historical calibration remains blocked. See [current acceptance and evidence gaps](PRIORITY4_ELECTRICAL_STATUS.md) and the [machine-readable evidence ledger](../reference/sc4_electrical_calibration_ledger.json).
 
-This note resolves the highest-value SC-4 electrical source questions without changing the active electrical implementation. It separates **source-backed topology/capacity facts** from values that remain modelling/tuning estimates.
+This note records SC-4 electrical source findings; the implementation status above supersedes its original sequencing recommendations. It separates **source-backed topology/capacity facts** from values that remain modelling/tuning estimates.
 
 ## Primary sources
 
@@ -79,7 +79,7 @@ Graduating these values should preserve their original imperial/electrical units
 The public material reviewed here does **not** yet justify source-backed values for:
 
 - equivalent battery internal resistance used by the simplified voltage-sag model;
-- per-load continuous current for ACE, computer, platform, UHF, lighting, fans, etc.;
+- calibrated per-load continuous current for ACE, computer, platform, UHF, lighting, fans, etc. (GT-4 planning increments are now indexed separately in the evidence ledger);
 - exact undervoltage trip/warning thresholds;
 - detailed discharge curve vs state of charge and temperature;
 - contactor resistance / diode drop;

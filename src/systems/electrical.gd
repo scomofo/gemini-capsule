@@ -118,13 +118,16 @@ func tick(dt: float) -> void:
 			islands[isl] = {"sources": [], "source_ids": {}, "amps": 0.0}
 	var vehicle_config: String = str(Bus.get_value("seq.config", ""))
 	for s in config["sources"]:
-		if not _source_switch_on(s) or charge_ah[s["id"]] <= 0.0 or not source_carried(s, vehicle_config) \
+		if not _source_switch_on(s) or not source_carried(s, vehicle_config) \
 				or (s.get("family", "") == "adapter" and not ADAPTER_INTERFACE.connected()):
 			continue
 		for bus in _source_buses(s):
 			var isl: String = island_of[String(bus)]
 			if not islands[isl]["source_ids"].has(s["id"]):
 				var output: Dictionary = s.duplicate()
+				# Empty chemistry supplies no current, but cannot open a crew-selected
+				# terminal/diode path carrying power from a different source.
+				output["available"] = charge_ah[s["id"]] > 0.0
 				output["reverse_blocked"] = s.get("reverse_blocked", false) or bus in s.get("protected_buses", [])
 				islands[isl]["sources"].append(output)
 				islands[isl]["source_ids"][s["id"]] = true

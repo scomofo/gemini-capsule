@@ -27,7 +27,9 @@ static func solve(islands: Dictionary, open_circuit: Callable) -> Dictionary:
 	# This solver's topology is a star of diode outputs into one destination.
 	# Parallel paths sharing an origin are coalesced; individual ideal-diode
 	# currents would otherwise be indeterminate, while battery currents are not.
-	for mask in range((1 << edges.size()) - 1, -1, -1):
+	# Prefer blocked zero-current paths: an otherwise floating empty terminal
+	# must not acquire a powered indication from the diode's cathode.
+	for mask in range(1 << edges.size()):
 		var groups := {}
 		for island in base:
 			groups[island] = island
@@ -77,7 +79,10 @@ static func solve(islands: Dictionary, open_circuit: Callable) -> Dictionary:
 
 
 static func _parallel(group: Dictionary, open_circuit: Callable) -> Dictionary:
-	var active: Array = group.sources.duplicate()
+	var active: Array = []
+	for source in group.sources:
+		if bool(source.get("available", true)):
+			active.append(source)
 	var voltage := 0.0
 	while not active.is_empty():
 		var g_sum := 0.0

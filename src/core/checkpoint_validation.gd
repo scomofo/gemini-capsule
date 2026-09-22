@@ -158,6 +158,11 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 			"electrical":
 				var keys: Array = owners[name].snapshot()["charge_ah"].keys()
 				error = _map(state["charge_ah"], "number", "systems.electrical.charge_ah", keys, keys)
+				if error != "": return error
+				for source in owners[name].config["sources"]:
+					var charge := float(state["charge_ah"][source["id"]])
+					if charge < 0.0 or charge > float(source["capacity_ah"]):
+						return "checkpoint systems.electrical.charge_ah.%s must be within battery capacity" % source["id"]
 			"sequence_control":
 				if state.has("abort_jett_delay_s") and float(state["abort_jett_delay_s"]) not in [7.0, 45.0]:
 					return "checkpoint systems.sequence_control.abort_jett_delay_s must be 7 or 45"

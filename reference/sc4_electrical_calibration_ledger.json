@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "reviewed": "2026-09-22",
+  "status": "historical_calibration_blocked",
+  "scope": "Evidence ledger only; not a runtime configuration or a claim of component calibration.",
+  "sources": {
+    "sedr300": {
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+      "locator": "Volume I, Section V, Fig. 5-4 (S/C 3/4), pp. 5-10 through 5-19"
+    },
+    "gt4_plan": {
+      "url": "https://www.ibiblio.org/apollo/Documents/GT-4%20Flight%20Plan.pdf",
+      "title": "Final GT-4 Flight Plan, May 19, 1965",
+      "locator": "Section II pp. 20-21; PDF pages 175-176 (one-based)",
+      "verification": "Visually checked page scans"
+    }
+  },
+  "planning_values": [
+    {
+      "id": "power_down",
+      "amps": 17.06,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, Power Down Configuration",
+      "runtime_mapping": "Unresolved: aggregate baseline includes equipment beyond the nine modeled loads."
+    },
+    {
+      "id": "platform_increment",
+      "amps": 16.29,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, Translations 2A/2B and 3A/3B, PLAT",
+      "runtime_mapping": "Candidate for platform operating-mode demand; requires matching flight-plan equipment scope and power-down baseline."
+    },
+    {
+      "id": "computer_increment",
+      "amps": 6.31,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, Translations 2A/2B and 3A/3B, COMP",
+      "runtime_mapping": "Candidate for computer operating-mode demand; not a measured instantaneous component rating."
+    },
+    {
+      "id": "uhf_duty_average",
+      "amps": 1.0,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, UHF T/R row",
+      "runtime_mapping": "Do not replace instantaneous transmitter/receiver current with this duty-averaged value."
+    },
+    {
+      "id": "adapter_atlantic",
+      "used_ah": 2115.17,
+      "end_time_hours": 97.32,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, Atlantic Landing total"
+    },
+    {
+      "id": "adapter_pacific",
+      "used_ah": 2216.17,
+      "end_time_hours": 103.26,
+      "status": "source_planning_value",
+      "source": "gt4_plan",
+      "locator": "p. 21, Pacific Landing total"
+    }
+  ],
+  "interpretation": [
+    "Page 20 defines the power-down load as continuous; other summary loads are additional.",
+    "Adapter accounting begins two hours before launch and ends at retrofire minus five minutes, excluding ten minutes after liftoff supplied by main batteries.",
+    "These are preflight planning numbers, not observed flight consumption.",
+    "Page 20 prints main total 185 Ah despite four batteries at 45 Ah each; retain the supported per-battery capacity, not the inconsistent printed total.",
+    "The squib 75 A / 1 s / 18 V capability is a bound, not a measured internal resistance."
+  ],
+  "blocked_requirements": [
+    {
+      "id": "breaker_calibration",
+      "needed": "S/C-4-effective circuit schedule mapping physical breaker IDs to ratings, plus manufacturer trip curves and applicable thermal conditions.",
+      "current": "Nine untraced synthetic thresholds, disabled by default. Source-traced logic breakers remain manual."
+    },
+    {
+      "id": "battery_test_calibration",
+      "needed": "Value/tolerance of the shared MAIN TEST load and shunt, or a traceable voltage/current test at known battery conditions.",
+      "current": "Topology implemented; 3 ohm load remains an explicit estimate."
+    },
+    {
+      "id": "battery_and_feed_calibration",
+      "needed": "Discharge curves versus current, temperature and state of charge; source resistance, feeder resistance and diode-drop data.",
+      "current": "Lumped constant-current load model, estimated resistance/voltage curve, ideal diodes; no electrochemical damage or thermal fault model."
+    },
+    {
+      "id": "mission_load_calibration",
+      "needed": "Complete mode/duty-cycle schedule mapped to actual modeled equipment and bus/source switching, then a mission energy replay.",
+      "current": "Planning values transcribed, not silently substituted for branch loads or accepted as flight calibration."
+    }
+  ],
+  "rejected_authorities": [
+    {
+      "path": "reference/incoming/sc4/gemini_sc4_electrical_schedule.csv",
+      "reason": "Untraced candidate inventory conflicts with supported S/C-4 source families/capacities; cannot establish historical breaker ratings."
+    },
+    {
+      "path": "reference/gemini4_powerdown_configuration.csv",
+      "reason": "Operational positions are useful; positions do not establish current ratings or trip curves."
+    }
+  ]
+}

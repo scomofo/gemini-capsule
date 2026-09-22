@@ -49,8 +49,12 @@ meaning; bus voltages reflect loaded terminal voltage.
 
 This closes the duplicated-source/shared-sag implementation gap. It does not
 calibrate resistance, diode forward drop, load currents, battery discharge curves,
-empty-cell behavior or fault energy. Empty batteries retain the prior exclusion
-rule, including their modeled switched output paths. Historical breaker ratings
+empty-cell electrochemistry or fault energy. Empty batteries contribute no source
+current, but retain crew-selected terminal/diode paths so another supply can feed
+Common Control through a bus tie. OFF still removes the selected path. The solver
+prefers blocked zero-current diodes to avoid assigning cathode voltage to a
+floating, depleted terminal. Checkpoints reject charge outside 0..rated capacity
+before changing live state. Historical breaker ratings
 and thermal curves, battery-test resistance and broader analog calibration remain
 priority 4 source/physics work. Headset acceptance remains separate.
 
