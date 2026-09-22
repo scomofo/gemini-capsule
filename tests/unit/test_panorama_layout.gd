@@ -89,7 +89,7 @@ func test_operational_controls_clear_the_complete_cabin_structure() -> void:
 				blockers.append(str(cabin.get_path_to(mesh)))
 		assert_eq(blockers, [] as Array[String], row["id"] + ": cabin geometry hides or encloses its face")
 		checked += 1
-	assert_eq(checked, 124, "126 controls checked except the two documented pre-existing exceptions")
+	assert_eq(checked, 124, "all controls except the two documented pre-existing seat occlusions are checked")
 
 
 func test_all_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:
