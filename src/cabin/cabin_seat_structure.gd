@@ -133,18 +133,13 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 
 static func _cushion() -> StandardMaterial3D:
 	if _cushion_material == null:
-		_cushion_material = StandardMaterial3D.new()
-		# Qualitative colour reading, not a calibrated material measurement.
-		_cushion_material.albedo_color = Color(0.51, 0.49, 0.43)
-		_cushion_material.roughness = 0.98
+		_cushion_material = CabinMaterials.get_material("seat_covering") as StandardMaterial3D
 	return _cushion_material
 
 
 static func _webbing() -> StandardMaterial3D:
 	if _webbing_material == null:
-		_webbing_material = StandardMaterial3D.new()
-		_webbing_material.albedo_color = Color(0.34, 0.35, 0.32)
-		_webbing_material.roughness = 1.0
+		_webbing_material = CabinMaterials.get_material("restraint_webbing") as StandardMaterial3D
 	return _webbing_material
 
 

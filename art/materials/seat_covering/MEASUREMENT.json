@@ -1,0 +1,98 @@
+{
+  "asset_id": "PBR_SEAT_COVERING",
+  "method": "srgb_region_mean_v1: arithmetic mean RGB of each explicit 20x20 crop from the decoded 4000x2667 JPEG, rounded to 8-bit integers, converted with IEC 61966-2-1 and averaged across regions. Photographic appearance estimate, not instrumented reflectance.",
+  "sampled_date": "2026-09-22",
+  "source": {
+    "source_id": "NASM",
+    "path": "reference/NASM/NASM2022-02293.jpg",
+    "sha256": "d8c9161a714b73b97d1db080e9472ce024231a25b5e55517a255ac4df85fa78f",
+    "url": "https://ids.si.edu/ids/deliveryService?id=NASM-NASM2022-02293-000001&max=4000",
+    "licence": "Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution",
+    "restricted": true,
+    "image_size_px": [
+      4000,
+      2667
+    ]
+  },
+  "samples": [
+    {
+      "name": "region_1",
+      "srgb_8bit": [
+        151,
+        142,
+        137
+      ],
+      "linear": [
+        0.309469,
+        0.270498,
+        0.250158
+      ],
+      "pixel": "1875x1979",
+      "pixels_averaged": 400,
+      "region_xyxy_exclusive": [
+        1865,
+        1969,
+        1885,
+        1989
+      ]
+    },
+    {
+      "name": "region_2",
+      "srgb_8bit": [
+        148,
+        143,
+        137
+      ],
+      "linear": [
+        0.296138,
+        0.274677,
+        0.250158
+      ],
+      "pixel": "1918x1824",
+      "pixels_averaged": 400,
+      "region_xyxy_exclusive": [
+        1908,
+        1814,
+        1928,
+        1834
+      ]
+    },
+    {
+      "name": "region_3",
+      "srgb_8bit": [
+        171,
+        160,
+        146
+      ],
+      "linear": [
+        0.40724,
+        0.351533,
+        0.287441
+      ],
+      "pixel": "2772x1146",
+      "pixels_averaged": 400,
+      "region_xyxy_exclusive": [
+        2762,
+        1136,
+        2782,
+        1156
+      ]
+    }
+  ],
+  "base_color_linear": [
+    0.337616,
+    0.298903,
+    0.262586
+  ],
+  "sample_spread_linear": 0.111102,
+  "roughness": {
+    "value": 0.94,
+    "method": "Artist estimate for a matte museum-photo match; not a measured BRDF."
+  },
+  "metallic": {
+    "value": 0,
+    "method": "Nonmetallic covering/webbing appearance; no metallic component claimed."
+  },
+  "notes": "Museum object under uncontrolled lighting, not flight-era reflectance. No white-balance, illumination or aging correction. Grain, normal relief and 0.25m projection tile are provisional visual choices, not measured fabric or weave dimensions.",
+  "reproduce": "python tools/author_seat_materials.py"
+}

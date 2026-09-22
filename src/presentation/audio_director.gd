@@ -26,7 +26,9 @@ const EVENT_SOUNDS := {
 	"splashdown": "splash",
 }
 ## Events with no structural transient of their own.
-const SILENT_EVENTS := ["landing_att"]
+# The salvo command has no additional sound: each actual retro ignition
+# already publishes retro_1..retro_4 and plays its own motor sound.
+const SILENT_EVENTS := ["landing_att", "abort_salvo"]
 ## Breathing layer: audible above this g (VR_INTERACTION.md §4).
 const BREATH_G := 3.5
 
