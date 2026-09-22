@@ -142,12 +142,12 @@ func test_sc4_meter_selector_and_main_battery_test_position() -> void:
 	_step()
 	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.oams_squib_1.volts"), 1e-9)
 	# FAM V 5-18: selector BT + one MAIN BATTERIES switch in TEST displays
-	# that battery voltage/current. Runtime does not invent an unsourced test load.
+	# that battery loaded voltage/current. Load resistance is explicitly estimated.
 	_sw("ctl.elec.main_batt_1", 2)
 	_sw("ctl.elec.meter_sel", 4)
 	_step()
 	assert_gt(Bus.get_value("elec.meter.volts"), 28.0)
-	assert_almost_eq(Bus.get_value("elec.meter.amps"), 0.0, 1e-9, "test-load current source-pending")
+	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), 29.3 / 3.05, 1e-9)
 
 
 func test_power_down() -> void:
@@ -338,3 +338,69 @@ func test_tied_external_outputs_are_counted_once_and_off_keeps_bus_tie_path() ->
 	_sw("ctl.elec.bus_tie_1", 0)
 	_elec.tick(0.0)
 	assert_false(Bus.get_value("elec.bus.oams_squib_1.powered"))
+
+
+func test_battery_test_load_consumes_charge_without_powering_main_bus() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.meter_sel", 4)
+	var charge: float = _elec.charge_ah["main_batt_1"]
+	_elec.tick(3.6)
+	var amps := 29.3 / 3.05
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.meter.volts")), amps * 3.0, 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - amps * 0.001, 1e-9)
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), amps, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.test.watts")), amps * amps * 3.0, 1e-9)
+	_sw("ctl.elec.meter_sel", 0)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9, "selector does not switch the load")
+	assert_eq(Bus.get_value("elec.meter.volts"), 0.0)
+	_sw("ctl.elec.main_batt_1", 0)
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.test.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.test.selected"), [])
+
+
+func test_multiple_test_contacts_share_one_resistor() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.main_batt_2", 2)
+	_elec.tick(0.0)
+	var amps := 29.3 / 3.025
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	for id in ["main_batt_1", "main_batt_2"]:
+		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), amps / 2.0, 1e-9)
+	assert_eq(Bus.get_value("elec.test.selected"), ["main_batt_1", "main_batt_2"])
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+
+
+func test_test_load_is_independent_of_flight_loads_and_depletion_clears_readout() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.main_batt_2", 1)
+	_sw("ctl.elec.meter_sel", 4)
+	_elec.tick(0.0)
+	var amps: float = Bus.get_value("elec.test.amps")
+	_sw("ctl.ace.power", 1)
+	_elec.tick(0.0)
+	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+	_elec.charge_ah["main_batt_1"] = 4.5
+	_elec.tick(0.0)
+	assert_lt(float(Bus.get_value("elec.test.amps")), amps)
+	_elec.charge_ah["main_batt_1"] = 0.0
+	_elec.tick(0.0)
+	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+	assert_eq(Bus.get_value("elec.meter.volts"), 0.0)
+	assert_true(Bus.get_value("elec.bus.main.powered"))
+
+
+func test_invalid_test_load_is_flagged_and_does_not_drain_charge() -> void:
+	_sw("ctl.elec.main_batt_1", 2)
+	_sw("ctl.elec.meter_sel", 4)
+	var charge: Dictionary = _elec.charge_ah.duplicate()
+	for resistance in [0.0, -1.0, INF, NAN]:
+		_elec.config["battery_test"]["load_ohm"] = resistance
+		_elec.tick(1.0)
+		assert_false(Bus.get_value("elec.test.model_valid"))
+		assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
+		assert_eq(_elec.charge_ah, charge)

@@ -159,3 +159,25 @@ func test_ground_supply_restores_before_and_after_disconnect() -> void:
 	fresh.sequencer.inject_event("liftoff")
 	assert_false(Bus.get_value("elec.external.connected"), "early liftoff disconnects immediately")
 	assert_false(Bus.get_value("elec.bus.main.powered"))
+
+
+func test_battery_test_restore_republishes_without_spending_charge() -> void:
+	Bus.set_value("ctl.elec.main_batt_1", 2)
+	Bus.set_value("ctl.elec.meter_sel", 4)
+	rt.systems.electrical.tick(2.0)
+	var saved := SimRuntime.from_json(SimRuntime.to_json(rt.snapshot()))
+	var amps: float = Bus.get_value("elec.meter.amps")
+	var charge: float = rt.systems.electrical.charge_ah["main_batt_1"]
+	rt.systems.electrical.tick(10.0)
+	assert_true(rt.restore(saved), rt.last_checkpoint_error)
+	assert_almost_eq(float(rt.systems.electrical.charge_ah["main_batt_1"]), charge, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), amps, 1e-9)
+	Bus.reset()
+	SimClock.reset()
+	var fresh := _build()
+	assert_true(fresh.restore(saved), fresh.last_checkpoint_error)
+	assert_almost_eq(float(fresh.systems.electrical.charge_ah["main_batt_1"]), charge, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), amps, 1e-9)
+	assert_false(Bus.get_value("elec.bus.main.powered"))
+	fresh.systems.electrical.tick(3.6)
+	assert_almost_eq(float(fresh.systems.electrical.charge_ah["main_batt_1"]), charge - amps * 0.001, 1e-9)

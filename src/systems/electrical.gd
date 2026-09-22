@@ -197,6 +197,7 @@ func tick(dt: float) -> void:
 			if island_of[b] == isl:
 				bus_volts[b] = v
 				bus_amps[b] = i_total if b == isl else 0.0
+	_solve_battery_test(source_amps)
 	for s in config["sources"]:
 		var i_s := float(source_amps[s["id"]])
 		charge_ah[s["id"]] = maxf(charge_ah[s["id"]] - maxf(i_s, 0.0) * dt / 3600.0, 0.0)
@@ -231,6 +232,41 @@ func tick(dt: float) -> void:
 	_publish_meter(bus_volts, bus_amps, source_amps)
 
 
+func _solve_battery_test(source_amps: Dictionary) -> void:
+	# Fig. 5-4: MAIN TEST contacts share the resistor/shunt path. Selector
+	# position changes indication, not loading. Resistance is estimated in data.
+	var test: Dictionary = config.get("battery_test", {})
+	var resistance := float(test.get("load_ohm", 0.0))
+	var valid := is_finite(resistance) and resistance > 0.0
+	var selected: Array = []
+	var active: Array = []
+	var conductance := 0.0
+	var weighted_voltage := 0.0
+	for source in config["sources"]:
+		if source.get("family", "") != "reentry_main" \
+				or not _position_is(str(source.get("switch", "")), [2]):
+			continue
+		selected.append(source["id"])
+		if not valid or float(charge_ah[source["id"]]) <= 0.0:
+			continue
+		active.append(source)
+		var g := 1.0 / float(source["r_int_ohm"])
+		conductance += g
+		weighted_voltage += g * _open_circuit(source)
+	var volts := 0.0
+	var amps := 0.0
+	if not active.is_empty():
+		volts = weighted_voltage / (conductance + 1.0 / resistance)
+		amps = volts / resistance
+		for source in active:
+			source_amps[source["id"]] = (_open_circuit(source) - volts) / float(source["r_int_ohm"])
+	Bus.set_value("elec.test.selected", selected)
+	Bus.set_value("elec.test.model_valid", valid)
+	Bus.set_value("elec.test.volts", volts)
+	Bus.set_value("elec.test.amps", amps)
+	Bus.set_value("elec.test.watts", volts * amps)
+
+
 func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Dictionary) -> void:
 	var positions: Array = config["meter_positions"]
 	var sel := clampi(int(Bus.get_value("ctl.elec.meter_sel", 0)), 0, positions.size() - 1)
@@ -240,17 +276,10 @@ func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Di
 		Bus.set_value("elec.meter.amps", bus_amps[pick])
 		return
 	if pick == "battery_test":
-		for i in range(1, 5):
-			if int(Bus.get_value("ctl.elec.main_batt_%d" % i, 0)) == 2:
-				var id := "main_batt_%d" % i
-				Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % id, 0.0))
-				# The manual establishes test-current indication but not the test
-				# load value in this source set; do not invent one.
-				Bus.set_value("elec.meter.amps", 0.0)
-				return
-		Bus.set_value("elec.meter.volts", 0.0)
-		Bus.set_value("elec.meter.amps", 0.0)
+		Bus.set_value("elec.meter.volts", Bus.get_value("elec.test.volts", 0.0))
+		Bus.set_value("elec.meter.amps", Bus.get_value("elec.test.amps", 0.0))
 		return
+
 	# An isolated battery retains open-circuit voltage in its own state, but
 	# the cabin meter cannot read it across the severed adapter wiring.
 	for source in config["sources"]:

@@ -3,7 +3,8 @@
 Priority 4 electrical-fidelity implementation, following the platform/indicator
 and cabin-evidence work. This is a bounded implementation of ground supply and
 protected battery outputs; battery-test loading and breaker trip calibration
-remain pending.
+remain calibration gaps; the follow-up [battery-test load model](BATTERY_TEST_LOAD.md)
+implements the test circuit with explicitly estimated resistance.
 
 ## Evidence and behavior
 
@@ -52,7 +53,8 @@ pre-disconnect checkpoint intentionally returns to the earlier connected state.
   coupling and constant-current load behavior at brownout are unresolved.
 - The manual establishes BT + MAIN TEST current indication (5-18), but the
   reviewed source does not establish the test load resistance. The existing
-  zero-current placeholder remains; no test-load calibration is claimed.
+  [follow-up load model](BATTERY_TEST_LOAD.md) replaces the zero-current placeholder
+  with an explicitly estimated shared resistance; no test-load calibration is claimed.
 - Nine older generic breaker identities/ratings remain source-pending. Breaker
   opening still gates its configured load; automatic thermal trips, fault loads
   and trip curves are not implemented. Source-traced logic feeds retain their
