@@ -22,7 +22,7 @@ func test_overload_procedure_and_installed_rating_consistency() -> void:
 	Bus.set_value("ctl.elec.fault.ace.extra_amps", 10.0)
 	rt.systems.electrical.tick(0.02)
 	assert_false(rt.controls.CbAce.closed)
-	var saved := SimRuntime.from_json(SimRuntime.to_json(rt.snapshot()))
+	var saved: Variant = SimRuntime.from_json(SimRuntime.to_json(rt.snapshot()))
 	rt.controls.CbAce.set_closed(true)
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
 	assert_false(rt.controls.CbAce.closed, "checkpoint restores the physical handle")

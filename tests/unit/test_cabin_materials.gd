@@ -45,6 +45,22 @@ func test_every_role_has_provenance_and_a_material() -> void:
 	assert_almost_eq(unknown.albedo_color.r, 1.0, 1e-6, "unknown role is loud magenta")
 
 
+func test_delivered_soft_goods_are_used_by_both_installed_seats() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	for role in ["seat_covering", "restraint_webbing"]:
+		assert_true(CabinMaterials.delivered(role), role + ": real PNGs must import")
+		var material := CabinMaterials.get_material(role) as StandardMaterial3D
+		assert_true(material.uv1_triplanar, role + ": procedural mesh has no authored UVs")
+		assert_false(material.uv1_world_triplanar, role + ": projection follows the seat")
+		for seat in ["CommandPilotSeat", "PilotSeat"]:
+			var mesh: Mesh = cabin.get_node(seat + "/InstalledStructure").mesh
+			var found := false
+			for surface in mesh.get_surface_count():
+				if mesh.surface_get_material(surface) == material:
+					found = true
+			assert_true(found, seat + ": " + role + " is installed, not merely registered")
+
+
 func test_blockout_shares_role_materials_and_ships_without_qa_tint() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var panel_mat := CabinMaterials.get_material("panel_face")

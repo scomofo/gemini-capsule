@@ -1,0 +1,43 @@
+{
+  "asset_id": "PBR_SEAT_COVERING",
+  "authoring": "measured_albedo_plus_value_noise_v1",
+  "authored_by": "tools/make_material_maps.py",
+  "measurement_record": "art/materials/seat_covering/MEASUREMENT.json",
+  "measurement_method": "srgb_region_mean_v1: arithmetic mean RGB of each explicit 20x20 crop from the decoded 4000x2667 JPEG, rounded to 8-bit integers, converted with IEC 61966-2-1 and averaged across regions. Photographic appearance estimate, not instrumented reflectance.",
+  "roughness_method": "Artist estimate for a matte museum-photo match; not a measured BRDF.",
+  "source_id": "NASM",
+  "source_file": "reference/NASM/NASM2022-02293.jpg",
+  "source_sha256": "d8c9161a714b73b97d1db080e9472ce024231a25b5e55517a255ac4df85fa78f",
+  "source_licence": "Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution",
+  "restricted_source": true,
+  "size_px": [
+    256,
+    256
+  ],
+  "seed": 1965,
+  "octaves": 4,
+  "grain": 0.025,
+  "roughness_spread": 0.02,
+  "relief": 0.0004,
+  "normal_profile": "noise",
+  "base_color_linear": [
+    0.337616,
+    0.298903,
+    0.262586
+  ],
+  "roughness": 0.94,
+  "colour_space": {
+    "base_color": "sRGB, IEC 61966-2-1",
+    "roughness": "linear, non-colour",
+    "normal": "tangent space, OpenGL +Y"
+  },
+  "maps": [
+    "art/materials/seat_covering/base_color.png",
+    "art/materials/seat_covering/roughness.png",
+    "art/materials/seat_covering/normal.png",
+    "assets/textures/materials/seat_covering/base_color.png",
+    "assets/textures/materials/seat_covering/roughness.png",
+    "assets/textures/materials/seat_covering/normal.png"
+  ],
+  "note": "Values come from the measurement; this tool contributes only the variation around them. Re-running with the same measurement and seed reproduces these files byte for byte."
+}
