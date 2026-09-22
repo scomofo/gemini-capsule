@@ -16,6 +16,8 @@ with their locator. Only bytes and things authored from bytes are.
 | Source ID | Rights basis | Permitted use in this project | Status |
 |---|---|---|---|
 | NASM | Smithsonian National Air and Space Museum imagery and object record; the institution marks its imagery "usage conditions apply" | **Full project use**, including authoring textures and geometry from the interior panorama and stills. Owner decision, 2026-09-10, on the basis that this is a private application. Assets authored from it inherit the restriction and are listed below. | ingested in #66 |
+| IGS-ASCENT-E | IBM engineering scan; no separate licence statement established | Source inspection and factual program description in this private project. Resolve rights before distributing the scan. The runtime is independently authored orbital mathematics. | PDF inspected locally; manifest published; binary LFS publication pending |
+| MF3-DETAIL | IBM detailed math-flow scan; no separate licence statement established | Source inspection and factual version/structure comparison in this private project. Resolve rights before distributing the scan. No chart image or original program is incorporated into the runtime. | PDF inspected locally; manifest published; binary LFS publication pending |
 
 A row may be registered before its directory exists, so that an in-flight
 acquisition lands against an agreed obligation rather than after the fact.

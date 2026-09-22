@@ -11,17 +11,23 @@
   "drogue": {
    "cd_s_m2": 1.6,
    "inflate_s": 2.0,
-   "_note": "8.3 ft conical ribbon [described]; C_D S estimated"
+   "_note": "SEDR 300 XII pp. 12-6/12-11: disreef 16 s after deployment; 43% diameter is source-backed but is NOT a drag-area ratio. Full/reefed CdS (1.6/0.3 m2) and 2-s inflation/disreefing ramps are [estimated], not opening-load calibration.",
+   "reefed_cd_s_m2": 0.3,
+   "disreef_after_s": 16.0
   },
   "main": {
    "cd_s_m2": 386.0,
    "inflate_s": 4.0,
-   "_note": "84.2 ft ringsail [described]; C_D S gives ~9 m/s terminal descent at sea level"
+   "_note": "SEDR 300 XII p. 12-6 and Figs. 12-2/12-4: disreef 10 s after main deployment. Full/reefed CdS (386/40 m2) and 4-s inflation/disreefing ramps are [estimated]. The reported 10.5% reefing value is NOT treated as a measured drag-area ratio.",
+   "reefed_cd_s_m2": 40.0,
+   "disreef_after_s": 10.0
   },
   "landing_attitude_hang_deg": 35.0,
-  "drogue_auto_alt_m": 15240.0,
-  "main_auto_alt_m": 3230.0,
-  "_alt_note": "50,000 ft and 10,600 ft [described]"
+  "pilot": {
+   "disreef_after_s": 6.0,
+   "_note": "SEDR 300 XII pp. 12-6/12-12 and Figs. 12-2/12-4. Pilot deployment, reefing and R&R attachment are tracked; pilot aerodynamic force remains unmodelled. After R&R separation the pilot no longer carries the landing module."
+  },
+  "_source": "FAM: SEDR 300 Vol I, XII pp. 12-4, 12-6..12-8, 12-11..12-12, 12-17. See docs/PRIORITY6_FLIGHT_SYSTEMS.md for event scope, source pages, and explicit aerodynamic limitations."
  },
  "landing_target": {
   "lat_deg": 27.73,

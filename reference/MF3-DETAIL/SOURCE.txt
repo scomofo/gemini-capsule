@@ -1,0 +1,19 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: MF3-DETAIL
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset MF3-DETAIL]
+Asset ID: MF3-DETAIL
+Source URL: https://www.ibiblio.org/apollo/Documents/GeminiMinnickMathFlow.pdf
+Retrieved UTC: 2026-09-22T14:38:00Z
+Licence: Not established: IBM engineering document in a public archive; no separate licence statement located. Restricted-reference pending rights review.
+Original filename: GeminiMinnickMathFlow.pdf
+Stored filename: MF3-DETAIL.pdf
+Content type: application/pdf
+Bytes: 47604442
+SHA-256: ae51e23343f317ed550a93c7588bd7b4d6c409db1ed63c072f841019daebf2d8
+SHA-512: 56a96423515fb953ec73b4074e5a0ff57faf70a41109ae7a51f94fb125a5b680f8e414ed456acace1ed39241cf92d1108102d26872bc65ce5fe76ea8f130d256
+Notes: Downloaded and visually inspected locally for operational description, not a claim to SC4 flown code. PDF payload publication is pending: the available GitHub connector exposes no Git LFS upload. Only this manifest is committed; no dangling LFS pointer. Runtime/tests do not depend on the PDF.
