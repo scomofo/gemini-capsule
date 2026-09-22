@@ -68,6 +68,13 @@ The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges reading notes only; it cannot bypass a physical step.
 
+If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
+click **Checklist [C]** at the bottom right. An explicit request opens the
+checklist even in Authentic mode; the other comfort aids stay disabled.
+**Shift+C** opens the next guide. **N** acknowledges notes only while the
+checklist is visible. Click inside the running game first if keyboard focus
+is still in the editor or another window.
+
 **P** pauses; **[ / ]** changes the time rate. Flight controls lock above 10×,
 but the wrist menu remains usable to reduce the rate. **F5** saves the flight;
 **F9** loads it and restarts the selected guide against the restored state.
@@ -87,8 +94,9 @@ the controller's **Menu** button or the palm-facing gesture:
 
 Operate the actual cockpit switches with the other hand. The reading card
 does not alter tracked head pose, headset field of view or flight state.
-If the helpers are hidden, turn **AUTHENTIC** off in the wrist menu. In
-authentic mode they remain hidden by design.
+**CHECKLIST** and **NEXT GUIDE** also open the reading card in Authentic mode.
+Choosing **AUTHENTIC** hides the helpers initially; explicitly requesting the
+checklist brings back that reading aid without changing the saved preference.
 
 Desktop rendering and interaction tests cover this feature. Headset text size,
 comfort, reach and controller-specific gestures still need the hardware checks
@@ -97,7 +105,10 @@ in [VR_ACCEPTANCE.md](VR_ACCEPTANCE.md).
 ## Repeatable desktop review
 
 Run `godot --xr-mode off --path . tools/guide_readability.tscn -- output_directory`
-with a display. It clicks the actual Continue and Find buttons, checks that
-inspection does not send control commands, and captures the guide at 1280×720
+with a display. It exercises C / Shift+C with both keyboard event formats,
+opens the guide in Authentic mode through its key and visible button, clicks
+the actual Continue and Find buttons, checks that inspection does not send
+control commands, and captures the guide at 1280×720
 and 1024×600, magnified controls, starting-condition warnings and a desktop
 preview of the XR reading card.
+Add `--headless` to run the same input checks without producing screenshots.

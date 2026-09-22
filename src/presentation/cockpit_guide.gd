@@ -33,6 +33,9 @@ var _xr_card: Node3D
 var _xr_text: Label3D
 var _shown := true
 var _capture_visible := true
+## Authentic mode suppresses automatic helpers, but an explicit request may
+## open this checklist without changing comfort preferences or flight state.
+var _authentic_open := false
 var _reader_id := ""
 var _width := 386.0
 var _resizing := false
@@ -76,19 +79,46 @@ func _process(delta: float) -> void:
 
 
 func _authentic_changed(_value: Variant) -> void:
+	_authentic_open = false
 	_sync_visibility()
 
 
 func is_shown() -> bool:
-	return _shown and _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+	return _shown and _capture_visible and (_authentic_open or not bool(Bus.get_value("present.comfort.authentic", false)))
 
 
 func toggle() -> void:
-	_shown = not _shown
+	if not _capture_visible:
+		return
+	# Toggle the visible result, not a flag that authentic mode may suppress.
+	_shown = not is_shown()
+	_authentic_open = _shown and bool(Bus.get_value("present.comfort.authentic", false))
 	if _shown:
 		_reader_id = ""
 		_release_mouse_look()
 	refresh()
+
+
+## Own these shortcuts alongside their panel. Some embedded/forwarded events
+## provide only keycode. Leave text editing, modifier shortcuts and repeats alone.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _capture_visible or not event is InputEventKey or not event.pressed or event.echo \
+			or event.ctrl_pressed or event.alt_pressed or event.meta_pressed:
+		return
+	var code: int = event.physical_keycode if event.physical_keycode != 0 else event.keycode
+	match code:
+		KEY_C:
+			if event.shift_pressed:
+				next_checklist()
+			else:
+				toggle()
+		KEY_N:
+			if not is_shown():
+				return
+			acknowledge()
+		_:
+			return
+	get_viewport().set_input_as_handled()
 
 
 func _release_mouse_look() -> void:
@@ -114,7 +144,10 @@ func select_index(index: int) -> void:
 
 
 func next_checklist() -> void:
+	if not _capture_visible:
+		return
 	_shown = true
+	_authentic_open = bool(Bus.get_value("present.comfort.authentic", false))
 	select_index(selected_index + 1)
 	_release_mouse_look()
 
@@ -134,7 +167,7 @@ func inspect_current() -> void:
 
 
 func read_control(id: String) -> void:
-	if bool(Bus.get_value("present.comfort.authentic", false)) \
+	if not _capture_visible or (bool(Bus.get_value("present.comfort.authentic", false)) and not _authentic_open) \
 			or not controls.has(id) or not is_instance_valid(controls[id]):
 		return
 	_reader_id = id
@@ -151,13 +184,13 @@ func _return_to_step() -> void:
 
 
 func _sync_visibility() -> void:
-	var permitted := _capture_visible and not bool(Bus.get_value("present.comfort.authentic", false))
+	var shown := is_shown()
 	if _panel != null:
-		_panel.visible = permitted and _shown
-		_reopen.visible = permitted and not _shown
-		_resize_handle.visible = permitted and _shown
+		_panel.visible = shown
+		_reopen.visible = _capture_visible and not shown
+		_resize_handle.visible = shown
 	if is_instance_valid(_xr_card):
-		_xr_card.visible = permitted and _shown
+		_xr_card.visible = shown
 
 
 func _label(parent: Node, node_name: String, size: int, colour: Color = INK) -> Label:

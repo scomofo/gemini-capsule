@@ -1,5 +1,6 @@
 ## Render the actual guide and exercise its GUI clicks. Run with a display:
 ## godot --xr-mode off --path . tools/guide_readability.tscn -- output_directory
+## --headless runs the same input checks without screenshots.
 extends Node
 
 var main: Node
@@ -14,11 +15,14 @@ func _ready() -> void:
 func _frames(count: int = 5) -> void:
 	for i in range(count):
 		await get_tree().process_frame
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
 
 
 func _capture(name: String) -> void:
 	await _frames()
+	if DisplayServer.get_name() == "headless":
+		return
 	root.get_texture().get_image().save_png(out_dir.path_join(name + ".png"))
 	print("Saved ", name)
 
@@ -36,6 +40,61 @@ func _click(button: Control) -> void:
 	await _frames()
 
 
+func _key(code: Key, logical_only := false, shifted := false) -> void:
+	for down in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = 0 if logical_only else code
+		event.pressed = down
+		event.shift_pressed = shifted
+		root.push_input(event, true)
+		await get_tree().process_frame
+	await _frames()
+
+
+func _check_shortcuts(guide: Node, comfort: Node) -> bool:
+	var epoch: int = Bus.command_epoch
+	var time: float = SimClock.get_seconds
+	for logical_only in [false, true]:
+		await _key(KEY_C, logical_only)
+		if guide.is_shown():
+			push_error("C did not close the checklist through Main's actual viewport")
+			return false
+		await _key(KEY_C, logical_only)
+		if not guide._panel.visible:
+			push_error("C did not reopen the checklist through Main's actual viewport")
+			return false
+	comfort.authentic = true
+	comfort.update_from_bus()
+	await _frames()
+	if guide.is_shown() or not guide._reopen.visible:
+		push_error("Authentic mode must hide the initial guide but keep its opening button")
+		return false
+	await _key(KEY_C)
+	if not guide._panel.visible or not comfort.authentic:
+		push_error("Explicit C must open the checklist without changing Authentic mode")
+		return false
+	await _capture("checklist_authentic_open")
+	await _key(KEY_C)
+	await _click(guide._reopen)
+	if not guide._panel.visible:
+		push_error("The visible Checklist button must also work in Authentic mode")
+		return false
+	await _key(KEY_C)
+	await _key(KEY_C, true, true)
+	if guide.selected_index != 1 or not guide.is_shown():
+		push_error("Shift+C must select once and open a hidden guide")
+		return false
+	if Bus.command_epoch != epoch or SimClock.get_seconds != time:
+		push_error("Checklist access must not command controls or advance the paused flight")
+		return false
+	comfort.authentic = false
+	comfort.update_from_bus()
+	guide.select_index(0)
+	print("Checklist keyboard routing, Authentic opening and opening-button click passed")
+	return true
+
+
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
 	out_dir = args[0] if args.size() > 0 else "guide-screenshots"
@@ -44,11 +103,15 @@ func _run() -> void:
 	main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await _frames()
-	main._rig.get_node("Camera3D/Comfort").authentic = false
-	main._rig.get_node("Camera3D/Comfort").update_from_bus()
+	var comfort: Node = main._rig.get_node("Camera3D/Comfort")
+	comfort.authentic = false
+	comfort.update_from_bus()
 	SimClock.advance(0.5)
 	SimClock.paused = true
 	var guide: Node = main._guide
+	if not await _check_shortcuts(guide, comfort):
+		get_tree().quit(1)
+		return
 	await _capture("checklist_1280")
 	var epoch: int = Bus.command_epoch
 	for i in range(3):

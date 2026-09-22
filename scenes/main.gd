@@ -264,15 +264,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.physical_keycode:
 			KEY_F2:
 				_show_telemetry = not _show_telemetry
-			KEY_C:
-				if event.shift_pressed:
-					_next_checklist()
-				else:
-					_toggle_checklist()
-				get_viewport().set_input_as_handled()
-			KEY_N:
-				_continue_checklist()
-				get_viewport().set_input_as_handled()
 			KEY_V:
 				var c := get_viewport().get_camera_3d().get_node_or_null("Comfort")
 				if c:
