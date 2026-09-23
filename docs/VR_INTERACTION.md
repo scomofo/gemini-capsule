@@ -158,6 +158,28 @@ Rules:
 - The player's real-world seated height is compensated by recentring, not
   by moving the seat: cabin geometry is sacred.
 
+### Pulling a breaker
+
+`scenes/controls/circuit_breaker.gd`:
+
+- **Push in:** a fingertip crossing into the panel closes an open breaker,
+  as before. Drawing the finger back out does nothing, so a brush across a
+  dense bank never opens one (VR_ACCEPTANCE A5).
+- **Pull out:** pinch the cap and draw the hand 1 cm out of the panel. A
+  tracked hand pinches with thumb and index. A controller pinches with the
+  trigger while its fingertip is on the cap: each controller carries a
+  pinch `Grabber` at the fingertip, closed by the trigger with the grip's
+  hysteresis. The breaker opens with a detent pulse. Pinching and pushing
+  1 cm in closes it. Each pinch acts once.
+- A breaker takes only a pinch (`grab_kinds = ["pinch"]`): a squeezed grip
+  or a fist does not take one, and a pinch does not take the stick or the
+  T-handle. It reaches 2.5 cm around the cap, and the nearest cap wins.
+- Far-field and desktop are unchanged: a click toggles, and the wheel
+  pushes and pulls.
+- **Bus:** `player.breaker_pulls`, `player.last_pull_channel`,
+  `player.grab.<side>_pinch`.
+- **Tests:** `tests/unit/test_breaker_pull.gd`.
+
 ### Haptics
 
 `src/interaction/haptics.gd` sends a short pulse through the action map's

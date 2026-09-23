@@ -17,6 +17,10 @@
 ## GRIP_OPEN opens it (hysteresis).
 ## While that side's hand is tracked, the controller's grabber stands down
 ## and the tracked hand's fist grabs instead.
+##
+## Each controller also has a pinch Grabber at its fingertip, closed by the
+## trigger (the controller's pinch): it takes pinch grabbables such as a
+## breaker cap, which the hand then pulls out or pushes in.
 extends XROrigin3D
 
 ## Controller action that triggers a snap recenter.
@@ -27,6 +31,8 @@ const GRIP_ACTION := "grip"
 const GRIP_POSE := &"grip_pose"
 const GRIP_CLOSE := 0.7
 const GRIP_OPEN := 0.3
+## Controller trigger action that closes the fingertip pinch grabber.
+const TRIGGER_ACTION := "trigger"
 
 @onready var _camera: XRCamera3D = $XRCamera3D
 var recenter_count := 0
@@ -37,6 +43,7 @@ var height_offset := 0.0
 
 var tracked_hands: Dictionary = {}
 var grabbers: Dictionary = {}   ## "LeftHand"/"RightHand" -> the controller's Grabber
+var pinch_grabbers: Dictionary = {}   ## "LeftHand"/"RightHand" -> the fingertip pinch Grabber
 
 
 func _ready() -> void:
@@ -58,6 +65,14 @@ func _ready() -> void:
 		g.side = th.side()
 		grip.add_child(g)
 		grabbers[pair[0]] = g
+		var tip: Node3D = get_node(pair[0] + "/Fingertip")
+		var pg := Grabber.new()
+		pg.name = "PinchGrabber"
+		pg.side = th.side()
+		pg.kind = "pinch"
+		pg.transform = tip.transform
+		(get_node(pair[0]) as Node3D).add_child(pg)
+		pinch_grabbers[pair[0]] = pg
 	var xr := XRServer.find_interface("OpenXR")
 	if xr != null:
 		if not xr.pose_recentered.is_connected(recenter):
@@ -75,13 +90,21 @@ func _process(_delta: float) -> void:
 		(controller.get_node("Mesh") as Node3D).visible = not on
 		var g: Grabber = grabbers[side]
 		g.update(grip_closed(controller, g.closed) and not on)
+		var pg: Grabber = pinch_grabbers[side]
+		pg.update(axis_closed(controller, TRIGGER_ACTION, pg.closed) and not on)
 
 
 ## Grip closure with hysteresis; an inactive controller is open.
 static func grip_closed(controller: XRController3D, was_closed: bool) -> bool:
+	return axis_closed(controller, GRIP_ACTION, was_closed)
+
+
+## An analog action (grip, trigger) past GRIP_CLOSE closes and below
+## GRIP_OPEN opens (hysteresis); an inactive controller is open.
+static func axis_closed(controller: XRController3D, action: String, was_closed: bool) -> bool:
 	if controller == null or not controller.get_is_active():
 		return false
-	var v := controller.get_float(GRIP_ACTION)
+	var v := controller.get_float(action)
 	return v > GRIP_OPEN if was_closed else v > GRIP_CLOSE
 
 
