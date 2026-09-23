@@ -233,7 +233,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+
+      # Screenshots play the delivered OGG clips, never the NASA/JSC source
+      # reels (~1.7 GB each); see the same step in quest-export.
+      - name: Pull LFS objects except archival audio masters
+        run: git lfs pull --exclude="reference/JSC-AUDIO-GT04/**"
 
       - name: Cache Godot
         id: cache-godot

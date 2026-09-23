@@ -28,8 +28,12 @@ def _licences(source_txt: Path) -> list[str]:
 
 
 def _is_unrestricted(licence: str) -> bool:
-    # "public-domain" and "public domain" are the same statement.
-    low = licence.lower().replace("-", " ")
+    # "public-domain" and "public domain" are the same statement, but only
+    # that exact spelling is folded, and a negated form ("non-public-domain",
+    # "not public domain") stays restricted: the check fails closed.
+    low = licence.lower().replace("public-domain", "public domain")
+    if re.search(r"\bno[nt][\s-]*public domain", low):
+        return False
     return any(token in low for token in UNRESTRICTED)
 
 
@@ -75,6 +79,14 @@ class TestReferenceRestrictions(unittest.TestCase):
             )
             for licence in licences:
                 self.assertTrue(licence, f"{source_txt}: empty licence")
+
+    def test_licence_classification_fails_closed(self) -> None:
+        for licence in ["Public Domain Mark 1.0", "NASA public-domain imagery; credit NASA",
+                        "CC0 1.0", "Original work"]:
+            self.assertTrue(_is_unrestricted(licence), licence)
+        for licence in ["non-public-domain", "Not public domain", "NASA non public-domain scan",
+                        "usage conditions apply", "CC BY 4.0"]:
+            self.assertFalse(_is_unrestricted(licence), licence)
 
     def test_restricted_sources_are_registered(self) -> None:
         registered = _registered_ids()
