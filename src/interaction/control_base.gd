@@ -63,6 +63,7 @@ func _on_area_entered(area: Area3D) -> void:
 		Bus.set_value("player.touch_actuations", int(Bus.get_value("player.touch_actuations", 0)) + 1)
 		Bus.set_value("player.last_touch_channel", channel)
 		actuate(dir)
+		Haptics.pulse(area, &"touch")
 
 
 func _on_area_exited(area: Area3D) -> void:

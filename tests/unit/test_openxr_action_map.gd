@@ -46,6 +46,8 @@ func test_vive_focus3_profile_covers_the_rig() -> void:
 	assert_true(_has(p, "menu_button", "left/input/menu/click"), "wrist menu toggle")
 	assert_true(_has(p, "aim_pose", "left/input/aim/pose"))
 	assert_true(_has(p, "palm_pose", "left/input/palm_ext/pose"))
+	assert_true(_has(p, "haptic", "left/output/haptic"), "Haptics.ACTION pulses the left controller")
+	assert_true(_has(p, "haptic", "right/output/haptic"), "and the right")
 
 
 func test_other_pc_vr_profiles_keep_recentre_and_sticks() -> void:
@@ -55,6 +57,7 @@ func test_other_pc_vr_profiles_keep_recentre_and_sticks() -> void:
 		assert_true(_has(p, "by_button", "/click"), "%s: by_button" % p)
 		assert_true(_has(p, "primary", "right/input/thumbstick"), "%s: right stick" % p)
 		assert_true(_has(p, "menu_button", "/click"), "%s: menu" % p)
+		assert_true(_has(p, Haptics.ACTION, "right/output/haptic"), "%s: haptics" % p)
 
 
 func test_hand_tracking_extension_enabled_for_the_xr_elite() -> void:

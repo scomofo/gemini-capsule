@@ -134,6 +134,7 @@ func grab_update(hand: Transform3D) -> void:
 	Bus.set_value("player.maneuver_grabbed", true)
 	var d := to_local(hand.origin) - _grab_offset - Vector3(0, GRIP_Y, 0)
 	var body := Vector3(-d.z, d.x, -d.y)
+	var before := command
 	for i in 3:
 		var v: float = body[i]
 		if absf(v) >= fire_on_m:
@@ -142,6 +143,9 @@ func grab_update(hand: Transform3D) -> void:
 			command[i] = 0.0
 		elif signf(v) != command[i]:
 			command[i] = 0.0
+	if command != before:
+		# An axis switch closing or opening is a detent under the hand.
+		Haptics.pulse(grabbed_by, &"detent")
 	_publish()
 
 

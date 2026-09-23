@@ -26,7 +26,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 4,
+	"format_version": 5,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -40,6 +40,7 @@ var record := {
 	"rate_cmd": {"selected_at_s": -1.0, "max_pitch_stick": 0.0, "max_pitch_rate_deg_s": 0.0,
 		"max_roll_stick": 0.0, "max_roll_rate_deg_s": 0.0},
 	"grab": {"count": 0, "max_held_deflection": 0.0},
+	"haptics": {"touch": 0, "grab": 0, "detent": 0},
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
 	"menu_opened": false,
@@ -56,6 +57,7 @@ var _written := false
 ## Grabs counted by the flights this record carried over from (the bus
 ## counter restarts with each new flight).
 var _grab_base := 0
+var _haptic_base: Dictionary = {}
 
 
 func _ready() -> void:
@@ -88,6 +90,7 @@ func adopt(state: Dictionary) -> void:
 	_t0_ms = int(state["t0_ms"])
 	_written = bool(state["written"])
 	_grab_base = int(record["grab"]["count"])
+	_haptic_base = (record["haptics"] as Dictionary).duplicate()
 	record["flights"] = int(record.get("flights", 1)) + 1
 
 
@@ -157,6 +160,9 @@ func _process(delta: float) -> void:
 		rc["max_roll_stick"] = maxf(rc["max_roll_stick"], absf(float(Bus.get_value("ctl.hand_controller.roll", 0.0))))
 		rc["max_pitch_rate_deg_s"] = maxf(rc["max_pitch_rate_deg_s"], absf(float(Bus.get_value("guid.rate.pitch", 0.0))))
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
+	# A9: controller haptic pulses by kind (Haptics).
+	for kind in record["haptics"]:
+		record["haptics"][kind] = int(_haptic_base.get(kind, 0)) + int(Bus.get_value("player.haptic." + kind, 0))
 	# A7: a grab of the console stick, and how far the held stick moved.
 	record["grab"]["count"] = _grab_base + int(Bus.get_value("player.grab_actuations", 0))
 	if bool(Bus.get_value("player.hand_controller_grabbed", false)):
@@ -275,6 +281,9 @@ func markdown() -> String:
 	lines.append("| A7 | Grab the console hand controller; it follows the hand and springs back | | %s: %d grabs, max held deflection %.2f |" % [
 		_yn(int(gr["count"]) > 0 and float(gr["max_held_deflection"]) > 0.5), gr["count"], gr["max_held_deflection"]])
 	lines.append("| A8 | Maneuver T-handle: left-hand grab fires forward/aft/left/right/up/down and stops on release | | tester |")
+	var hp: Dictionary = record["haptics"]
+	lines.append("| A9 | Controller pulses on a switch crossing, on a grab, and at the stick breakout / T-handle detents; felt strength is the tester's | | %s: pulses sent: %d touch, %d grab, %d detent |" % [
+		_yn(int(hp["touch"]) > 0 and int(hp["grab"]) > 0 and int(hp["detent"]) > 0), hp["touch"], hp["grab"], hp["detent"]])
 	lines.append("")
 	lines.append("## Comfort / pacing")
 	lines.append("| # | Check | Pass? | Notes |")

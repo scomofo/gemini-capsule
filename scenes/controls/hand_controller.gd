@@ -28,6 +28,9 @@ extends ControlBase
 ## Reach around the grip centre within which a closing hand takes hold, metres.
 @export var grab_radius: float = 0.07
 
+## Deflection at which the stick passes its breakout (the ACE's default
+## detent, ace.gd); crossing it outward pulses the holding controller.
+const BREAKOUT := 0.10
 const GRIP_Z := 0.13
 const BASE_RADIUS := 0.024
 const SHAFT_RADIUS := 0.008
@@ -131,7 +134,12 @@ func grab_update(hand: Transform3D) -> void:
 	# while a hand may still be holding the stick, and the input node must
 	# not take the channels back until the hand lets go.
 	Bus.set_value("player.hand_controller_grabbed", true)
+	var before := deflection
 	deflection = deflection_for(hand)
+	for i in 3:
+		if absf(before[i]) < BREAKOUT and absf(deflection[i]) >= BREAKOUT:
+			Haptics.pulse(grabbed_by, &"detent")
+			break
 	_publish()
 
 

@@ -284,6 +284,9 @@ player.xr_focus,bool,-,presentation,OpenXR input focus
 player.xr_refresh_hz,float,Hz,presentation,Headset refresh
 player.recenter_count,int,-,presentation,Seated recenters
 player.touch_actuations,int,-,interaction,Fingertip control actuation count
+player.haptic_pulses,int,-,interaction,Controller haptic pulses sent
+player.haptic.*,int,-,interaction,Controller haptic pulses of one kind (touch / grab / detent)
+player.last_haptic,string,-,interaction,Kind of the most recent haptic pulse
 player.last_touch_channel,string,-,interaction,Most recent fingertip-actuated channel
 player.eye_height_offset_m,float,m,presentation,Seated-height calibration
 audio.events,dictionary,-,presentation,Synthesized sound counters
