@@ -17,3 +17,30 @@ Bytes: 1764034937
 SHA-256: 390b8c3ce595abf87eebc2b33c3b41fd2a36bb99e6735657f5180e53337043ae
 SHA-512: fb91094eea8a797a6432dd6675a2ebce8e2270e0d23e190cdf9892205e7aaa7d98184fc148a159c0f82e64c4f98473ad318c493146dab9abfe46385c23c3febf
 Notes: Gemini IV audio acquisition role=nasa-master; cue=GT4_CRO_28; published master MET window=096:56-100:14
+
+[asset GT4-JSC-1318]
+Asset ID: GT4-JSC-1318
+Source URL: https://archive.org/download/Gemini4/1318.flac
+Retrieved UTC: 2026-09-23T02:46:25Z
+Licence: Public Domain Mark 1.0; Internet Archive item Gemini4 attributed to NASA
+Original filename: 1318.flac
+Stored filename: 1318.flac
+Content type: audio/flac
+Bytes: 1737177536
+SHA-256: 1065e78ec3cdf18053a7e804e4fcaaf1c21362c8e0046bc1353ef1ad8c14cb65
+SHA-512: fd2d9fdebac57ef89e06f58b763c41a28f809a39f8bea8b2580119e94123ea2781bdb712291c3079a90c67a5e7c1273ba84a372012d7efc536bc53f708cdb6c0
+Notes: Gemini IV audio acquisition role=nasa-master; cue=GT4_CRO_17; published master MET window=064:21-067:20
+
+[asset GT4-JSC-1322]
+Asset ID: GT4-JSC-1322
+Source URL: https://archive.org/download/Gemini4/1322.flac
+Retrieved UTC: 2026-09-23T02:47:48Z
+Licence: Public Domain Mark 1.0; Internet Archive item Gemini4 attributed to NASA
+Original filename: 1322.flac
+Stored filename: 1322.flac
+Content type: audio/flac
+Bytes: 1748536365
+SHA-256: 6fe43d16c551bf579d8359176779b818b763e15e4cfb6383ec98604db7bb811e
+SHA-512: f5f37cc23be61e2aeed05e7b08baf55fae08cbbabed5dab3f94d3703fee833d6260995fdb7b5e6040ed0d7553b46dcea83b7d5e73009e9be94593d7f968adda3
+Notes: Gemini IV audio acquisition role=nasa-master; cues=GT4_CRO_22 (no match found), GT4_CRO_23 (derived at 7309.0 s); published master MET window=074:32-077:41
+

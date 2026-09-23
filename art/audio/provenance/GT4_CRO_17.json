@@ -1,0 +1,52 @@
+{
+  "alignment_locator": {
+    "cue_alignment": "pass_aligned",
+    "source_file": "17_GT4_067-10-25.mp3",
+    "source_ref": "CRO-GT04"
+  },
+  "created_utc": "2026-09-23T03:16:29Z",
+  "cue_id": "GT4_CRO_17",
+  "derivation": {
+    "alignment": "pass_aligned",
+    "anchor_note": "Owner listening review 2026-09-23: stereo A/B of Carnarvon File 17 (left) against reel 1318 from 10166.3 s (right) judged in sync. Candidate found by speech-band envelope cross-correlation (method recovers File 28 at 296.33 s vs accepted 296.35 s); five consecutive 60 s chunks agree within 10166.1-10166.6 s. Accepted at pass level only, no line/sample-level claim.",
+    "duration_s": 381.0,
+    "ffmpeg": [
+      "ffmpeg",
+      "-nostdin",
+      "-hide_banner",
+      "-loglevel",
+      "error",
+      "-n",
+      "-i",
+      "reference/JSC-AUDIO-GT04/1318.flac",
+      "-ss",
+      "10166.300000",
+      "-t",
+      "381.000000",
+      "-map",
+      "0:a:0",
+      "-vn",
+      "-c:a",
+      "libvorbis",
+      "-q:a",
+      "6",
+      "-f",
+      "ogg",
+      "assets/audio/comms/gemini_4/GT4_CRO_17.ogg"
+    ],
+    "start_offset_s": 10166.3,
+    "time_stretch": false
+  },
+  "output": {
+    "asset_path": "res://assets/audio/comms/gemini_4/GT4_CRO_17.ogg",
+    "sha256": "27a6ba3a735332f6a316fc552d2a2f11e7d34d68593af4f2af1527f44f9b83e4"
+  },
+  "runtime_audio_source": {
+    "published_met_window": "064:21-067:20",
+    "sha256": "1065e78ec3cdf18053a7e804e4fcaaf1c21362c8e0046bc1353ef1ad8c14cb65",
+    "source_file": "1318.flac",
+    "source_ref": "JSC-AUDIO-GT04",
+    "source_url": "https://archive.org/download/Gemini4/1318.flac"
+  },
+  "schema": 1
+}

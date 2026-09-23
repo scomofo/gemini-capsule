@@ -230,3 +230,14 @@ func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("comms.pass.in_window"))
 	assert_false(Bus.get_value("comms.cue.active"))
+
+
+func test_reel_derived_cues_17_and_23_resolve_to_runtime_assets() -> void:
+	var comms := _scheduler()
+	for id in ["GT4_CRO_17", "GT4_CRO_23"]:
+		var cue := _cue(comms, id)
+		var state := comms.evaluate_at(float(cue["start_get_s"]) + 5.0, true)
+		assert_eq(state["cue_id"], id)
+		assert_eq(state["asset_path"], "res://assets/audio/comms/gemini_4/%s.ogg" % id)
+		assert_true(state["asset_ready"], "%s derived from its NASA/JSC reel is playable" % id)
+	comms.free()

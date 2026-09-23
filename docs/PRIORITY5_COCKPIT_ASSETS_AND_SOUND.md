@@ -23,7 +23,7 @@ physical-material or headset acceptance results:
 | Materials | Five targets declared runtime-ready; seat covering and webbing ready for authoring | Source/measurement records and authored seat/webbing material sets; declared readiness does not establish historical accuracy |
 | Seats and soft goods | Runtime procedural shaped guards, crowned cushions, four continuous straps and adjusters already exist in `CabinSeatStructure` | Final seat asset and material-dependent cushion/restraint promotions; source-backed installation dimensions remain missing |
 | Geometry | Re-entry, adapter and panel targets declared runtime-ready; seats ready for authoring | Cabin structure, control/instrument libraries and props remain source-blocked; panel and seat presentation remain provisional in metric accuracy |
-| Historical comms | 26 scheduled passes, one promoted runtime recording (`GT4_CRO_28`) | More rights-cleared source bytes with reviewed alignment and per-clip provenance |
+| Historical comms | 26 scheduled passes, three promoted runtime recordings (`GT4_CRO_17`, `GT4_CRO_23`, `GT4_CRO_28`) | More rights-cleared source bytes with reviewed alignment and per-clip provenance |
 | Sampled cockpit sounds | Foley/ambience rows remain source-blocked; runtime synthesis is available | Appropriate recordings, provenance and audition before replacing fallback sounds |
 
 No new geometry, material or historical-audio row is promoted by the transport
@@ -57,19 +57,32 @@ The unrelated overload-test snapshot local now has an explicit Variant type;
 this fixes a warnings-as-errors compilation failure exposed by the audio-focused
 suite's script loading order.
 
-## Next archive candidate and limits
+## Reel-derived cues (2026-09-23)
 
-Carnarvon File 23 (`GT4_CRO_23`, published GET 076:34:10) remains the useful
-computer/re-entry candidate already identified in the acquisition map. This pass's
-curated reference clip was retrieved for inspection. The Internet Archive
-[Gemini4 metadata](https://archive.org/metadata/Gemini4) identifies NASA as creator
-and records Public Domain Mark 1.0. It lists reel 1322's FLAC master as
-1,748,536,365 bytes, lasting 11,405.72 seconds. That master has not been acquired
-or aligned in this pass. The curated site's redistribution review remains open.
+NASA/JSC reels 1318 and 1322 (Internet Archive `Gemini4`, Public Domain Mark
+1.0) were acquired and ingested with checksums in
+`reference/JSC-AUDIO-GT04/SOURCE.txt`. Candidate offsets came from a
+speech-band (300-3000 Hz) log-energy envelope cross-correlation of the
+Carnarvon pass against the whole reel; the method recovers File 28's
+human-accepted 296.35 s at 296.33 s. Each candidate was then checked in a
+stereo A/B excerpt (Carnarvon left, reel right) and judged in sync by the owner
+before derivation:
+
+| Cue | Reel | Offset | Evidence |
+|---|---|---|---|
+| `GT4_CRO_17` | 1318 | 10166.3 s | five consecutive 60 s chunks agree within 10166.1-10166.6 s |
+| `GT4_CRO_23` | 1322 | 7309.0 s | six of seven chunks agree within 7307.2-7309.2 s; ~2 s tape-speed drift across the pass, no time stretch |
+
+Both are `pass_aligned` only. Provenance sidecars are in `art/audio/provenance/`.
+
+Two mapped cues did **not** align. `GT4_CRO_22` has no consistent match in reel
+1322 despite its published window covering the pass. `GT4_CRO_08`'s expected
+position (~13,740 s) lies past the end of reel 1305 (11,630 s) and no match was
+found anywhere in it, so that reel was not ingested and the mapping is marked
+unverified in `reference/gemini4_audio_acquisition.csv`.
 
 A containing reel time window does not establish a clip offset. Do not promote
-File 23 from filename timing alone, or record a listening review that did not
-happen. The existing acquisition/derivation tools retain their provenance and
-alignment requirements. Physical cabin dimensions still require the installation
+a cue from filename timing alone, or record a listening review that did not
+happen. Physical cabin dimensions still require the installation
 sources described in `CABIN_CALIBRATION_20260922.md`. Headset testing remains
 deferred to the user.
