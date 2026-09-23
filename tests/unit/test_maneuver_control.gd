@@ -182,3 +182,20 @@ func test_handle_is_within_the_command_pilots_reach() -> void:
 	var d := CabinDatum.new()
 	var grip: Vector3 = d.maneuver_controller_mount * Vector3(0, 0.10, 0)
 	assert_lt(grip.distance_to(d.shoulder_cmd()), d.reach)
+
+
+func test_handle_ownership_survives_a_bus_reset_while_held() -> void:
+	var h := _handle()
+	var hci: Node = HCI.new()
+	add_child_autofree(hci)
+	hci.set_process(false)
+	var g := Grabber.new()
+	add_child_autofree(g)
+	g.global_transform = _grip(h)
+	g.update(true)
+	g.global_transform = _grip(h, Vector3(0.02, 0, 0))
+	Bus.reset_values_only()
+	g.update(true)
+	assert_true(Bus.get_value("player.maneuver_grabbed"))
+	hci._process(0.0)
+	assert_eq(_cmd(), Vector3(0, 1, 0), "the held handle keeps its command after the reset")

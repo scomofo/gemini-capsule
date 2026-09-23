@@ -121,6 +121,9 @@ func grab_begin(grabber: Node) -> bool:
 func grab_update(hand: Transform3D) -> void:
 	if grabbed_by == null:
 		return
+	# Reassert ownership on every update, as the attitude stick does: a
+	# checkpoint load resets the bus while a hand may still be holding.
+	Bus.set_value("player.maneuver_grabbed", true)
 	var d := to_local(hand.origin) - _grab_offset - Vector3(0, GRIP_Y, 0)
 	var body := Vector3(-d.z, d.x, -d.y)
 	for i in 3:
