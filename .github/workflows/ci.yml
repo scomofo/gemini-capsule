@@ -99,8 +99,12 @@ jobs:
   test:
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
-    # healthy full GUT suite runs about 29 minutes
-    timeout-minutes: 45
+    # A healthy full GUT suite runs about 31 minutes, plus ~5 minutes of
+    # checkout/import. Hosted-runner speed varies: on 2026-09-23 every long
+    # test ran ~35-45% slower on later runners although a local A/B showed
+    # no code-driven change, and three runs hit the old 45-minute limit.
+    # Keep enough headroom that a slow runner does not cancel a passing run.
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
