@@ -18,6 +18,10 @@
 ##   Grabber riding on the palm, which takes hold of a grabbable such as the
 ##   attitude hand controller. A fist never pinches: closing one ends any
 ##   pinch, since a fist also brings the thumb to the index finger.
+## - Palm: palm_pose() gives the palm joint for the left wrist menu's palm
+##   gesture (wrist_menu.gd). Per XR_EXT_hand_tracking the joint's +Y is
+##   out of the back of the hand and -Z runs toward the fingertips, so the
+##   palm faces along -Y.
 ##
 ## The node must be a child of the XROrigin3D: joint transforms are
 ## reported relative to the origin. Without tracking data the hand hides and
@@ -218,6 +222,22 @@ func pointing_ray() -> Array:
 	var knuckle := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_PHALANX_PROXIMAL).origin
 	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM).origin
 	return [palm, (knuckle - wrist).normalized()]
+
+
+## True while the palm joint is validly tracked.
+func has_palm() -> bool:
+	var t := _tracker()
+	return tracked and t != null and _joint_valid(t, XRHandTracker.HAND_JOINT_PALM)
+
+
+## The palm joint, origin space (see has_palm()). Its -Y axis points out
+## of the palm.
+func palm_pose() -> Transform3D:
+	var t := _tracker()
+	if t == null:
+		return Transform3D.IDENTITY
+	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM)
+	return Transform3D(palm.basis.orthonormalized(), palm.origin)
 
 
 const FIST_TIPS := [XRHandTracker.HAND_JOINT_MIDDLE_FINGER_TIP,

@@ -18,7 +18,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | S1 | OpenXR runtime is detected; `scenes/main.tscn` starts in the XR rig, not the desktop rig | | |
 | S2 | Session start does not leave a black eye or a stuck loading overlay | | |
 | S3 | Recentre (`R` on desktop, Y/B controller button or session start in XR) puts the tracked head on the calibrated command-pilot design eye without moving the cabin; record any intentional eye-height offset | | |
-| S6 | Wrist menu opens on the left Menu button; note palm-gesture support. Menu/HIDE stays closed while the palm faces you, then the gesture rearms after turning away | | |
+| S6 | Wrist menu opens on the left Menu button; note palm-gesture support on the controller and on a tracked left hand (the record lists what opened it). Menu/HIDE stays closed while the palm faces you, then the gesture rearms after turning away | | |
 | S4 | Tracking origin stays seated (`LOCAL`). Standing up does not drag the capsule with the player | | |
 | S5 | Clean session end / headset removal does not crash the editor or leak an OpenXR instance | | |
 

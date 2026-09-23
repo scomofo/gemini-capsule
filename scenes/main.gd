@@ -95,6 +95,9 @@ func _ready() -> void:
 	_menu = menu
 	menu.name = "WristMenu"
 	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _toggle_checklist)
+	if _xr_interface:
+		# A tracked left hand carries the menu on its palm (VR_INTERACTION.md §2).
+		menu.tracked_hand = _rig.tracked_hands["LeftHand"]
 	if not _starting_preferences.is_empty():
 		menu.apply_preferences(_starting_preferences)
 	menu.guide_next = _next_checklist
