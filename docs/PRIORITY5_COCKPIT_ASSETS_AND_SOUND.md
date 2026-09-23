@@ -77,9 +77,26 @@ Both are `pass_aligned` only. Provenance sidecars are in `art/audio/provenance/`
 
 Two mapped cues did **not** align. `GT4_CRO_22` has no consistent match in reel
 1322 despite its published window covering the pass. `GT4_CRO_08`'s expected
-position (~13,740 s) lies past the end of reel 1305 (11,630 s) and no match was
-found anywhere in it, so that reel was not ingested and the mapping is marked
-unverified in `reference/gemini4_audio_acquisition.csv`.
+position (~13,740 s) lies past the end of reel 1305 (11,630 s), so that reel was
+not ingested. Both mappings are marked unverified in
+`reference/gemini4_audio_acquisition.csv`.
+
+The item's per-reel MET labels are unreliable (several reels are shorter than
+their labelled window, and 1321/1322 share a start time), so both passes were
+then searched against **every** Gemini4 PAO/air-to-ground reel, 1295-1330. The
+search resampled the pass envelope over tape-speed factors 0.97-1.03 and
+correlated it against each whole reel. On the known matches this scores z 20-33
+(score 0.47-0.72); File 17 against the wrong reel scores z 6.5. For the two
+unaligned passes every reel was at that noise level, and no two reels agreed:
+
+| Cue | Best result in any reel |
+|---|---|
+| `GT4_CRO_08` | z 8.6 (reel 1311), score <= 0.18 |
+| `GT4_CRO_22` | z 11.0 (reel 1323), score <= 0.13 |
+
+These passes are most likely not on the NASA/JSC reels at all (one plausible
+reason: not all Carnarvon traffic was patched to Houston live). The curated Carnarvon files
+remain the only known source, and they wait on the rights review.
 
 A containing reel time window does not establish a clip offset. Do not promote
 a cue from filename timing alone, or record a listening review that did not
