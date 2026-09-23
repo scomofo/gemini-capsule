@@ -22,3 +22,23 @@ Godot Engine
 ------------
 The project targets Godot 4.4.1. Godot is separately licensed
 (MIT). This repository does not redistribute the engine.
+
+Delivered Earth and sky imagery
+------------------------------
+assets/textures/world/earth_june.jpg derives from NASA Earth Observatory's
+Blue Marble Next Generation June 2004 terrain map (Reto Stockli / NASA Goddard).
+clouds_2k.jpg is NASA's Blue Marble cloud composite, published 2002.
+stars_4k.jpg is NASA/Goddard Space Flight Center Scientific Visualization
+Studio's Deep Star Maps (2012), by Ernie Wright and Tom Bridgman, using the
+Bright Star, Tycho-2 and UCAC3 catalogues. No constellation figures are used.
+These NASA public-domain images are credited without implying endorsement.
+Source masters, URLs and hashes: reference/BLUEMARBLE/SOURCE.txt,
+reference/STARS/SOURCE.txt and assets/data/presentation/world_assets.json.
+
+Delivered historical audio
+--------------------------
+GT4_CRO_28.ogg is a 237-second derivative of NASA/JSC Gemini IV reel 1330,
+from Internet Archive item Gemini4 (Public Domain Mark 1.0). It retains the
+existing reviewed pass alignment. Source and output hashes and the transform
+are in art/audio/provenance/GT4_CRO_28.json. It is an authentic archived
+recording, not newly synthesized astronaut speech.

@@ -138,3 +138,12 @@ Add `--headless` to run the same input checks without producing screenshots.
 The harness also checks cancelling and confirming a pad start, checkpoint
 preservation, completion of the prelaunch checklist, keyboard liftoff, and
 starting a fresh orbit flight through the wrist-menu callbacks.
+
+## Mission audio
+
+In the **C** guide, the **MISSION AUDIO** section explains whether a recording
+exists at the current mission time. **Listen to mission recording (3:57)** plays
+the bundled Gemini IV archive sample without changing your flight or checklist;
+the same button stops it. In VR, use wrist **ARCHIVE**. Only the GET 097:00:09
+pass is bundled so far. See [Earth view and mission audio](EARTH_AND_MISSION_AUDIO.md)
+for scheduled-playback behavior and the porthole view.

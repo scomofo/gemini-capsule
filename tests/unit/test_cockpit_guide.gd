@@ -396,3 +396,28 @@ func test_xr_tutorial_text_fits_inside_the_reading_card() -> void:
 		assert_lte(text_bounds.size.y, 0.475, "step %d: text fits card height at the intended type size" % index)
 	assert_true(guide._xr_text.no_depth_test)
 	assert_true(guide._xr_card.get_node("Card").material_override.no_depth_test)
+
+
+func test_audio_button_explains_availability_and_delegates_without_advancing_checklist() -> void:
+	_build()
+	var requests := []
+	guide.archive_toggle = func(): requests.append(true)
+	Bus.set_value("audio.archive.available", true)
+	guide.refresh()
+	assert_false(guide._preview_button.disabled)
+	assert_string_contains(guide._audio_status.text, "No recording at this mission time")
+	var step: int = assist.step
+	var epoch := Bus.command_epoch
+	guide._preview_button.pressed.emit()
+	assert_eq(requests.size(), 1)
+	assert_eq(assist.step, step)
+	assert_eq(Bus.command_epoch, epoch)
+	Bus.set_value("audio.archive.preview", true)
+	guide.refresh()
+	assert_eq(guide._preview_button.text, "Stop archive sample")
+	assert_string_contains(guide._audio_status.text, "Independent of this flight")
+	Bus.set_value("audio.archive.preview", false)
+	Bus.set_value("audio.archive.available", false)
+	guide.refresh()
+	assert_true(guide._preview_button.disabled)
+	assert_string_contains(guide._audio_status.text, "Recording missing")

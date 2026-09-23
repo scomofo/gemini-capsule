@@ -23,7 +23,7 @@ const BUTTONS := [
 	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
 	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
-	["start_flight", "START FLT"], ["cancel_start", "CANCEL"],
+	["start_flight", "START FLT"], ["cancel_start", "CANCEL"], ["archive", "ARCHIVE"],
 ]
 const COLS := 3
 const PITCH := Vector2(0.045, 0.03)
@@ -49,6 +49,7 @@ var guide_continue: Callable
 var guide_read: Callable
 var guide_start: Callable
 var guide_cancel_start: Callable
+var archive_toggle: Callable
 var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
@@ -239,6 +240,9 @@ func _on_button(id: String) -> void:
 		"cancel_start":
 			if guide_cancel_start.is_valid():
 				guide_cancel_start.call()
+		"archive":
+			if archive_toggle.is_valid():
+				archive_toggle.call()
 		"hide":
 			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
