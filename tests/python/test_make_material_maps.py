@@ -199,13 +199,17 @@ class CommandLineTests(unittest.TestCase):
         self.assertIn("not a pbr_set", result.stderr)
 
     def test_missing_measurement_is_refused_and_says_why(self) -> None:
-        # PBR_SEAT_COVERING is blocked_source and genuinely has no measurement.
-        # PBR_WINDOW_GLASS used to serve here and no longer can: it now holds a
-        # declaration, so this run would have succeeded and written real maps.
-        result = self._run("--asset-id", "PBR_SEAT_COVERING")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("measure_material.py", result.stderr)
-        self.assertIn("will not invent", result.stderr)
+        # Every manifest pbr_set is now measured (PBR_SEAT_COVERING was the
+        # last to gain a record), so a CLI run against a real target would
+        # succeed and overwrite committed maps. Exercise the refusal on a
+        # fixture row whose measurement record does not exist instead.
+        row = {"id": "PBR_FIXTURE_UNMEASURED",
+               "measurement_record": "art/materials/_no_such_material/MEASUREMENT.json"}
+        with self.assertRaises(SystemExit) as refused:
+            mm.read_measurement(row)
+        message = str(refused.exception.code)
+        self.assertIn("measure_material.py", message)
+        self.assertIn("will not invent", message)
 
     def test_bad_size_is_refused(self) -> None:
         # A real pbr_set, so the refusal is about the size and not about the
