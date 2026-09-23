@@ -28,7 +28,8 @@ def _licences(source_txt: Path) -> list[str]:
 
 
 def _is_unrestricted(licence: str) -> bool:
-    low = licence.lower()
+    # "public-domain" and "public domain" are the same statement.
+    low = licence.lower().replace("-", " ")
     return any(token in low for token in UNRESTRICTED)
 
 
