@@ -191,3 +191,61 @@ func test_console_grip_is_within_the_command_pilots_reach() -> void:
 	var grip: Vector3 = d.hand_controller_mount * Vector3(0, 0, stick.GRIP_Z)
 	assert_lt(grip.distance_to(d.shoulder_cmd()), d.reach,
 		"the command pilot reaches the grip (datum reach radius)")
+
+
+func test_ownership_survives_a_bus_reset_while_held() -> void:
+	# Checkpoint restore resets bus values while the hand keeps holding.
+	var hci: Node = HCI.new()
+	add_child_autofree(hci)
+	hci.set_process(false)
+	_grab_at(_hand())
+	grabber.global_transform = _hand(Vector3(0, 0.01, 0))
+	Bus.reset_values_only()
+	grabber.update(true)
+	assert_true(Bus.get_value("player.hand_controller_grabbed"), "the held stick reasserts ownership")
+	var held := _deflection()
+	assert_ne(held, Vector3.ZERO)
+	hci._process(0.0)
+	assert_eq(_deflection(), held, "input still yields to the held stick after the reset")
+
+
+func test_invalid_fist_joints_hold_the_fist_state() -> void:
+	var tracker := XRHandTracker.new()
+	tracker.name = &"/user/hand_tracker/right"
+	tracker.hand = XRPositionalTracker.TRACKER_HAND_RIGHT
+	XRServer.add_tracker(tracker)
+	var h := TrackedHand.new()
+	h.hand = TrackedHand.Hand.RIGHT
+	root.add_child(h)
+	h.set_process(false)
+	h.set_physics_process(false)
+	var palm: Vector3 = _hand().origin
+	var valid := XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID | XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED
+	for j in XRHandTracker.HAND_JOINT_MAX:
+		tracker.set_hand_joint_flags(j, valid)
+		tracker.set_hand_joint_transform(j, Transform3D(Basis.IDENTITY, palm + Vector3(0, -0.03, 0)))
+	tracker.set_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM, Transform3D(Basis.IDENTITY, palm))
+	tracker.has_tracking_data = true
+	h.update_pose()
+	h.update_grab()
+	assert_true(h.fist)
+	assert_eq(h.grabber.held, stick)
+	# The ring tip drops out and its stale transform reads as an open hand.
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_RING_FINGER_TIP, 0)
+	tracker.set_hand_joint_transform(XRHandTracker.HAND_JOINT_RING_FINGER_TIP, Transform3D(Basis.IDENTITY, palm + Vector3(0, 0.5, 0)))
+	h.update_pose()
+	h.update_grab()
+	assert_true(h.fist, "an invalid joint neither opens nor closes the fist")
+	assert_eq(h.grabber.held, stick, "and the stick stays held")
+	XRServer.remove_tracker(tracker)
+
+
+func test_rig_grabbers_follow_the_grip_pose() -> void:
+	var rig: XROrigin3D = preload("res://scenes/player/xr_rig.tscn").instantiate()
+	add_child_autofree(rig)
+	for side in ["LeftHand", "RightHand"]:
+		var g: Grabber = rig.grabbers[side]
+		var parent := g.get_parent() as XRController3D
+		assert_not_null(parent)
+		assert_eq(parent.pose, &"grip_pose", "%s grabber tracks the grip pose, not aim" % side)
+		assert_eq(parent.tracker, (rig.get_node(side) as XRController3D).tracker)

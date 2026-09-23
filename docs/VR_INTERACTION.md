@@ -96,7 +96,10 @@ The attitude hand controller is built
   is within the command pilot's datum reach.
 - **Grabbing:** each hand carries a `Grabber` (`src/interaction/grabber.gd`).
   A controller grabs when its grip is squeezed past 0.7 and lets go below
-  0.3. A tracked hand grabs with a fist. The hand must close within 7 cm
+  0.3; its grabber tracks the `grip_pose`, not the aim pose. A tracked hand
+  grabs with a fist, and a fist whose joints drop out of tracking keeps its
+  state. A hand that is still holding reasserts ownership after a
+  checkpoint load resets the bus. The hand must close within 7 cm
   of the grip centre. Closing off-centre is fine: the offset is kept, so
   the stick does not jump.
 - **Mapping:** moving the grip tilts the stick about its pivot. Grip
