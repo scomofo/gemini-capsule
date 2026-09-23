@@ -43,6 +43,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A6 | Rotary selector steps by detent, not by continuous twist noise | | |
 | A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
 | A8 | Grab the maneuver T-handle with the left hand (grip or tracked fist): pushing forward, aft, left, right, up and down fires that translation (`maneuver.firing`), a small wander fires nothing, and letting go stops every jet | | |
+| A9 | Controller haptics: a short pulse when a fingertip crossing flips a switch or presses a button, when a grip closes on the stick or T-handle, and when the held stick passes its breakout or a T-handle axis switches on or off. Note whether each is felt and whether the strength is comfortable. A tracked hand has no pulse | | |
 
 ## Comfort
 
@@ -70,7 +71,10 @@ then note hand-tracking results separately: fingertip touch and
 pinch/point-and-pinch (`player.pinch_actuations`).
 
 Recorder format 3 writes all S/R/A/C rows individually; format 3 added A7
-and the JSON `grab` evidence (grab count, largest deflection while held). The JSON field
+and the JSON `grab` evidence (grab count, largest deflection while held).
+Format 4 lists what opened the wrist menu on S6 (`menu_opened_by`). Format 5
+adds A9 and the JSON `haptics` evidence (pulses sent per kind: touch, grab,
+detent); whether they are felt is the tester's. The JSON field
 `ace_power` replaces the old `main_batt_1` evidence. Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.
@@ -235,7 +239,7 @@ Rotary family: pass/fail
 Pushbutton family: pass/fail
 Breaker family: pass/fail
 Hand controller axes/deadband: pass/fail/not tested
-Haptics/audio: pass/fail/not implemented
+Haptics/audio: pass/fail (controller pulses, A9)
 Frame pacing: pass/fail + notes
 Comfort: pass/fail + notes
 Historical geometry caveats:
