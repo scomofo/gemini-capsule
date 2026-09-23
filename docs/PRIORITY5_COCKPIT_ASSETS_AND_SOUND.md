@@ -23,7 +23,7 @@ physical-material or headset acceptance results:
 | Materials | Five targets declared runtime-ready; seat covering and webbing ready for authoring | Source/measurement records and authored seat/webbing material sets; declared readiness does not establish historical accuracy |
 | Seats and soft goods | Runtime procedural shaped guards, crowned cushions, four continuous straps and adjusters already exist in `CabinSeatStructure` | Final seat asset and material-dependent cushion/restraint promotions; source-backed installation dimensions remain missing |
 | Geometry | Re-entry, adapter and panel targets declared runtime-ready; seats ready for authoring | Cabin structure, control/instrument libraries and props remain source-blocked; panel and seat presentation remain provisional in metric accuracy |
-| Historical comms | 26 scheduled passes, three promoted runtime recordings (`GT4_CRO_17`, `GT4_CRO_23`, `GT4_CRO_28`) | More rights-cleared source bytes with reviewed alignment and per-clip provenance |
+| Historical comms | 26 scheduled passes, all 26 with runtime recordings: `GT4_CRO_17`, `GT4_CRO_23`, `GT4_CRO_28` derived from NASA/JSC reels; the other 23 exact copies of the Carnarvon passes (owner rights decision 2026-09-23) | Line-level alignment; revisit the Carnarvon recording rights caveat before public distribution |
 | Sampled cockpit sounds | Foley/ambience rows remain source-blocked; runtime synthesis is available | Appropriate recordings, provenance and audition before replacing fallback sounds |
 
 No new geometry, material or historical-audio row is promoted by the transport
@@ -97,6 +97,19 @@ unaligned passes every reel was at that noise level, and no two reels agreed:
 These passes are most likely not on the NASA/JSC reels at all (one plausible
 reason: not all Carnarvon traffic was patched to Houston live). The curated Carnarvon files
 remain the only known source, and they wait on the rights review.
+
+## Carnarvon exact copies (2026-09-23)
+
+The owner's rights review
+([`reference/OWNER_DECISION-20260923-carnarvon-audio-rights.md`](../reference/OWNER_DECISION-20260923-carnarvon-audio-rights.md))
+treats the NASA air-to-ground content as a U.S. Government work in the public
+domain. The 23 passes without a reel-derived clip were then ingested
+(`reference/CRO-GT04/`, `reference/CRO-GT04-NET/`) and promoted byte for byte
+with `tools/promote_capcom_audio.py` as runtime MP3s. That includes Files 08
+and 22, which no NASA/JSC reel contains. Their timing is the published start GET
+(`pass_aligned`); no line-level alignment is claimed. The decision records one
+open caveat: any separate claim in the Carnarvon station recording itself was
+not researched, and should be settled before public distribution.
 
 A containing reel time window does not establish a clip offset. Do not promote
 a cue from filename timing alone, or record a listening review that did not
