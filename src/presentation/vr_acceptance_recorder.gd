@@ -4,7 +4,8 @@
 ## copy of the acceptance tables to user://vr_acceptance/. Objective rows
 ## (runtime detected, session up, recenter on the eye point, reference
 ## space, clean stop, fingertip actuation of ACE POWER, RATE CMD response
-## to the sticks, origin drift, frame pacing) carry measured evidence; the
+## to the sticks, grabbing the console hand controller, origin drift, frame
+## pacing) carry measured evidence; the
 ## subjective rows are left for the tester. Presentation only: reads the
 ## bus and the rig, never writes a ctl.* channel.
 ##
@@ -25,7 +26,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 2,
+	"format_version": 3,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -38,6 +39,7 @@ var record := {
 	"ace_power": {"on_at_s": -1.0, "by_touch": false, "powered_after": false},
 	"rate_cmd": {"selected_at_s": -1.0, "max_pitch_stick": 0.0, "max_pitch_rate_deg_s": 0.0,
 		"max_roll_stick": 0.0, "max_roll_rate_deg_s": 0.0},
+	"grab": {"count": 0, "max_held_deflection": 0.0},
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
 	"menu_opened": false,
@@ -126,6 +128,13 @@ func _process(delta: float) -> void:
 		rc["max_roll_stick"] = maxf(rc["max_roll_stick"], absf(float(Bus.get_value("ctl.hand_controller.roll", 0.0))))
 		rc["max_pitch_rate_deg_s"] = maxf(rc["max_pitch_rate_deg_s"], absf(float(Bus.get_value("guid.rate.pitch", 0.0))))
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
+	# A7: a grab of the console stick, and how far the held stick moved.
+	record["grab"]["count"] = int(Bus.get_value("player.grab_actuations", 0))
+	if bool(Bus.get_value("player.hand_controller_grabbed", false)):
+		var g: Dictionary = record["grab"]
+		for axis in ["pitch", "yaw", "roll"]:
+			g["max_held_deflection"] = maxf(g["max_held_deflection"],
+				absf(float(Bus.get_value("ctl.hand_controller." + axis, 0.0))))
 	if float(record["ace_power"]["on_at_s"]) >= 0.0 and bool(Bus.get_value("elec.load.ace.powered", false)):
 		record["ace_power"]["powered_after"] = true
 	# A4/S4: the origin must only move on a recenter.
@@ -230,6 +239,9 @@ func markdown() -> String:
 		_yn(float(rc["max_roll_stick"]) > 0.5 and float(rc["max_roll_rate_deg_s"]) > 0.5 and int(r["origin_moves_outside_recenter"]) == 0), rc["max_roll_stick"], rc["max_roll_rate_deg_s"], r["origin_moves_outside_recenter"]])
 	lines.append("| A5 | Circuit breaker pull is deliberate | | tester |")
 	lines.append("| A6 | Rotary steps by detent | | tester |")
+	var gr: Dictionary = record["grab"]
+	lines.append("| A7 | Grab the console hand controller; it follows the hand and springs back | | %s: %d grabs, max held deflection %.2f |" % [
+		_yn(int(gr["count"]) > 0 and float(gr["max_held_deflection"]) > 0.5), gr["count"], gr["max_held_deflection"]])
 	lines.append("")
 	lines.append("## Comfort / pacing")
 	lines.append("| # | Check | Pass? | Notes |")

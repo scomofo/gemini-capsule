@@ -81,7 +81,7 @@ func test_write_produces_json_and_markdown() -> void:
 	var md := FileAccess.get_file_as_string(base + ".md")
 	for row in ["| S1 |", "| S2 |", "| S3 |", "| S4 |", "| S5 |", "| S6 |",
 		"| R1 |", "| R2 |", "| R3 |", "| R4 |",
-		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |",
+		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |", "| A7 |",
 		"| C1 |", "| C2 |", "| C3 |", "| C4 |", "| C5 |", "| pacing |"]:
 		assert_true(md.contains(row), row)
 	assert_eq(_rec.write(), "", "second write is a no-op")
@@ -134,3 +134,18 @@ func test_touching_pilot_battery_cannot_satisfy_command_pilot_actuation() -> voi
 	control._on_area_entered(finger)
 	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.elec.main_batt_1")
 	assert_false(bool(_rec.record.ace_power.by_touch))
+
+
+func test_grab_evidence_counts_grabs_and_held_deflection() -> void:
+	Bus.set_value("player.grab_actuations", 1)
+	Bus.set_value("player.hand_controller_grabbed", true)
+	Bus.set_value("ctl.hand_controller.yaw", -0.7)
+	_rec._process(0.016)
+	Bus.set_value("player.hand_controller_grabbed", false)
+	Bus.set_value("ctl.hand_controller.yaw", 0.9)
+	_rec._process(0.016)
+	assert_eq(int(_rec.record["grab"]["count"]), 1)
+	assert_almost_eq(float(_rec.record["grab"]["max_held_deflection"]), 0.7, 1e-6,
+		"only deflection while held counts")
+	assert_string_contains(_rec.markdown(), "| A7 |")
+	assert_string_contains(_rec.markdown(), "pass: 1 grabs, max held deflection 0.70")

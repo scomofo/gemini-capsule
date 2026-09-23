@@ -36,6 +36,14 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## it is seat-local: once the whole seat is canted, the shoulder must move with
 ## the seated body rather than remain frozen in the cabin frame.
 @export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
+## Attitude hand controller mount on the centre console top, between the
+## crew's legs just aft of the pedestal's lower edge [estimated]. Local +Z is
+## the stick axis (up, toward the crew), local +Y points forward toward the
+## instrument panel (stick forward = nose down), local +X to the pilot's
+## side (roll right). NASA-HIST-DIAG cabin equipment figure places the
+## handle there; no dimension is sourced.
+@export var hand_controller_mount: Transform3D = Transform3D(
+	Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), Vector3(0.0, -0.53, -0.12))
 ## Reach radius from the shoulder pivot, m. Raised from 0.85 to 0.95 on
 ## 2026-09-12 by owner decision, to accommodate the 2026-09-11 owner panel
 ## planes: CentreInstrumentPanel sits 0.895 m from the shoulder and

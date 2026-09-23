@@ -41,6 +41,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A4 | Left thumbstick rolls. No accidental translation of the player | | |
 | A5 | Circuit breaker pull is a deliberate pull, not a brush | | |
 | A6 | Rotary selector steps by detent, not by continuous twist noise | | |
+| A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
 
 ## Comfort
 
@@ -67,7 +68,8 @@ recorder's objective rows. Exercise the controller-tip path for the rows,
 then note hand-tracking results separately: fingertip touch and
 pinch/point-and-pinch (`player.pinch_actuations`).
 
-Recorder format 2 writes all S/R/A/C rows individually. The JSON field
+Recorder format 3 writes all S/R/A/C rows individually; format 3 added A7
+and the JSON `grab` evidence (grab count, largest deflection while held). The JSON field
 `ace_power` replaces the old `main_batt_1` evidence. Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.

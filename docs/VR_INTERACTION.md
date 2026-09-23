@@ -59,9 +59,12 @@ Supported inputs, in priority order:
      (`tests/unit/test_hand_tracking.gd`). Tracking quality, the
      thresholds on real hands and pinch on the dense panels are headset
      rows (VR_ACCEPTANCE.md).
-   - Not yet built: grabbing the attitude and manoeuvre hand controllers
-     with a tracked hand, and the wrist menu's palm gesture on a tracked
-     hand. The menu still follows the left controller pose.
+   - A fist (middle, ring and little fingertips curled to the palm) grabs:
+     see "Grabbing the hand controllers" below. A fist never pinches.
+   - Not yet built: the manoeuvre (T-handle) controller, which has no
+     translation channel into the flight systems yet, and the wrist
+     menu's palm gesture on a tracked hand. The menu still follows the
+     left controller pose.
 3. Desktop: mouse pointer with click/drag, keyboard for attitude control
    (the same action map, remapped).
 
@@ -81,6 +84,37 @@ tracking or a smaller play space.
 | Attitude hand controller | Grab; controller orientation relative to the grab pose maps to pitch/yaw/roll with the documented ±10°-ish deflection and a breakout detent. Uses the right hand by default, matching the real mounting on the pedestal between crew. | Thumbstick + grip roll on the controller. |
 | Manoeuvre controller (T-handle) | Grab with the left hand; translation of the hand from the grab point maps to ±X/Y/Z with detents. | Thumbstick with modifier. |
 | Hatch handle, D-ring | Two-stage grab with confirmation for the D-ring (it is a one-way, mission-ending action: hold 1 s). | Not available far-field (deliberate). |
+
+### Grabbing the hand controllers
+
+The attitude hand controller is built
+(`scenes/controls/hand_controller.gd`). The manoeuvre T-handle is not yet.
+
+- **Where:** the stick stands on the centre console between the crew's
+  legs, just aft of the pedestal's lower edge (`CabinDatum.hand_controller_mount`,
+  `[estimated]` from the NASA-HIST-DIAG cabin equipment figure). The grip
+  is within the command pilot's datum reach.
+- **Grabbing:** each hand carries a `Grabber` (`src/interaction/grabber.gd`).
+  A controller grabs when its grip is squeezed past 0.7 and lets go below
+  0.3. A tracked hand grabs with a fist. The hand must close within 7 cm
+  of the grip centre. Closing off-centre is fine: the offset is kept, so
+  the stick does not jump.
+- **Mapping:** moving the grip tilts the stick about its pivot. Grip
+  forward (toward the instrument panel) is nose down, grip right is roll
+  right, and twisting the hand clockwise, as the pilot looks down the
+  stick, is yaw right. Full deflection is ±10° of travel, and the ACE's
+  detent is the breakout. Letting go springs the stick back to centre.
+- **Other input:** while the stick is held, the thumbsticks and keyboard
+  write nothing (`player.hand_controller_grabbed`). When it is not held,
+  the stick shows their deflection. A fingertip crossing the stick does
+  nothing: it is grabbed, not pressed.
+- **Lock:** above 10× time acceleration the stick cannot be grabbed, and a
+  held stick lets go, like every other control.
+- **Bus:** `player.grab.<left|right>`, `player.grab_actuations`,
+  `player.last_grab_channel`.
+- **Tests:** `tests/unit/test_grab_interaction.gd` runs headless, with a
+  synthetic tracker for the fist. How the travel feels on real hands and
+  controllers is headset row A7 (VR_ACCEPTANCE.md).
 
 Rules:
 - Switch state changes only on **crossing a detent**, never on hover; this
