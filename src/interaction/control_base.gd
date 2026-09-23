@@ -4,6 +4,7 @@
 ##
 ##   actuate(dir)  dir = +1 push up / -1 push down / 0 cycle (far-field click)
 ##   release()     finger left the control / far-field click ended
+##   actuate_hold(dir)  pinch: actuate until the hand calls release()
 ##
 ## Subclasses choose which finger motion counts by overriding
 ## _touch_direction(). Nothing changes on hover: only a crossing actuates.
@@ -83,6 +84,15 @@ func actuate_far(dir: int) -> void:
 	actuate(dir)
 	if is_inside_tree():
 		get_tree().create_timer(far_hold_s).timeout.connect(release)
+
+
+## Held actuation (hand-tracking pinch): actuate now; the caller calls
+## release() when the pinch opens. Returns false when interaction is locked.
+func actuate_hold(dir: int) -> bool:
+	if not _interaction_allowed():
+		return false
+	actuate(dir)
+	return true
 
 
 ## Shared near/far policy. Hidden in-tree controls cannot receive physical

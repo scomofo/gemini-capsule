@@ -4,6 +4,11 @@
 ## (the user's own headset recenter gesture) and on the B/Y button of either
 ## controller (VR_INTERACTION.md 4: snap recenter bound to a controller
 ## button). The cabin never moves; only this origin does.
+##
+## Each side also carries a TrackedHand (optical hand tracking). While a
+## hand is tracked, that side's controller fingertip and box mesh stand
+## down so a finger can never actuate twice; they return when tracking
+## drops.
 extends XROrigin3D
 
 ## Controller action that triggers a snap recenter.
@@ -16,9 +21,18 @@ var recenter_count := 0
 var height_offset := 0.0
 
 
+var tracked_hands: Dictionary = {}
+
+
 func _ready() -> void:
 	for hand in [$LeftHand, $RightHand]:
 		hand.button_pressed.connect(_on_button.bind(hand.name))
+	for pair in [["LeftHand", TrackedHand.Hand.LEFT], ["RightHand", TrackedHand.Hand.RIGHT]]:
+		var th := TrackedHand.new()
+		th.name = "Tracked" + pair[0]
+		th.hand = pair[1]
+		add_child(th)
+		tracked_hands[pair[0]] = th
 	var xr := XRServer.find_interface("OpenXR")
 	if xr != null:
 		if not xr.pose_recentered.is_connected(recenter):
@@ -26,6 +40,14 @@ func _ready() -> void:
 		if not xr.session_begun.is_connected(recenter):
 			xr.session_begun.connect(recenter)
 	call_deferred("recenter")
+
+
+func _process(_delta: float) -> void:
+	for side in tracked_hands:
+		var on: bool = tracked_hands[side].tracked
+		var controller: Node3D = get_node(side)
+		(controller.get_node("Fingertip") as Area3D).monitorable = not on
+		(controller.get_node("Mesh") as Node3D).visible = not on
 
 
 func _on_button(action: String, _hand: String) -> void:

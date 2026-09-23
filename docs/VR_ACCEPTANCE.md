@@ -62,8 +62,10 @@ on the gate issue.
 The command-pilot near-touch target is **ACE POWER**, not MAIN BATT 1:
 the current source-guided inventory puts MAIN BATT 1 on the pilot's right
 switch bank. Do not move or rescale that historical control to satisfy an
-older test. Optical hand tracking remains an unimplemented input path;
-record that limitation and exercise the supported controller-tip path.
+older test. Optical hand tracking is implemented, but not yet in the
+recorder's objective rows. Exercise the controller-tip path for the rows,
+then note hand-tracking results separately: fingertip touch and
+pinch/point-and-pinch (`player.pinch_actuations`).
 
 Recorder format 2 writes all S/R/A/C rows individually. The JSON field
 `ace_power` replaces the old `main_batt_1` evidence. Recenter entries retain
@@ -95,7 +97,7 @@ Recommended coverage over the project lifetime:
 | Meta Touch | Quest 2/3/Pro via Link/Air Link |
 | Lighthouse | Index controllers or Vive wands |
 | Desktop fallback | Mouse/keyboard, every PR |
-| Hand tracking | XR Elite / OpenXR `XR_EXT_hand_tracking` (extension enabled; hand meshes and pinch actuation are v1.5) |
+| Hand tracking | XR Elite / OpenXR `XR_EXT_hand_tracking`: procedural hand mesh, fingertip touch, pinch and point-and-pinch (`TrackedHand`); unverified on hardware |
 
 A milestone does not require every row unless the roadmap says so, but unsupported hardware must remain explicit.
 
