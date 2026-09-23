@@ -26,7 +26,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 6,
+	"format_version": 7,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -42,6 +42,7 @@ var record := {
 	"grab": {"count": 0, "max_held_deflection": 0.0},
 	"haptics": {"touch": 0, "grab": 0, "detent": 0},
 	"breaker_pulls": 0,
+	"rotary_twist_steps": 0,
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
 	"menu_opened": false,
@@ -60,6 +61,7 @@ var _written := false
 var _grab_base := 0
 var _haptic_base: Dictionary = {}
 var _pull_base := 0
+var _twist_base := 0
 
 
 func _ready() -> void:
@@ -94,6 +96,7 @@ func adopt(state: Dictionary) -> void:
 	_grab_base = int(record["grab"]["count"])
 	_haptic_base = (record["haptics"] as Dictionary).duplicate()
 	_pull_base = int(record.get("breaker_pulls", 0))
+	_twist_base = int(record.get("rotary_twist_steps", 0))
 	record["flights"] = int(record.get("flights", 1)) + 1
 
 
@@ -165,6 +168,8 @@ func _process(delta: float) -> void:
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
 	# A5: breakers opened by a deliberate pinch-and-pull.
 	record["breaker_pulls"] = _pull_base + int(Bus.get_value("player.breaker_pulls", 0))
+	# A6: rotary detents stepped by a grab-and-twist.
+	record["rotary_twist_steps"] = _twist_base + int(Bus.get_value("player.rotary_twist_steps", 0))
 	# A9: controller haptic pulses by kind (Haptics).
 	for kind in record["haptics"]:
 		record["haptics"][kind] = int(_haptic_base.get(kind, 0)) + int(Bus.get_value("player.haptic." + kind, 0))
@@ -282,7 +287,8 @@ func markdown() -> String:
 		_yn(float(rc["max_roll_stick"]) > 0.5 and float(rc["max_roll_rate_deg_s"]) > 0.5 and int(r["origin_moves_outside_recenter"]) == 0), rc["max_roll_stick"], rc["max_roll_rate_deg_s"], r["origin_moves_outside_recenter"]])
 	lines.append("| A5 | Circuit breaker pull is deliberate (pinch the cap, draw back 1 cm); a brush never opens one | | %s: %d breakers opened by pinch-and-pull; a fingertip crossing can only push in, so no brush opened one |" % [
 		_yn(int(record["breaker_pulls"]) > 0), int(record["breaker_pulls"])])
-	lines.append("| A6 | Rotary steps by detent | | tester |")
+	lines.append("| A6 | Rotary steps by detent under a grab-and-twist, not by twist noise | | %s: %d detent steps by twist; holding still or small wobble must not step (tester) |" % [
+		_yn(int(record["rotary_twist_steps"]) > 0), int(record["rotary_twist_steps"])])
 	var gr: Dictionary = record["grab"]
 	lines.append("| A7 | Grab the console hand controller; it follows the hand and springs back | | %s: %d grabs, max held deflection %.2f |" % [
 		_yn(int(gr["count"]) > 0 and float(gr["max_held_deflection"]) > 0.5), gr["count"], gr["max_held_deflection"]])
