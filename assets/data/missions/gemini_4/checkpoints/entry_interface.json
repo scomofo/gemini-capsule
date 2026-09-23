@@ -623,7 +623,12 @@
       }
     },
     "guidance": {
+      "comp_mode_previous": 0,
       "comp_running": false,
+      "comp_sample": {
+
+      },
+      "comp_sample_get": -1.0,
       "indicated_attitude": [
         -0.141601577401161,
         0.00467208726331592,
