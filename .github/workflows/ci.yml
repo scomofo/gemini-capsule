@@ -312,7 +312,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+
+      # The NASA/JSC reels (~1.7 GB each) are source masters, not runtime
+      # media. Pulling them here leaves too little disk for the Android SDK,
+      # NDK and export templates, and the runner dies before any log is kept.
+      - name: Pull LFS objects except archival audio masters
+        run: git lfs pull --exclude="reference/JSC-AUDIO-GT04/**"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
