@@ -114,6 +114,12 @@ the controller's **Menu** button or the palm-facing gesture:
 - **START FLT** offers a new flight when the selected checklist's starting
   conditions are unmet. Read the warning, then press **START FLT** again to
   confirm. **CANCEL** keeps your current flight.
+- **PHASE >** picks where **JUMP** goes: the pad, orbit, retro preparation or
+  entry interface. Press **JUMP**, then **JUMP** again within 5 seconds, to
+  start a fresh flight there with that phase's checklist open. Retro
+  preparation and entry interface start from the mission's saved checkpoints.
+- **QUIT**, then **QUIT** again within 5 seconds, ends the session and writes
+  the headset acceptance record.
 
 Operate the actual cockpit switches with the other hand. The reading card
 does not alter tracked head pose, headset field of view or flight state.

@@ -5,11 +5,14 @@
 ## tracked palm instead, and the palm gesture reads the palm joint; a fist
 ## never opens it (a fist is a grab). Buttons: recentre, eye height up/down (seated-height calibration),
 ## vignette, horizon aid, authentic mode, checklist highlight, time
-## slower/faster, pause, next checklist. Comfort settings persist in
+## slower/faster, pause, next checklist, phase jump (PHASE > picks the
+## destination, JUMP asks and a second JUMP confirms) and quit (QUIT, then
+## QUIT again to confirm). Comfort settings persist in
 ## user://comfort.json. Presentation only: it never writes a ctl.* channel
 ## and never moves the camera.
 ##
 ## Writes: present.menu.visible, present.menu.opened_by,
+##         present.menu.phase_choice, present.menu.confirming,
 ##         player.eye_height_offset_m
 class_name WristMenu
 extends Node3D
@@ -27,7 +30,15 @@ const BUTTONS := [
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
 	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
 	["start_flight", "START FLT"], ["cancel_start", "CANCEL"], ["archive", "ARCHIVE"],
+	["phase", "PHASE >"], ["jump", "JUMP\nORBIT"], ["quit", "QUIT"],
 ]
+## Phase-jump destinations, in PHASE > order: id -> short label. main.gd
+## maps each id to a fresh start (and a mission checkpoint where needed).
+const PHASES := [["prelaunch", "PAD"], ["orbit_coast", "ORBIT"],
+	["retro_prep", "RETRO"], ["entry_interface", "ENTRY"]]
+## A JUMP or QUIT waits this long for its confirming second press
+## (real time: the sim clock may be paused).
+const CONFIRM_MS := 5000
 const COLS := 3
 const PITCH := Vector2(0.045, 0.03)
 
@@ -58,9 +69,16 @@ var guide_read: Callable
 var guide_start: Callable
 var guide_cancel_start: Callable
 var archive_toggle: Callable
+## phase_jump(phase_id) replaces the flight; quit_app() ends the session.
+var phase_jump: Callable
+var quit_app: Callable
+var phase_index := 1
 var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
+var _labels: Dictionary = {}
+var _confirming := ""   # "", "jump" or "quit"
+var _confirm_at_ms := 0
 var _touch_layers: Dictionary = {}
 var _shown := false
 var _pinned := false   # desktop: shown by key, not by palm
@@ -97,9 +115,11 @@ func _ready() -> void:
 		l.pixel_size = 0.0004
 		l.position = Vector3(0, 0.012, 0.004)
 		b.add_child(l)
+		_labels[id] = l
 		_buttons[id] = b
 		_touch_layers[id] = b.get_node("Touch").collision_layer
 	_set_shown(false)
+	_refresh_confirm_labels()
 	load_settings()
 
 
@@ -126,6 +146,7 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 
 
 func _process(_delta: float) -> void:
+	_process_confirm_timeout()
 	if head == null:
 		return
 	var d := NAN
@@ -220,6 +241,8 @@ func _set_shown(on: bool, source: String = "") -> void:
 			t.monitorable = on
 			# Invisible menu buttons must not intercept cabin pointer rays.
 			t.collision_layer = int(_touch_layers.get(id, 1)) if on else 0
+	if not on:
+		_disarm()
 	Bus.set_value("present.menu.visible", on)
 
 
@@ -244,6 +267,9 @@ func activate(id: String) -> void:
 
 
 func _on_button(id: String) -> void:
+	# Any other button cancels a pending JUMP/QUIT confirmation.
+	if id != _confirming:
+		_disarm()
 	match id:
 		"recenter":
 			if rig and rig.has_method("recenter"):
@@ -298,10 +324,59 @@ func _on_button(id: String) -> void:
 		"archive":
 			if archive_toggle.is_valid():
 				archive_toggle.call()
+		"phase":
+			phase_index = (phase_index + 1) % PHASES.size()
+			_refresh_confirm_labels()
+		"jump":
+			if _confirmed("jump") and phase_jump.is_valid():
+				phase_jump.call(phase_choice())
+		"quit":
+			if _confirmed("quit") and quit_app.is_valid():
+				quit_app.call()
 		"hide":
 			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
 		comfort.update_from_bus()
+
+
+## The selected phase-jump destination id.
+func phase_choice() -> String:
+	return PHASES[phase_index][0]
+
+
+## First press arms [param id]; a second press within CONFIRM_MS returns
+## true. An expired arm counts as a first press again.
+func _confirmed(id: String) -> bool:
+	var now := Time.get_ticks_msec()
+	if _confirming == id and now - _confirm_at_ms <= CONFIRM_MS:
+		_disarm()
+		return true
+	_confirming = id
+	_confirm_at_ms = now
+	_refresh_confirm_labels()
+	return false
+
+
+func _disarm() -> void:
+	if _confirming == "":
+		return
+	_confirming = ""
+	_refresh_confirm_labels()
+
+
+func _process_confirm_timeout() -> void:
+	if _confirming != "" and Time.get_ticks_msec() - _confirm_at_ms > CONFIRM_MS:
+		_disarm()
+
+
+func _refresh_confirm_labels() -> void:
+	var dest: String = PHASES[phase_index][1]
+	if _labels.has("jump"):
+		_labels["jump"].text = ("CONFIRM\n" if _confirming == "jump" else "JUMP\n") + dest
+	if _labels.has("quit"):
+		_labels["quit"].text = "CONFIRM\nQUIT" if _confirming == "quit" else "QUIT"
+	Bus.set_value("present.menu.phase_choice", phase_choice())
+	Bus.set_value("present.menu.confirming", _confirming)
 
 
 func settings() -> Dictionary:
