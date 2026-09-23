@@ -35,16 +35,19 @@ class RuntimeMediaTests(unittest.TestCase):
 
     def test_archived_speech_is_an_ogg_payload_matching_its_derivation(self):
         provenance = json.loads((ROOT / 'art/audio/provenance/GT4_CRO_28.json').read_text())
-        payload = (ROOT / provenance['output']['asset_path'].removeprefix('res://')).read_bytes()
-        self.assertTrue(payload.startswith(b'OggS'))
-        self.assertEqual(hashlib.sha256(payload).hexdigest(), provenance['output']['sha256'])
         self.assertEqual(provenance['derivation']['duration_s'], 237.0)
-        self.assertFalse(provenance['derivation']['time_stretch'])
+        for path in sorted((ROOT / 'art/audio/provenance').glob('GT4_CRO_*.json')):
+            with self.subTest(cue=path.stem):
+                provenance = json.loads(path.read_text())
+                payload = (ROOT / provenance['output']['asset_path'].removeprefix('res://')).read_bytes()
+                self.assertTrue(payload.startswith(b'OggS'))
+                self.assertEqual(hashlib.sha256(payload).hexdigest(), provenance['output']['sha256'])
+                self.assertFalse(provenance['derivation']['time_stretch'])
 
     def test_delivered_media_do_not_require_lfs(self):
         if not (ROOT / '.git').exists():
             self.skipTest('ZIP checkout has no Git attribute resolver')
-        paths = ['assets/audio/comms/gemini_4/GT4_CRO_28.ogg']
+        paths = [str(p.relative_to(ROOT)) for p in (ROOT / 'assets/audio/comms/gemini_4').glob('GT4_CRO_*.ogg')]
         paths += [str(p.relative_to(ROOT)) for p in (ROOT / 'assets/textures/world').glob('*.jpg')]
         paths += [str(p.relative_to(ROOT)) for folder in ['BLUEMARBLE', 'STARS']
                   for p in (ROOT / 'reference' / folder).glob('*.jpg')]
