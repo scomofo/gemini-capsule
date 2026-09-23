@@ -3,49 +3,58 @@
 ## 1. Repository layout
 
 ```
-GodotVR/
+gemini-capsule/
   project.godot
+  export_presets.cfg          # Quest + desktop presets; relative build/ outputs only
+  openxr_action_map.tres
   addons/
-    godot-xr-tools/        # Grabbing, hand poses, comfort, pointer (MIT)
-    gut/                   # Unit test framework
+    gut/                      # Unit test framework (vendored; the OpenXR vendors
+                              # plugin is installed by CI, not committed)
   assets/
-    models/                # glTF exports from Blender (LFS)
-    textures/              # PBR sets (LFS)
-    audio/                 # Switch clicks, thruster sounds, CAPCOM audio
+    audio/                    # Switch clicks, thruster sounds, CAPCOM audio
     data/
-      cockpit/             # CSV/JSON describing every control and display
-      missions/            # Mission profiles (orbit, events, timeline)
-      stars/               # Star catalogue (binary)
+      art/                    # Asset manifests (m5a_asset_manifest.json)
+      cockpit/                # CSV/JSON describing every control and display
+      environment/
+      missions/               # Mission profiles (orbit, events, timeline)
+      presentation/           # World/media asset registry
+      spacecraft/
+      tutorials/
+    models/                   # glTF exports from Blender (LFS)
+    textures/                 # PBR sets (LFS)
   scenes/
-    main.tscn              # Entry point; chooses VR or desktop rig
-    spacecraft/
-      spacecraft.tscn      # Visual spacecraft root; never owns dynamics truth
-      reentry_module.tscn
-      adapter.tscn
-      cabin/
-        cabin.tscn         # Interior with all panels instanced
-        panels/            # One scene per panel region
-    controls/              # Reusable control prefabs (toggle, rotary, breaker…)
-    instruments/           # Reusable display prefabs (gauge, fdai, lamp…)
+    main.tscn                 # Entry point; chooses VR or desktop rig
+    cabin/
+      cabin_blockout.tscn     # Interior blockout with panels instanced
+    controls/                 # Reusable control prefabs; scripts co-located
+                              # (toggle_switch.gd next to toggle_switch.tscn)
+    instruments/              # Reusable display prefabs; scripts co-located
     player/
-      xr_rig.tscn          # OpenXR origin, camera, hands
-      desktop_rig.tscn     # Mouse/keyboard fallback
+      xr_rig.tscn             # OpenXR origin, camera, hands
+      desktop_rig.tscn        # Mouse/keyboard fallback
     world/
-      earth.tscn
-      sky.tscn
-      sun_moon.tscn
+      world.tscn              # Earth, sky, Sun/Moon presentation
   src/
-    core/                  # Signal bus, time, units, frames
-    systems/               # Electrical, OAMS, RCS, ECS, guidance, comms
-    dynamics/              # Orbital propagator, attitude, atmosphere, chutes
-    controls/              # Scripts for control prefabs
-    instruments/           # Scripts for instrument prefabs
-    mission/               # Phase state machine, events, checklists
-    ui/                    # Desktop and in-VR menus
-  tools/                   # Python: CSV → scene generation, drawing overlays
-  tests/                   # GUT tests
-  reference/               # LFS: drawings, manuals, photos (see REFERENCE_SOURCES.md)
+    cabin/                    # Data-driven layout, datum, structure
+    computer/                 # OBC CPU emulator
+    core/                     # Signal bus, time, units, frames
+    dynamics/                 # Orbital propagator, attitude, atmosphere
+    interaction/              # Control base, hand tracking, desktop rig
+    mission/                  # Phase state machine, events, checklists
+    presentation/             # Audio director, checklist UI, wrist menu, perf
+    qa/
+    systems/                  # Electrical, OAMS, RCS, ECS, guidance, comms
+  tools/                      # Python + GDScript: material authoring, reference
+                              # ingest, panel QA, screenshot/media acceptance
+  tests/
+    fixtures/
+    procedures/
+    python/                   # unittest suite; runs in CI without the engine
+    scenarios/
+    unit/                     # GUT tests; need the Godot engine
+  reference/                  # Drawings, manuals, photos (see REFERENCE_SOURCES.md)
   docs/
+  art/                        # Blender sources, material measurements, audio provenance
 ```
 
 ## 2. Scene tree at runtime
