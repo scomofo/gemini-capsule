@@ -139,7 +139,11 @@ func _process(_delta: float) -> void:
 			global_transform = tracked_palm_frame(palm)
 			d = _facing(-palm.basis.y, palm.origin)
 			source = "tracked_palm"
-			can_open = not tracked_hand.fist
+			# Read the grip now rather than trusting only the cached fist,
+			# which updates at the physics rate and starts open when tracking
+			# is (re)acquired mid-fist. An unreadable grip does not open it.
+			var grip := tracked_hand.grip_distance()
+			can_open = not tracked_hand.fist and not is_nan(grip) and grip >= TrackedHand.GRAB_CLOSE_M
 	elif hand:
 		_ride_tracked_palm(false)
 		d = _facing(hand.global_transform.basis * palm_axis, hand.global_position)
