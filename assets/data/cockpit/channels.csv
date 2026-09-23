@@ -299,6 +299,8 @@ present.comfort.horizon,bool,-,presentation,Stabilized horizon aid shown
 present.comfort.authentic,bool,-,presentation,Authentic mode
 present.menu.visible,bool,-,presentation,Wrist/palm menu shown
 present.menu.opened_by,string,-,presentation,What last opened the wrist menu: tracked_palm / palm / button / key
+present.menu.phase_choice,string,-,presentation,Wrist menu phase-jump destination
+present.menu.confirming,string,-,presentation,Wrist menu action awaiting its confirming press (jump / quit)
 present.tooltip.control,string,-,presentation,Gaze tooltip control
 present.tooltip.text,string,-,presentation,Gaze tooltip text
 present.inspect.zoom_factor,float,fraction,presentation,Desktop perspective magnification; headset FOV unchanged

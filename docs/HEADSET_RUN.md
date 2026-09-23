@@ -46,7 +46,7 @@ respond immediately.
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
-| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist. With hand tracking the menu rides the tracked palm; a fist does not open it. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
+| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist, phase jump (PHASE > then JUMP twice: pad, orbit, retro prep, entry) and QUIT (twice; writes the acceptance record). With hand tracking the menu rides the tracked palm; a fist does not open it. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
 
 ## Work the checklist
 
