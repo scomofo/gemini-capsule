@@ -286,6 +286,7 @@ player.recenter_count,int,-,presentation,Seated recenters
 player.touch_actuations,int,-,interaction,Fingertip control actuation count
 player.haptic_pulses,int,-,interaction,Controller haptic pulses sent
 player.breaker_pulls,int,-,interaction,Breakers opened by a deliberate pinch-and-pull
+player.rotary_twist_steps,int,-,interaction,Rotary detents stepped by a grab-and-twist
 player.last_pull_channel,string,-,interaction,Channel of the most recently pulled breaker
 player.haptic.*,int,-,interaction,Controller haptic pulses of one kind (touch / grab / detent)
 player.last_haptic,string,-,interaction,Kind of the most recent haptic pulse

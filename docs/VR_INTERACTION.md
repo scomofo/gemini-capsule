@@ -180,6 +180,25 @@ Rules:
   `player.grab.<side>_pinch`.
 - **Tests:** `tests/unit/test_breaker_pull.gd`.
 
+### Twisting a rotary
+
+`scenes/controls/rotary_switch.gd`:
+
+- A pinch or a grip within 3 cm of the knob face takes it (tracked pinch
+  or fist; controller trigger at the fingertip or grip).
+- The hand's twist about the knob axis since the grab steps the detents,
+  clockwise facing the panel stepping clockwise. The twist is measured
+  swing-twist, so tilting or moving the hand adds none.
+- A step needs half a detent plus 15 % of one beyond the last position
+  (for the usual 30° detent, about 20°), and the reverse step needs the
+  same back past it, so jitter never chatters between two positions.
+- The knob stops at its end positions. A wrist turns only so far, so
+  regrip to go further. Each step pulses the controller (`detent`).
+- A fingertip crossing still steps one detent, as before, and a far click
+  still cycles.
+- **Bus:** `player.rotary_twist_steps` (acceptance row A6).
+- **Tests:** `tests/unit/test_rotary_twist.gd`.
+
 ### Haptics
 
 `src/interaction/haptics.gd` sends a short pulse through the action map's

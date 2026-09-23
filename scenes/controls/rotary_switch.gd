@@ -1,7 +1,29 @@
 ## Rotary selector with detents. Publishes the integer position. Position 0
 ## is the counter-clockwise stop; each detent turns the knob clockwise by
 ## [member detent_deg]. A fingertip crossing left-to-right steps clockwise.
+##
+## Grab and twist (VR_INTERACTION.md §3, VR_ACCEPTANCE A6): a pinch or grip
+## on the knob takes it, and the hand's twist about the knob axis since the
+## grab steps the detents. A step needs half a detent plus TWIST_HYST of
+## twist past the last one, in either direction, so tracking noise never
+## chatters between two positions. The knob stops at its end positions;
+## regrip to turn further. Each step pulses the controller.
+##
+## Writes (twist): the channel, player.rotary_twist_steps
 extends ControlBase
+
+## Extra twist, as a fraction of a detent, beyond the half-way point before
+## a step (and back past it before the reverse step).
+const TWIST_HYST := 0.15
+## Knob face, local +Z, where a hand closes on it.
+const GRAB_Z := 0.012
+## A pinch or a grip takes the knob (grabber.gd grab_kinds).
+var grab_kinds := ["pinch", "grip"]
+## Reach around the knob face within which a hand takes hold, metres.
+var grab_radius := 0.03
+var grabbed_by: Node = null
+var _grab_basis := Basis.IDENTITY
+var _grab_index := 0
 
 @export var positions: int = 3
 @export var labels: PackedStringArray = ["A", "B", "C"]
@@ -18,6 +40,7 @@ var position_index: int = 0:
 
 func _ready() -> void:
 	super()
+	add_to_group(Grabber.GROUP)
 	set_position_index(initial_position)
 
 
@@ -42,3 +65,58 @@ func actuate(dir: int) -> void:
 
 func knob_angle_deg() -> float:
 	return -rad_to_deg(_knob.rotation.z)
+
+
+# --- grabbable contract (grabber.gd) ---
+
+func grab_point() -> Vector3:
+	return global_transform * Vector3(0, 0, GRAB_Z)
+
+
+func can_grab() -> bool:
+	return is_inside_tree() and _interaction_allowed()
+
+
+func grab_begin(grabber: Node) -> bool:
+	if grabbed_by != null or not can_grab():
+		return false
+	grabbed_by = grabber
+	_grab_basis = grabber.global_transform.basis.orthonormalized()
+	_grab_index = position_index
+	return true
+
+
+func grab_update(hand: Transform3D) -> void:
+	if grabbed_by == null:
+		return
+	var want := clampi(_grab_index + _steps_for(twist_deg(hand)), 0, positions - 1)
+	while position_index != want:
+		set_position_index(position_index + signi(want - position_index))
+		Bus.set_value("player.rotary_twist_steps", int(Bus.get_value("player.rotary_twist_steps", 0)) + 1)
+		Haptics.pulse(grabbed_by, &"detent")
+
+
+func grab_end() -> void:
+	grabbed_by = null
+
+
+## Clockwise twist of the hand about the knob axis since the grab, degrees
+## (as seen facing the panel; swing-twist, so tilting the hand adds none).
+func twist_deg(hand: Transform3D) -> float:
+	var frame := global_transform.basis.orthonormalized()
+	var turned := frame.inverse() * (hand.basis.orthonormalized() * _grab_basis.inverse()) * frame
+	var q := turned.get_rotation_quaternion()
+	# Clockwise facing the panel is a negative turn about the knob's +Z.
+	return -rad_to_deg(wrapf(2.0 * atan2(q.z, q.w), -PI, PI))
+
+
+## Detent steps from the grab position for [param deg] of twist, with the
+## hysteresis band measured from the position the knob is at now.
+func _steps_for(deg: float) -> int:
+	var f := deg / detent_deg
+	var s := position_index - _grab_index
+	while f >= s + 0.5 + TWIST_HYST:
+		s += 1
+	while f <= s - 0.5 - TWIST_HYST:
+		s -= 1
+	return s
