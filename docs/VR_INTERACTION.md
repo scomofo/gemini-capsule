@@ -12,8 +12,8 @@
 - Target 2 (v1.5): standalone on the XR Elite via the Godot Android export
   with the HTC OpenXR vendor plugin (Godot OpenXR Vendors), hand tracking
   and passthrough (used only for a "museum" mode). `XR_EXT_hand_tracking`
-  is already enabled in `project.godot`; hand meshes and pinch actuation
-  are not built yet.
+  is enabled in `project.godot`, and hand tracking is built for both PC VR
+  and standalone (see §2).
 - Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On session
   start, on the runtime's own recenter gesture and on the B/Y button of
   either controller (menu item to follow with the wrist menu), the user's
@@ -36,7 +36,32 @@ Supported inputs, in priority order:
    map: `grip`, `trigger`, `primary` (menu), thumbstick for the desktop
    fallback of hand-controller inputs.
 2. Hand tracking (OpenXR `XR_EXT_hand_tracking`): pinch to actuate
-   switches and grab; point-and-pinch for far objects.
+   switches; point-and-pinch for far objects. Implemented in
+   `src/interaction/tracked_hand.gd`, one `TrackedHand` per side on the XR
+   rig, reading Godot's `XRHandTracker` (`/user/hand_tracker/left|right`):
+   - The hand mesh is procedural: a sphere per joint and a capsule per
+     bone, drawn semi-transparent. It needs no skinned art asset.
+   - An `Interactor` rides on the index fingertip, so a tracked finger
+     crosses switches exactly like a controller fingertip.
+   - Pinching the thumb tip to the index tip actuates a control. The pinch
+     closes below 1.5 cm and opens above 3 cm, so tracking jitter does not
+     re-trigger it. A pinch acts on the control whose touch volume holds
+     the pinch point, or else on the control the hand points at within
+     1.5 m (the ray runs from the palm along wrist to index knuckle).
+   - The control stays held until the pinch opens, so momentary switches
+     and buttons spring back on release. Pinch obeys the same
+     time-acceleration lock as every other input.
+   - While a hand is tracked, that side's controller fingertip and mesh
+     stand down. They return when tracking drops.
+   - The rig publishes `player.hand_tracking.<side>`, `player.pinch.<side>`,
+     `player.pinch_actuations` and `player.last_pinch_channel`.
+   - Headless tests drive a synthetic tracker
+     (`tests/unit/test_hand_tracking.gd`). Tracking quality, the
+     thresholds on real hands and pinch on the dense panels are headset
+     rows (VR_ACCEPTANCE.md).
+   - Not yet built: grabbing the attitude and manoeuvre hand controllers
+     with a tracked hand, and the wrist menu's palm gesture on a tracked
+     hand. The menu still follows the left controller pose.
 3. Desktop: mouse pointer with click/drag, keyboard for attitude control
    (the same action map, remapped).
 
