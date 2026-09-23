@@ -34,7 +34,7 @@ class M5AAssetPipelineTests(unittest.TestCase):
         errors, report = validator.validate_manifest(ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
         self.assertEqual(report["capcom_total"], 26)
-        self.assertEqual(report["capcom_ready"], 3)
+        self.assertEqual(report["capcom_ready"], 26)
         self.assertGreaterEqual(report["kinds"].get("pbr_set", 0), 1)
         self.assertGreaterEqual(report["kinds"].get("soft_goods", 0), 1)
         self.assertGreaterEqual(report["kinds"].get("blender_geometry", 0), 1)

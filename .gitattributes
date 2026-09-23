@@ -54,6 +54,8 @@ assets/textures/materials/restraint_webbing/*.png -filter -diff -merge -text
 assets/audio/comms/gemini_4/GT4_CRO_28.ogg -filter -diff -merge -text
 assets/audio/comms/gemini_4/GT4_CRO_17.ogg -filter -diff -merge -text
 assets/audio/comms/gemini_4/GT4_CRO_23.ogg -filter -diff -merge -text
+# Exact-copy Carnarvon pass clips (owner rights decision 2026-09-23).
+assets/audio/comms/gemini_4/*.mp3 -filter -diff -merge -text
 assets/textures/world/*.jpg -filter -diff -merge -text
 reference/BLUEMARBLE/*.jpg -filter -diff -merge -text
 reference/STARS/*.jpg -filter -diff -merge -text

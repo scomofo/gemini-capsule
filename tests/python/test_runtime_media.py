@@ -47,7 +47,8 @@ class RuntimeMediaTests(unittest.TestCase):
     def test_delivered_media_do_not_require_lfs(self):
         if not (ROOT / '.git').exists():
             self.skipTest('ZIP checkout has no Git attribute resolver')
-        paths = [str(p.relative_to(ROOT)) for p in (ROOT / 'assets/audio/comms/gemini_4').glob('GT4_CRO_*.ogg')]
+        paths = [str(p.relative_to(ROOT)) for p in sorted((ROOT / 'assets/audio/comms/gemini_4').glob('GT4_*'))
+                 if p.suffix in ('.ogg', '.mp3')]
         paths += [str(p.relative_to(ROOT)) for p in (ROOT / 'assets/textures/world').glob('*.jpg')]
         paths += [str(p.relative_to(ROOT)) for folder in ['BLUEMARBLE', 'STARS']
                   for p in (ROOT / 'reference' / folder).glob('*.jpg')]

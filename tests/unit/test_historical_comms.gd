@@ -1,6 +1,7 @@
 extends GutTest
 
 const COMMS := preload("res://src/systems/comms.gd")
+const RECORDINGS := preload("res://src/presentation/mission_recordings.gd")
 const CUES := "res://assets/data/missions/gemini_4/audio_cues.csv"
 const LINES := "res://assets/data/missions/gemini_4/audio_lines.csv"
 const START_GET := 349209.0  # File 28: 097:00:09
@@ -240,4 +241,18 @@ func test_reel_derived_cues_17_and_23_resolve_to_runtime_assets() -> void:
 		assert_eq(state["cue_id"], id)
 		assert_eq(state["asset_path"], "res://assets/audio/comms/gemini_4/%s.ogg" % id)
 		assert_true(state["asset_ready"], "%s derived from its NASA/JSC reel is playable" % id)
+	comms.free()
+
+
+func test_exact_copy_carnarvon_cues_load_as_mp3() -> void:
+	var comms := _scheduler()
+	var ready := 0
+	for cue in comms.cues:
+		var state := comms.evaluate_at(float(cue["start_get_s"]) + 1.0, true)
+		if state["asset_ready"]:
+			ready += 1
+	assert_eq(ready, comms.cues.size(), "every scheduled pass has playable audio")
+	var stream = RECORDINGS.stream_for("res://assets/audio/comms/gemini_4/GT4_CRO_01.mp3")
+	assert_true(stream is AudioStreamMP3, "Carnarvon exact copies load through the native MP3 loader")
+	assert_gt(stream.get_length(), 60.0)
 	comms.free()

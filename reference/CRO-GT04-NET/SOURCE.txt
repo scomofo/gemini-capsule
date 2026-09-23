@@ -1,0 +1,20 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: CRO-GT04-NET
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset GT4_NET_03A]
+Asset ID: GT4_NET_03A
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/Gemini_IV_EVA_recorded_at_Carnarvon.mp3
+Retrieved UTC: 2026-09-23T19:41:38Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: Gemini_IV_EVA_recorded_at_Carnarvon.mp3
+Stored filename: Gemini_IV_EVA_recorded_at_Carnarvon.mp3
+Content type: audio/mpeg
+Bytes: 16168159
+SHA-256: 047a114a78845afb23cb50f68e3b80ca8ab95b2b0cd9dc4a7937328e3b7bcd33
+SHA-512: bc4bdd80d51d376a89a372aa9c0549d82580bdf1176245c5e3d6ac3e1fe1fb4e3664d40b84f8f38e4163ec708c949c8574d7a4257c9a9e8d06d848fded9260f2
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_NET_03A
+

@@ -1,0 +1,293 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: CRO-GT04
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset GT4_CRO_01]
+Asset ID: GT4_CRO_01
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/01_GT4_000-43-41.mp3
+Retrieved UTC: 2026-09-23T19:41:35Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 01_GT4_000-43-41.mp3
+Stored filename: 01_GT4_000-43-41.mp3
+Content type: audio/mpeg
+Bytes: 4291512
+SHA-256: bcea57b762da77d11c9b1803fd369ebaf1f0242f91f239247c8f0bbfce6a5032
+SHA-512: c3e9f22258262993558ecad0f365ac2dbe7f83c0c84b22dfde6d4fc17bb68c75ecc4e10dc5637f7b3a2a205657d9eb55b24b39cb1774c6b1f4a5bd0c258fddf5
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_01
+
+[asset GT4_CRO_02]
+Asset ID: GT4_CRO_02
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/02_GT4_002-24-22.mp3
+Retrieved UTC: 2026-09-23T19:41:36Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 02_GT4_002-24-22.mp3
+Stored filename: 02_GT4_002-24-22.mp3
+Content type: audio/mpeg
+Bytes: 3145050
+SHA-256: 776c97bf59aeac25451fc567efac4779e6a27b2aec7654e78ad828e18f156d3d
+SHA-512: e27a17954c6ba3fa2291cfdca6f84ca2fb77c071177917b72a4605ec7d06cf52d1659d69d70359f1e79aef6de56eed0937b0af0f147eef07458f2a9642f26fd7
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_02
+
+[asset GT4_CRO_03]
+Asset ID: GT4_CRO_03
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/03_GT4_003-57-34.mp3
+Retrieved UTC: 2026-09-23T19:41:37Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 03_GT4_003-57-34.mp3
+Stored filename: 03_GT4_003-57-34.mp3
+Content type: audio/mpeg
+Bytes: 2061282
+SHA-256: af243535918371ebeca0861f22666f442299cde6fbfa3f9a240ed4a95ebd2ce5
+SHA-512: 97b853a7e1f63d4f4d68ca42fcf61b5c64b36c5ad9355d75228b5e2817c0aabfaa58803f840778ae6ca91d1ae16f33f75154efe12397c8b601baebe1e273cf56
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_03
+
+[asset GT4_CRO_04]
+Asset ID: GT4_CRO_04
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/04_GT4_005-31-50.mp3
+Retrieved UTC: 2026-09-23T19:41:39Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 04_GT4_005-31-50.mp3
+Stored filename: 04_GT4_005-31-50.mp3
+Content type: audio/mpeg
+Bytes: 3563009
+SHA-256: ad6b339e53a573478fd623d3721ad6d787930b2401b7618b9607f74e0c5283f3
+SHA-512: d99805ebefc95040b2c18a9960a614e65737253a149c15a568e00e4711c9af5d684aecb95d74a34a283359fb57900ab8d4d461506b0cd9227350bb847f0c3c98
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_04
+
+[asset GT4_CRO_05]
+Asset ID: GT4_CRO_05
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/05_GT4_019-51-28.mp3
+Retrieved UTC: 2026-09-23T19:41:40Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 05_GT4_019-51-28.mp3
+Stored filename: 05_GT4_019-51-28.mp3
+Content type: audio/mpeg
+Bytes: 2130872
+SHA-256: f61558ebf018746401fde8724e04aa92ce76622c288396e8a9bde48504804bb2
+SHA-512: 1582be7aa9fab92f63a961d0b335ad7c3092ed46d9ef4ea0d19169ca65368af52e98c67a797473b1d949457d87dbfb2c124fd27a558e7ee3d67025be5ea19978
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_05
+
+[asset GT4_CRO_06]
+Asset ID: GT4_CRO_06
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/06_GT4_021-23-24.mp3
+Retrieved UTC: 2026-09-23T19:41:41Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 06_GT4_021-23-24.mp3
+Stored filename: 06_GT4_021-23-24.mp3
+Content type: audio/mpeg
+Bytes: 4726607
+SHA-256: 7ff915116f6cb8f9bf2ea6cbf262fac774d4a90cb2f5756dacf70698329d63e7
+SHA-512: 68457490dad78bd4f75f85b0a53a70b2e6d4f35aa0e925283f9a5cac13ddab59973ea61487b3cb37bcd839b61b2a4c640f729f323c3d0a1b69a6fac24789aaff
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_06
+
+[asset GT4_CRO_07]
+Asset ID: GT4_CRO_07
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/07_GT4_022-57-51.mp3
+Retrieved UTC: 2026-09-23T19:41:42Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 07_GT4_022-57-51.mp3
+Stored filename: 07_GT4_022-57-51.mp3
+Content type: audio/mpeg
+Bytes: 3161350
+SHA-256: 8d7b1c7f9e36497a581eaef99ce400022958d556d30363d17410c99c0e4c69fc
+SHA-512: 3aaee9e096ee7923d82ef3feeefa5de5a14d1d861573ae4b1065988cfd60651231d92574c5e20d8f198f29faf9b4946e58c84eddb3cd6c0b5cb2c195478a5ca9
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_07
+
+[asset GT4_CRO_08]
+Asset ID: GT4_CRO_08
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/08_GT4_029-15-00.mp3
+Retrieved UTC: 2026-09-23T19:41:43Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 08_GT4_029-15-00.mp3
+Stored filename: 08_GT4_029-15-00.mp3
+Content type: audio/mpeg
+Bytes: 2003812
+SHA-256: f7314dde005aea2d813f238a54d15017ec165e65f72caced94dc5e45727e28cc
+SHA-512: 53dd69f96cada3ce1c2d8307bc61a0cce875fe7ca5f2a669fe27ac05e9998079ba425b6ac56420c6c178ce420d22af37465a7bc8992159c61ddd908f1060aba1
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_08
+
+[asset GT4_CRO_09]
+Asset ID: GT4_CRO_09
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/09_GT4_043-32-00.mp3
+Retrieved UTC: 2026-09-23T19:41:45Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 09_GT4_043-32-00.mp3
+Stored filename: 09_GT4_043-32-00.mp3
+Content type: audio/mpeg
+Bytes: 3300740
+SHA-256: fc9e8ad6cf4aa7539cc9b1eb4b7e469f987f03fba9a109fddafff982274f3316
+SHA-512: 33495101e02efc213ca1c1bba02f545d83fde50f3b6c1f64c6be97a05ffe8e2b0add9e5c4a72487e8a6cb2561216618cf2b8827b83ec0ef7a5cf0730c9a8f07b
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_09
+
+[asset GT4_CRO_10]
+Asset ID: GT4_CRO_10
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/10_GT4_045-04-18.mp3
+Retrieved UTC: 2026-09-23T19:41:45Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 10_GT4_045-04-18.mp3
+Stored filename: 10_GT4_045-04-18.mp3
+Content type: audio/mpeg
+Bytes: 1285366
+SHA-256: 43fd5a9b001cba8802b5e9d9947af1a8e36a09b617cabb9ce8c305d472ac41ac
+SHA-512: 50ef852bc57082dd2a4b2e860944a330a82d47f2176d3a52eff350fc2761fefcf5f77e7976dea5861b38ba736f26d7606b0293319226e54f10478673f74095ae
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_10
+
+[asset GT4_CRO_11]
+Asset ID: GT4_CRO_11
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/11_GT4_046-38-18.mp3
+Retrieved UTC: 2026-09-23T19:41:47Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 11_GT4_046-38-18.mp3
+Stored filename: 11_GT4_046-38-18.mp3
+Content type: audio/mpeg
+Bytes: 1417625
+SHA-256: ddcea020e984804cbc62a2b60c0625685e4a102492ab0cf787eae6ede21b8626
+SHA-512: 7f5a8f41081cef4e9efca0bef4957c00858d9a0e65ea353f067bd1f5121c51d1524ce156ee26d1e8160aee40a3c9c2173546cc07caf0aadee461835dba223749
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_11
+
+[asset GT4_CRO_13]
+Asset ID: GT4_CRO_13
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/13_GT4_049-46-23.mp3
+Retrieved UTC: 2026-09-23T19:41:48Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 13_GT4_049-46-23.mp3
+Stored filename: 13_GT4_049-46-23.mp3
+Content type: audio/mpeg
+Bytes: 3734581
+SHA-256: b36c81d19c563a2bfb9d791d81ab5800c951a4dc8b4b8af6f99e1caf82b55370
+SHA-512: 1f3d9d8b2c5493e879ad542302a45c7ad911ef59ec73ca8bbacd0725b2c21a212dea03e7bcfdb41c7324cbb0c742fd7f11c522af615b607d7451b6c6956c60c8
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_13
+
+[asset GT4_CRO_14]
+Asset ID: GT4_CRO_14
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/14_GT4_051-20-08.mp3
+Retrieved UTC: 2026-09-23T19:41:49Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 14_GT4_051-20-08.mp3
+Stored filename: 14_GT4_051-20-08.mp3
+Content type: audio/mpeg
+Bytes: 3848684
+SHA-256: b2d86cd3fbab4637f66d24dc773f5f846466be71c31743685c3f9194ab897096
+SHA-512: a29c1e21acbe9d42238684e806da4fbb48f0914b6bbf69d9f5ad06c390330fac7713d36a4a2a6c564893bc3d8378c1a7cf7ac7a79ece5330ca1f44513a2b800f
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_14
+
+[asset GT4_CRO_16]
+Asset ID: GT4_CRO_16
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/16_GT4_052-57-42.mp3
+Retrieved UTC: 2026-09-23T19:41:50Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 16_GT4_052-57-42.mp3
+Stored filename: 16_GT4_052-57-42.mp3
+Content type: audio/mpeg
+Bytes: 1032057
+SHA-256: bd388e04b8446795dd20daf92a88c0e1c94e429676752a7a47649b72f22e2f2e
+SHA-512: 2919e847aa77dbd00b694baf854a063939530bc757b65c9e4f6049029d3f45254e26e576595b8502f8e13709ab3363aaacfd911aefa77d7fe6797e49a45f788f
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_16
+
+[asset GT4_CRO_18]
+Asset ID: GT4_CRO_18
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/18_GT4_068-42-54.mp3
+Retrieved UTC: 2026-09-23T19:41:51Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 18_GT4_068-42-54.mp3
+Stored filename: 18_GT4_068-42-54.mp3
+Content type: audio/mpeg
+Bytes: 2420309
+SHA-256: 5b0888ec67e5ac603878978c57075e94226dd669575848ec49bbb75438b8fdc3
+SHA-512: 08084f1d7c6a1cb44f785548563eac6e544ba3621f4bf59789798a78732871d1366b5ce6d1a87fa4b99ee39ecb4c56c1424c5628e9870a13e010869ec80041dd
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_18
+
+[asset GT4_CRO_19]
+Asset ID: GT4_CRO_19
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/19_GT4_070-16-56.mp3
+Retrieved UTC: 2026-09-23T19:41:52Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 19_GT4_070-16-56.mp3
+Stored filename: 19_GT4_070-16-56.mp3
+Content type: audio/mpeg
+Bytes: 3212550
+SHA-256: 8e7bf27da7be43b0723a0c328d4c61caf32badc04f654e531bce8157433cdda3
+SHA-512: 6d0523c5bd55b311bfaf6fcf7071b64f081d95e5f4fdbaf997755b7124227f22ace8c9fb45450bd95693bd24b6e1607289d2a6e4a32aa4acb3e77391cbc81e9e
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_19
+
+[asset GT4_CRO_20]
+Asset ID: GT4_CRO_20
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/20_GT4_071-51-00.mp3
+Retrieved UTC: 2026-09-23T19:41:53Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 20_GT4_071-51-00.mp3
+Stored filename: 20_GT4_071-51-00.mp3
+Content type: audio/mpeg
+Bytes: 1761814
+SHA-256: 0556caab6425656008c84410717b8a272949eeac6e4a66db4c6614d02b5499fa
+SHA-512: caab7a5ba62c05d2e6440ecc1556964a482504601e9780ef2e825bc947b1ab41369fa920feac611681edd4af21c844c0eb3f735fda04a96a606ae09de2cd8e7f
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_20
+
+[asset GT4_CRO_21]
+Asset ID: GT4_CRO_21
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/21_GT4_073-25-02.mp3
+Retrieved UTC: 2026-09-23T19:41:54Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 21_GT4_073-25-02.mp3
+Stored filename: 21_GT4_073-25-02.mp3
+Content type: audio/mpeg
+Bytes: 1310419
+SHA-256: fa86e57d259e3f7e6582e5cb523c5d08247b825b15e263fb0d9c24fd0b57cbd7
+SHA-512: 4851f359e18a8709750deed1c0a4f66067c5c80898b4e116edb2337b4ce1faf9839dfa9de42f612203057acf3c906a0040e3daf7294ae8526bc88878fa4b54d1
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_21
+
+[asset GT4_CRO_22]
+Asset ID: GT4_CRO_22
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/22_GT4_074-58-03.mp3
+Retrieved UTC: 2026-09-23T19:41:55Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 22_GT4_074-58-03.mp3
+Stored filename: 22_GT4_074-58-03.mp3
+Content type: audio/mpeg
+Bytes: 4002285
+SHA-256: 2dfffb6e18e7734dadaec7905e233a2f1c9a6f7fd955e410d79b1177dcf2802a
+SHA-512: b5df3db4a209619c318d6f49a1182b76dfc762af17840f91ed90c193d25711d6716764e3760bf50ab34ebc7b1036c915e8cf0d4993814ca41217682324302282
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_22
+
+[asset GT4_CRO_24]
+Asset ID: GT4_CRO_24
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/24_GT4_090-46-49.mp3
+Retrieved UTC: 2026-09-23T19:41:56Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 24_GT4_090-46-49.mp3
+Stored filename: 24_GT4_090-46-49.mp3
+Content type: audio/mpeg
+Bytes: 2454791
+SHA-256: 6784ee36b143957d0d7cc78b3c663945f098351bd6c7adc477ad280abff4a63c
+SHA-512: 51afe62b8b16966bb5909946b8697656303929d8b59cac516825996b3ee5c78211835c660bff1e71cade6da16e394ee1030bd07b2fbc92b37e95b4a07d9b1674
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_24
+
+[asset GT4_CRO_25]
+Asset ID: GT4_CRO_25
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/25_GT4_092-19-11_Aust_Surgeon.mp3
+Retrieved UTC: 2026-09-23T19:41:57Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 25_GT4_092-19-11_Aust_Surgeon.mp3
+Stored filename: 25_GT4_092-19-11_Aust_Surgeon.mp3
+Content type: audio/mpeg
+Bytes: 3565164
+SHA-256: 3f3739ac30d78787cc03add4cf3a37123a4876f9479696eb4207941822440567
+SHA-512: fa8111287b311712743374ca532602305228363112d4006341612ae17e03602d4d87c8cf7b88ec7efa0ca7ef0da2f7d21fbe253a181f0cc38b6f88517873e2b7
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_25
+
+[asset GT4_CRO_26]
+Asset ID: GT4_CRO_26
+Source URL: https://honeysucklecreek.net/audio/Carnarvon/GT4_CRO/26_GT4_093-52-54.mp3
+Retrieved UTC: 2026-09-23T19:41:58Z
+Licence: Owner rights review 2026-09-23; NASA air-to-ground communications treated as a U.S. Government work in the public domain; Carnarvon recording as published by honeysucklecreek.net
+Original filename: 26_GT4_093-52-54.mp3
+Stored filename: 26_GT4_093-52-54.mp3
+Content type: audio/mpeg
+Bytes: 1381681
+SHA-256: a20fd5abf8162c723a5084f9fcb41d157f58dc9c12a684ca09583d90be6297b0
+SHA-512: 450ed5a92d4ad553528f473cf2f8b5b04bc3dcb83f8783bd5085e7bb3ca7dc7c2701e075f14ca57c5b2fd8b38d198c7ce402968bd0332d68ea41a7ce15e3d03c
+Notes: Gemini IV audio acquisition role=curated; cue=GT4_CRO_26
+

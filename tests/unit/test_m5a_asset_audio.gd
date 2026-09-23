@@ -205,8 +205,14 @@ func test_generated_hum_is_contiguous_and_sample_promotion_clears_clock() -> voi
 
 
 func test_uningested_historical_cue_exposes_empty_runtime_asset_path() -> void:
+	# Every scheduled cue is now promoted, so an uningested one is a fixture.
+	var path := "user://uningested_cue_fixture.csv"
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_line("id,start_get_s,duration_s,source_ref,source_file,transcript_ref,transcript_page,alignment_confidence,event,audio_source_ref,audio_source_file,derivation_manifest,asset_path")
+	f.store_line("GT4_FIXTURE_UNINGESTED,1000,60,CRO-GT04,fixture.mp3,GT04-TEC,1,pass_aligned,comms,,,,")
+	f.close()
 	var comms: HistoricalComms = HISTORICAL_COMMS.new()
-	comms.load_cues(CUES)
+	comms.load_cues(path)
 	var first: Dictionary = comms.cues[0]
 	var state := comms.evaluate_at(float(first["start_get_s"]) + 1.0, true)
 	assert_true(state.has("asset_path"))
