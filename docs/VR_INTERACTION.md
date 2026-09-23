@@ -123,7 +123,8 @@ Both are built: the attitude hand controller
 - **Where:** at the command station, outboard of the command pilot's left
   knee and below the left instrument panel, for the left hand
   (`CabinDatum.maneuver_controller_mount`, `[estimated]`). COCKPIT_SPEC
-  names only the station.
+  names only the station. Only the left hand (controller grip or tracked
+  fist) can take it; the right hand closing on it grabs nothing.
 - **Mapping:** the hand's translation from the grab point commands each
   axis on or off, in the body frame. Push forward fires +x (forward), pull
   aft fires -x, push right +y, push left -y, push down +z (crew-down) and

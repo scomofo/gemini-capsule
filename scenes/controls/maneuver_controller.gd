@@ -1,5 +1,5 @@
 ## Maneuver (translation) T-handle, COCKPIT_SPEC L_MANEUVER_CTL, grabbed with
-## the left hand (VR_INTERACTION.md §3). The handle stands up from its mount
+## the left hand only (VR_INTERACTION.md §3). The handle stands up from its mount
 ## with the T-bar at GRIP_Y. Its local axes follow the cabin: +X to the
 ## right, +Y up toward the hatches, +Z aft.
 ##
@@ -27,6 +27,8 @@ extends ControlBase
 @export var fire_off_m: float = 0.008
 ## Reach around the T-bar within which a closing hand takes hold, metres.
 @export var grab_radius: float = 0.07
+## The only hand (Grabber.side) that may hold it: the command pilot's left.
+@export var hand_side: String = "left"
 
 const GRIP_Y := 0.10
 const BAR_LENGTH := 0.09
@@ -107,8 +109,14 @@ func can_grab() -> bool:
 	return is_inside_tree() and _interaction_allowed()
 
 
+## Only the hand_side hand takes the T-handle; the other hand closing on it
+## grabs nothing (and stays free to find another grabbable).
+func accepts(grabber: Node) -> bool:
+	return str(grabber.get("side")) == hand_side
+
+
 func grab_begin(grabber: Node) -> bool:
-	if grabbed_by != null or not can_grab():
+	if grabbed_by != null or not can_grab() or not accepts(grabber):
 		return false
 	grabbed_by = grabber
 	_grab_offset = to_local(grabber.global_transform.origin) - Vector3(0, GRIP_Y, 0)

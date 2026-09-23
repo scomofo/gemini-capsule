@@ -145,6 +145,29 @@ func test_handle_motion_maps_to_body_axes_with_hysteresis() -> void:
 	assert_false(Bus.get_value("player.maneuver_grabbed"))
 
 
+func test_only_the_left_hand_takes_the_handle() -> void:
+	var h := _handle()
+	var right := Grabber.new()
+	right.side = "right"
+	add_child_autofree(right)
+	right.global_transform = _grip(h)
+	assert_null(right.nearest(), "the right hand does not find the T-handle")
+	right.update(true)
+	assert_null(right.held, "and cannot grab it")
+	assert_false(bool(Bus.get_value("player.maneuver_grabbed", false)))
+	assert_false(h.grab_begin(right), "grab_begin refuses the right hand directly too")
+	Bus.set_value("ctl.maneuver.x", 0.0)
+	right.global_transform = _grip(h, Vector3(0, 0, -0.03))
+	right.update(true)
+	assert_eq(_cmd(), Vector3.ZERO, "a right hand pushing through it fires nothing")
+	var left := Grabber.new()
+	left.side = "left"
+	add_child_autofree(left)
+	left.global_transform = _grip(h)
+	left.update(true)
+	assert_eq(left.held, h, "the left hand takes it")
+
+
 func test_handle_shows_keyboard_command_and_keys_yield_while_held() -> void:
 	var h := _handle()
 	Bus.set_value("ctl.maneuver.x", 1.0)
@@ -155,6 +178,7 @@ func test_handle_shows_keyboard_command_and_keys_yield_while_held() -> void:
 	add_child_autofree(hci)
 	hci.set_process(false)
 	var g := Grabber.new()
+	g.side = "left"
 	add_child_autofree(g)
 	g.global_transform = _grip(h, Vector3(0, -0.02, 0))
 	g.update(true)
@@ -171,6 +195,7 @@ func test_handle_shows_keyboard_command_and_keys_yield_while_held() -> void:
 func test_handle_refuses_grab_under_time_acceleration() -> void:
 	var h := _handle()
 	var g := Grabber.new()
+	g.side = "left"
 	add_child_autofree(g)
 	SimClock.rate = 1000.0
 	g.global_transform = _grip(h)
@@ -190,6 +215,7 @@ func test_handle_ownership_survives_a_bus_reset_while_held() -> void:
 	add_child_autofree(hci)
 	hci.set_process(false)
 	var g := Grabber.new()
+	g.side = "left"
 	add_child_autofree(g)
 	g.global_transform = _grip(h)
 	g.update(true)
