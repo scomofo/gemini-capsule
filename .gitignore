@@ -12,3 +12,6 @@ __pycache__/
 
 # Blender writes a .blend1 backup beside every saved .blend
 *.blend1
+
+# Download this reviewed source master only when rebuilding the bundled Earth texture.
+reference/BLUEMARBLE/BMNG-JUNE-2004.jpg

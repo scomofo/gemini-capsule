@@ -278,3 +278,14 @@ func test_checklist_highlight_follows_next_control_and_obeys_authentic() -> void
 	assert_true(Bus.get_value("present.checklist.highlight"))
 	_menu.activate("highlight")
 	assert_false(Bus.get_value("present.checklist.highlight"), "HILITE button turns it off")
+
+
+func test_wrist_archive_button_delegates_without_time_or_control_changes() -> void:
+	var requests := []
+	_menu.archive_toggle = func(): requests.append(true)
+	var epoch := Bus.command_epoch
+	_menu.activate("archive")
+	assert_eq(requests.size(), 1)
+	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, 0.0)
+	assert_false(FileAccess.file_exists(SETTINGS))

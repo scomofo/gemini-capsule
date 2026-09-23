@@ -79,8 +79,8 @@ For implementation rules and timing normalization, see `docs/AUDIO_ARCHIVE_AND_S
 |---|---|---|
 | EGM | WGS84 ellipsoid parameters; J2 zonal harmonic | Gravity model |
 | ATM | US Standard Atmosphere 1976 (or NRLMSISE-00 tables) | Re-entry density profile |
-| STARS | Yale Bright Star Catalogue (BSC5), or HYG database | Star field |
-| BLUEMARBLE | NASA Blue Marble Next Generation (monthly), night lights, cloud layers | Earth textures |
+| STARS | NASA/Goddard SVS *Deep Star Maps* (2012), entry 3895, derived from Bright Star, Tycho-2 and UCAC3 catalogues | Delivered 4096x2048 celestial star map, J2000 right ascension/declination; SOURCE.txt records the exact image. Display brightness is qualitative. |
+| BLUEMARBLE | NASA Blue Marble Next Generation June 2004 with topography; NASA Blue Marble cloud composite (2002) | Photographic Earth terrain and clouds. The 21600x10800 terrain master is reduced to 8192x4096 for runtime. These are modern composites, not reconstructed June 1965 weather. See EARTH_AND_MISSION_AUDIO.md and SOURCE.txt. |
 | EPHEM | JPL DE440 low-precision Sun/Moon formulae, or VSOP87 truncated | Sun and Moon positions for the 1965 mission date |
 
 ## What to extract first (the datum sheet)

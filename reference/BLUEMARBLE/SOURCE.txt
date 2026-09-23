@@ -1,0 +1,35 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: BLUEMARBLE
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+# Distribution: BMNG-JUNE-2004.jpg is a download-on-rebuild source master,
+# retained locally but omitted from Git. Runtime terrain and the cloud source
+# are bundled. See docs/EARTH_AND_MISSION_AUDIO.md for the verified rebuild.
+
+[asset BMNG-JUNE-2004]
+Asset ID: BMNG-JUNE-2004
+Source URL: https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/june/world.topo.200406.3x21600x10800.jpg
+Retrieved UTC: 2026-09-22T22:56:12Z
+Licence: NASA public-domain imagery; credit NASA/Goddard Space Flight Center and NASA Earth Observatory; no endorsement
+Original filename: earth_june_21600.jpg
+Stored filename: BMNG-JUNE-2004.jpg
+Content type: image/jpeg
+Bytes: 22548491
+SHA-256: 6aebde5c1e11864198a0d104e75250bf4feb68f170026aecef4cd36ec0768aff
+SHA-512: 17d10c3fa820d3d0cc08b1687613d7014f663e1afbf197326cb0f79df0b6bc09c5bd5404adb5ade513ee0bd4e401a80a499dcec885c01b99cff6d1be442598a7
+Notes: Runtime imagery; modern composite/catalogue, not a 1965 weather or star-photometry reconstruction.
+
+[asset BM-CLOUDS-2002]
+Asset ID: BM-CLOUDS-2002
+Source URL: https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg
+Retrieved UTC: 2026-09-22T22:56:12Z
+Licence: NASA public-domain imagery; credit NASA/Goddard Space Flight Center and NASA Earth Observatory; no endorsement
+Original filename: clouds_2k.jpg
+Stored filename: BM-CLOUDS-2002.jpg
+Content type: image/jpeg
+Bytes: 829367
+SHA-256: daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793
+SHA-512: c937e23f41dafa178fa5037b6ae777de28a1efce0c5abe45c9d40feee39605478ffc4c21557e074a6f543704dc34d2bb6e04079f10f0ec9ae24be7b3bafa4892
+Notes: Runtime imagery; modern composite/catalogue, not a 1965 weather or star-photometry reconstruction.

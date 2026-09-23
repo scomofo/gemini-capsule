@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=22 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -21,18 +21,8 @@
 [ext_resource type="Script" path="res://src/systems/sequence_control.gd" id="19_seqctl"]
 [ext_resource type="Script" path="res://src/systems/environmental_control.gd" id="20_ecs"]
 
-[sub_resource type="ProceduralSkyMaterial" id="sky_mat"]
-sky_top_color = Color(0.02, 0.02, 0.05, 1)
-sky_horizon_color = Color(0.05, 0.05, 0.1, 1)
-ground_bottom_color = Color(0.02, 0.02, 0.05, 1)
-ground_horizon_color = Color(0.05, 0.05, 0.1, 1)
-
-[sub_resource type="Sky" id="sky"]
-sky_material = SubResource("sky_mat")
-
 [sub_resource type="Environment" id="env"]
 background_mode = 2
-sky = SubResource("sky")
 ambient_light_source = 2
 ambient_light_energy = 0.3
 tonemap_mode = 3
@@ -53,6 +43,7 @@ script = ExtResource("7_seq")
 
 [node name="World" parent="." instance=ExtResource("6_world")]
 dynamics_path = NodePath("../Dynamics")
+environment_path = NodePath("../WorldEnvironment")
 
 [node name="CabinLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.1)

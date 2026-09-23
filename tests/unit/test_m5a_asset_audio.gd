@@ -300,3 +300,51 @@ func test_archive_bad_replacement_and_unavailable_audio_stop_previous_speech() -
 	Bus.set_value("comms.cue.active", false)
 	director._sync_archive()
 	assert_false(director._archive.playing)
+
+
+func test_bundled_recording_decodes_and_has_the_promoted_duration() -> void:
+	var stream: AudioStream = AUDIO_DIRECTOR.RECORDINGS.stream_for(AUDIO_DIRECTOR.RECORDINGS.SAMPLE_PATH)
+	assert_not_null(stream, "the distributable must contain speech, not an LFS pointer")
+	if stream != null:
+		assert_almost_eq(stream.get_length(), 237.0, 0.1)
+
+
+func test_missing_lfs_payload_is_never_advertised_as_playable() -> void:
+	var path := "user://missing-recording-%s.ogg" % Time.get_ticks_usec()
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("version https://git-lfs.github.com/spec/v1\noid sha256:missing\nsize 1000\n")
+	f.close()
+	assert_null(AUDIO_DIRECTOR.RECORDINGS.stream_for(path))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_archive_preview_plays_real_speech_without_changing_flight_or_radio() -> void:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	SimClock.manual = true
+	SimClock.get_seconds = -10.0
+	Bus.set_value("elec.load.uhf.powered", false)
+	var epoch := Bus.command_epoch
+	director.toggle_archive_preview()
+	assert_true(director._preview.playing)
+	assert_true(Bus.get_value("audio.archive.preview", false))
+	assert_eq(SimClock.get_seconds, -10.0)
+	assert_eq(Bus.command_epoch, epoch)
+	assert_false(Bus.get_value("elec.load.uhf.powered"))
+	assert_eq(director._preview.pitch_scale, 1.0)
+	director.toggle_archive_preview()
+	assert_false(director._preview.playing)
+	assert_false(Bus.get_value("audio.archive.preview", true))
+
+
+func test_preview_suppresses_overlapping_speech_and_rejoins_live_get_on_finish() -> void:
+	var director := _archive_director()
+	director.toggle_archive_preview()
+	director._sync_archive()
+	assert_false(director._archive.playing)
+	Bus.set_value("comms.cue.offset_s", 65.0)
+	director._preview.finished.emit()
+	director._sync_archive()
+	assert_false(Bus.get_value("audio.archive.preview", true))
+	assert_true(director._archive.playing)
+	assert_almost_eq(director._archive.get_playback_position(), 65.0, 0.25)

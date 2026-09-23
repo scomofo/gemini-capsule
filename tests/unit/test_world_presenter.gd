@@ -65,3 +65,32 @@ func test_dynamics_publishes_attitude_after_pitch() -> void:
 	var q: Quaternion = Bus.get_value("guid.att.lvlh")
 	assert_almost_eq(rad_to_deg(q.get_angle()), 25.0, 0.1)
 	assert_almost_eq(q.get_axis().dot(Vector3(0, 1, 0)), 1.0, 1e-3)
+
+
+func test_geographic_and_celestial_maps_use_their_correct_handedness() -> void:
+	assert_almost_eq(_world.earth_uv(Vector3.RIGHT), Vector2(0.5, 0.5), Vector2.ONE * 1e-6)
+	assert_almost_eq(_world.earth_uv(Vector3.UP), Vector2(0.75, 0.5), Vector2.ONE * 1e-6)
+	assert_almost_eq(_world.earth_uv(Vector3.BACK), Vector2(0.5, 0.0), Vector2.ONE * 1e-6)
+	assert_almost_eq(_world.star_uv(Vector3.RIGHT), Vector2(0.5, 0.5), Vector2.ONE * 1e-6)
+	assert_almost_eq(_world.star_uv(Vector3.UP), Vector2(0.25, 0.5), Vector2.ONE * 1e-6)
+
+
+func test_sky_uses_delivered_images_and_actual_ephemeris_and_attitude() -> void:
+	_world._process(0.0)
+	var mat: ShaderMaterial = _world.sky_material
+	assert_eq(mat.get_shader_parameter("earth_map").get_size(), Vector2(8192, 4096))
+	assert_eq(mat.get_shader_parameter("star_map").get_size(), Vector2(4096, 2048))
+	assert_eq(mat.get_shader_parameter("cloud_map").get_size(), Vector2(2048, 1024))
+	assert_almost_eq(float(mat.get_shader_parameter("earth_radius_km")), Orbit.RE / 1000.0, 0.001)
+	assert_almost_eq(mat.get_shader_parameter("observer_eci_km"), _dyn.orbit.r.to_v3() / 1000.0, Vector3.ONE * 0.001)
+	var epoch := Bus.command_epoch
+	_dyn.attitude.q = (_dyn.attitude.q * Quaternion(Vector3.RIGHT, 1.0)).normalized()
+	SimClock.get_seconds += 123.0
+	_world._process(0.0)
+	var inverse: Basis = mat.get_shader_parameter("eci_from_cabin")
+	var forward: Basis = Frames.BODY_TO_GODOT * _dyn.attitude.body_from_eci()
+	assert_almost_eq(inverse * (forward * Vector3.RIGHT), Vector3.RIGHT, Vector3.ONE * 1e-5)
+	var fixed: Basis = mat.get_shader_parameter("ecef_from_eci")
+	assert_almost_eq(fixed * Vector3.RIGHT, Frames.eci_to_ecef(Vector3.RIGHT, SimClock.julian_date()), Vector3.ONE * 1e-5)
+	assert_almost_eq(mat.get_shader_parameter("sun_eci"), Ephemeris.sun_direction(SimClock.julian_date()), Vector3.ONE * 1e-5)
+	assert_eq(Bus.command_epoch, epoch, "view updates never issue flight commands")
