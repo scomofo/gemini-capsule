@@ -13,6 +13,11 @@
 ##   control whose touch volume holds the pinch point, else on the control
 ##   the hand points at within FAR_RANGE_M (point-and-pinch). The control is
 ##   held until the pinch opens, so spring-loaded controls return on release.
+## - Grab: a fist (middle, ring and little fingertips curled to the palm,
+##   closing below GRAB_CLOSE_M and opening above GRAB_OPEN_M) closes a
+##   Grabber riding on the palm, which takes hold of a grabbable such as the
+##   attitude hand controller. A fist never pinches: closing one ends any
+##   pinch, since a fist also brings the thumb to the index finger.
 ##
 ## The node must be a child of the XROrigin3D: joint transforms are
 ## reported relative to the origin. Without tracking data the hand hides and
@@ -21,7 +26,8 @@
 ##
 ## Publishes: player.hand_tracking.<left|right> (bool),
 ##            player.pinch.<left|right> (bool), player.pinch_actuations,
-##            player.last_pinch_channel
+##            player.last_pinch_channel; the Grabber publishes
+##            player.grab.<left|right>, player.grab_actuations
 class_name TrackedHand
 extends Node3D
 
@@ -40,6 +46,10 @@ const NEAR_RADIUS_M := 0.015
 ## side of the panel, not across a room).
 const FAR_RANGE_M := 1.5
 const DEFAULT_JOINT_RADIUS := 0.008
+## Fist closes below this mean fingertip-to-palm distance (middle, ring,
+## little), metres, and opens above GRAB_OPEN_M.
+const GRAB_CLOSE_M := 0.045
+const GRAB_OPEN_M := 0.07
 
 @export var hand: Hand = Hand.LEFT
 
@@ -47,6 +57,8 @@ var tracked: bool = false
 var pinching: bool = false
 var held: ControlBase = null
 var fingertip: Interactor
+var grabber: Grabber
+var fist: bool = false
 
 var _joints: Array[MeshInstance3D] = []
 var _bones: Array[MeshInstance3D] = []
@@ -107,6 +119,10 @@ func _ready() -> void:
 	fingertip = Interactor.new()
 	fingertip.name = "Fingertip"
 	add_child(fingertip)
+	grabber = Grabber.new()
+	grabber.name = "Grabber"
+	grabber.side = side()
+	add_child(grabber)
 	_set_tracked(false)
 
 
@@ -115,6 +131,7 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	update_grab()
 	update_pinch()
 
 
@@ -159,6 +176,8 @@ func update_pose() -> void:
 				var rb := r * 0.8
 				mb.transform = Transform3D(Basis(x * rb, y * len, z * rb), (a + b) / 2.0)
 	fingertip.position = t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP).origin
+	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM)
+	grabber.transform = Transform3D(palm.basis.orthonormalized(), palm.origin)
 
 
 func _set_tracked(on: bool) -> void:
@@ -171,6 +190,9 @@ func _set_tracked(on: bool) -> void:
 	Bus.set_value("player.hand_tracking." + side(), on)
 	if not on and pinching:
 		_end_pinch()
+	if not on and grabber != null:
+		fist = false
+		grabber.update(false)
 
 
 ## Thumb-tip to index-tip distance in metres, INF without tracking.
@@ -198,8 +220,48 @@ func pointing_ray() -> Array:
 	return [palm, (knuckle - wrist).normalized()]
 
 
+const FIST_TIPS := [XRHandTracker.HAND_JOINT_MIDDLE_FINGER_TIP,
+	XRHandTracker.HAND_JOINT_RING_FINGER_TIP, XRHandTracker.HAND_JOINT_PINKY_FINGER_TIP]
+
+
+## Mean distance from the middle, ring and little fingertips to the palm,
+## metres. NAN while any of those joints (or the palm) is not validly
+## tracked: a dropout must neither close nor open the fist.
+func grip_distance() -> float:
+	var t := _tracker()
+	if not tracked or t == null:
+		return NAN
+	if not _joint_valid(t, XRHandTracker.HAND_JOINT_PALM):
+		return NAN
+	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM).origin
+	var sum := 0.0
+	for j in FIST_TIPS:
+		if not _joint_valid(t, j):
+			return NAN
+		sum += t.get_hand_joint_transform(j).origin.distance_to(palm)
+	return sum / 3.0
+
+
+## Detect fist edges and drive the palm Grabber. While the fist joints are
+## invalid the fist state is held as it was.
+func update_grab() -> void:
+	var d := grip_distance()
+	if is_nan(d):
+		grabber.update(fist)
+		return
+	if not fist and d < GRAB_CLOSE_M:
+		fist = true
+		if pinching:
+			_end_pinch()
+	elif fist and d > GRAB_OPEN_M:
+		fist = false
+	grabber.update(fist)
+
+
 ## Detect pinch edges and act on the pinched control.
 func update_pinch() -> void:
+	if fist:
+		return
 	var d := pinch_distance()
 	if not pinching and d < PINCH_ON_M:
 		pinching = true

@@ -8,6 +8,7 @@ signal flight_restarted(replacement: Node)
 const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
+const HAND_CONTROLLER := preload("res://scenes/controls/hand_controller.tscn")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
@@ -172,6 +173,16 @@ func _populate_panels() -> void:
 	for id in made:
 		if made[id] is ControlBase:
 			_controls[id] = made[id]
+	# The attitude hand controller stands on the centre console, not on a
+	# layout panel, so it is placed from the datum rather than controls.csv.
+	var stick: Node3D = HAND_CONTROLLER.instantiate()
+	stick.name = "AttHandController"
+	stick.channel = "ctl.hand_controller.pitch"
+	stick.label = "ATTITUDE HAND CONTROLLER"
+	stick.transform = _cabin.datum.hand_controller_mount
+	stick.set_meta("cockpit_id", "AttHandController")
+	_cabin.add_child(stick)
+	_controls["AttHandController"] = stick
 
 
 func _next_checklist() -> void:

@@ -302,6 +302,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `seat_spacing` | Seat spacing | [owner] |
 | `eye_point_cmd` | Design eye point (cmd pilot) | [owner] |
 | `shoulder_offset` | Reach radius from shoulder | [estimated] |
+| `hand_controller_mount` | Attitude hand controller on the centre console (NASA-HIST-DIAG layout only, no dimension) | [estimated] |
 | `reach` | Reach radius from shoulder | [owner] |
 | `seat_back_angle_deg` | Seat back angle | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |

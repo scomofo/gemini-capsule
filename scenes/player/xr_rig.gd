@@ -9,10 +9,24 @@
 ## hand is tracked, that side's controller fingertip and box mesh stand
 ## down so a finger can never actuate twice; they return when tracking
 ## drops.
+##
+## Each controller side has a Grabber on its own XRController3D tracking the
+## grip pose (the controllers themselves track the aim pose, whose origin
+## can sit away from the hand, so a pure twist would otherwise move the grab
+## point). Squeezing the grip past GRIP_CLOSE closes it and releasing below
+## GRIP_OPEN opens it (hysteresis).
+## While that side's hand is tracked, the controller's grabber stands down
+## and the tracked hand's fist grabs instead.
 extends XROrigin3D
 
 ## Controller action that triggers a snap recenter.
 const RECENTER_ACTION := "by_button"
+## Controller grip action and its close/open thresholds.
+const GRIP_ACTION := "grip"
+## Pose action (openxr_action_map.tres) the grabbers follow.
+const GRIP_POSE := &"grip_pose"
+const GRIP_CLOSE := 0.7
+const GRIP_OPEN := 0.3
 
 @onready var _camera: XRCamera3D = $XRCamera3D
 var recenter_count := 0
@@ -22,6 +36,7 @@ var height_offset := 0.0
 
 
 var tracked_hands: Dictionary = {}
+var grabbers: Dictionary = {}   ## "LeftHand"/"RightHand" -> the controller's Grabber
 
 
 func _ready() -> void:
@@ -33,6 +48,16 @@ func _ready() -> void:
 		th.hand = pair[1]
 		add_child(th)
 		tracked_hands[pair[0]] = th
+		var grip := XRController3D.new()
+		grip.name = pair[0].trim_suffix("Hand") + "Grip"
+		grip.tracker = (get_node(pair[0]) as XRController3D).tracker
+		grip.pose = GRIP_POSE
+		add_child(grip)
+		var g := Grabber.new()
+		g.name = "Grabber"
+		g.side = th.side()
+		grip.add_child(g)
+		grabbers[pair[0]] = g
 	var xr := XRServer.find_interface("OpenXR")
 	if xr != null:
 		if not xr.pose_recentered.is_connected(recenter):
@@ -45,9 +70,19 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	for side in tracked_hands:
 		var on: bool = tracked_hands[side].tracked
-		var controller: Node3D = get_node(side)
+		var controller: XRController3D = get_node(side)
 		(controller.get_node("Fingertip") as Area3D).monitorable = not on
 		(controller.get_node("Mesh") as Node3D).visible = not on
+		var g: Grabber = grabbers[side]
+		g.update(grip_closed(controller, g.closed) and not on)
+
+
+## Grip closure with hysteresis; an inactive controller is open.
+static func grip_closed(controller: XRController3D, was_closed: bool) -> bool:
+	if controller == null or not controller.get_is_active():
+		return false
+	var v := controller.get_float(GRIP_ACTION)
+	return v > GRIP_OPEN if was_closed else v > GRIP_CLOSE
 
 
 func _on_button(action: String, _hand: String) -> void:

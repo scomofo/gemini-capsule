@@ -1,8 +1,10 @@
 ## Publishes attitude hand-controller deflection (-1..1 per axis) from
 ## whatever input is available: the right XR controller thumbstick (pitch/
 ## yaw) and left thumbstick X (roll), or keyboard on the desktop rig
-## (I/K pitch, J/L yaw, U/O roll; Shift for 10% deflection). The physical pedestal-mounted controller
-## with grab interaction arrives in M3.
+## (I/K pitch, J/L yaw, U/O roll; Shift for 10% deflection). While the
+## console stick is grabbed (scenes/controls/hand_controller.gd publishes
+## player.hand_controller_grabbed) the stick owns these channels and this
+## node writes nothing.
 ## Writes: ctl.hand_controller.pitch|yaw|roll
 extends Node
 
@@ -19,6 +21,8 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if bool(Bus.get_value("player.hand_controller_grabbed", false)):
+		return
 	var pitch := 0.0
 	var yaw := 0.0
 	var roll := 0.0
