@@ -1,0 +1,111 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: NASA-HIST-DIAG
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset GEMINI-INTERIOR-ARRANGEMENT]
+Asset ID: GEMINI-INTERIOR-ARRANGEMENT
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini1.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini1.gif
+Stored filename: GEMINI-INTERIOR-ARRANGEMENT.gif
+Content type: image/gif
+Bytes: 59901
+SHA-256: aca1f67aac1325db6aecb0290619c1d02e836507fe247193d668d2452570f510
+SHA-512: be15e2b5381a4c8ce9ec00c218acf6cbc43371da169165d511ec6582cea1b4f168347c6ecec9d383d166e5937db31c0680d7af6ac88cc5af74debecb3107e867
+Notes: Gemini Spacecraft - Typical Interior Arrangement, Gemini Familiarization Manual (rev. 1964-12-31); cutaway, undimensioned
+
+[asset GEMINI-CABIN-EQUIPMENT-1]
+Asset ID: GEMINI-CABIN-EQUIPMENT-1
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini2_a.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini2_a.gif
+Stored filename: GEMINI-CABIN-EQUIPMENT-1.gif
+Content type: image/gif
+Bytes: 83201
+SHA-256: 7d22b29005af8d30c4545a2511e66ea2edaed92a1581dfa1bd0512723f59507b
+SHA-512: c93910f4c4d0763d38e99e8a1706e3dfcc15a30f2c1d763a1301d676e8f1d05c9954df14541d559b131b3560521044cc4ccd004d36c3fbfd167a2cd834d116ff
+Notes: Gemini Spacecraft Cabin Equipment (1 of 2), Familiarization Manual rev. 1964-12-31; labelled cabin view: hatches, windows, panels, breaker panels, controls; undimensioned
+
+[asset GEMINI-CABIN-EQUIPMENT-2]
+Asset ID: GEMINI-CABIN-EQUIPMENT-2
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini2_b.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini2_b.gif
+Stored filename: GEMINI-CABIN-EQUIPMENT-2.gif
+Content type: image/gif
+Bytes: 86072
+SHA-256: 024e7a9bbd143a35d4c4d1bb1786f14840e97276de24df150ced18478bb6874a
+SHA-512: 5759f396ca556184ed20473820c37e0ddce91724e5bb3f3b774cf64c2f2c1a2d0ef0e548c7add52b248d33969c7d7b0df0162ad9fe6891f9003886ff030fe534
+Notes: Gemini Spacecraft Cabin Equipment (2 of 2), Familiarization Manual rev. 1964-12-31; cabin cross-section; undimensioned
+
+[asset GEMINI-INSTRUMENT-PANELS]
+Asset ID: GEMINI-INSTRUMENT-PANELS
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini3.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini3.gif
+Stored filename: GEMINI-INSTRUMENT-PANELS.gif
+Content type: image/gif
+Bytes: 237524
+SHA-256: 92f7d84ab01b78a40e3e24e2df7d263809521fbd6a30077cfb2afa9a7d9bb6f5
+SHA-512: 66e79a9b0a89f2bed9581a48c3e472deae2fd6562e2fb65680763fe9173bd017b809b810cff7af7c27b39722e1f370bae7cb89ec7b85c141f4b87a98928a8548
+Notes: Gemini Instrument Panels and Controls, Familiarization Manual rev. 1964-12-31; generic (rendezvous-era) layout, not SC-4-specific; undimensioned
+
+[asset GEMINI-EQUIPMENT-ARRANGEMENT]
+Asset ID: GEMINI-EQUIPMENT-ARRANGEMENT
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini4.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini4.gif
+Stored filename: GEMINI-EQUIPMENT-ARRANGEMENT.gif
+Content type: image/gif
+Bytes: 121203
+SHA-256: c0e3f3b048055e9ede21366d9769ede629e7b5262bb837b315dcef8cf3dd45e9
+SHA-512: b3367e0e4aafeb911c0c806082e828192d3e50793cefe08ecd2db28cfa7a1c583f40c08a70d80058b3e3f179b0c2b1193c31ef0f8aa34219689124282891bd7b
+Notes: Gemini Spacecraft Equipment Arrangement, Press Reference Book 1966-08-30; undimensioned
+
+[asset GEMINI-ACCESS-DOORS-1]
+Asset ID: GEMINI-ACCESS-DOORS-1
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini5.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini5.gif
+Stored filename: GEMINI-ACCESS-DOORS-1.gif
+Content type: image/gif
+Bytes: 149134
+SHA-256: f994b49cd5ad63e47fb18d460f9f95c692229a66cf0981ba0108620450e7733a
+SHA-512: bd21407dc734d3a233d6e8f29fb0c7471965cc777bef97432d98c0240deeb9a5286a6246e07a4cc01666ba3943ce85d044a77114800a42a524d2ec3a3f43757f
+Notes: Gemini Spacecraft Access Doors (1 of 2) with legend, Familiarization Manual rev. 1964-12-31; undimensioned
+
+[asset GEMINI-ACCESS-DOORS-2]
+Asset ID: GEMINI-ACCESS-DOORS-2
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini6.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini6.gif
+Stored filename: GEMINI-ACCESS-DOORS-2.gif
+Content type: image/gif
+Bytes: 144697
+SHA-256: 663f105751f3c9d042ee73a1fb13066b3bb172ceb7dda57342f165345db3a9f4
+SHA-512: 906929fbfeceb2c8f7524f46226db01596feb289b8f9e1659eab2cc36c596919b24980ce2721803fede493d3f53b3539a5f6b41d2e76a08f1cc6c3efa53f7d55
+Notes: Gemini Spacecraft Access Doors (2 of 2), Familiarization Manual rev. 1964-12-31; undimensioned
+
+[asset GEMINI-PARACHUTE-LANDING]
+Asset ID: GEMINI-PARACHUTE-LANDING
+Source URL: https://www.nasa.gov/wp-content/uploads/static/history/diagrams/gemini7.gif
+Retrieved UTC: 2026-09-23
+Licence: NASA History Office diagram; U.S. Government work (NASA) in the public domain
+Original filename: gemini7.gif
+Stored filename: GEMINI-PARACHUTE-LANDING.gif
+Content type: image/gif
+Bytes: 89929
+SHA-256: 8b4f7983dadcb7d728bd003fabdf00120e01ccf9e3c4c525cd22923c7ab536ea
+SHA-512: 840539f376e41925b075f9ac9b950964aeb3e4ec337b8f4b6c83cf2160f51c8a58412d910a9a3790b050bdb5f8be44d225b9f78a425a2ae97019c3e57eff2f04
+Notes: Gemini Spacecraft Parachute Landing System, Familiarization Manual rev. 1964-12-31; undimensioned
+

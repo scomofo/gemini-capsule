@@ -100,6 +100,28 @@ Useful observations include:
 
 The mission report confirms what **SC-4 actually contained**, but its small system illustrations should not replace dimensioned installation drawings when those exist.
 
+## 7a. NASA History Office Gemini diagrams (layout aid, not dimensional)
+
+`reference/NASA-HIST-DIAG/` holds the eight figures from NASA's "Project Gemini
+Diagrams" page, ingested 2026-09-23. Seven are reproductions from the
+Familiarization Manual (revision 31 December 1964) and one is from the 1966 Press
+Reference Book. For recreating the cabin, the useful ones are:
+
+- `GEMINI-CABIN-EQUIPMENT-1`: a labelled view looking forward. It shows the
+  hatches, observation windows, overhead, center and pedestal panels, both
+  switch/circuit-breaker panels, the abort and egress handles, the attitude
+  control handle and the bio-med recorder.
+- `GEMINI-CABIN-EQUIPMENT-2` and `GEMINI-INTERIOR-ARRANGEMENT`: the cabin
+  section and cutaway, for relative placement.
+- `GEMINI-INSTRUMENT-PANELS`: the generic panel and control layout. It is the
+  rendezvous-era configuration (keypad, radar), so check it against the SEDR 300
+  SC-4 figures before using it for SC-4.
+
+None of them is dimensioned. They can guide topology, labelling and relative
+placement at `[estimated]` confidence, but they cannot close M1C or M3C.
+Sections 3 and 10 still need Report 8635 or dimensioned SC-4 installation
+drawings.
+
 ## 8. Geometry extraction package
 
 For every relevant drawing view, record:
