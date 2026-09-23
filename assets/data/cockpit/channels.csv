@@ -47,6 +47,10 @@ ctl.prop.rcs_b,int,position,control,RCS ring B enabled proxy
 ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection
 ctl.hand_controller.yaw,float,-1..1,input,Attitude hand controller yaw deflection
 ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflection
+ctl.maneuver.x,float,-1..1,input,Maneuver T-handle forward (+) / aft (-) translation command (on/off past 0.5)
+ctl.maneuver.y,float,-1..1,input,Maneuver T-handle right (+) / left (-) translation command (on/off past 0.5)
+ctl.maneuver.z,float,-1..1,input,Maneuver T-handle down (+) / up (-) translation command (on/off past 0.5)
+maneuver.firing,string,-,maneuver_control,Translation directions the crew is firing (e.g. x+;z-)
 ctl.guid.retro_align,int,position,control,Platform target proxy 0 ORB RATE / 1 RETRO
 ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HALF / 2 LIFT DOWN
 # --- source-backed sequence panel / arm controls (FAM IV) ---

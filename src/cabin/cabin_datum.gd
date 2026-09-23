@@ -44,6 +44,12 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## handle there; no dimension is sourced.
 @export var hand_controller_mount: Transform3D = Transform3D(
 	Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), Vector3(0.0, -0.53, -0.12))
+## Maneuver (translation) T-handle mount at the command station [estimated]:
+## outboard of the command pilot's left knee, forward of the left console
+## and below the left instrument panel, for the left hand. Axes follow the
+## cabin (+Y up toward the hatches). COCKPIT_SPEC L_MANEUVER_CTL gives the
+## command station only; no position or dimension is sourced.
+@export var maneuver_controller_mount: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-0.58, -0.30, -0.36))
 ## Reach radius from the shoulder pivot, m. Raised from 0.85 to 0.95 on
 ## 2026-09-12 by owner decision, to accommodate the 2026-09-11 owner panel
 ## planes: CentreInstrumentPanel sits 0.895 m from the shoulder and

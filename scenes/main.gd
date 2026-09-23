@@ -9,6 +9,8 @@ const XR_RIG := preload("res://scenes/player/xr_rig.tscn")
 const DESKTOP_RIG := preload("res://scenes/player/desktop_rig.tscn")
 const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_input.gd")
 const HAND_CONTROLLER := preload("res://scenes/controls/hand_controller.tscn")
+const MANEUVER_CONTROLLER := preload("res://scenes/controls/maneuver_controller.tscn")
+const MANEUVER_CONTROL := preload("res://src/systems/maneuver_control.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
@@ -82,6 +84,11 @@ func _ready() -> void:
 		hci.left_hand_path = _rig.get_node("LeftHand").get_path()
 		hci.right_hand_path = _rig.get_node("RightHand").get_path()
 	add_child(hci)
+	# Crew translation (maneuver T-handle) to the OAMS translation TCAs. Added
+	# after the scene's systems so its SYSTEMS ticker runs after the ACE's.
+	var maneuver: Node = MANEUVER_CONTROL.new()
+	maneuver.name = "ManeuverControl"
+	$Systems.add_child(maneuver)
 	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
 	# and the checklist highlight in the cabin (M5B).
 	var menu := WRIST_MENU.new()
@@ -183,6 +190,14 @@ func _populate_panels() -> void:
 	stick.set_meta("cockpit_id", "AttHandController")
 	_cabin.add_child(stick)
 	_controls["AttHandController"] = stick
+	var t_handle: Node3D = MANEUVER_CONTROLLER.instantiate()
+	t_handle.name = "ManeuverController"
+	t_handle.channel = "ctl.maneuver.x"
+	t_handle.label = "MANEUVER CONTROLLER"
+	t_handle.transform = _cabin.datum.maneuver_controller_mount
+	t_handle.set_meta("cockpit_id", "ManeuverController")
+	_cabin.add_child(t_handle)
+	_controls["ManeuverController"] = t_handle
 
 
 func _next_checklist() -> void:

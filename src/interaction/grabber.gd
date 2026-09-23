@@ -12,6 +12,9 @@
 ##   grab_begin(grabber) -> bool     false refuses (e.g. already held)
 ##   grab_update(hand: Transform3D)  the hand's current global pose
 ##   grab_end()                      spring back / let go
+## and optionally:
+##   accepts(grabber) -> bool        false for a hand that may not hold it
+##                                   (the T-handle takes only the left hand)
 ## A held control that stops accepting interaction (time acceleration) is
 ## released at once.
 ##
@@ -58,7 +61,7 @@ func nearest() -> Node:
 	var best_d := INF
 	var here := global_position
 	for g in get_tree().get_nodes_in_group(GROUP):
-		if not g.can_grab():
+		if not g.can_grab() or (g.has_method("accepts") and not g.accepts(self)):
 			continue
 		var d := here.distance_to(g.grab_point())
 		if d <= float(g.grab_radius) and d < best_d:
