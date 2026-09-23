@@ -10,8 +10,11 @@
 ## down so a finger can never actuate twice; they return when tracking
 ## drops.
 ##
-## Each controller carries a Grabber at its grip. Squeezing the grip past
-## GRIP_CLOSE closes it and releasing below GRIP_OPEN opens it (hysteresis).
+## Each controller side has a Grabber on its own XRController3D tracking the
+## grip pose (the controllers themselves track the aim pose, whose origin
+## can sit away from the hand, so a pure twist would otherwise move the grab
+## point). Squeezing the grip past GRIP_CLOSE closes it and releasing below
+## GRIP_OPEN opens it (hysteresis).
 ## While that side's hand is tracked, the controller's grabber stands down
 ## and the tracked hand's fist grabs instead.
 extends XROrigin3D
@@ -20,6 +23,8 @@ extends XROrigin3D
 const RECENTER_ACTION := "by_button"
 ## Controller grip action and its close/open thresholds.
 const GRIP_ACTION := "grip"
+## Pose action (openxr_action_map.tres) the grabbers follow.
+const GRIP_POSE := &"grip_pose"
 const GRIP_CLOSE := 0.7
 const GRIP_OPEN := 0.3
 
@@ -43,10 +48,15 @@ func _ready() -> void:
 		th.hand = pair[1]
 		add_child(th)
 		tracked_hands[pair[0]] = th
+		var grip := XRController3D.new()
+		grip.name = pair[0].trim_suffix("Hand") + "Grip"
+		grip.tracker = (get_node(pair[0]) as XRController3D).tracker
+		grip.pose = GRIP_POSE
+		add_child(grip)
 		var g := Grabber.new()
 		g.name = "Grabber"
 		g.side = th.side()
-		get_node(pair[0]).add_child(g)
+		grip.add_child(g)
 		grabbers[pair[0]] = g
 	var xr := XRServer.find_interface("OpenXR")
 	if xr != null:

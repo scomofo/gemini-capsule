@@ -127,6 +127,10 @@ func grab_begin(grabber: Node) -> bool:
 func grab_update(hand: Transform3D) -> void:
 	if grabbed_by == null:
 		return
+	# Reassert ownership on every update: a checkpoint load resets the bus
+	# while a hand may still be holding the stick, and the input node must
+	# not take the channels back until the hand lets go.
+	Bus.set_value("player.hand_controller_grabbed", true)
 	deflection = deflection_for(hand)
 	_publish()
 

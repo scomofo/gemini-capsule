@@ -220,23 +220,35 @@ func pointing_ray() -> Array:
 	return [palm, (knuckle - wrist).normalized()]
 
 
+const FIST_TIPS := [XRHandTracker.HAND_JOINT_MIDDLE_FINGER_TIP,
+	XRHandTracker.HAND_JOINT_RING_FINGER_TIP, XRHandTracker.HAND_JOINT_PINKY_FINGER_TIP]
+
+
 ## Mean distance from the middle, ring and little fingertips to the palm,
-## metres, INF without tracking.
+## metres. NAN while any of those joints (or the palm) is not validly
+## tracked: a dropout must neither close nor open the fist.
 func grip_distance() -> float:
 	var t := _tracker()
 	if not tracked or t == null:
-		return INF
+		return NAN
+	if not _joint_valid(t, XRHandTracker.HAND_JOINT_PALM):
+		return NAN
 	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM).origin
 	var sum := 0.0
-	for j in [XRHandTracker.HAND_JOINT_MIDDLE_FINGER_TIP, XRHandTracker.HAND_JOINT_RING_FINGER_TIP,
-			XRHandTracker.HAND_JOINT_PINKY_FINGER_TIP]:
+	for j in FIST_TIPS:
+		if not _joint_valid(t, j):
+			return NAN
 		sum += t.get_hand_joint_transform(j).origin.distance_to(palm)
 	return sum / 3.0
 
 
-## Detect fist edges and drive the palm Grabber.
+## Detect fist edges and drive the palm Grabber. While the fist joints are
+## invalid the fist state is held as it was.
 func update_grab() -> void:
 	var d := grip_distance()
+	if is_nan(d):
+		grabber.update(fist)
+		return
 	if not fist and d < GRAB_CLOSE_M:
 		fist = true
 		if pinching:
