@@ -22,6 +22,7 @@ signal cue_audibility_changed(cue_id: String, audible: bool)
 
 const DEFAULT_CUES_PATH := "res://assets/data/missions/gemini_4/audio_cues.csv"
 const DEFAULT_LINES_PATH := "res://assets/data/missions/gemini_4/audio_lines.csv"
+const RECORDINGS := preload("res://src/presentation/mission_recordings.gd")
 const ALIGNMENTS := ["pass_aligned", "line_aligned", "sample_aligned"]
 
 var cues: Array[Dictionary] = []
@@ -179,7 +180,7 @@ func evaluate_at(get_s: float, radio_powered: bool) -> Dictionary:
 		"audible": radio_powered,
 		"cue_id": String(cue["id"]),
 		"offset_s": clampf(get_s - float(cue["start_get_s"]), 0.0, float(cue["duration_s"])),
-		"asset_ready": asset_path != "" and ResourceLoader.exists(asset_path),
+		"asset_ready": RECORDINGS.stream_for(asset_path) != null,
 		"asset_path": asset_path,
 		"source_ref": String(cue["source_ref"]),
 		"source_file": String(cue["source_file"]),

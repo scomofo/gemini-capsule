@@ -17,6 +17,7 @@ var camera: Camera3D
 var xr_mode := false
 var catalog: Array = []
 var selected_index := -1
+var archive_toggle: Callable
 
 var _layer: CanvasLayer
 var _panel: PanelContainer
@@ -39,6 +40,8 @@ var _find: Button
 var _rows: VBoxContainer
 var _reader: Label
 var _reader_box: VBoxContainer
+var _audio_status: Label
+var _preview_button: Button
 var _xr_card: Node3D
 var _xr_text: Label3D
 var _shown := true
@@ -167,6 +170,28 @@ func next_checklist() -> void:
 
 func restart() -> void:
 	select_index(selected_index)
+
+
+func toggle_archive_audio() -> void:
+	if archive_toggle.is_valid():
+		archive_toggle.call()
+	refresh()
+
+
+func audio_status_text() -> String:
+	if bool(Bus.get_value("audio.archive.preview", false)):
+		return "Playing archive sample: GET 097:00:09 (3:57). Independent of this flight."
+	if not bool(Bus.get_value("audio.archive.available", false)):
+		return "Recording missing. Update the simulator to install the bundled mission audio."
+	if SimClock.rate != 1.0:
+		return "Mission radio waits for 1x speed. You can listen to the archive sample at any time."
+	if not bool(Bus.get_value("comms.pass.in_window", false)):
+		return "No recording at this mission time. Listen to the available archive sample below."
+	if not bool(Bus.get_value("comms.cue.asset_ready", false)):
+		return "This pass has a transcript but no recording installed. One archive sample is available below."
+	if not bool(Bus.get_value("comms.cue.active", false)):
+		return "Mission recording ready. Power the UHF radio to receive it."
+	return "Mission recording paused." if SimClock.paused else "Playing mission recording at the current mission time."
 
 
 func acknowledge() -> void:
@@ -356,6 +381,9 @@ func _build_desktop() -> void:
 	content.add_child(_reader_box)
 	_reader = _label(_reader_box, "Reading", 22)
 	_button(_reader_box, "BackToStep", "Return to current step", _return_to_step)
+	_label(content, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
+	_audio_status = _label(content, "AudioStatus", 15, MUTED)
+	_preview_button = _button(content, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
 	_rows = VBoxContainer.new()
 	_rows.name = "NearbySteps"
 	_rows.add_theme_constant_override("separation", 10)
@@ -540,6 +568,9 @@ func refresh() -> void:
 		_find.disabled = not controls.has(target)
 		_reader_box.visible = not _reader_id.is_empty()
 		_reader.text = _read_text(_reader_id)
+		_audio_status.text = audio_status_text()
+		_preview_button.disabled = not archive_toggle.is_valid() or not bool(Bus.get_value("audio.archive.available", false))
+		_preview_button.text = "Stop archive sample" if bool(Bus.get_value("audio.archive.preview", false)) else "Listen to mission recording (3:57)"
 		var signature := str(nearby)
 		if signature != _last_rows:
 			_last_rows = signature
@@ -567,3 +598,5 @@ func refresh() -> void:
 				_xr_text.text += "\n\n" + state
 			_xr_text.text += "\n\n" + ("Wrist CONTINUE when ready" if assist.can_acknowledge() else "Follow the current step in the cockpit")
 			_xr_text.text += "\nWrist READ enlarges a control's text"
+			if bool(Bus.get_value("audio.archive.preview", false)):
+				_xr_text.text += "\nArchive sample playing · ARCHIVE stops"

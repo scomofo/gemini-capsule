@@ -1,0 +1,20 @@
+# Reference source manifest
+Format: gemini-capsule-reference-source-v1
+Source ID: STARS
+
+# Each [asset ...] block records the exact bytes that were reviewed.
+# Do not edit checksum values by hand; re-ingest the downloaded asset.
+
+[asset SVS-3895-4K]
+Asset ID: SVS-3895-4K
+Source URL: https://svs.gsfc.nasa.gov/vis/a000000/a003800/a003895/starmap_4k.jpg
+Retrieved UTC: 2026-09-22T22:56:12Z
+Licence: NASA public-domain imagery; credit NASA/Goddard Space Flight Center and NASA Earth Observatory; no endorsement
+Original filename: stars_4k.jpg
+Stored filename: SVS-3895-4K.jpg
+Content type: image/jpeg
+Bytes: 2349902
+SHA-256: 0b33503895abebeb92fd89d3332e3ca62515b8cc458d243f208e4ca5d8c1452d
+SHA-512: ca7cbdb26abacbfd7dbb0d5c6d128e087d8d91075f9561e420171bf94a16bcf1f446b5684bda3cac1b9b46ccaf20c8b2ff92a84b2303f61d49cf98908eb43b5f
+Notes: Runtime imagery; modern composite/catalogue, not a 1965 weather or star-photometry reconstruction.
+

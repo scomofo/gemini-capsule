@@ -94,6 +94,7 @@ func _ready() -> void:
 	menu.guide_read = _read_control
 	menu.guide_start = _start_checklist_flight_prompt
 	menu.guide_cancel_start = _cancel_checklist_flight_prompt
+	menu.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
 	var hl := CHECKLIST_HIGHLIGHT.new()
 	hl.name = "ChecklistHighlight"
 	hl.controls = _controls
@@ -132,6 +133,7 @@ func _ready() -> void:
 	_guide.name = "CockpitGuide"
 	$Presentation.add_child(_guide)
 	_guide.start_flight_requested.connect(_request_checklist_flight)
+	_guide.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
 	if CHECKLISTS.has(_starting_checklist_path):
 		_guide.select_index(CHECKLISTS.find(_starting_checklist_path))
