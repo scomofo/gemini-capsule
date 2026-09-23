@@ -177,3 +177,33 @@ func test_wrist_menu_quit_is_wired() -> void:
 	var main = _boot("orbit_coast")
 	assert_true(main._menu.quit_app.is_valid())
 	assert_eq(main._menu.quit_app.get_method(), "_quit")
+
+
+func test_phase_jump_keeps_one_acceptance_record_and_the_session() -> void:
+	var main = _boot("orbit_coast")
+	Bus.set_value("player.xr_session", true)
+	Bus.set_value("player.xr_refresh_hz", 90.0)
+	var rec: Node = main.get_node("Presentation/VrAcceptanceRecorder")
+	rec.record["session_begun_after_s"] = 1.5
+	rec.record["recenters"].append({"n": 1})
+	Bus.set_value("player.grab_actuations", 2)
+	Bus.set_value("player.haptic.touch", 4)
+	rec._process(0.011)
+	Bus.set_value("present.menu.opened_by", "button")
+	var next: Node = await _jump(main, "retro_prep")
+	if next == null:
+		return
+	var rec2: Node = next.get_node("Presentation/VrAcceptanceRecorder")
+	assert_ne(rec2, rec)
+	assert_eq(rec2.record["session_begun_after_s"], 1.5, "S2 evidence survives the jump")
+	assert_eq(rec2.record["recenters"].size(), 1, "S3 evidence survives")
+	assert_eq(rec2.record["menu_opened_by"], ["button"])
+	assert_eq(int(rec2.record["flights"]), 2)
+	assert_true(bool(Bus.get_value("player.xr_session")), "the running session stays published")
+	assert_eq(float(Bus.get_value("player.xr_refresh_hz")), 90.0)
+	Bus.set_value("player.grab_actuations", 1)   # the new flight's counter restarts
+	Bus.set_value("player.haptic.touch", 1)
+	rec2._process(0.011)
+	assert_eq(int(rec2.record["grab"]["count"]), 3, "grabs add across flights")
+	assert_eq(int(rec2.record["haptics"]["touch"]), 5, "so do haptic pulses")
+	next.queue_free()

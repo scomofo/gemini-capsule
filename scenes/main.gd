@@ -73,6 +73,11 @@ var _starting_checklist_path := ""
 var _starting_preferences: Dictionary = {}
 var _starting_checkpoint := ""
 var _starting_phase_index := -1
+## Headset-gate evidence handed over from the flight this one replaced.
+var _carried_recorder_state: Dictionary = {}
+## Session state published once by the running OpenXR session; a replaced
+## flight must keep it, since the session does not begin again.
+const SESSION_CHANNELS := ["player.xr_session", "player.xr_focus", "player.xr_refresh_hz"]
 
 
 func _ready() -> void:
@@ -142,6 +147,10 @@ func _ready() -> void:
 	rec.rig = _rig
 	rec.xr_interface = _xr_interface
 	$Presentation.add_child(rec)
+	if not _carried_recorder_state.is_empty():
+		# One acceptance record per headset session, across phase jumps and
+		# new flights.
+		rec.adopt(_carried_recorder_state)
 	var mission := Mission.load_file(MISSION_PATH)
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
@@ -282,9 +291,18 @@ func _quit() -> void:
 ## Load a flight checkpoint over the running scene and re-sync presentation
 ## (the F9 path and a phase jump's checkpoint start).
 func _load_flight(path: String) -> bool:
+	var session := {}
+	for c in SESSION_CHANNELS:
+		if Bus.has_channel(c):
+			session[c] = Bus.get_value(c)
 	if not _runtime.load_checkpoint(path):
 		push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
 		return false
+	# A checkpoint carries flight truth, not the headset session; the restore
+	# cleared the bus, so republish the session the runtime will not repeat.
+	for c in session:
+		if not Bus.has_channel(c):
+			Bus.set_value(c, session[c])
 	# Checklist progress is presentation state, not flight-save truth.
 	# Re-evaluate it from the restored controls and prerequisites.
 	if _guide:
@@ -304,6 +322,13 @@ func _replace_flight(phase: String, checklist_path: String, checkpoint: String =
 	replacement._starting_phase_index = _menu.phase_index
 	replacement._starting_preferences = _menu.settings()
 	replacement._checkpoint_path = _checkpoint_path
+	var rec := get_node_or_null("Presentation/VrAcceptanceRecorder")
+	if rec:
+		replacement._carried_recorder_state = rec.carry_state()
+	var session := {}
+	for c in SESSION_CHANNELS:
+		if Bus.has_channel(c):
+			session[c] = Bus.get_value(c)
 	var parent := get_parent()
 	var tree := get_tree()
 	var was_current := tree.current_scene == self
@@ -312,6 +337,8 @@ func _replace_flight(phase: String, checklist_path: String, checkpoint: String =
 	parent.remove_child(self)
 	Bus.reset()
 	SimClock.reset()
+	for c in session:
+		Bus.set_value(c, session[c])
 	parent.add_child(replacement)
 	if was_current:
 		tree.current_scene = replacement
