@@ -26,7 +26,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 3,
+	"format_version": 4,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -43,6 +43,7 @@ var record := {
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
 	"menu_opened": false,
+	"menu_opened_by": [],
 	"written_utc": "",
 }
 
@@ -65,6 +66,7 @@ func _ready() -> void:
 	Bus.subscribe("ctl.ace.power", _on_ace_power)
 	Bus.subscribe("ctl.ace.mode", _on_ace_mode)
 	Bus.subscribe("present.menu.visible", func(v): if bool(v): record["menu_opened"] = true)
+	Bus.subscribe("present.menu.opened_by", _on_menu_opened_by)
 	if xr_interface:
 		xr_interface.session_stopping.connect(_on_session_stopping)
 
@@ -104,6 +106,13 @@ func _on_recenter(count) -> void:
 ## A1 evidence. The latest OFF->ON transition wins: an orbit start enables
 ## ACE by script, and the tester then cycles the reachable pedestal switch
 ## OFF/ON by touch with neutral hand-controller inputs.
+func _on_menu_opened_by(v) -> void:
+	var by := str(v)
+	var seen: Array = record["menu_opened_by"]
+	if by != "" and not seen.has(by):
+		seen.append(by)
+
+
 func _on_ace_power(v) -> void:
 	if int(v) == 1:
 		record["ace_power"]["on_at_s"] = _elapsed_s()
@@ -216,7 +225,10 @@ func markdown() -> String:
 	lines.append("| S4 | Tracking origin stays seated (LOCAL) | | %s: reference_space %d (1 = LOCAL), origin moved outside recenter %d times |" % [
 		_yn(int(r["reference_space"]) == 1 and int(r["origin_moves_outside_recenter"]) == 0), r["reference_space"], r["origin_moves_outside_recenter"]])
 	lines.append("| S5 | Clean session end / headset removal | | %s: %s |" % [_yn(bool(r["clean_stop"])), "session_stopping or close request seen, record written" if r["clean_stop"] else "record written from exit without a session stop"])
-	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works | | %s: menu %s during the session; which input opened it is the tester's note |" % [_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened"])
+	var openers: Array = r["menu_opened_by"]
+	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works (controller and tracked hand) | | %s: menu %s during the session%s |" % [
+		_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened",
+		"; opened by " + ", ".join(PackedStringArray(openers)) if not openers.is_empty() else ""])
 	lines.append("")
 	lines.append("## Reach and cabin")
 	lines.append("| # | Check | Pass? | Notes |")

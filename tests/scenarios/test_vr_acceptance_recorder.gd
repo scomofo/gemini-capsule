@@ -72,6 +72,9 @@ func test_rate_cmd_stick_response_is_measured() -> void:
 func test_write_produces_json_and_markdown() -> void:
 	Bus.set_value("present.menu.visible", true)
 	assert_true(bool(_rec.record["menu_opened"]))
+	for by in ["tracked_palm", "button", "tracked_palm"]:
+		Bus.set_value("present.menu.opened_by", by)
+	assert_eq(_rec.record["menu_opened_by"], ["tracked_palm", "button"], "each opener listed once")
 	var base := _rec.write()
 	assert_true(FileAccess.file_exists(base + ".json"))
 	assert_true(FileAccess.file_exists(base + ".md"))
@@ -84,6 +87,7 @@ func test_write_produces_json_and_markdown() -> void:
 		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |", "| A7 |", "| A8 |",
 		"| C1 |", "| C2 |", "| C3 |", "| C4 |", "| C5 |", "| pacing |"]:
 		assert_true(md.contains(row), row)
+	assert_true(md.contains("opened by tracked_palm, button"), "S6 names what opened the menu")
 	assert_eq(_rec.write(), "", "second write is a no-op")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(base + ".json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(base + ".md"))

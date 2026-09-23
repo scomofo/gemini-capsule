@@ -61,8 +61,14 @@ Supported inputs, in priority order:
      rows (VR_ACCEPTANCE.md).
    - A fist (middle, ring and little fingertips curled to the palm) grabs:
      see "Grabbing the hand controllers" below. A fist never pinches.
-   - Not yet built: the wrist menu's palm gesture on a tracked hand. The
-     menu still follows the left controller pose.
+   - The wrist menu's palm gesture works on a tracked left hand. While
+     that hand is tracked the menu rides 5 cm off the palm, facing out of
+     it with its lettering up along the fingers. It opens when the palm
+     joint faces the head, using the same show and hide thresholds as the
+     controller gesture. A fist never opens it (a fist is a grab). A palm
+     joint dropout holds the menu where it was, and when tracking drops
+     the menu returns to the controller. `present.menu.opened_by` records
+     what opened it (`tracked_palm`, `palm`, `button` or `key`).
 3. Desktop: mouse pointer with click/drag, keyboard for attitude control
    (the same action map, remapped).
 
@@ -177,7 +183,8 @@ player is stationary in a chair. Mitigations:
 - A wrist/palm menu (left hand) for: recentre, comfort settings, time
   acceleration, mission phase jump, checklist toggle, quit.
   Implemented in `src/presentation/wrist_menu.gd`: shows when the palm
-  faces the head, pushbuttons touched with the other fingertip; on the
+  faces the head (the controller pose, or the palm joint of a tracked
+  left hand), pushbuttons touched with the other fingertip; on the
   desktop it rides on the camera and `M` toggles it. Mission phase jump
   and quit are not in it yet.
 - A "checklist" mode that highlights the next switch in the current

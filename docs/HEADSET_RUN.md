@@ -46,7 +46,7 @@ respond immediately.
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
-| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
+| Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist. With hand tracking the menu rides the tracked palm; a fist does not open it. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
 
 ## Work the checklist
 
@@ -62,7 +62,10 @@ Do these in order; the objective rows record themselves.
    palm gesture works, dismiss with Menu/HIDE while still facing the palm
    toward yourself: it must stay closed. Turn the palm away and back to
    rearm it. A controller without a usable palm gesture can use Menu;
-   record that controller limitation explicitly.
+   record that controller limitation explicitly. If hand tracking is on,
+   put the controllers down and repeat with the bare left hand: the menu
+   should appear just off the palm, and closing the hand into a fist must
+   not open it. The record's S6 row lists what opened the menu.
 4. **S4 / R1–R4**: stand/sit to check that the cabin does not follow your
    head. From the command-pilot seat, check reachable panels, appropriately
    unreachable pilot-side panels, window alignment/clipping and use of
