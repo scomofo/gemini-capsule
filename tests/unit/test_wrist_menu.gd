@@ -386,6 +386,28 @@ func test_a_fist_never_opens_the_menu() -> void:
 	XRServer.remove_tracker(tracker)
 
 
+func test_a_fist_acquired_between_physics_steps_does_not_open_the_menu() -> void:
+	var parts := _tracked_menu()
+	var tracker: XRHandTracker = parts[0]
+	var th: TrackedHand = parts[1]
+	var m: WristMenu = parts[2]
+	var at := _cam.global_position + Vector3(0, -0.3, -0.35)
+	# Tracking arrives mid-fist; the render frame runs before the physics
+	# step that would set th.fist.
+	_tracked_left(tracker, at, true, true)
+	th.update_pose()
+	m._process(0.02)
+	assert_false(th.fist, "cached fist not refreshed yet")
+	assert_false(m.is_shown(), "the live grip still reads a fist")
+	# A fist joint that is not validly tracked does not open it either.
+	_tracked_left(tracker, at, true, false)
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_RING_FINGER_TIP, 0)
+	th.update_pose()
+	m._process(0.02)
+	assert_false(m.is_shown(), "an unreadable grip does not open the menu")
+	XRServer.remove_tracker(tracker)
+
+
 func test_palm_dropout_holds_and_losing_tracking_returns_to_the_controller() -> void:
 	var parts := _tracked_menu()
 	var tracker: XRHandTracker = parts[0]
