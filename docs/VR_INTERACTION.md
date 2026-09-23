@@ -61,10 +61,8 @@ Supported inputs, in priority order:
      rows (VR_ACCEPTANCE.md).
    - A fist (middle, ring and little fingertips curled to the palm) grabs:
      see "Grabbing the hand controllers" below. A fist never pinches.
-   - Not yet built: the manoeuvre (T-handle) controller, which has no
-     translation channel into the flight systems yet, and the wrist
-     menu's palm gesture on a tracked hand. The menu still follows the
-     left controller pose.
+   - Not yet built: the wrist menu's palm gesture on a tracked hand. The
+     menu still follows the left controller pose.
 3. Desktop: mouse pointer with click/drag, keyboard for attitude control
    (the same action map, remapped).
 
@@ -87,8 +85,9 @@ tracking or a smaller play space.
 
 ### Grabbing the hand controllers
 
-The attitude hand controller is built
-(`scenes/controls/hand_controller.gd`). The manoeuvre T-handle is not yet.
+Both are built: the attitude hand controller
+(`scenes/controls/hand_controller.gd`) and the manoeuvre T-handle
+(`scenes/controls/maneuver_controller.gd`).
 
 - **Where:** the stick stands on the centre console between the crew's
   legs, just aft of the pedestal's lower edge (`CabinDatum.hand_controller_mount`,
@@ -115,6 +114,30 @@ The attitude hand controller is built
 - **Tests:** `tests/unit/test_grab_interaction.gd` runs headless, with a
   synthetic tracker for the fist. How the travel feels on real hands and
   controllers is headset row A7 (VR_ACCEPTANCE.md).
+
+**Manoeuvre T-handle:**
+
+- **Where:** at the command station, outboard of the command pilot's left
+  knee and below the left instrument panel, for the left hand
+  (`CabinDatum.maneuver_controller_mount`, `[estimated]`). COCKPIT_SPEC
+  names only the station.
+- **Mapping:** the hand's translation from the grab point commands each
+  axis on or off, in the body frame. Push forward fires +x (forward), pull
+  aft fires -x, push right +y, push left -y, push down +z (crew-down) and
+  pull up toward the hatches fires -z. An axis switches on past 12 mm and
+  off inside 8 mm, so hand wander neither fires nor chatters. Several
+  axes can fire at once. Letting go springs the handle back and stops
+  every jet.
+- **Flight systems:** `src/systems/maneuver_control.gd` sends each
+  commanded direction to its OAMS translation TCAs (9 to 16) at full
+  valve-open duty, on top of the ACE's attitude jets. Dynamics still gates
+  every jet by the adapter and its overhead TCA breaker. Nothing fires
+  above 10× time acceleration.
+- **Desktop:** Alt plus I/K/J/L/U/O is forward, aft, left, right, up and
+  down. The keys yield while the handle is held
+  (`player.maneuver_grabbed`), and the handle shows their command.
+- **Tests:** `tests/unit/test_maneuver_control.gd` runs headless. Real feel
+  is headset row A8.
 
 Rules:
 - Switch state changes only on **crossing a detent**, never on hover; this

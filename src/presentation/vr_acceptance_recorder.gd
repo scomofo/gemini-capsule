@@ -242,6 +242,7 @@ func markdown() -> String:
 	var gr: Dictionary = record["grab"]
 	lines.append("| A7 | Grab the console hand controller; it follows the hand and springs back | | %s: %d grabs, max held deflection %.2f |" % [
 		_yn(int(gr["count"]) > 0 and float(gr["max_held_deflection"]) > 0.5), gr["count"], gr["max_held_deflection"]])
+	lines.append("| A8 | Maneuver T-handle: left-hand grab fires forward/aft/left/right/up/down and stops on release | | tester |")
 	lines.append("")
 	lines.append("## Comfort / pacing")
 	lines.append("| # | Check | Pass? | Notes |")

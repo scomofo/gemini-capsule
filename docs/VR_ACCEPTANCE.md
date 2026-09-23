@@ -42,6 +42,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A5 | Circuit breaker pull is a deliberate pull, not a brush | | |
 | A6 | Rotary selector steps by detent, not by continuous twist noise | | |
 | A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
+| A8 | Grab the maneuver T-handle with the left hand (grip or tracked fist): pushing forward, aft, left, right, up and down fires that translation (`maneuver.firing`), a small wander fires nothing, and letting go stops every jet | | |
 
 ## Comfort
 

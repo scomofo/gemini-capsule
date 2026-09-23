@@ -55,6 +55,10 @@ func test_orbit_start_is_powered_with_controls_in_reach() -> void:
 	var stick: Node3D = main._controls.get("AttHandController")
 	assert_not_null(stick, "the attitude hand controller stands on the centre console")
 	assert_true(stick.is_in_group(Grabber.GROUP), "and can be grabbed")
+	var t_handle: Node3D = main._controls.get("ManeuverController")
+	assert_not_null(t_handle, "the maneuver T-handle stands at the command station")
+	assert_true(t_handle.is_in_group(Grabber.GROUP))
+	assert_not_null(main.get_node_or_null("Systems/ManeuverControl"), "crew translation reaches the OAMS TCAs")
 
 
 func test_pad_start_is_cold() -> void:
