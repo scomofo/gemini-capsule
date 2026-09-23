@@ -39,7 +39,7 @@
   },
   "output": {
     "asset_path": "res://assets/audio/comms/gemini_4/GT4_CRO_28.ogg",
-    "sha256": "63281158c9dc6ddf2debef55d0d87f6b3382869b1c91a8e1ecc7de59525ef433"
+    "sha256": "caead1425f2d22871e5cd71520a63b170685fe7b7b778dca1d4245eb7fbd3dec"
   },
   "runtime_audio_source": {
     "published_met_window": "096:56-100:14",
@@ -48,5 +48,7 @@
     "source_ref": "JSC-AUDIO-GT04",
     "source_url": "https://archive.org/download/Gemini4/1330.flac"
   },
-  "schema": 1
+  "schema": 1,
+  "recreated_utc": "2026-09-22T22:08:16.723760+00:00",
+  "recreation_note": "Recreated using the recorded ffmpeg transform from the complete NASA/JSC master, SHA-256 verified against the existing source manifest. Ogg container serialization can change the file hash. Pass alignment and timing are unchanged."
 }

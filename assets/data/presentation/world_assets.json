@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "path": "assets/textures/world/earth_june.jpg",
+      "sha256": "cc2aae7d608168391d4c0f9e0af216176c991cad8f02fcd881db79d27d40a151",
+      "dimensions": [
+        8192,
+        4096
+      ],
+      "source_ref": "BLUEMARBLE",
+      "source_path": "reference/BLUEMARBLE/BMNG-JUNE-2004.jpg",
+      "source_distribution": "download_on_rebuild",
+      "source_bytes": 22548491,
+      "source_url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography/june/world.topo.200406.3x21600x10800.jpg",
+      "source_sha256": "6aebde5c1e11864198a0d104e75250bf4feb68f170026aecef4cd36ec0768aff",
+      "credit": "NASA Earth Observatory, Reto Stockli / NASA Goddard",
+      "licence": "NASA public-domain imagery; see NOTICE",
+      "transform": "Godot 4.4.1 Image.resize 8192x4096 INTERPOLATE_LANCZOS; save_jpg quality=0.94"
+    },
+    {
+      "path": "assets/textures/world/clouds_2k.jpg",
+      "sha256": "daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793",
+      "dimensions": [
+        2048,
+        1024
+      ],
+      "source_ref": "BLUEMARBLE",
+      "source_path": "reference/BLUEMARBLE/BM-CLOUDS-2002.jpg",
+      "source_url": "https://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_2048.jpg",
+      "source_sha256": "daddaad84d7a33bbbc86cdda3f591099f57cee8607b7bcf3b67eb7e4f7a1c793",
+      "credit": "NASA Goddard Space Flight Center / Blue Marble",
+      "licence": "NASA public-domain imagery; see NOTICE",
+      "transform": "Exact copy; no image alteration"
+    },
+    {
+      "path": "assets/textures/world/stars_4k.jpg",
+      "sha256": "0b33503895abebeb92fd89d3332e3ca62515b8cc458d243f208e4ca5d8c1452d",
+      "dimensions": [
+        4096,
+        2048
+      ],
+      "source_ref": "STARS",
+      "source_path": "reference/STARS/SVS-3895-4K.jpg",
+      "source_url": "https://svs.gsfc.nasa.gov/vis/a000000/a003800/a003895/starmap_4k.jpg",
+      "source_sha256": "0b33503895abebeb92fd89d3332e3ca62515b8cc458d243f208e4ca5d8c1452d",
+      "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio; Ernie Wright and Tom Bridgman",
+      "licence": "NASA public-domain imagery; see NOTICE",
+      "transform": "Exact copy; no image alteration"
+    }
+  ],
+  "scope": "Modern photographic terrain/cloud composites and J2000 catalogue star map. Not a reconstruction of Gemini IV weather. Shader scattering and exposure are qualitative."
+}

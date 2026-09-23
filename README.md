@@ -131,6 +131,17 @@ electrical power** in the guide, choose **Start on launch pad**, and confirm
 **Start new flight**. Complete that checklist, then select **Launch and
 insertion** and press `T` when it requests liftoff.
 
+## Earth view and mission audio
+
+The portholes now show NASA photographic Earth terrain, a separate cloud layer,
+a blue atmospheric limb and a catalogued star field. The view follows the flight;
+the default heads-up attitude can point the hatch windows toward space.
+
+Press **C** and choose **Listen to mission recording (3:57)** in **MISSION AUDIO**,
+or use wrist **ARCHIVE** in VR. This optional archive sample plays independently
+of your flight; normal mission radio remains tied to GET and UHF power. One
+historical pass is bundled so far. [Usage, sources and limits](docs/EARTH_AND_MISSION_AUDIO.md).
+
 ## License
 
 Simulation code and original documentation: [MIT](LICENSE). NASA reports

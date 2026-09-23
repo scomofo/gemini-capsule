@@ -12,6 +12,7 @@ extends Node
 
 const SAMPLE_RATE := 22050.0
 const AUDIO_ASSET_REGISTRY_PATH := "res://assets/data/presentation/audio_assets.json"
+const RECORDINGS := preload("res://src/presentation/mission_recordings.gd")
 const GENERATED_FRAMES_META := &"_generated_audio_frames"
 ## Recovery defaults only. Editable working estimates live in the registry;
 ## these preserve sound when a row/field is absent or malformed.
@@ -61,6 +62,8 @@ var _rumble_gain: float = 0.0
 var _fan: AudioStreamPlayer
 var _breath: AudioStreamPlayer
 var _archive: AudioStreamPlayer
+var _preview: AudioStreamPlayer
+var preview_path: String = RECORDINGS.SAMPLE_PATH
 var _archive_cue_id := ""
 var _archive_asset_path := ""
 var _archive_sync_queued := false
@@ -93,6 +96,11 @@ func _ready() -> void:
 	_archive = AudioStreamPlayer.new()
 	_archive.name = "ArchiveComms"
 	add_child(_archive)
+	_preview = AudioStreamPlayer.new()
+	_preview.name = "ArchivePreview"
+	_preview.finished.connect(stop_archive_preview)
+	add_child(_preview)
+	_publish_preview()
 	if enabled:
 		_setup_continuous_layer(_rumble, "rumble")
 		_setup_continuous_layer(_fan, "fan")
@@ -241,12 +249,42 @@ func _stop_archive() -> void:
 	_archive_asset_path = ""
 
 
+## Optional museum-style listening. It never advances GET or changes radio
+## power. Stop/finish rejoins scheduled communications at the current GET.
+func toggle_archive_preview() -> void:
+	if _preview.playing:
+		stop_archive_preview()
+		return
+	var stream := RECORDINGS.stream_for(preview_path)
+	if stream == null:
+		_publish_preview()
+		return
+	_stop_archive()
+	_preview.stream = stream
+	_preview.play()
+	_publish_preview()
+
+
+func stop_archive_preview() -> void:
+	_preview.stop()
+	_publish_preview()
+	_queue_archive_sync()
+
+
+func _publish_preview() -> void:
+	Bus.set_value("audio.archive.available", RECORDINGS.stream_for(preview_path) != null)
+	Bus.set_value("audio.archive.preview", _preview != null and _preview.playing)
+
+
 ## Native-speed speech follows GET, including pause and same-pass restores.
 ## Time acceleration mutes archival speech; returning to 1x starts at current
 ## GET instead of playing stale dialogue or pitch-shifting historical voices.
 func _sync_archive() -> void:
 	_archive_sync_queued = false
 	if not enabled or _archive == null:
+		return
+	if _preview != null and _preview.playing:
+		_stop_archive()
 		return
 	var active := bool(Bus.get_value("comms.cue.active", false))
 	var ready := bool(Bus.get_value("comms.cue.asset_ready", false))
@@ -269,11 +307,8 @@ func _sync_archive() -> void:
 			_archive.seek(offset)
 		return
 	_stop_archive()
-	if not ResourceLoader.exists(asset_path):
-		return
-	var stream = load(asset_path)
-	if not stream is AudioStream:
-		push_warning("Historical comms asset is not AudioStream: " + asset_path)
+	var stream := RECORDINGS.stream_for(asset_path)
+	if stream == null:
 		return
 	if offset >= stream.get_length():
 		return
