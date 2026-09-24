@@ -53,9 +53,10 @@ Alt40K,LeftInstrumentPanel,lamp,40K FT,-154,5,0,seq.ind.40k,,L_40K,FAM IV 4-59,D
 Alt106K,LeftInstrumentPanel,lamp,10.6K FT,-154,-18,0,seq.ind.10_6k,,L_10_6K,FAM IV 4-59,D,4,placeholder,historical
 EmergDrogue,LeftInstrumentPanel,pushbutton,EMERG 10.6K DROGUE,-184,-10,0,ctl.seq.emerg_drogue,,L_EMERG_DROGUE,FAM IV 4-59,D,4,placeholder,historical
 # --- center-panel instruments and SC-4 Sequence Panel strip ---
-MainBusVolts,RightInstrumentPanel,gauge,VOLTS,-66,-130,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM V 5-18,D,4,placeholder,historical
-MainBusAmps,RightInstrumentPanel,gauge,AMPS,-131,-130,0,elec.meter.amps,min_value=0;max_value=50,C_ELEC_AMPS,FAM V 5-15,D,4,placeholder,historical
-MeterSel,RightInstrumentPanel,rotary,VOLT/AMP SEL,-66,-182,0,ctl.elec.meter_sel,positions=11;labels=MAIN|CCB|OAMS SQ1|OAMS SQ2|BT|1A|1B|1C|2A|2B|2C;detent_deg=20;start_angle_deg=-100,C_METER_SEL,FAM V 5-15..5-18,D,4,placeholder,proxy
+MainBusVolts,RightInstrumentPanel,gauge,DC VOLTS,-66,-130,0,elec.meter.volts,min_value=0;max_value=50,C_ELEC_VOLTS,FAM V 5-18/5-19 0-50 VDC; SEDR sheet 3,D,4,placeholder,historical
+MainBusAmps,RightInstrumentPanel,gauge,DC AMPS,-131,-130,0,elec.meter.amps,min_value=0;max_value=20,C_ELEC_AMPS,FAM V 5-18 S/C 4 0-20 A; SEDR sheet 3,D,4,placeholder,historical
+MeterSel,RightInstrumentPanel,rotary,VOLTS SEL,-66,-182,0,ctl.elec.meter_sel,positions=11;labels=1A|1B|1C|2A|2B|2C|BT|M|S1|S2|C;values=5|6|7|8|9|10|4|0|2|3|1;initial_position=7;detent_deg=32.727;start_angle_deg=180,C_METER_SEL,FAM V 5-18/5-19; SEDR 300 Fig. 3-5 sheet 3 dial read at 600 dpi,D,4,placeholder,historical
+AmpSel,RightInstrumentPanel,rotary,AMPS SEL,-131,-182,0,ctl.elec.amp_sel,positions=7;labels=2A|2B|2C|BT|1A|1B|1C;values=8|9|10|4|5|6|7;initial_position=3;detent_deg=51.429;start_angle_deg=-128.571,C_AMMETER_SEL,FAM V 5-18 S/C 4 ammeter selector; SEDR 300 Fig. 3-5 sheet 3 dial read at 600 dpi,D,4,placeholder,historical
 OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,98,310,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts;face_style=vertical;face_caption=QTY %,C_OAMS_QTY,FAM X,D,4,placeholder,historical
 CompMode,Pedestal,rotary,COMPUTER MODE,-59,10,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 StartComp,Pedestal,pushbutton,START COMP,-18,35,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical

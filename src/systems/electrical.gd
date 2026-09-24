@@ -283,29 +283,33 @@ func _solve_battery_test(source_amps: Dictionary) -> void:
 	Bus.set_value("elec.test.watts", volts * amps)
 
 
+## S/C 3/4 carry a voltmeter and an ammeter, each with its own selector
+## (SEDR 300 V 5-7, 5-18). Both selectors publish indexes into
+## meter_positions; the ammeter's defaults to BT when no control has set it.
 func _publish_meter(bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Dictionary) -> void:
 	var positions: Array = config["meter_positions"]
-	var sel := clampi(int(Bus.get_value("ctl.elec.meter_sel", 0)), 0, positions.size() - 1)
-	var pick: String = positions[sel]
-	if bus_volts.has(pick):
-		Bus.set_value("elec.meter.volts", bus_volts[pick])
-		Bus.set_value("elec.meter.amps", bus_amps[pick])
-		return
-	if pick == "battery_test":
-		Bus.set_value("elec.meter.volts", Bus.get_value("elec.test.volts", 0.0))
-		Bus.set_value("elec.meter.amps", Bus.get_value("elec.test.amps", 0.0))
-		return
+	var volt_pick: String = positions[clampi(int(Bus.get_value("ctl.elec.meter_sel", 0)), 0, positions.size() - 1)]
+	var amp_pick: String = positions[clampi(int(Bus.get_value("ctl.elec.amp_sel", positions.find("battery_test"))), 0, positions.size() - 1)]
+	Bus.set_value("elec.meter.volts", _meter_reading(volt_pick, bus_volts, bus_amps, source_amps)[0])
+	Bus.set_value("elec.meter.amps", _meter_reading(amp_pick, bus_volts, bus_amps, source_amps)[1])
 
+
+## [volts, amps] the cabin meters read at meter position [param pick]. Plain
+## floats, not Vector2, which would round the readings to single precision.
+func _meter_reading(pick: String, bus_volts: Dictionary, bus_amps: Dictionary, source_amps: Dictionary) -> Array:
+	if bus_volts.has(pick):
+		return [float(bus_volts[pick]), float(bus_amps[pick])]
+	if pick == "battery_test":
+		return [float(Bus.get_value("elec.test.volts", 0.0)), float(Bus.get_value("elec.test.amps", 0.0))]
 	# An isolated battery retains open-circuit voltage in its own state, but
 	# the cabin meter cannot read it across the severed adapter wiring.
 	for source in config["sources"]:
 		if source["id"] == pick and source.get("family", "") == "adapter":
 			if not ADAPTER_INTERFACE.upper_wires_intact() or not source_carried(source, str(Bus.get_value("seq.config", ""))):
-				Bus.set_value("elec.meter.volts", 0.0)
-				Bus.set_value("elec.meter.amps", 0.0)
-				return
-	Bus.set_value("elec.meter.volts", Bus.get_value("elec.source.%s.volts" % pick, 0.0) if source_amps.has(pick) else 0.0)
-	Bus.set_value("elec.meter.amps", source_amps.get(pick, 0.0))
+				return [0.0, 0.0]
+	if not source_amps.has(pick):
+		return [0.0, 0.0]
+	return [float(Bus.get_value("elec.source.%s.volts" % pick, 0.0)), float(source_amps[pick])]
 
 
 static func source_carried(s: Dictionary, vehicle_config: String) -> bool:

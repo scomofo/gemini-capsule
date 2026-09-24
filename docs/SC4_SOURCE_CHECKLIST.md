@@ -78,8 +78,12 @@ To promote a proxy to `historical`, the runtime control has to become the drawn
 one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
-- [ ] CABIN LIGHTS [ ] PITCH RATE [ ] VOLT/AMP SEL [ ] RETRO DV FT/S
+- [ ] CABIN LIGHTS [ ] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
 - [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [ ] ABORT CONTROL [x] UHF
+  - VOLT/AMP SEL (2026-09-24): S/C 3 and 4 carry "a conventional voltmeter and ammeter, with associated selector switches" (SEDR 300 V 5-7). Sheet 3 draws both full-circle dials, read at 600 dpi and against V 5-18/5-19:
+    - ammeter, 7 positions 51.4° apart: 2A, 2B, 2C, BT, 1A, 1B, 1C;
+    - voltmeter, 11 positions 32.7° apart: 1A, 1B, 1C, 2A, 2B, 2C, BT, M, S1, S2, C.
+    `MeterSel` is the voltmeter selector and the new `AmpSel` (`ctl.elec.amp_sel`) the ammeter's. The meters take their sourced ranges: 0-50 V and, on S/C 4, 0-20 A.
   - UHF (2026-09-24): the centre panel's UHF block draws a 3-position NO.1 / OFF / NO.2 toggle (sheet 3). `UhfSel` is now that toggle, thrown sideways at the drawn spot; NO.1 and NO.2 both power the UHF load. The squelch thumbwheel stays passive art.
 
 **2 development helpers.** Confirm that nothing real sits in these places:

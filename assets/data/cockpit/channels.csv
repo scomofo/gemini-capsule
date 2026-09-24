@@ -31,7 +31,8 @@ ctl.elec.adapter_batt_5,int,position,checkpoint_compat,Deprecated pre-source ada
 ctl.elec.adapter_batt_6,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
 ctl.elec.bus_tie,int,position,checkpoint_compat,Deprecated pre-source Main/Common bus tie
 ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS binary proxy
-ctl.elec.meter_sel,int,position,control,Combined runtime VOLT/AMP selector proxy
+ctl.elec.meter_sel,int,position,control,Voltmeter selector: index into electrical.json meter_positions
+ctl.elec.amp_sel,int,position,control,Ammeter selector: index into electrical.json meter_positions (BT or adapter 1A-2C)
 ctl.elec.cb.*,bool,closed,control,Circuit breakers closed=true
 # --- computer / comms / ACE controls ---
 ctl.comp.on,int,position,control,COMPUTER ON/OFF

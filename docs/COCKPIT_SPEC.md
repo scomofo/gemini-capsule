@@ -79,7 +79,8 @@ count to delete a named function or claim exact ordering.
 | C_ECS_O2 | gauge_dual | O2 QTY / PRESS | | ecs.o2.* | FAM VI | B |
 | C_ELEC_VOLTS | gauge_round | VOLTMETER | S/C 3/4 main/common-control/OAMS-squib buses; BT plus MAIN BATTERY TEST; adapter 1A–2C | elec.meter.volts | FAM V 5-18 | B |
 | C_ELEC_AMPS | gauge_round | AMMETER | S/C 3/4 battery/adapter monitoring; selector is separate historically | elec.meter.amps | FAM V 5-15..5-18 | B |
-| C_METER_SEL | rotary_switch | VOLT/AMP SELECT (proxy) | one runtime selector proxies the historically separate associated selectors | ctl.elec.meter_sel | FAM V 5-15..5-18 | C |
+| C_METER_SEL | rotary_switch | VOLTMETER SELECTOR | 11 positions: 1A–2C, BT, M (main), S1/S2 (OAMS squib buses), C (common control) | ctl.elec.meter_sel | FAM V 5-18/5-19; SEDR 300 sheet 3 | B |
+| C_AMMETER_SEL | rotary_switch | AMMETER SELECTOR | 7 positions: BT and adapter batteries 1A–2C | ctl.elec.amp_sel | FAM V 5-18 | B |
 | C_MDIU | mdiu | MANUAL DATA INSERTION UNIT | detailed behavior requires Section VIII or equivalent source | guid.mdiu.* | FAM VIII supplement missing | C |
 | C_COMP_MODE | rotary_switch | COMPUTER MODE | PRE-LN / ASC / CTCH-UP / RNDZ / RE-ENT; detailed behavior source-pending | ctl.comp.mode | FAM VIII supplement missing | C |
 | C_COMP_ON | toggle_switch | COMPUTER | ON / OFF | ctl.comp.on | FAM IV 4-22 (re-entry OFF action) | C |

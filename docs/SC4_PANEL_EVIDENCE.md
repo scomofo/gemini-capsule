@@ -131,7 +131,7 @@ prints the inventory completeness). Decisions taken from the audit above:
 | `PitchRate` proxy-mismatch | Kept as a development gauge, marked `proxy` for L_ARI; the cross-pointer prefab is still to build. |
 | `CabinLights` proxy-mismatch | Kept as a toggle, marked `proxy` for L_CABIN_LIGHTS pending the 0–100 lighting control. |
 | `RetroDeltaV` | Marked `proxy` for L_IVI (single numeric, not the three-axis IVI). |
-| `MeterSel` detents inventory-blocked | Marked `proxy` for C_METER_SEL: the 15 positions mirror the source inventory, not the SC-4 monitor switch. |
+| `MeterSel` / `AmpSel` | Separate voltmeter (11 positions) and ammeter (7 positions) selectors as drawn on sheet 3 and described in SEDR 300 V 5-7, 5-18/5-19; `historical`. |
 | ATT CONTROL selector | The seven detents in the SEDR 300 sheet 3 order and angles: clockwise from lower left, 45° apart, HORIZ SCAN, RATE CMD, DIRECT, PULSE, RE-ENT RATE CMD, RE-ENT, PLATFORM. The drawn 7th is PARA; PLATFORM is kept by owner decision 2026-09-24. `ctl.ace.mode` keeps ACE's mode numbers through the rotary `values` map. HORIZ SCAN publishes `ace.mode_implemented = false` and drives nothing. |
 | `CabinLightsLamp`, `AcePowerLamp`, `LampTest`, `BankMode`, `BlackoutLamp` | `dev`: development-only helpers, excluded from completeness. |
 | `PlatformOn`, `AceSource`, `RetroAttAlign`, `RetroAuto`, `ChuteAuto` | `untraced`: functional stand-ins without a spec row (`RetroAuto` no longer claims L_RETRO_ARM). |

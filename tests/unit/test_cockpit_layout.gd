@@ -85,6 +85,12 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
 	assert_eq(made["MeterSel"].positions, 11)
+	# SEDR sheet 3: separate voltmeter and ammeter selectors, full-circle dials.
+	assert_eq(made["MeterSel"].labels[made["MeterSel"].position_index], "M", "voltmeter starts on the main bus")
+	assert_eq(Bus.get_value("ctl.elec.meter_sel"), 0)
+	assert_eq(made["AmpSel"].positions, 7)
+	assert_eq(made["AmpSel"].labels[made["AmpSel"].position_index], "BT")
+	assert_eq(Bus.get_value("ctl.elec.amp_sel"), 4, "BT is meter position 4")
 	made["AttControl"].actuate(1)
 	assert_eq(Bus.get_value("ctl.ace.mode"), 1)
 	assert_not_null(cabin.panel_node("RightSwitchPanel").get_node_or_null("MainBatt1Label"))
