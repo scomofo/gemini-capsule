@@ -115,13 +115,13 @@ still supersedes them.
 | Item | Value | Source | Confidence |
 |---|---|---|---|
 | Design eye point, command pilot | (−0.42, +0.20, 0) m; SRP := same point | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
-| Seat back angle | 12° from cabin Z | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
+| Seat back angle | 12° from cabin Z (runtime). Sourced value 34° between seat back and the thrust/vehicle axis: NASA TN D-4031 p. 18 "Body Slump Tests" and Fig. 32, Section A-A (the seat "was mounted tilted back 34"; the tower's 20° is rig geometry, not the reference). Not yet applied: the recline is coupled to the eye point and seat pan, which await the D1/D3 re-derivation in `docs/SC4_DIMENSIONS_REGISTER.md` | OWNER_DECISION-20260911-crew-station-remainder; TN D-4031 (pending) | [owner] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
 | Distance eye point to centre panel plane | centre plate at z = −0.7176 m (28.25 in), tilt 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Centre panel tilt from vertical | 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Left/right panel tilt and toe-in | 16° / 0° on the instrument plates | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Hatch clear opening | 0.70 × 1.20 m, tilt 20°, centre (−0.42, 0.72, −0.05) | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
-| Window clear opening | 0.28 × 0.22 m, offset −0.30 m along hatch | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
+| Window clear opening | 0.356 × 0.203 m (across × along the hatch) = the inner panes' 14 × 8 in major/minor axes; the 14 in axis runs inboard-outboard. Offset −0.30 m along hatch retained `[owner]`. The pane is "approximately elliptical" with its top tilted ~35° toward the astronaut; the runtime rectangle carries the extent only until the window-shape pass | NASA TN D-3669 (NTRS 19660028852), "Window description" and Fig. 1; orientation corroborated by NASA Ames (Oct 1968) edge-constraints report; `reference/incoming/sc4/cabin/hatch-window/` | [drawing] |
 
 The seat cant is applied by `CabinDatum.seat_installation_basis()` about
 the owner design-eye / SRP. The manual gives the two angles but not their
@@ -181,8 +181,9 @@ profile.
 ## Cabin blockout
 
 Working numbers live in `src/cabin/cabin_datum.gd`. Vessel radii, vessel
-length and shoulder offset stay `[estimated]`. Eye, seat, hatch,
-window remain `[owner]` per the 2026-09-11 decisions; reach is `[owner]` per
+length and shoulder offset stay `[estimated]`. Eye, seat, hatch and the
+window offset remain `[owner]` per the 2026-09-11 decisions; the window
+extent is `[drawing]` from NASA TN D-3669 (2026-09-24); reach is `[owner]` per
 the 2026-09-12 decision documented below. The panel layout now
 includes explicitly `[estimated]` photo fits from the 2026-09-15 pass below.
 
@@ -201,7 +202,7 @@ separate from this estimated asset-delivery basis.
 | Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | OWNER_DECISION-20260911-crew-station-remainder |
 | Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Citation pending |
 | Hatch | 0.70 × 1.20 m, tilted 20° | OWNER_DECISION-20260911-crew-station-remainder |
-| Window | 0.28 × 0.22 m | OWNER_DECISION-20260911-crew-station-remainder |
+| Window | 0.356 × 0.203 m (14 × 8 in inner pane, across × along) | NASA TN D-3669 "Window description" (was 0.28 × 0.22 m [owner]) |
 | Panel planes | see `panels` in the datum | 2026-09-15 provisional NASM/FAM layout correction; retained values originated in #85 |
 
 Historical owner panel-plane working datum (2026-09-11), `[owner]`.
@@ -317,6 +318,6 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `hatch_centre_cmd` | Hatch | [owner] |
 | `hatch_tilt_deg` | Hatch | [owner] |
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
-| `window_size` | Window | [owner] |
+| `window_size` | Window | [drawing] |
 | `window_offset_along` | Window | [owner] |
 | `panels` | Panorama layout correction, 2026-09-15 | [estimated] |

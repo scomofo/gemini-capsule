@@ -6,8 +6,10 @@ See `docs/SC4_CANDIDATE_DATA_RECONCILIATION.md` for conflicts, required source l
 
 ## M1C cabin source handoff
 
-The owner-facing list of what is still needed (dimensions, where to look,
-controls to trace) is `docs/SC4_SOURCE_CHECKLIST.md`.
+Primary installation documents are not obtainable (owner decision
+2026-09-24). The working basis is `docs/SC4_DIMENSIONS_REGISTER.md`; the
+owner-facing work list is `docs/SC4_SOURCE_CHECKLIST.md`. Evidence for the
+register belongs under `cabin/` with a `SOURCE.txt` and SHA-256.
 
 The remaining historical cabin-calibration rows are blocked on source files that are not available in this environment. Use `cabin_geometry_intake.json` as the machine-readable acquisition contract and `cabin_geometry_transcription_template.csv` for the first-pass transcription.
 

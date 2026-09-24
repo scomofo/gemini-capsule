@@ -88,7 +88,12 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var hatch_centre_cmd: Vector3 = Vector3(-0.42, 0.72, -0.05)
 @export var hatch_tilt_deg: float = 20.0      ## forward edge dips toward the nose
 @export var hatch_open_deg: float = 0.0
-@export var window_size: Vector2 = Vector2(0.28, 0.22)
+## Inner pane 14 x 8 in (NASA TN D-3669, 1966, "Window description"): the
+## report's horizontal 14 in major axis runs across the hatch (owner mapping,
+## 2026-09-24). The pane is "approximately elliptical" and its top tilts ~35
+## deg toward the astronaut; this rectangle carries only the extent until
+## the shape/tilt pass. [derived], see docs/SC4_DIMENSIONS_REGISTER.md D7.
+@export var window_size: Vector2 = Vector2(0.356, 0.203)
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
 # --- panels: Array of Dictionaries with PANEL_FIELDS ---

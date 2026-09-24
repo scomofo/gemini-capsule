@@ -1,0 +1,26 @@
+NASA-TN-D-3669.pdf
+
+Title: The Effects of a Gemini Left-Hand Window on Experiments Requiring
+       Accuracy in Sighting or Resolution
+Authors: Thomas M. Walsh, David N. Warner, Jr., and others (NASA Langley)
+Report: NASA TN D-3669, 1966
+NTRS: 19660028852
+Retrieved: 2026-09-24 from
+  https://ntrs.nasa.gov/api/citations/19660028852/downloads/19660028852.pdf
+SHA-256: afc2bf59df8f47550ceb8f18d06e8c9abb0e8b44bcb1d2de8e38c8103457ef98
+Rights: U.S. Government work (NASA), public domain.
+
+Used for (datum_sheet.md "Window clear opening", CabinDatum.window_size):
+  "Window description" section: panes 0.330 / 0.380 / 0.220 in thick; "The
+  shape of the window (fig. 1) is approximately elliptical, the two inner
+  panes having a horizontal major axis of 14 inches and a vertical minor
+  axis of 8 inches. The outer pane has a horizontal major axis of about
+  15-3/4 inches and a vertical minor axis of 8-1/2 inches." ... "The top of
+  the window is tilted approximately 35 toward the astronaut when it is
+  mounted in the spacecraft."
+  Fig. 1: "Standard Gemini window mounted in hatch" (common to both hatches).
+
+Mapping (owner decision 2026-09-24): the 14 in major axis runs across the
+hatch (inboard-outboard); the 8 in minor axis runs along the hatch, in the
+plane of the 35 deg tilt. Shape and tilt are not yet modelled (window-shape
+pass); the runtime carries the extent only.
