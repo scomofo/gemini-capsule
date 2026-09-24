@@ -158,6 +158,25 @@ Rules:
 - The player's real-world seated height is compensated by recentring, not
   by moving the seat: cabin geometry is sacred.
 
+### The hatch handle
+
+`scenes/controls/hatch_handle.gd`, on the inner face of the command
+pilot's hatch (`CabinDatum.hatch_handle_mount()`, `[estimated]`: 15 cm
+inboard of the hatch centre, 7 cm below its face, within reach):
+
+- **Unlatch in two stages under one grip** (controller grip or tracked
+  fist): pull the handle 3 cm down out of its stowage (a detent pulse,
+  `hatch.handle_armed`), then hold it there 1 s to confirm. It latches
+  unlatched with a second pulse. Letting go or pushing back before the
+  hold completes cancels, and the handle springs home.
+- **Relatch:** grab an unlatched handle and push it 3 cm back up.
+- A fingertip, a pinch, a far-field click or a key never moves it
+  (deliberately not available far-field).
+- **Handle only:** `ctl.hatch.handle` is 0 latched / 1 unlatched and is
+  checkpointed, but nothing opens the hatch leaf yet. Opening needs cabin
+  depressurisation and the EVA work planned for v2.0.
+- **Tests:** `tests/unit/test_hatch_handle.gd`.
+
 ### Pulling a breaker
 
 `scenes/controls/circuit_breaker.gd`:
