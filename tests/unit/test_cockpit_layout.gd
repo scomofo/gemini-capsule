@@ -83,7 +83,10 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(made["MainBatt1"].labels, PackedStringArray(["OFF", "ON", "TEST"]))
 	assert_eq(made["SquibBatt1"].labels, PackedStringArray(["UMB", "OFF", "ON"]))
 	assert_true(made["FdaiOffFlag"].inverted)
-	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
+	assert_false(made.has("PitchRate"), "S/C 4 has no separate rate gauge; rates are on the FDAI needles")
+	assert_eq(made["FdiModeCmd"].labels, PackedStringArray(["RATE", "MIX", "ATT"]))
+	assert_eq(made["FdiRefPlt"].labels, PackedStringArray(["RDR", "PLAT", "CMP"]))
+	assert_eq(made["FdaiPilot"].needle_prefix, "guid.fdi.plt")
 	assert_eq(made["MeterSel"].positions, 11)
 	# SEDR sheet 3: separate voltmeter and ammeter selectors, full-circle dials.
 	assert_eq(made["MeterSel"].labels[made["MeterSel"].position_index], "M", "voltmeter starts on the main bus")
@@ -123,7 +126,6 @@ func test_inventory_roles_and_completeness_report() -> void:
 	var by_id := {}
 	for r in layout.rows:
 		by_id[r["id"]] = r["role"]
-	assert_eq(by_id["PitchRate"], "proxy", "round pitch-rate gauge still stands in for cross-pointer")
 	assert_eq(by_id["CabinLights"], "historical", "the overhead CTR LIGHT WHT/OFF/RED switch")
 	assert_eq(by_id["UhfSel"], "historical", "UHF is the drawn NO.1/OFF/NO.2 toggle")
 	assert_eq(by_id["AbortHandle"], "historical", "the S/C 3/4 gated abort handle of SEDR Fig. 4-1")
@@ -142,7 +144,8 @@ func test_inventory_roles_and_completeness_report() -> void:
 	var rep := layout.coverage()
 	gut.p("inventory completeness: %d/%d spec rows historical, %d proxied, %d missing; %d untraced, %d dev rows" % [
 		rep["historical"].size(), rep["spec_total"], rep["proxy"].size(), rep["missing"].size(), rep["untraced"], rep["dev"]])
-	assert_true(rep["proxy"].has("L_ARI"))
+	for sid in ["L_FDI_REF", "L_FDI_MODE"]:
+		assert_true(rep["historical"].has(sid), sid + " is the drawn FDI switch")
 	assert_true(rep["historical"].has("L_CABIN_LIGHTS"), "CTR LIGHT is the drawn switch")
 	assert_true(rep["historical"].has("R_MAIN_BATTERIES"))
 	assert_true(rep["historical"].has("C_SEP_OAMS"))

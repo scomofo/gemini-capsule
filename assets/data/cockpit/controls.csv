@@ -44,15 +44,19 @@ TimerStop,LeftInstrumentPanel,pushbutton,STOP,87,-70,0,ctl.timer.stop,,L_EVT_TIM
 TimerReset,LeftInstrumentPanel,pushbutton,RESET,130,-129,0,ctl.timer.reset,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,91,-171,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,130,-171,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,2,-40,0,guid.indicator.attitude,,L_FDAI,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,2,-40,0,guid.indicator.attitude,needle_prefix=guid.fdi.cmd,L_FDAI,FAM VIII SUPPLEMENT MISSING; needles SEDR 300 IV (retro bias; roll mix),D,4,placeholder,historical
+FdiRefCmd,LeftInstrumentPanel,rotary,REF,-123.168,-13.014,0,ctl.fdi.cmd.ref,positions=3;labels=RDR|PLAT|CMP;initial_position=1;detent_deg=35;start_angle_deg=-35,L_FDI_REF,SEDR 300 Fig. 3-5 sheet 3 REF RDR/PLAT/CMP,D,4,placeholder,historical
+FdiModeCmd,LeftInstrumentPanel,rotary,MODE,-86.456,-13.014,0,ctl.fdi.cmd.mode,positions=3;labels=RATE|MIX|ATT;detent_deg=35;start_angle_deg=-35,L_FDI_MODE,SEDR 300 Fig. 3-5 sheet 3 MODE RATE/MIX/ATT,D,4,placeholder,historical
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,52,-5,0,guid.indicator.valid,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
 AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT,-159,-150,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM IV 4-59,D,4,placeholder,historical
-PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,-156,-67,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,STRUCTURAL,D,4,placeholder,proxy
 GLoad,LeftInstrumentPanel,gauge,LONG ACCEL,171,77,0,dyn.accel_g,min_value=-6;max_value=16;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM IV 4-51,D,4,placeholder,historical
 Alt40K,LeftInstrumentPanel,lamp,40K FT,-154,5,0,seq.ind.40k,,L_40K,FAM IV 4-59,D,4,placeholder,historical
 Alt106K,LeftInstrumentPanel,lamp,10.6K FT,-154,-18,0,seq.ind.10_6k,,L_10_6K,FAM IV 4-59,D,4,placeholder,historical
 EmergDrogue,LeftInstrumentPanel,pushbutton,EMERG 10.6K DROGUE,-184,-10,0,ctl.seq.emerg_drogue,,L_EMERG_DROGUE,FAM IV 4-59,D,4,placeholder,historical
 # --- center-panel instruments and SC-4 Sequence Panel strip ---
+FdaiPilot,RightInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,33.428,-26.067,0,guid.indicator.attitude,needle_prefix=guid.fdi.plt,L_FDAI,SEDR 300 Fig. 3-5 sheet 3 second astronaut FDAI,D,4,placeholder,historical
+FdiRefPlt,RightInstrumentPanel,rotary,REF,124.8,-80.89,0,ctl.fdi.plt.ref,positions=3;labels=RDR|PLAT|CMP;initial_position=1;detent_deg=35;start_angle_deg=-35,L_FDI_REF,SEDR 300 Fig. 3-5 sheet 3 REF RDR/PLAT/CMP,D,4,placeholder,historical
+FdiModePlt,RightInstrumentPanel,rotary,MODE,162.327,-80.89,0,ctl.fdi.plt.mode,positions=3;labels=RATE|MIX|ATT;detent_deg=35;start_angle_deg=-35,L_FDI_MODE,SEDR 300 Fig. 3-5 sheet 3 MODE RATE/MIX/ATT,D,4,placeholder,historical
 MainBusVolts,RightInstrumentPanel,gauge,DC VOLTS,-66,-130,0,elec.meter.volts,min_value=0;max_value=50,C_ELEC_VOLTS,FAM V 5-18/5-19 0-50 VDC; SEDR sheet 3,D,4,placeholder,historical
 MainBusAmps,RightInstrumentPanel,gauge,DC AMPS,-131,-130,0,elec.meter.amps,min_value=0;max_value=20,C_ELEC_AMPS,FAM V 5-18 S/C 4 0-20 A; SEDR sheet 3,D,4,placeholder,historical
 MeterSel,RightInstrumentPanel,rotary,VOLTS SEL,-66,-182,0,ctl.elec.meter_sel,positions=11;labels=1A|1B|1C|2A|2B|2C|BT|M|S1|S2|C;values=5|6|7|8|9|10|4|0|2|3|1;initial_position=7;detent_deg=32.727;start_angle_deg=180,C_METER_SEL,FAM V 5-18/5-19; SEDR 300 Fig. 3-5 sheet 3 dial read at 600 dpi,D,4,placeholder,historical

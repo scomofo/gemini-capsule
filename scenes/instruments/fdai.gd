@@ -3,9 +3,21 @@
 ## to the vehicle, so the ball's orientation in the instrument is the
 ## inverse of the vehicle's attitude relative to that reference.
 ## Reads guid.indicator.attitude (Quaternion, body relative to LVLH-aligned body).
+##
+## With [member needle_prefix] set, three flight director needles sit in
+## front of the ball (see FlightDirector): a roll index at the top that moves
+## sideways, a horizontal pitch bar and a vertical yaw bar. Reads
+## <needle_prefix>.roll/.pitch/.yaw, each -1..1.
 extends Node3D
 
 @export var channel: String = "guid.indicator.attitude"
+@export var needle_prefix: String = ""
+
+## Needle travel at full scale, m, and their plane in front of the ball.
+const NEEDLE_TRAVEL := 0.030
+const NEEDLE_Z := 0.068
+
+var _needles := {}
 
 @onready var _ball: MeshInstance3D = $Ball
 
@@ -35,6 +47,42 @@ void fragment() {
 	mat.shader = sh
 	_ball.material_override = mat
 	Bus.subscribe(channel, _on_attitude)
+	if needle_prefix != "":
+		_build_needles()
+
+
+func _build_needles() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.93, 0.9, 0.78)
+	mat.roughness = 0.5
+	for spec in [["roll", Vector3(0.003, 0.012, 0.002), Vector3(0, 0.040, NEEDLE_Z)],
+			["pitch", Vector3(0.070, 0.002, 0.0015), Vector3(0, 0, NEEDLE_Z)],
+			["yaw", Vector3(0.002, 0.070, 0.0015), Vector3(0, 0, NEEDLE_Z + 0.002)]]:
+		var box := BoxMesh.new()
+		box.size = spec[1]
+		var needle := MeshInstance3D.new()
+		needle.name = "Needle" + String(spec[0]).capitalize()
+		needle.mesh = box
+		needle.material_override = mat
+		needle.position = spec[2]
+		add_child(needle)
+		_needles[spec[0]] = [needle, spec[2]]
+		Bus.subscribe("%s.%s" % [needle_prefix, spec[0]], _on_needle.bind(spec[0]))
+
+
+## Deflection of needle [param axis] in the instrument face, -1..1.
+func _on_needle(v: Variant, axis: String) -> void:
+	var entry: Array = _needles[axis]
+	var needle: MeshInstance3D = entry[0]
+	var rest: Vector3 = entry[1]
+	var d := clampf(float(v) if v != null else 0.0, -1.0, 1.0) * NEEDLE_TRAVEL
+	# Roll and yaw needles move sideways, the pitch bar up and down.
+	needle.position = rest + (Vector3(0, d, 0) if axis == "pitch" else Vector3(d, 0, 0))
+
+
+func needle_offset(axis: String) -> Vector3:
+	var entry: Array = _needles[axis]
+	return (entry[0] as Node3D).position - (entry[1] as Vector3)
 
 
 func _on_attitude(q: Variant) -> void:

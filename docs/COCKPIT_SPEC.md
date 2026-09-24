@@ -32,7 +32,8 @@ Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
 | id | type | label | range / notes | channel | src | conf |
 |---|---|---|---|---|---|---|
 | L_FDAI | fdai | FLIGHT DIRECTOR ATTITUDE INDICATOR | 8-ball plus rate/error needles; detailed Section VIII behavior source-pending | guid.att.*, guid.rate.*, guid.err.* | FAM VIII supplement missing | C |
-| L_ARI | attitude_rate | RATE | historical cross-pointer family; exact scale/source locator still pending | guid.rate.* | FAM | C |
+| L_FDI_REF | rotary_switch | REF | flight director reference RDR / PLAT / CMP, one beside each FDAI; S/C 4 has no radar and CMP steering is not modelled, so only PLAT drives the needles | ctl.fdi.{cmd,plt}.ref | SEDR 300 Fig. 3-5 sheet 3 | B |
+| L_FDI_MODE | rotary_switch | MODE | flight director needles RATE / MIX / ATT, one beside each FDAI; S/C 4 has no separate rate indicator (MIX split estimated) | ctl.fdi.{cmd,plt}.mode | SEDR 300 Fig. 3-5 sheet 3; IV (roll mix) | B |
 | L_ALT | gauge_round | ALTITUDE | standard aircraft altimeter used during landing | dyn.alt_m | FAM IV 4-59 | B |
 | L_ACCEL | gauge_round | LONG ACCEL | −6 to +16 g, positive/negative memory pointers | dyn.accel_g | FAM IV 4-51 | B |
 | L_EVT_TIMER | event_timer | EVENT TIMER | starts from liftoff; current extra set/start/stop controls remain structural until exact panel operation is located | time.event_timer | FAM IV 4-42..4-43 | C |

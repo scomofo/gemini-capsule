@@ -202,6 +202,18 @@ guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for dev RE-ENT mode
 guid.bank_deg,float,deg,dynamics,Aerodynamic bank
 guid.bank_roll_sign,float,-,dynamics,Sign from body roll rate to bank
 guid.roll_deg,float,deg,dynamics,Roll angle relative to LVLH
+ctl.fdi.cmd.ref,int,position,control,Command pilot FDI REF: 0 RDR / 1 PLAT / 2 CMP
+ctl.fdi.cmd.mode,int,position,control,Command pilot FDI MODE: 0 RATE / 1 MIX / 2 ATT
+ctl.fdi.plt.ref,int,position,control,Pilot FDI REF: 0 RDR / 1 PLAT / 2 CMP
+ctl.fdi.plt.mode,int,position,control,Pilot FDI MODE: 0 RATE / 1 MIX / 2 ATT
+guid.fdi.cmd.roll,float,-,guidance,Command FDI roll needle -1..1
+guid.fdi.cmd.pitch,float,-,guidance,Command FDI pitch needle -1..1
+guid.fdi.cmd.yaw,float,-,guidance,Command FDI yaw needle -1..1
+guid.fdi.cmd.valid,bool,-,guidance,Command FDI needles powered
+guid.fdi.plt.roll,float,-,guidance,Pilot FDI roll needle -1..1
+guid.fdi.plt.pitch,float,-,guidance,Pilot FDI pitch needle -1..1
+guid.fdi.plt.yaw,float,-,guidance,Pilot FDI yaw needle -1..1
+guid.fdi.plt.valid,bool,-,guidance,Pilot FDI needles powered
 guid.rate.roll,float,deg/s,dynamics,Body roll rate
 guid.rate.pitch,float,deg/s,dynamics,Body pitch rate
 guid.rate.yaw,float,deg/s,dynamics,Body yaw rate

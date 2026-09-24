@@ -30,14 +30,13 @@ static func build(cabin: Node3D) -> void:
 	var ivory := _surface(_ivory_material())
 
 	# The 120 mm square FDAI housing is the dominant right-wing instrument.
-	# Its parked face deliberately has no channel subscription or fake values.
+	# The live FdaiPilot instrument (controls.csv) supplies its ball and
+	# flight director needles; this is only the housing around it.
 	# Group centres are the sheet 3 drawing positions (frame pixels, see
 	# CabinPanelStructure.pilot_wing_point); housings keep their fitted sizes.
 	var fdai := CabinPanelStructure.pilot_wing_point(Vector2(875, 872))
 	_square_aperture(housing, fdai, 0.120, 0.045, 0.002, 0.024)
 	_aperture_lip(housing, fdai)
-	_ring(metal, fdai, 0.0443, 0.0434, 0.02725)
-	_ball_face(ink, ivory, fdai, 0.043)
 	_screws(metal, ink, fdai, Vector2(0.105, 0.105), 0.024)
 	# Small upper round instrument: sheet 3 supports its silhouette but its
 	# identity is not settled here. Tick art only; no invented legend/needle.
@@ -51,18 +50,9 @@ static func build(cabin: Node3D) -> void:
 			secondary + Vector2(cos(a), sin(a)) * 0.018, 0.0007, 0.018)
 	_screws(metal, ink, secondary, Vector2(0.040, 0.040), 0.0145)
 
-	# The actual NASM face resolves this rectangle as two selector handles,
-	# not a second attitude display. Parked geometry only, without actions.
-	var rate := CabinPanelStructure.pilot_wing_point(Vector2(1215, 1000))
-	_box(housing, Vector3(0.052, 0.065, 0.016), Vector3(rate.x, rate.y, 0.009))
-	_box(ink, Vector3(0.042, 0.053, 0.001), Vector3(rate.x, rate.y, 0.018))
-	for x in [-0.012, 0.012]:
-		_disc(metal, rate + Vector2(x, -0.010), 0.009, 0.020)
-		_disc(ink, rate + Vector2(x, -0.010), 0.008, 0.021)
-		_bevelled_box(ink, Vector3(0.006, 0.020, 0.010), Vector3(rate.x + x, rate.y - 0.006, 0.025), 0.001)
-	_label(root, "PlatformSelector", "PLAT\nRDR COMP", Vector3(rate.x - 0.012, rate.y + 0.016, 0.020), 0.0030)
-	_label(root, "RateSelector", "MIX\nRATE ATT", Vector3(rate.x + 0.012, rate.y + 0.016, 0.020), 0.0030)
-	_screws(metal, ink, rate, Vector2(0.044, 0.057), 0.017)
+	# The NASM face resolves the rectangle beside the FDAI as two selector
+	# handles, not a second attitude display: REF (RDR/PLAT/CMP) and MODE
+	# (RATE/MIX/ATT), now live controls (FdiRefPlt, FdiModePlt in controls.csv).
 
 	# Lower computer interface. The ADDRESS/MESSAGE slots remain blank.
 	# Decorative pushbuttons/keycaps have no collision or input behaviour.

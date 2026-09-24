@@ -78,8 +78,14 @@ To promote a proxy to `historical`, the runtime control has to become the drawn
 one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
-- [x] CABIN LIGHTS [ ] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
+- [x] CABIN LIGHTS [x] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
 - [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [x] ABORT CONTROL [x] UHF
+  - PITCH RATE (2026-09-24): S/C 4 has no separate rate instrument. Each wing carries a REF (RDR / PLAT / CMP) and a MODE (RATE / MIX / ATT) selector beside its FDAI (sheet 3), and the crew read rates and attitude errors on the flight director needles.
+    - Both FDAIs now carry roll, pitch and yaw needles (the pilot's FDAI is now live), driven by `FlightDirector` through each wing's `FdiRef*` / `FdiMode*` selectors.
+    - RATE shows body rates; ATT shows attitude error to the platform target, which is the retro attitude once retro bias is applied, so the needles null at retro attitude as the SEDR describes.
+    - MIX shows roll rate with pitch and yaw error. The SEDR only says the roll channel goes to mix mode for re-entry, so that split is estimated, as are the needle full scales (10 deg/s, 10 deg).
+    - RDR has no source on S/C 4 and CMP steering is not modelled.
+    - The round PITCH RATE gauge is retired. Its spot on sheet 3 is the DESCENT FT/SEC gauge, which is not yet modelled.
   - CABIN LIGHTS (2026-09-24): SEDR 300 p. 3-20 describes three flood lamps, each with a rheostat on the lamp fixture. The two hatch floodlights have WHITE-OFF-RED selectors, and the centre floodlight's WHITE-OFF-RED switch is in the overhead's forward row. Sheet 4 draws it as CTR LIGHT (WHT / OFF / RED), third row, first head. `CabinLights` is now that switch at its drawn head, publishing 1 WHT / 0 OFF / 2 RED; the model's floodlight turns red on RED. The lamp-mounted rheostats and hatch floodlight selectors are not modelled.
   - ABORT CONTROL (2026-09-24): SEDR 300 Fig. 4-1 draws the S/C 3 and 4 handle as a ball knob in a V gate on a yellow-and-black striped plate. NORMAL is at the top of the left arm, SHUTDOWN at the bottom and ABORT at the top of the right arm, so ABORT is reached only through SHUTDOWN. The Section IV text places it on the command pilot's side, next to the left switch/CB panel in the figure. `AbortHandle` is now a `gate_lever` with that gate, on the left console where it already was. Plate and gate dimensions are estimated from the figure's proportions. The long rod on sheet 3's wing edge also appears on the sequence-panel column in Fig. 4-1, so it is not the abort handle.
   - VOLT/AMP SEL (2026-09-24): S/C 3 and 4 carry "a conventional voltmeter and ammeter, with associated selector switches" (SEDR 300 V 5-7). Sheet 3 draws both full-circle dials, read at 600 dpi and against V 5-18/5-19:

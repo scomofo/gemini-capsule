@@ -14,6 +14,9 @@ var sequencer: MissionSequencer
 var systems: Dictionary = {}
 var controls: Dictionary = {}
 var cabin: Node3D
+## Derived display systems with no checkpoint state (FlightDirector); they
+## republish from the restored bus on their next tick.
+var displays: Dictionary = {}
 var last_checkpoint_error: String = ""
 
 
@@ -47,6 +50,10 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 		parent.add_child(n)
 		rt.systems[pair[0]] = n
 	rt.sequencer.event_fired.connect(rt._on_mission_event)
+	var flight_director: Node = load("res://src/systems/flight_director.gd").new()
+	flight_director.name = "FlightDirector"
+	parent.add_child(flight_director)
+	rt.displays["flight_director"] = flight_director
 	if with_cabin:
 		rt.cabin = load("res://scenes/cabin/cabin_blockout.tscn").instantiate()
 		rt.cabin.name = "CabinBlockout"
@@ -202,6 +209,8 @@ func restore(value: Variant) -> bool:
 			sys_node.publish_state()
 		else:
 			sys_node.tick(0.0)
+	for k in displays:
+		displays[k].publish_state()
 	# Availability depends on restored owner state (notably the RCS activation
 	# latch). Reconcile only after its publication, without time/fuel advance.
 	dynamics.reconcile_availability()
