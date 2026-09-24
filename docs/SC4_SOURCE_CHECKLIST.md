@@ -78,8 +78,13 @@ To promote a proxy to `historical`, the runtime control has to become the drawn
 one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
-- [x] CABIN LIGHTS [x] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
-- [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [x] ABORT CONTROL [x] UHF
+- [x] CABIN LIGHTS [x] PITCH RATE [x] VOLT/AMP SEL [x] RETRO DV FT/S
+- [x] PERIGEE DV FT/S [x] APOGEE DV FT/S [x] ABORT CONTROL [x] UHF
+  - RETRO / PERIGEE / APOGEE DV (2026-09-24): the three numeric readouts stood in for the IVI. Sheet 3 draws one three-axis Incremental Velocity Indicator: FWD/AFT, L/R and DN/UP three-digit counters with their direction lamps, and three spring-return rockers under them.
+    - `Ivi` (display) and `IviFwdAft` / `IviLeftRight` / `IviDnUp` (rockers) replace the readouts at the drawn spots.
+    - The counters show velocity still to gain along the body axes and count down on thrust (`dyn.thrust_accel_body`).
+    - A new orbit-adjust solution loads its perigee burn into FWD/AFT. How the flown computer resolved a solution into IVI axes is in the missing Section VIII, so that loading and the 10 ft/s-per-second rocker slew are estimated.
+    - The IVI holds no checkpoint state: a restore shows blank counters until the next load.
   - PITCH RATE (2026-09-24): S/C 4 has no separate rate instrument. Each wing carries a REF (RDR / PLAT / CMP) and a MODE (RATE / MIX / ATT) selector beside its FDAI (sheet 3), and the crew read rates and attitude errors on the flight director needles.
     - Both FDAIs now carry roll, pitch and yaw needles (the pilot's FDAI is now live), driven by `FlightDirector` through each wing's `FdiRef*` / `FdiMode*` selectors.
     - RATE shows body rates; ATT shows attitude error to the platform target, which is the retro attitude once retro bias is applied, so the needles null at retro attitude as the SEDR describes.

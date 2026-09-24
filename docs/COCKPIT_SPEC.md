@@ -41,7 +41,8 @@ Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
 | L_ABORT | lamp | ABORT | two red indicators, one per pilot, illuminate on abort command | seq.abort_lamp | FAM IV 4-50 | B |
 | L_40K | lamp | 40K FT | amber cue from 40,000-ft barostat when landing control/light circuits are armed | seq.ind.40k | FAM IV 4-59 | B |
 | L_10_6K | lamp | 10.6K FT | amber cue from 10,600-ft barostat; cue only, does not deploy a chute | seq.ind.10_6k | FAM IV 4-59 | B |
-| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | three-axis ft/s counters | guid.ivi.* | FAM | B |
+| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | three-axis ft/s counters with FWD/AFT, L/R, UP/DN direction lamps; counts down on sensed thrust, loaded by the computer (loading estimated) | guid.ivi.* | SEDR 300 sheet 3 | B |
+| L_IVI_INSERT | toggle_switch | IVI MANUAL INSERT | three spring-return rockers AFT/FWD, L/R, DN/UP under the IVI counters | ctl.ivi.* | SEDR 300 sheet 3 | B |
 
 ## Center panel — Sequence Panel (SC-4)
 

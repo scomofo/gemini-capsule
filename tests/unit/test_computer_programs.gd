@@ -226,11 +226,14 @@ func test_installed_controls_displays_and_guided_procedure() -> void:
 	var proc := ProcedureRunner.load_json("res://assets/data/missions/gemini_4/procedures/computer_orbit_adjust.json")
 	var runner := ProcedureRunner.new(cockpit)
 	assert_true(runner.run(proc), "\n".join(runner.failures))
+	# The solution reaches the crew as the IVI's FWD/AFT counter (the flown
+	# loading is estimated: tangential burn at perigee, SEF attitude).
 	var panel: Node = cockpit.cabin.panel_node("LeftInstrumentPanel")
-	var display: Node = panel.get_node("ComputerDvPerigee")
-	assert_ne(display.text(), "-----")
-	assert_eq(display.text(), "%+05.0f" % Units.convert(float(Bus.get_value("guid.comp.dv_perigee_mps")), "mps_to_fps"))
+	var ivi: Node = panel.get_node("Ivi")
+	var loaded := Units.convert(float(Bus.get_value("guid.comp.dv_perigee_mps")), "mps_to_fps")
+	assert_almost_eq(float(Bus.get_value("guid.ivi.fwd_fps")), loaded, 0.5)
+	assert_eq(ivi.counter_text("fwd"), "%03d" % int(roundf(absf(loaded))))
 	cockpit.controls.CbComputer.set_closed(false)
 	SimClock.advance(0.02)
-	assert_eq(display.text(), "-----", "stale answers blank on loss of computer power")
-	assert_eq(panel.get_node("ComputerDvApogee").text(), "-----")
+	assert_almost_eq(float(Bus.get_value("guid.ivi.fwd_fps")), loaded, 0.5,
+		"the loaded counter stays on the main-bus IVI after the computer loses power")

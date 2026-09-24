@@ -101,9 +101,10 @@ HiAltDrogue,Pedestal,pushbutton,HI ALT DROGUE,-73,-80,0,ctl.seq.hi_alt_drogue,,P
 Para,Pedestal,pushbutton,PARA,-24,-80,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,placeholder,historical
 LandingAtt,Pedestal,pushbutton,LDG ATT,24,-80,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
 ParaJett,Pedestal,pushbutton,PARA JETT,73,-80,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
-RetroDeltaV,LeftInstrumentPanel,numeric,RETRO DV FT/S,-2,-137,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,STRUCTURAL,D,4,placeholder,proxy
-ComputerDvPerigee,LeftInstrumentPanel,numeric,PERIGEE DV FT/S,-53,-137,0,guid.comp.dv_perigee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
-ComputerDvApogee,LeftInstrumentPanel,numeric,APOGEE DV FT/S,49,-137,0,guid.comp.dv_apogee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
+Ivi,LeftInstrumentPanel,ivi,DELTA V FT/SEC,-2.427,-138.65,0,guid.ivi.fwd_fps,,L_IVI,SEDR 300 Fig. 3-5 sheet 3 IVI (computer loading estimated),D,4,placeholder,historical
+IviFwdAft,LeftInstrumentPanel,toggle,AFT FWD,-42.239,-174.546,-90,ctl.ivi.fwd,positions=3;labels=AFT|-|FWD;values=-1|0|1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker,D,4,placeholder,historical
+IviLeftRight,LeftInstrumentPanel,toggle,L R,-2.427,-174.546,-90,ctl.ivi.right,positions=3;labels=L|-|R;values=-1|0|1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker,D,4,placeholder,historical
+IviDnUp,LeftInstrumentPanel,toggle,DN UP,36.08,-174.546,-90,ctl.ivi.down,positions=3;labels=DN|-|UP;values=1|0|-1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker (DN left / UP right as drawn),D,4,placeholder,historical
 # --- development / still-source-pending helpers ---
 BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS 3.4,D,4,placeholder,dev
 BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS 3.4,D,4,placeholder,dev

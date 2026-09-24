@@ -29,6 +29,7 @@ const TYPES := {
 	"clock": {"scene": "res://scenes/instruments/clock_display.tscn", "kind": "display"},
 	"flag": {"scene": "res://scenes/instruments/flag_indicator.tscn", "kind": "display"},
 	"fdai": {"scene": "res://scenes/instruments/fdai.tscn", "kind": "display"},
+	"ivi": {"scene": "res://scenes/instruments/ivi.tscn", "kind": "display"},
 }
 
 var rows: Array[Dictionary] = []

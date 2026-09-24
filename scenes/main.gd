@@ -161,11 +161,15 @@ func _ready() -> void:
 		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
 		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
 		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
-	# FDAI needles: derived from switches, rates and attitude, no checkpoint state.
+	# FDAI needles and the IVI: display systems outside the checkpoint set.
 	var flight_director: Node = load("res://src/systems/flight_director.gd").new()
 	flight_director.name = "FlightDirector"
 	$Systems.add_child(flight_director)
 	_runtime.displays["flight_director"] = flight_director
+	var ivi: Node = load("res://src/systems/ivi.gd").new()
+	ivi.name = "Ivi"
+	$Systems.add_child(ivi)
+	_runtime.displays["ivi"] = ivi
 	_sequencer.start(start_phase)
 	if start_phase != "prelaunch":
 		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))

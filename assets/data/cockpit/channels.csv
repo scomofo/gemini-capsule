@@ -248,6 +248,14 @@ dyn.lat_deg,float,deg,dynamics,Geodetic latitude
 dyn.lon_deg,float,deg,dynamics,Longitude
 dyn.pos_ecef,vector3,m,dynamics,Vehicle position in ECEF
 dyn.accel_g,float,g,dynamics,Sensed axial acceleration
+dyn.thrust_accel_body,vector3,m/s^2,dynamics,Thrust per unit mass along the body axes (IVI input)
+ctl.ivi.fwd,int,position,control,IVI AFT/FWD rocker: -1 AFT / 0 / +1 FWD (momentary)
+ctl.ivi.right,int,position,control,IVI L/R rocker: -1 L / 0 / +1 R (momentary)
+ctl.ivi.down,int,position,control,IVI DN/UP rocker: -1 UP / 0 / +1 DN (momentary)
+guid.ivi.fwd_fps,float,ft/s,guidance,IVI FWD/AFT counter (+ FWD to gain)
+guid.ivi.right_fps,float,ft/s,guidance,IVI L/R counter (+ R to gain)
+guid.ivi.down_fps,float,ft/s,guidance,IVI DN/UP counter (+ DN to gain)
+guid.ivi.powered,bool,-,guidance,IVI counters lit (main bus)
 dyn.landed,bool,-,dynamics,Splashdown reached
 # --- aero / recovery ---
 aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure

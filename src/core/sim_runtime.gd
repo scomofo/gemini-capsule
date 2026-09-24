@@ -14,8 +14,8 @@ var sequencer: MissionSequencer
 var systems: Dictionary = {}
 var controls: Dictionary = {}
 var cabin: Node3D
-## Derived display systems with no checkpoint state (FlightDirector); they
-## republish from the restored bus on their next tick.
+## Display systems outside the checkpoint set (FlightDirector, Ivi); they
+## republish from the restored bus, the IVI with blank counters.
 var displays: Dictionary = {}
 var last_checkpoint_error: String = ""
 
@@ -54,6 +54,10 @@ static func build(parent: Node, mission_path: String = "", with_cabin: bool = tr
 	flight_director.name = "FlightDirector"
 	parent.add_child(flight_director)
 	rt.displays["flight_director"] = flight_director
+	var ivi: Node = load("res://src/systems/ivi.gd").new()
+	ivi.name = "Ivi"
+	parent.add_child(ivi)
+	rt.displays["ivi"] = ivi
 	if with_cabin:
 		rt.cabin = load("res://scenes/cabin/cabin_blockout.tscn").instantiate()
 		rt.cabin.name = "CabinBlockout"
