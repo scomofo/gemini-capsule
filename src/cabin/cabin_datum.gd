@@ -107,14 +107,21 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 # roll_deg is optional; zero preserves old/custom datum dictionaries.
 # Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
-	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
+	# Wings moved 32.5 mm inboard (from +/-0.4050) to meet the 0.295 m centre panel.
+	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
 	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
-	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
+	# Width 0.295 m (register D5); the shaped face is CabinPanelStructure's
+	# outline (0.295 x 0.473 m, top under the hatch header). size.y stays the
+	# control-placement bound, not the face height.
+	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
 	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
-	{"name": "RightInstrumentPanel", "centre": Vector3( 0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
+	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
-	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
+	# Sheet 3 draws the pedestal hanging directly from the centre panel's
+	# lower edge. Moved rigidly (tilt unchanged) from (0, -0.381, -0.381) so
+	# its top edge meets the shortened centre panel's bottom edge.
+	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.0573, -0.5773), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
 	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},

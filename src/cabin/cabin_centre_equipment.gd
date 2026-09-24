@@ -14,6 +14,11 @@ const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 var _surfaces: Array[SurfaceTool] = []
 var _ink: SurfaceTool
 var _placement_offset := Vector3.ZERO
+# Coordinates below are authored on the original 0.36 x 0.726 m face and
+# mapped by CabinPanelStructure.centre_face() onto the sourced extent.
+# Panel-scale pieces (strips, cases, decals) scale with the face; hardware
+# (toggles, lamps, knobs, screws) moves with its anchor but keeps its size.
+var _anchor: Variant = null
 
 
 static func build(cabin: Node3D) -> void:
@@ -21,15 +26,33 @@ static func build(cabin: Node3D) -> void:
 	b._build(cabin.panel_node("CentreInstrumentPanel"))
 
 
+func _map(v: Vector3) -> Vector3:
+	if _anchor == null:
+		var m := CabinPanelStructure.centre_face(Vector2(v.x, v.y))
+		return Vector3(m.x, m.y, v.z)
+	var anchor: Vector2 = _anchor
+	var moved := CabinPanelStructure.centre_face(anchor) - anchor
+	return v + Vector3(moved.x, moved.y, 0.0)
+
+
+func _with_anchor(anchor: Vector2, build: Callable) -> void:
+	var previous: Variant = _anchor
+	_anchor = anchor
+	build.call()
+	_anchor = previous
+
+
 func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ink := false) -> void:
-	var normal := (c - a).cross(b - a).normalized()
-	for v in [a, b, c]:
+	var mapped := [_map(a), _map(b), _map(c)]
+	var normal: Vector3 = (mapped[2] - mapped[0]).cross(mapped[1] - mapped[0]).normalized()
+	for i in 3:
+		var v: Vector3 = [a, b, c][i]
 		surface.set_normal(normal)
 		if ink:
 			surface.set_uv(Vector2((v.x + 0.18) / 0.36, (0.55 - v.y) / 0.78))
-		# Evaluate ink UVs in the original source plane before moving the
-		# complete bank, so its labels remain registered to their hardware.
-		surface.add_vertex(v + _placement_offset)
+		# Evaluate ink UVs in the original source plane before mapping and
+		# moving the bank, so its labels remain registered to their hardware.
+		surface.add_vertex(mapped[i] + _placement_offset)
 
 
 func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ink := false) -> void:
@@ -113,6 +136,10 @@ func _decal(center: Vector2, size: Vector2, z: float) -> void:
 
 
 func _screw(x: float, y: float, z: float, crossed := true) -> void:
+	_with_anchor(Vector2(x, y), _screw_at.bind(x, y, z, crossed))
+
+
+func _screw_at(x: float, y: float, z: float, crossed := true) -> void:
 	_turned(Vector3(x, y, z), [Vector2(0.0027, -0.0009),
 		Vector2(0.0031, 0.0002), Vector2(0.0026, 0.0009)], 6, 8)
 	# Source fasteners show dark slot/cross recesses, not unreadable bright dots.
@@ -145,6 +172,10 @@ func _case(center: Vector2, size: Vector2, face_material := 2) -> void:
 
 
 func _toggle(x: float, y: float) -> void:
+	_with_anchor(Vector2(x, y), _toggle_at.bind(x, y))
+
+
+func _toggle_at(x: float, y: float) -> void:
 	# Beveled hex mounting nut, orange insulating collar and rounded metal tip.
 	_turned(Vector3(x,y,0), [Vector2(0.0068,0.0045), Vector2(0.0074,0.0052),
 		Vector2(0.0074,0.0088), Vector2(0.0068,0.0095)], 6, 6)
@@ -162,6 +193,10 @@ func _toggle(x: float, y: float) -> void:
 
 
 func _lamp(x: float, y: float) -> void:
+	_with_anchor(Vector2(x, y), _lamp_at.bind(x, y))
+
+
+func _lamp_at(x: float, y: float) -> void:
 	# Photo-fit hardware relief; existing 8 mm radius / 24 mm projection retained.
 	# The amber dome is dark, opaque and non-emissive: no new indication state.
 	var p := Vector3(x,y,0)
@@ -174,6 +209,10 @@ func _lamp(x: float, y: float) -> void:
 
 
 func _knob(x: float, y: float, radius := 0.011) -> void:
+	_with_anchor(Vector2(x, y), _knob_at.bind(x, y, radius))
+
+
+func _knob_at(x: float, y: float, radius := 0.011) -> void:
 	_cylinder(Vector3(x,y,0.010),radius,0.012,1,16)
 	_box(Vector3(x,y,0.019),Vector3(0.004,radius*1.65,0.006),1)
 	_box(Vector3(x,y+radius*0.55,0.023),Vector3(0.0013,0.004,0.0006),3)
@@ -228,7 +267,7 @@ func _build(panel: Node3D) -> void:
 	_case(Vector2(0.025,0.200),Vector2(0.113,0.170),3)
 	# Knurled checklist advance wheels, paper intentionally blank.
 	for y in [0.135,0.265]:
-		_cylinder(Vector3(0.079,y,0.020),0.006,0.009,0)
+		_with_anchor(Vector2(0.079,y), _cylinder.bind(Vector3(0.079,y,0.020),0.006,0.009,0))
 	# Right-hand PROP opening is occupied by live OamsQty's vertical face.
 	for x in [-0.089,-0.049,-0.009]:
 		_toggle(x,0.099)

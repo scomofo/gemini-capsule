@@ -335,16 +335,21 @@ func test_complete_upper_ecs_group_clears_leaves_and_returns_through_opening() -
 		# Bounds cover the subplate, screws, toggles and lamps, including the
 		# artwork's support face. The old bank truly crossed the closed leaves;
 		# successful head-centre rays alone failed to detect that collision.
-		var envelope := AABB(Vector3(-0.164, 0.430, -0.001) + CabinCentreEquipment.UPPER_BANK_OFFSET,
-			Vector3(0.328, 0.086, 0.027)).grow(0.001)
+		# Authored on the 0.36 x 0.726 m face; mapped onto the sourced extent.
+		var lo := CabinPanelStructure.centre_face(Vector2(-0.164, 0.430))
+		var hi := CabinPanelStructure.centre_face(Vector2(0.164, 0.516))
+		var envelope := AABB(Vector3(lo.x, lo.y, -0.001) + CabinCentreEquipment.UPPER_BANK_OFFSET,
+			Vector3(hi.x - lo.x, hi.y - lo.y, 0.027)).grow(0.001)
 		if angle == 0.0:
 			var detail := mount.get_node("CentreEquipment") as MeshInstance3D
 			var inspected := 0
 			var escaped := 0
-			# The next cases end at y=.407; this separate upper group starts
-			# above .408. Confirm the conservative volume contains real faces.
+			# The upper group is translated UPPER_BANK_OFFSET.z (60 mm) proud of
+			# the face; the meter cases below it stop at 19.5 mm. On the
+			# compressed sourced face the two overlap in height, so select the
+			# group by depth. Confirm the conservative volume contains real faces.
 			for point in detail.mesh.get_faces():
-				if point.y > 0.408:
+				if point.z > CabinCentreEquipment.UPPER_BANK_OFFSET.z - 0.002:
 					inspected += 1
 					if not envelope.has_point(point):
 						escaped += 1

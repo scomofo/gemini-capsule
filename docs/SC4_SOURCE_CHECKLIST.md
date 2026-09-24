@@ -40,7 +40,7 @@ art, and web prose or AI summaries are not evidence.
 | [ ] 4 | D3 seat pan / reference point | the model's pan sits ~0.10 m aft of the eye; a 34°-reclined torso puts it several decimeters forward. Directional finding only: the provisional cut target is withdrawn | seat re-pitch (owner decision) |
 | [ ] 5 | D2 backrest 34° from the thrust/vehicle axis | TN D-4031 p. 18 and Fig. 32; value high confidence, datum reading medium-high, not closed. Not `seat_back_angle_deg` (that is backrest-vs-spine): representing it means re-pitching the whole seat with the 12°/8° cants kept | seat re-pitch (owner decision), ideally after 52-87155 |
 | [ ] 6 | D4 seat spacing | 0.84 m retained `[owner]`; no source confirms or refutes | graduation path only |
-| [ ] 7 | D5 centre tower/panel width | 0.295 ± 0.025 m (was 0.36 m); 11 of 13 centre-panel controls must be re-placed from the SEDR sheets first | centre-panel PR |
+| [x] 7 | D5 centre tower/panel width | 0.295 m wide (was 0.36) and, from the sheet 3 aspect, 0.473 m tall (was 0.726); centre controls re-mapped, pedestal raised to meet it, wings 32.5 mm inboard | applied, positions `[estimated]` |
 | [ ] 8 | D5 remaining panel extents | nut-anchored measurement on SEDR 300 Fig. 3-5 sheets 3–4, then position registration on the Fig. 2-4 stations grid | no-new-source program |
 | [ ] 9 | D5 panel angles | unattested anywhere; carry ±10° bounds | graduation path only |
 | [ ] 10 | D6 hatch clear opening | open. 0.70 × 1.20 m stays `[owner]`; the 28 × 33 in web figure is withdrawn (no source traced) | graduation path only |
@@ -59,14 +59,22 @@ with the PDFs and images in Git LFS:
 
 ## 3. Cockpit controls to trace
 
-Inventory completeness is currently 25 of 49 spec rows.
+Inventory completeness after the 2026-09-24 tracing pass: 47 of 72 spec rows
+historical, 15 proxied, 10 missing, 2 untraced and 2 development rows
+(`test_cockpit_layout.gd` prints the current figure). The earlier "25 of 49"
+count predated later inventory work.
 
-**12 untraced rows.** For each, give the SC-4 panel, the exact label and the positions and labels.
-For breakers, also give the amp rating and the bus.
-- [ ] PLATFORM switch (`PlatformOn`)
-- [ ] ATT CONTROL SOURCE, OAMS/RCS (`AceSource`)
-- [ ] RETRO ATT ALIGN (`RetroAttAlign`)
-- [ ] Breakers: [ ] ACE [ ] ATT IND [ ] INSTR [ ] CABIN LTS [ ] COMPUTER [ ] PLATFORM [ ] UHF [ ] SUIT FAN [ ] SEQ
+**Traced 2026-09-24 from SEDR 300 Fig. 3-5 sheets 3-4** (`COCKPIT_SPEC.md`,
+"Power and mode controls traced from Figure 3-5"). Each runtime row is now a
+`proxy` of the drawn control:
+- [x] PLATFORM (`PlatformOn`) and RETRO ATT ALIGN (`RetroAttAlign`) → pedestal PLATFORM selector, OFF / CAGE / SEF / BEF / CAGE / FREE
+- [x] ATT CONTROL SOURCE (`AceSource`) → pedestal CONTROL POWER OAMS, MANUVR & ATT / ATT / OFF (RCS A/B: ACME / OFF / DIRECT)
+- [x] Breakers: ACE → right ACME INV; ATT IND → ATT IND WITH FDI / OFF / W/O FDI; CABIN LTS → overhead LIGHTS CABIN; COMPUTER → pedestal COMPUTER ON / OFF; PLATFORM → right AC POWER IGS / OFF / ACME; UHF → left AUDIO & UHF T/R 1-2; SUIT FAN → overhead SUIT FANS 1-2
+- [ ] INSTR and SEQ: no SC-4 control found; they stay `untraced` (retire or re-map them: owner decision)
+- [ ] Amp ratings and buses for all of the above: not on the sheets; still needed from Section V or a breaker schedule
+
+To promote a proxy to `historical`, the runtime control has to become the drawn
+one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
 - [ ] CABIN LIGHTS [ ] PITCH RATE [ ] VOLT/AMP SEL [ ] RETRO DV FT/S
@@ -77,10 +85,7 @@ For breakers, also give the amp rating and the bus.
 
 **Also:**
 - [ ] Which SC-4 switches had guards or lever locks. None are marked now; the code supports both.
-- [ ] The ATT CONTROL selector: its seven flown detents and their order.
-
-SEDR 300 Vol. I Fig. 3-5 (sheets 3–4, S/C 4) gives panel identity and labels
-for much of this without needing dimensions.
+- [ ] The ATT CONTROL selector: its seven flown detents and their order. Sheet 3 draws DIRECT, PULSE, RATE CMD, RATE CMD (RE-ENT), RE-ENT, HOR SCAN and PARA.
 
 ## 4. Secondary calibration numbers (these do not block the gates)
 
