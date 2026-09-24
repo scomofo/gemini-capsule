@@ -44,6 +44,8 @@ respond immediately.
 | B or Y on either controller | Recentre on the design eye |
 | Left Menu button | Wrist menu on/off (also opens when the left palm faces you) |
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
+| Trigger or grip on a rotary knob, twist the wrist | Step the selector one detent per ~20° of twist; regrip to go past a wrist's reach |
+| Fingertip on a breaker cap, squeeze the trigger, draw back ~1 cm | Pull (open) the breaker; a fingertip pushed in closes it. With hand tracking, pinch the cap with thumb and index instead |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
 | Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist, phase jump (PHASE > then JUMP twice: pad, orbit, retro prep, entry) and QUIT (twice; writes the acceptance record). With hand tracking the menu rides the tracked palm; a fist does not open it. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |

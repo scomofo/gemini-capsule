@@ -133,7 +133,7 @@ func test_circuit_breaker_push_pull() -> void:
 	cb.actuate(0)
 	assert_false(Bus.get_value("cb"), "click toggles")
 	assert_eq(cb._touch_direction(Vector3(0, 0, -1)), -1)
-	assert_eq(cb._touch_direction(Vector3(0, 0, 1)), 1)
+	assert_eq(cb._touch_direction(Vector3(0, 0, 1)), 0, "drawing the finger back out never opens it (A5: no brush)")
 
 
 func test_open_breaker_kills_cabin_lights() -> void:

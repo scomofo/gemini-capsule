@@ -50,6 +50,11 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## cabin (+Y up toward the hatches). COCKPIT_SPEC L_MANEUVER_CTL gives the
 ## command station only; no position or dimension is sourced.
 @export var maneuver_controller_mount: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-0.58, -0.30, -0.36))
+## Command pilot's hatch actuator handle [estimated]: its offset from the
+## left hatch centre in the hatch frame (+X inboard, -Y into the cabin, +Z
+## aft), 15 cm inboard and 7 cm below the hatch face. No SC-4 source
+## locates it; see hatch_handle_mount().
+@export var hatch_handle_offset: Vector3 = Vector3(0.15, -0.07, 0.0)
 ## Reach radius from the shoulder pivot, m. Raised from 0.85 to 0.95 on
 ## 2026-09-12 by owner decision, to accommodate the 2026-09-11 owner panel
 ## planes: CentreInstrumentPanel sits 0.895 m from the shoulder and
@@ -133,6 +138,16 @@ func seat_installation_basis(side: float) -> Basis:
 	var outboard := Basis(Vector3.BACK, -side * deg_to_rad(seat_outboard_cant_deg))
 	var forward := Basis(Vector3.RIGHT, -deg_to_rad(seat_forward_cant_deg))
 	return outboard * forward
+
+
+## Hatch handle mount: at hatch_handle_offset in the left hatch frame, its
+## local +Z pointing down out of the hatch face toward the crew and +Y
+## toward the nose.
+func hatch_handle_mount() -> Transform3D:
+	var hatch := Basis(Vector3.RIGHT, -deg_to_rad(hatch_tilt_deg))
+	var z := -hatch.y
+	var y := -hatch.z
+	return Transform3D(Basis(y.cross(z), y, z), hatch_centre_cmd + hatch * hatch_handle_offset)
 
 
 func shoulder_cmd() -> Vector3:

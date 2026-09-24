@@ -39,8 +39,8 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A2 | Same lever works with a controller tip if hand tracking is off | | |
 | A3 | ACE POWER on + ATT CONTROL to RATE CMD + right thumbstick pitches the FDAI | | |
 | A4 | Left thumbstick rolls. No accidental translation of the player | | |
-| A5 | Circuit breaker pull is a deliberate pull, not a brush | | |
-| A6 | Rotary selector steps by detent, not by continuous twist noise | | |
+| A5 | Circuit breaker pull is a deliberate pull, not a brush: pinch the cap (tracked thumb and index, or the trigger with the controller tip on the cap) and draw the hand back about 1 cm; it opens with a detent pulse. Sweep a fingertip across and back out of a closed bank: nothing opens. A fingertip pushed in still closes an open breaker | | |
+| A6 | Rotary selector steps by detent, not by continuous twist noise: pinch or grip the knob (trigger or grip at the knob; tracked pinch or fist) and twist the wrist. Each detent clicks with a pulse after about two thirds of a detent's twist; holding the hand still or wobbling it must never step; the knob stops at its ends | | |
 | A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
 | A8 | Grab the maneuver T-handle with the left hand (grip or tracked fist): pushing forward, aft, left, right, up and down fires that translation (`maneuver.firing`), a small wander fires nothing, and letting go stops every jet | | |
 | A9 | Controller haptics: a short pulse when a fingertip crossing flips a switch or presses a button, when a grip closes on the stick or T-handle, and when the held stick passes its breakout or a T-handle axis switches on or off. Note whether each is felt and whether the strength is comfortable. A tracked hand has no pulse | | |
@@ -78,7 +78,9 @@ wrist phase jump or a new flight replaces the cockpit scene but hands the
 record on, so one headset session writes one record with every row's
 evidence. Format 5 adds A9 and the JSON `haptics` evidence (pulses sent per
 kind: touch, grab, detent, summed across flights); whether they are felt is
-the tester's. Recenter entries retain
+the tester's. Format 6 adds `breaker_pulls` (breakers opened by
+pinch-and-pull) as A5 evidence. Format 7 adds `rotary_twist_steps` (detents
+stepped by a grab-and-twist) as A6 evidence. Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.
 

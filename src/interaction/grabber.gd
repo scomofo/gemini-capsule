@@ -15,10 +15,16 @@
 ## and optionally:
 ##   accepts(grabber) -> bool        false for a hand that may not hold it
 ##                                   (the T-handle takes only the left hand)
+##   grab_kinds: Array               which grabbers may take it: "grip" (a
+##                                   squeezed grip or tracked fist, the
+##                                   default) and/or "pinch" (a controller
+##                                   trigger at the fingertip or a tracked
+##                                   thumb-index pinch; breakers are pinched)
 ## A held control that stops accepting interaction (time acceleration) is
 ## released at once.
 ##
-## Publishes: player.grab.<side> (bool), player.grab_actuations,
+## Publishes: player.grab.<side> (bool; player.grab.<side>_pinch for a
+##            pinch grabber), player.grab_actuations (grip grabs),
 ##            player.last_grab_channel
 class_name Grabber
 extends Node3D
@@ -27,6 +33,8 @@ const GROUP := "grabbable"
 
 ## "left" or "right"; names the Bus channel.
 @export var side := "right"
+## "grip" or "pinch": which grabbables (grab_kinds) this hand can take.
+@export var kind := "grip"
 
 var closed := false
 var held: Node = null
@@ -41,8 +49,9 @@ func update(is_closed: bool) -> Node:
 		var target := nearest()
 		if target != null and target.grab_begin(self):
 			held = target
-			Bus.set_value("player.grab." + side, true)
-			Bus.set_value("player.grab_actuations", int(Bus.get_value("player.grab_actuations", 0)) + 1)
+			Bus.set_value(_channel(), true)
+			if kind == "grip":
+				Bus.set_value("player.grab_actuations", int(Bus.get_value("player.grab_actuations", 0)) + 1)
 			Bus.set_value("player.last_grab_channel", str(target.get("channel")))
 			Haptics.pulse(self, &"grab")
 	elif not is_closed and closed:
@@ -64,6 +73,9 @@ func nearest() -> Node:
 	for g in get_tree().get_nodes_in_group(GROUP):
 		if not g.can_grab() or (g.has_method("accepts") and not g.accepts(self)):
 			continue
+		var kinds = g.get("grab_kinds")
+		if not (kinds if kinds is Array else ["grip"]).has(kind):
+			continue
 		var d := here.distance_to(g.grab_point())
 		if d <= float(g.grab_radius) and d < best_d:
 			best = g
@@ -75,7 +87,11 @@ func _release() -> void:
 	if held != null and is_instance_valid(held):
 		held.grab_end()
 	held = null
-	Bus.set_value("player.grab." + side, false)
+	Bus.set_value(_channel(), false)
+
+
+func _channel() -> String:
+	return "player.grab." + side + ("" if kind == "grip" else "_" + kind)
 
 
 func _exit_tree() -> void:

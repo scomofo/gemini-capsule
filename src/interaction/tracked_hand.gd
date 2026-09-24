@@ -13,6 +13,8 @@
 ##   control whose touch volume holds the pinch point, else on the control
 ##   the hand points at within FAR_RANGE_M (point-and-pinch). The control is
 ##   held until the pinch opens, so spring-loaded controls return on release.
+##   A pinch that closes on a pinch grabbable (a breaker cap) takes it with
+##   pinch_grabber instead, and the hand's motion then pulls or pushes it.
 ## - Grab: a fist (middle, ring and little fingertips curled to the palm,
 ##   closing below GRAB_CLOSE_M and opening above GRAB_OPEN_M) closes a
 ##   Grabber riding on the palm, which takes hold of a grabbable such as the
@@ -62,6 +64,8 @@ var pinching: bool = false
 var held: ControlBase = null
 var fingertip: Interactor
 var grabber: Grabber
+## Rides the pinch point; takes pinch grabbables (breakers) on a pinch.
+var pinch_grabber: Grabber
 var fist: bool = false
 
 var _joints: Array[MeshInstance3D] = []
@@ -127,6 +131,11 @@ func _ready() -> void:
 	grabber.name = "Grabber"
 	grabber.side = side()
 	add_child(grabber)
+	pinch_grabber = Grabber.new()
+	pinch_grabber.name = "PinchGrabber"
+	pinch_grabber.side = side()
+	pinch_grabber.kind = "pinch"
+	add_child(pinch_grabber)
 	_set_tracked(false)
 
 
@@ -182,6 +191,7 @@ func update_pose() -> void:
 	fingertip.position = t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_INDEX_FINGER_TIP).origin
 	var palm := t.get_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM)
 	grabber.transform = Transform3D(palm.basis.orthonormalized(), palm.origin)
+	pinch_grabber.position = pinch_point()
 
 
 func _set_tracked(on: bool) -> void:
@@ -197,6 +207,8 @@ func _set_tracked(on: bool) -> void:
 	if not on and grabber != null:
 		fist = false
 		grabber.update(false)
+	if not on and pinch_grabber != null:
+		pinch_grabber.update(false)
 
 
 ## Thumb-tip to index-tip distance in metres, INF without tracking.
@@ -283,9 +295,16 @@ func update_pinch() -> void:
 	if fist:
 		return
 	var d := pinch_distance()
+	if pinching:
+		# Feed a pinched breaker the hand's motion.
+		pinch_grabber.update(true)
 	if not pinching and d < PINCH_ON_M:
 		pinching = true
 		Bus.set_value("player.pinch." + side(), true)
+		if pinch_grabber.update(true) != null:
+			# The pinch took a breaker cap: the pull, not the pinch, acts.
+			pinch_started.emit(null)
+			return
 		var control := near_control()
 		if control == null:
 			control = far_control()
@@ -301,6 +320,7 @@ func update_pinch() -> void:
 func _end_pinch() -> void:
 	pinching = false
 	Bus.set_value("player.pinch." + side(), false)
+	pinch_grabber.update(false)
 	if held != null and is_instance_valid(held):
 		held.release()
 	held = null
