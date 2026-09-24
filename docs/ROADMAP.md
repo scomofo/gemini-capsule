@@ -44,6 +44,7 @@ true schedule to v1.0 is now three items of effort, not milestones:
    envelope/station data, so the gross structural envelope graduated and the
    crew-station rows did not — Report 8635 and the SEDR 300 panel figures
    remain required for M1C's design eye and for M3C/untraced controls.
+   The acquisition checklist is `docs/SC4_SOURCE_CHECKLIST.md`.
 3. **Asset production** through the M5A pipeline: documented materials,
    Blender/native assemblies, working sound recipes and CAPCOM ingestion.
    Updated 2026-09-22: seven material, four geometry and two soft-goods targets
