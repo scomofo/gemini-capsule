@@ -158,6 +158,23 @@ Rules:
 - The player's real-world seated height is compensated by recentring, not
   by moving the seat: cabin geometry is sacred.
 
+### Haptics
+
+`src/interaction/haptics.gd` sends a short pulse through the action map's
+`haptic` output on the controller behind the interaction:
+
+- **touch** (amplitude 0.5, 30 ms): a fingertip crossing actuates a switch,
+  button or breaker.
+- **grab** (0.6, 50 ms): a grip closes on the stick or the T-handle.
+- **detent** (0.35, 20 ms): the held stick passes its 10 % breakout (the
+  ACE detent) outward, or a T-handle axis switches on or off.
+
+A tracked hand and the desktop rig have no controller, so nothing pulses
+for them. The amplitudes and durations are estimates for the headset pass
+to tune. `player.haptic_pulses`, `player.haptic.<kind>` and
+`player.last_haptic` count what was sent; acceptance row A9 records it.
+Tests: `tests/unit/test_haptics.gd`.
+
 ## 4. Comfort
 
 The capsule can be tumbling at several degrees per second while the

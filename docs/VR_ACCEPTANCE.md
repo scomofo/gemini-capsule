@@ -43,6 +43,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A6 | Rotary selector steps by detent, not by continuous twist noise | | |
 | A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
 | A8 | Grab the maneuver T-handle with the left hand (grip or tracked fist): pushing forward, aft, left, right, up and down fires that translation (`maneuver.firing`), a small wander fires nothing, and letting go stops every jet | | |
+| A9 | Controller haptics: a short pulse when a fingertip crossing flips a switch or presses a button, when a grip closes on the stick or T-handle, and when the held stick passes its breakout or a T-handle axis switches on or off. Note whether each is felt and whether the strength is comfortable. A tracked hand has no pulse | | |
 
 ## Comfort
 
@@ -75,7 +76,9 @@ and the JSON `grab` evidence (grab count, largest deflection while held). The JS
 opened the wrist menu on S6 (`menu_opened_by`) and counts `flights`: a
 wrist phase jump or a new flight replaces the cockpit scene but hands the
 record on, so one headset session writes one record with every row's
-evidence. Recenter entries retain
+evidence. Format 5 adds A9 and the JSON `haptics` evidence (pulses sent per
+kind: touch, grab, detent, summed across flights); whether they are felt is
+the tester's. Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.
 
@@ -239,7 +242,7 @@ Rotary family: pass/fail
 Pushbutton family: pass/fail
 Breaker family: pass/fail
 Hand controller axes/deadband: pass/fail/not tested
-Haptics/audio: pass/fail/not implemented
+Haptics/audio: pass/fail (controller pulses, A9)
 Frame pacing: pass/fail + notes
 Comfort: pass/fail + notes
 Historical geometry caveats:

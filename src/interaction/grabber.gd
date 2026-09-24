@@ -44,6 +44,7 @@ func update(is_closed: bool) -> Node:
 			Bus.set_value("player.grab." + side, true)
 			Bus.set_value("player.grab_actuations", int(Bus.get_value("player.grab_actuations", 0)) + 1)
 			Bus.set_value("player.last_grab_channel", str(target.get("channel")))
+			Haptics.pulse(self, &"grab")
 	elif not is_closed and closed:
 		closed = false
 		_release()

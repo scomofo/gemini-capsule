@@ -187,6 +187,7 @@ func test_phase_jump_keeps_one_acceptance_record_and_the_session() -> void:
 	rec.record["session_begun_after_s"] = 1.5
 	rec.record["recenters"].append({"n": 1})
 	Bus.set_value("player.grab_actuations", 2)
+	Bus.set_value("player.haptic.touch", 4)
 	rec._process(0.011)
 	Bus.set_value("present.menu.opened_by", "button")
 	var next: Node = await _jump(main, "retro_prep")
@@ -201,6 +202,8 @@ func test_phase_jump_keeps_one_acceptance_record_and_the_session() -> void:
 	assert_true(bool(Bus.get_value("player.xr_session")), "the running session stays published")
 	assert_eq(float(Bus.get_value("player.xr_refresh_hz")), 90.0)
 	Bus.set_value("player.grab_actuations", 1)   # the new flight's counter restarts
+	Bus.set_value("player.haptic.touch", 1)
 	rec2._process(0.011)
 	assert_eq(int(rec2.record["grab"]["count"]), 3, "grabs add across flights")
+	assert_eq(int(rec2.record["haptics"]["touch"]), 5, "so do haptic pulses")
 	next.queue_free()

@@ -84,7 +84,7 @@ func test_write_produces_json_and_markdown() -> void:
 	var md := FileAccess.get_file_as_string(base + ".md")
 	for row in ["| S1 |", "| S2 |", "| S3 |", "| S4 |", "| S5 |", "| S6 |",
 		"| R1 |", "| R2 |", "| R3 |", "| R4 |",
-		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |", "| A7 |", "| A8 |",
+		"| A1 |", "| A2 |", "| A3 |", "| A4 |", "| A5 |", "| A6 |", "| A7 |", "| A8 |", "| A9 |",
 		"| C1 |", "| C2 |", "| C3 |", "| C4 |", "| C5 |", "| pacing |"]:
 		assert_true(md.contains(row), row)
 	assert_true(md.contains("opened by tracked_palm, button"), "S6 names what opened the menu")
