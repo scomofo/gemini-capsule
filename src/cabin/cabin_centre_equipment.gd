@@ -1,6 +1,6 @@
 ## SC-4 Fig.3-5 sheet3 / NASM cube-face equipment silhouettes.
 ## Passive equipment only: no collision, bus bindings, or invented readings.
-## OamsQty and UhfSel remain separate, data-driven operational proxies.
+## OamsQty and UhfSel are live data-driven controls placed over this art.
 class_name CabinCentreEquipment
 extends RefCounted
 
@@ -275,22 +275,22 @@ func _build(panel: Node3D) -> void:
 	_toggle(0.040,0.096)
 	_knob(0.128,0.083,0.015)
 	_decal(Vector2(0.02,0.097),Vector2(0.28,0.052),0.002)
-	# Twin AUDIO strips; existing UhfSel occupies the left upper selector.
+	# Twin AUDIO strips, each with its MODE selector (UHF/INT/HF/HF DT).
 	for x in [-0.073,0.053]:
 		_box(Vector3(x,-0.065,0.002),Vector3(0.070,0.249,0.004),0)
 		_decal(Vector2(x,-0.065),Vector2(0.069,0.248),0.0045)
-		if x > 0:
-			_knob(x,0.012)
+		_knob(x,0.012)
 		for y in [-0.039,-0.085,-0.131]:
 			_box(Vector3(x,y,0.008),Vector3(0.052,0.018,0.012),1)
 			for dx in [-0.018,0.0,0.018]:
 				_box(Vector3(x+dx,y,0.0145),Vector3(0.012,0.012,0.001),2)
 				for dy in [-0.005,0.005]:
 					_box(Vector3(x+dx,y+dy,0.016),Vector3(0.012,0.001,0.002),6)
-	# Keying / HF-UHF centre strip, deliberately no fabricated wheel values.
+	# UHF / HF / KEYING centre strip, deliberately no fabricated wheel values.
+	# The live UhfSel toggle (NO.1/OFF/NO.2) takes the UHF toggle at y 0.028.
 	_box(Vector3(-0.010,-0.065,0.002),Vector3(0.046,0.249,0.004),0)
 	_decal(Vector2(-0.010,-0.065),Vector2(0.045,0.248),0.0045)
-	for y in [0.028,-0.024,-0.074]:
+	for y in [-0.024,-0.074]:
 		_toggle(-0.010,y)
 	_knob(-0.010,-0.140)
 	for y in [0.027,-0.050,-0.128]:

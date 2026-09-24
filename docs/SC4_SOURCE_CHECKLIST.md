@@ -79,7 +79,8 @@ one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
 - [ ] CABIN LIGHTS [ ] PITCH RATE [ ] VOLT/AMP SEL [ ] RETRO DV FT/S
-- [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [ ] ABORT CONTROL [ ] UHF
+- [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [ ] ABORT CONTROL [x] UHF
+  - UHF (2026-09-24): the centre panel's UHF block draws a 3-position NO.1 / OFF / NO.2 toggle (sheet 3). `UhfSel` is now that toggle, thrown sideways at the drawn spot; NO.1 and NO.2 both power the UHF load. The squelch thumbwheel stays passive art.
 
 **2 development helpers.** Confirm that nothing real sits in these places:
 - [ ] RE-ENT BANK [ ] BLACKOUT

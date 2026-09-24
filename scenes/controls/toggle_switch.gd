@@ -1,5 +1,6 @@
 ## Two- or three-position toggle switch. Position 0 is lever down.
-## Publishes the integer position on [member channel].
+## Publishes the integer position, or its entry in [member values], on
+## [member channel].
 ##
 ## Variants (COCKPIT_SPEC / VR_INTERACTION §3):
 ##  - guarded: a hinged guard covers the lever; the first push lifts the
@@ -16,6 +17,9 @@ extends ControlBase
 @export var guarded: bool = false
 @export var lever_lock: bool = false
 @export var unlock_window_s: float = 1.5
+## Value published for each position (see RotarySwitch.values). Empty
+## publishes the position index.
+@export var values: PackedInt32Array = []
 ## Positions that spring back to rest_position when released.
 @export var momentary_positions: PackedInt32Array = []
 @export var rest_position: int = 0
@@ -43,7 +47,12 @@ func set_position_index(i: int) -> void:
 		var t := 0.0 if positions == 1 else float(position_index) / float(positions - 1)
 		_lever.rotation.x = deg_to_rad(lerpf(throw_deg, -throw_deg, t))
 	if channel != "":
-		Bus.set_value(channel, position_index)
+		Bus.set_value(channel, value_at(position_index))
+
+
+## Channel value of position [param i].
+func value_at(i: int) -> int:
+	return values[i] if i < values.size() else i
 
 
 func set_guard_open(open: bool) -> void:

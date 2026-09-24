@@ -119,7 +119,7 @@ func test_inventory_roles_and_completeness_report() -> void:
 		by_id[r["id"]] = r["role"]
 	assert_eq(by_id["PitchRate"], "proxy", "round pitch-rate gauge still stands in for cross-pointer")
 	assert_eq(by_id["CabinLights"], "proxy", "binary control stands in for three rheostats/colour selectors")
-	assert_eq(by_id["UhfSel"], "proxy", "binary UHF control is not the SC-4 Voice Control Center")
+	assert_eq(by_id["UhfSel"], "historical", "UHF is the drawn NO.1/OFF/NO.2 toggle")
 	assert_eq(by_id["AbortHandle"], "proxy", "generic toggle geometry is not the mechanical abort handle")
 	assert_eq(by_id["MainBatt1"], "historical", "OFF/ON/TEST main-battery control is source-backed")
 	assert_eq(by_id["Sect1Pwr"], "historical", "SC-4 adapter batteries use section/stack control topology")
