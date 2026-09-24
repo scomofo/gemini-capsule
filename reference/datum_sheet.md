@@ -301,22 +301,21 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `forward_z` | Vessel length modelled | [estimated] |
 | `seat_spacing` | Seat spacing | [owner] |
 | `eye_point_cmd` | Design eye point (cmd pilot) | [owner] |
-| `shoulder_offset` | Reach radius from shoulder | [estimated] |
-| `hand_controller_mount` | Attitude hand controller on the centre console (NASA-HIST-DIAG layout only, no dimension) | [estimated] |
-| `maneuver_controller_mount` | Maneuver T-handle at the command station, left hand (COCKPIT_SPEC L_MANEUVER_CTL; no position sourced) | [estimated] |
-| `hatch_handle_offset` | Command pilot's hatch actuator handle, offset from the left hatch centre in the hatch frame (no position sourced; placed within reach) | [estimated] |
+| `shoulder_offset` | Reach radius from shoulder; reclined design frame, 0.30 m down the torso from the eye | [estimated] |
 | `reach` | Reach radius from shoulder | [owner] |
-| `seat_back_angle_deg` | Seat back angle | [owner] |
+| `seat_back_angle_deg` | Seat back angle: 12-deg backrest-vs-spine design offset (NOT backrest-vs-thrust; the 34-deg requirement is seat_recline_deg) | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |
 | `seat_forward_cant_deg` | Seat installation cant | [drawing] |
+| `seat_recline_deg` | Seat back angle: derived 52-deg whole-seat recline landing the backrest 34 deg from thrust (TN D-4031 Fig. 32, medium-high, not L0-closed) | [derived] |
 | `seat_pan` | Seat spacing (pan width from seat pitch) | [owner] |
-| `seat_pan_centre` | Design eye point (cmd pilot) | [owner] |
+| `seat_pan_centre` | Design eye point (cmd pilot): D1 working estimate, eye-to-pan ΔY≈+0.43/ΔZ≈+0.65 m, ±0.10 m at minimum, assumption-dominated | [estimated] |
 | `seat_back` | Seat back angle | [owner] |
-| `seat_back_centre` | Seat back angle | [owner] |
+| `seat_back_centre` | Backrest centre: blockout placement on the reclined torso line (0.375 m up the 34-deg backrest direction from the reclined pan, front surface 0.16 m behind the torso line [estimated anthropometry]); keeps the cushion behind the crew's downward sight lines to the pedestal | [estimated] |
 | `hatch_size` | Hatch | [owner] |
 | `hatch_centre_cmd` | Hatch | [owner] |
 | `hatch_tilt_deg` | Hatch | [owner] |
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
-| `window_size` | Window | [owner] |
+| `window_size` | Window: TN D-3669 / NASA Ames Oct 1968, ~14x8 in aperture (L0 primary source) | [drawing] |
+| `window_tilt_deg` | Window: TN D-3669, top tilted ~35 deg toward the astronaut when mounted | [drawing] |
 | `window_offset_along` | Window | [owner] |
-| `panels` | Panorama layout correction, 2026-09-15 | [estimated] |
+| `panels` | Panorama layout correction, 2026-09-15; centre 0.295 m / pedestal 0.21 m from nut-anchored SEDR 300 photo measurement (2026-09-24) | [estimated] |

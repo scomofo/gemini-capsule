@@ -10,10 +10,11 @@
     "SEAT",
     "SEDR-DWG",
     "NASM",
-    "NASA-IMG"
+    "NASA-IMG",
+    "TN-D-4031"
   ],
   "licence": "NASM-derived private-project use; reference/RESTRICTED.md",
-  "historical_calibration": "pending_dimensioned_installation_evidence",
+  "historical_calibration": "partial: seat-back 34-deg-from-thrust (TN D-4031 Fig. 32, medium-high, not L0-closed) and D1 eye-to-pan working estimate adopted 2026-09-24; installation pivot/position graduate via Purdue 52-87155",
   "acceptance": {
     "runtime_delivery": true,
     "rendered_review": false,
@@ -75,7 +76,9 @@
   "estimate_basis": [
     "Existing owner working dimensions in CabinDatum",
     "NASM2022-02293 and NASM2022-02299 shape/routing reference",
-    "Seat covering and webbing MEASUREMENT/PROVENANCE records"
+    "Seat covering and webbing MEASUREMENT/PROVENANCE records",
+    "TN D-4031 Fig. 32: seat back 34 deg from the thrust axis (medium-high, not L0-closed); implemented as the derived 52-deg whole-seat recline (CabinDatum.seat_recline_deg)",
+    "Cabin-dimension research D1: eye-to-pan working estimate \u0394Y\u2248+0.43 m, \u0394Z\u2248+0.65 m, \u00b10.10 m at minimum, assumption-dominated (CabinDatum.seat_pan_centre, [estimated])"
   ],
   "interchange_materials": {
     "method": "per-triangle dominant-axis UV projection",

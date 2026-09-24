@@ -32,29 +32,11 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 # --- crew stations (command pilot, left seat; pilot is mirrored in X) ---
 @export var seat_spacing: float = 0.84        ## seat centreline to centreline, m
 @export var eye_point_cmd: Vector3 = Vector3(-0.42, 0.20, 0.0)
-## Shoulder pivot used for the reach test. The offset is still [estimated], but
-## it is seat-local: once the whole seat is canted, the shoulder must move with
-## the seated body rather than remain frozen in the cabin frame.
-@export var shoulder_offset: Vector3 = Vector3(0.10, -0.22, 0.18)
-## Attitude hand controller mount on the centre console top, between the
-## crew's legs just aft of the pedestal's lower edge [estimated]. Local +Z is
-## the stick axis (up, toward the crew), local +Y points forward toward the
-## instrument panel (stick forward = nose down), local +X to the pilot's
-## side (roll right). NASA-HIST-DIAG cabin equipment figure places the
-## handle there; no dimension is sourced.
-@export var hand_controller_mount: Transform3D = Transform3D(
-	Basis(Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(0, 1, 0)), Vector3(0.0, -0.53, -0.12))
-## Maneuver (translation) T-handle mount at the command station [estimated]:
-## outboard of the command pilot's left knee, forward of the left console
-## and below the left instrument panel, for the left hand. Axes follow the
-## cabin (+Y up toward the hatches). COCKPIT_SPEC L_MANEUVER_CTL gives the
-## command station only; no position or dimension is sourced.
-@export var maneuver_controller_mount: Transform3D = Transform3D(Basis.IDENTITY, Vector3(-0.58, -0.30, -0.36))
-## Command pilot's hatch actuator handle [estimated]: its offset from the
-## left hatch centre in the hatch frame (+X inboard, -Y into the cabin, +Z
-## aft), 15 cm inboard and 7 cm below the hatch face. No SC-4 source
-## locates it; see hatch_handle_mount().
-@export var hatch_handle_offset: Vector3 = Vector3(0.15, -0.07, 0.0)
+## Shoulder pivot used for the reach test. The offset is [estimated] and
+## lives in the reclined design frame: 0.30 m down the torso from the eye,
+## so it moves with the seated body under both the installation cants and
+## the research recline (see shoulder_cmd).
+@export var shoulder_offset: Vector3 = Vector3(0.10, -0.30, -0.02)
 ## Reach radius from the shoulder pivot, m. Raised from 0.85 to 0.95 on
 ## 2026-09-12 by owner decision, to accommodate the 2026-09-11 owner panel
 ## planes: CentreInstrumentPanel sits 0.895 m from the shoulder and
@@ -70,7 +52,12 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## anthropometric citation for the reach radius, which the project does not
 ## yet hold. [owner], citation pending.
 @export var reach: float = 0.95
-@export var seat_back_angle_deg: float = 12.0 ## seat back from the Z axis
+## Backrest angle versus the seat-local spine axis in the reclined design
+## frame, NOT versus the thrust axis. Retained 12-deg owner working value.
+## The 34-deg backrest-vs-thrust requirement (TN D-4031 Fig. 32, medium-high,
+## NOT L0-closed) is implemented by seat_recline_deg below; do NOT set this
+## field to 34, which would tilt the backrest 34 deg off the spine.
+@export var seat_back_angle_deg: float = 12.0 ## backrest vs seat-local spine
 ## Whole-seat installation cant, SEDR 300 Vol. I §III Crew Seating p. 3-3
 ## (sourced, see datum_sheet.md): the seat's spine axis (foot-to-head, the
 ## ejection rail direction) leans 12 deg outboard and 8 deg toward the nose.
@@ -78,34 +65,73 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## point until the seat structural reference is sourced.
 @export var seat_outboard_cant_deg: float = 12.0
 @export var seat_forward_cant_deg: float = 8.0
+## Whole-seat recline about the seat-local X axis, applied to the seat
+## contents (pan, backrest, installed structure) inside the installation
+## cants. Derived so the backrest lands 34 deg from the cabin Z (thrust)
+## axis: with the 12-deg backrest-vs-spine offset and the 8-deg forward cant,
+## sin(p + 4 deg) = cos(34 deg) gives p = 52 deg. The 34-deg requirement is
+## the TN D-4031 Fig. 32 reading (medium-high, NOT L0-closed); this field
+## graduates with Purdue 52-87155.
+@export var seat_recline_deg: float = 52.0
 @export var seat_pan: Vector3 = Vector3(0.48, 0.10, 0.50)      ## w, thickness, depth
-@export var seat_pan_centre: Vector3 = Vector3(0.0, -0.45, 0.10) ## relative to eye
+## Pan centre in the pre-recline seat frame (seat-local, before installation
+## cants). The blockout applies seat_recline_basis() to this point, which
+## lands the installed pan at the D1 working estimate from the
+## cabin-dimension research: eye-to-pan ΔY ≈ +0.43 m, ΔZ ≈ +0.65 m,
+## assumption-dominated, ±0.10 m at minimum, NOT an L2 derivation. The
+## sourced 12°/8° cants shift the installed pan about 0.15 m from the D1
+## point; the robust finding is directional: the pan crosses to the forward
+## side of the eye. Graduates via 52-87155.
+@export var seat_pan_centre: Vector3 = Vector3(0.0, -0.777, -0.061) ## relative to eye
 @export var seat_back: Vector3 = Vector3(0.48, 0.75, 0.08)
-@export var seat_back_centre: Vector3 = Vector3(0.0, -0.10, 0.36)
+## Backrest centre in the pre-recline seat frame; the blockout applies
+## seat_recline_basis(). In the reclined frame this sits on the 34-deg torso
+## line from the pan, offset behind the torso: the D1 eye-to-pan vector puts
+## the eye and the shoulder datum ON the torso line, but the physical
+## backrest supports the back, a torso-depth behind. 0.375 m up the backrest
+## (bottom at the seat bight) with the front surface 0.16 m behind the torso
+## line ([estimated] anthropometry) keeps the cushion behind the crew's
+## downward sight lines to the pedestal. [estimated], not a measurement.
+@export var seat_back_centre: Vector3 = Vector3(0.0, -0.417, 0.164)
 
 # --- hatches and windows (one per crew member, on the +Y side) ---
 @export var hatch_size: Vector2 = Vector2(0.70, 1.20)        ## across, along
 @export var hatch_centre_cmd: Vector3 = Vector3(-0.42, 0.72, -0.05)
 @export var hatch_tilt_deg: float = 20.0      ## forward edge dips toward the nose
 @export var hatch_open_deg: float = 0.0
-@export var window_size: Vector2 = Vector2(0.28, 0.22)
+## Inner/centre pane aperture: 14 x 8 in (0.356 x 0.203 m), horizontal major
+## axis, approximately elliptical. TN D-3669 and NASA Ames (Oct 1968):
+## "horizontal major axis of about 14 inches, and a vertical minor axis of
+## about 8 inches" (L0 primary source).
+@export var window_size: Vector2 = Vector2(0.356, 0.203)
+## Window pane tilt about the lateral axis, relative to the hatch plate.
+## TN D-3669: "The top of the window is tilted approximately 35 deg toward
+## the astronaut when it is mounted in the spacecraft." With the 20-deg
+## owner hatch tilt this puts the pane 35 deg off vertical, nose-side edge
+## toward the crew.
+@export var window_tilt_deg: float = 35.0
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
 # --- panels: Array of Dictionaries with PANEL_FIELDS ---
 # The 2026-09-15 layout pass replaces the overlapping three-plate arrangement
 # with a tall centre tower, rolled wings and side switch banks. Changed values
 # are [estimated] photo fits, not new owner measurements or drawing dimensions.
+# 2026-09-24: centre tower width 0.36 -> 0.295 m and pedestal width 0.30 ->
+# 0.21 m from the nut-anchored SEDR 300 photo measurement (centre 0.295 +/-
+# 0.025 m, pedestal 0.21 +/- 0.02 m; pedestal height unverified - the photo
+# cuts the stack, so 0.34 m is retained). Wing/overhead/switch-bank extents
+# remain unmeasured; see reference/incoming/sc4/cabin/panels-deep/.
 # roll_deg is optional; zero preserves old/custom datum dictionaries.
 # Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
 	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
 	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
-	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
+	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
 	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	{"name": "RightInstrumentPanel", "centre": Vector3( 0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
-	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
+	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.3810, -0.3810), "size": Vector2(0.21, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
 	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
@@ -140,18 +166,15 @@ func seat_installation_basis(side: float) -> Basis:
 	return outboard * forward
 
 
-## Hatch handle mount: at hatch_handle_offset in the left hatch frame, its
-## local +Z pointing down out of the hatch face toward the crew and +Y
-## toward the nose.
-func hatch_handle_mount() -> Transform3D:
-	var hatch := Basis(Vector3.RIGHT, -deg_to_rad(hatch_tilt_deg))
-	var z := -hatch.y
-	var y := -hatch.z
-	return Transform3D(Basis(y.cross(z), y, z), hatch_centre_cmd + hatch * hatch_handle_offset)
+## Recline applied to the seat contents (pan, backrest, installed structure)
+## so the backrest lands 34 deg from the cabin Z (thrust) axis. See
+## seat_recline_deg for the derivation.
+func seat_recline_basis() -> Basis:
+	return Basis(Vector3.RIGHT, deg_to_rad(seat_recline_deg))
 
 
 func shoulder_cmd() -> Vector3:
-	return eye_point_cmd + seat_installation_basis(-1.0) * shoulder_offset
+	return eye_point_cmd + seat_installation_basis(-1.0) * seat_recline_basis() * shoulder_offset
 
 
 ## Closest point on a panel plate (treated as a rectangle) to [param point].

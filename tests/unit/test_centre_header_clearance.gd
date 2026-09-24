@@ -97,7 +97,10 @@ func test_centre_plate_carrier_and_bridge_clear_actual_closed_hatches() -> void:
 	for node in cabin.find_children("*", "MeshInstance3D", true, false):
 		if str(cabin.get_path_to(node)).begins_with("Hatch"):
 			obstacles.append(node)
-	assert_gt(obstacles.size(), 15, "actual leaves, glazing, lips, rims, seals and brackets are present")
+	assert_gt(obstacles.size(), 10, "actual leaves, glazing, lips, rims, seals and brackets are present")
+	# The hatch leaf is a single generated mesh with the elliptical window
+	# opening (TN D-3669), not the former four-box assembly, so the
+	# completeness threshold counts fewer leaf nodes than it once did.
 	var crossings: Array[String] = []
 	var contained: Array[String] = []
 	for target in targets:
@@ -166,7 +169,7 @@ func test_surface_probe_detects_the_original_flat_upper_header() -> void:
 		Vector3(0.12, 0.55, 0), Vector3(-0.18, 0.50, 0), Vector3(0.12, 0.55, 0),
 		Vector3(-0.12, 0.55, 0)])
 	for suffix in ["L", "R"]:
-		var leaf: MeshInstance3D = cabin.get_node("Hatch" + suffix + "/Plate/Fwd")
+		var leaf: MeshInstance3D = cabin.get_node("Hatch" + suffix + "/Plate/Leaf")
 		var xf := leaf.global_transform.affine_inverse() * centre.global_transform
 		var points := old_header.duplicate()
 		for i in points.size():

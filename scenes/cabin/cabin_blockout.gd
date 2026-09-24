@@ -127,11 +127,15 @@ func _build_seats() -> void:
 		add_child(seat)
 		var pan := BoxMesh.new()
 		pan.size = datum.seat_pan
-		_add_mesh(seat, "Pan", pan, Transform3D(Basis.IDENTITY, datum.seat_pan_centre), _seat_mat)
+		# The research recline pitches the whole seat contents (pan, backrest,
+		# installed structure) so the backrest lands 34 deg from the thrust
+		# axis after the installation cants; see seat_recline_deg.
+		var recline := datum.seat_recline_basis()
+		_add_mesh(seat, "Pan", pan, Transform3D(recline, recline * datum.seat_pan_centre), _seat_mat)
 		var back := BoxMesh.new()
 		back.size = datum.seat_back
-		var back_basis := Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
-		_add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
+		var back_basis := recline * Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
+		_add_mesh(seat, "Back", back, Transform3D(back_basis, recline * datum.seat_back_centre), _seat_mat)
 		CabinSeatStructure.build(seat, datum)
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
@@ -154,28 +158,19 @@ func _build_hatches() -> void:
 		plate.name = "Plate"
 		plate.position = Vector3(-side[1] * datum.hatch_size.x / 2.0, 0, 0)
 		hinge.add_child(plate)
-		var hw := datum.hatch_size.x
-		var hl := datum.hatch_size.y
-		var ww := datum.window_size.x
-		var wl := datum.window_size.y
+		# Single leaf with the elliptical window opening (TN D-3669: ~14x8 in
+		# aperture). The opening is oversized along the minor axis so the
+		# 35-deg canted pane sweeps through the 0.03 m plate; see
+		# CabinHatchStructure.hatch_plate_mesh.
+		_add_mesh(plate, "Leaf", CabinHatchStructure.hatch_plate_mesh(datum), Transform3D.IDENTITY, _hatch_mat)
 		var wz := datum.window_offset_along
-		var t := 0.03
-		var fwd_len := (hl / 2.0 + wz) - wl / 2.0
-		var aft_len := (hl / 2.0 - wz) - wl / 2.0
-		_add_box(plate, "Fwd", Vector3(hw, t, fwd_len), Vector3(0, 0, -hl / 2.0 + fwd_len / 2.0), _hatch_mat)
-		_add_box(plate, "Aft", Vector3(hw, t, aft_len), Vector3(0, 0, hl / 2.0 - aft_len / 2.0), _hatch_mat)
-		_add_box(plate, "SideOut", Vector3((hw - ww) / 2.0, t, wl), Vector3(side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
-		_add_box(plate, "SideIn", Vector3((hw - ww) / 2.0, t, wl), Vector3(-side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
-		var win := BoxMesh.new()
-		win.size = Vector3(ww, 0.01, wl)
-		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat.duplicate())
+		# TN D-3669: the top of the window is tilted ~35 deg toward the
+		# astronaut when mounted; the nose-side edge dips toward the crew.
+		var tilt := Basis(Vector3.RIGHT, -deg_to_rad(datum.window_tilt_deg))
+		var glass := _add_mesh(plate, "Window",
+			CabinHatchStructure.window_pane_mesh(datum),
+			Transform3D(tilt, Vector3(0, 0, wz)), _window_mat.duplicate())
 		glass.add_to_group("window")
-
-
-func _add_box(parent: Node, name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
-	var box := BoxMesh.new()
-	box.size = size
-	return _add_mesh(parent, name, box, Transform3D(Basis.IDENTITY, pos), mat)
 
 
 func _wall_shader() -> Shader:
@@ -184,7 +179,7 @@ func _wall_shader() -> Shader:
 shader_type spatial;
 render_mode cull_front;
 uniform mat4 window_inv[2];
-uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
+uniform vec3 window_half = vec3(0.178, 0.2, 0.1015); // ellipse semi-axes x/z (TN D-3669 14x8 in)
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
 uniform bool use_material_maps = false;
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap, repeat_enable;
@@ -201,7 +196,10 @@ float vnoise(vec2 p) {
 void fragment() {
 	for (int i = 0; i < 2; i++) {
 		vec3 l = (window_inv[i] * vec4(world_pos, 1.0)).xyz;
-		if (all(lessThan(abs(l), window_half))) { discard; }
+		// Approximately elliptical aperture (TN D-3669), tested in the
+		// tilted pane's local frame so the 35-deg cant is honoured.
+		vec2 e = vec2(l.x / window_half.x, l.z / window_half.z);
+		if (dot(e, e) < 1.0) { discard; }
 	}
 	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
 	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;

@@ -23,7 +23,10 @@ func test_all_named_nodes_exist() -> void:
 
 
 func test_reach_shoulder_follows_command_seat_local_frame() -> void:
-	var expected := _datum.eye_point_cmd + _datum.seat_installation_basis(-1.0) * _datum.shoulder_offset
+	# The shoulder rides the reclined design frame: installation cants, then
+	# the research recline, so it moves with the seated body.
+	var expected := _datum.eye_point_cmd + _datum.seat_installation_basis(-1.0) \
+		* _datum.seat_recline_basis() * _datum.shoulder_offset
 	assert_almost_eq(_datum.shoulder_cmd().distance_to(expected), 0.0, 1e-6)
 	# The estimated anthropometric length is unchanged; this is a frame fix,
 	# not a new measurement or a reach-radius tune.

@@ -40,10 +40,13 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		CORNER_RADIUS + FRAME_WIDTH, CORNER_RADIUS - 0.008, -0.140, -0.128)
 	var seal_mesh := _ring_mesh(opening + Vector2.ONE * SEAL_RECESS * 2.0, opening,
 		CORNER_RADIUS + SEAL_RECESS, CORNER_RADIUS, SEAL_BOTTOM, SEAL_TOP)
-	# The exact rectangular window opening is retained. This lip cannot
-	# cover any of the pane or change the shader's window cut-out dimensions.
-	var window_mesh := _ring_mesh(datum.window_size + Vector2.ONE * 0.026,
-		datum.window_size, 0.0, 0.0, -0.035, -0.016)
+	# Elliptical trim ring around the canted pane (TN D-3669 ~14x8 in
+	# aperture). The outer ellipse overlaps the plate opening so the 35-deg
+	# cant leaves no gap; the inner edge matches the pane exactly and covers
+	# none of the glazing.
+	var window_mesh := _outline_ring_mesh(
+		_ellipse_outline(datum.window_size + Vector2(0.04, 0.05), 48),
+		_ellipse_outline(datum.window_size, 48), -0.040, -0.010)
 	for side in [-1.0, 1.0]:
 		var frame := Node3D.new()
 		frame.name = "FixedFrameL" if side < 0.0 else "FixedFrameR"
@@ -61,8 +64,10 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		_add_sill_brackets(frame, datum.hatch_size, side, frame_material)
 		var plate := cabin.get_node_or_null("HatchL/Plate" if side < 0.0 else "HatchR/Plate") as Node3D
 		if plate != null:
+			# The lip rides the pane's 35-deg cant (TN D-3669), not the plate plane.
+			var tilt := Basis(Vector3.RIGHT, -deg_to_rad(datum.window_tilt_deg))
 			var lip := _add_mesh(plate, "WindowStructuralLip", window_mesh, trim_material)
-			lip.position.z = datum.window_offset_along
+			lip.transform = Transform3D(tilt, Vector3(0, 0, datum.window_offset_along))
 
 
 ## Retain the seal seat and aperture, then fold the lower return up on the
@@ -174,8 +179,15 @@ static func _add_sill_brackets(frame: Node3D, hatch_size: Vector2, side: float, 
 ## All loops have matching vertices, so every ring is one closed draw surface.
 static func _ring_mesh(outer_size: Vector2, inner_size: Vector2, outer_radius: float,
 		inner_radius: float, bottom: float, top: float) -> ArrayMesh:
-	var outer := _outline(outer_size, outer_radius)
-	var inner := _outline(inner_size, inner_radius)
+	return _outline_ring_mesh(_outline(outer_size, outer_radius),
+		_outline(inner_size, inner_radius), bottom, top)
+
+
+## Ring between two pre-built outlines with matching vertex counts, extruded
+## along Y. Used for the elliptical window trim and the hatch plate's
+## elliptical opening, which _outline() cannot produce.
+static func _outline_ring_mesh(outer: PackedVector2Array, inner: PackedVector2Array,
+		bottom: float, top: float) -> ArrayMesh:
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for i in outer.size():
@@ -190,10 +202,59 @@ static func _ring_mesh(outer_size: Vector2, inner_size: Vector2, outer_radius: f
 		var itn := Vector3(inner[next].x, top, inner[next].y)
 		var outward := Vector3(outer[next].y - outer[i].y, 0.0,
 			outer[i].x - outer[next].x).normalized()
+		var mid := (outer[i] + outer[next]) * 0.5
+		if outward.dot(Vector3(mid.x, 0.0, mid.y)) < 0.0:
+			outward = -outward
 		_quad(surface, ot, ont, itn, it, Vector3.UP)
 		_quad(surface, ob, ib, inb, onb, Vector3.DOWN)
 		_quad(surface, ob, onb, ont, ot, outward)
 		_quad(surface, ib, it, itn, inb, -outward)
+	return surface.commit()
+
+
+## Ellipse outline in the local X/Z plane, centred on the origin.
+static func _ellipse_outline(size: Vector2, steps: int) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	var half_size := size * 0.5
+	for i in steps:
+		var angle := TAU * float(i) / float(steps)
+		points.append(Vector2(cos(angle) * half_size.x, sin(angle) * half_size.y))
+	return points
+
+
+## Hatch leaf: rounded-rectangle plate with the elliptical window opening.
+## The opening (0.38 x 0.29 m) is the 0.356 x 0.203 m TN D-3669 aperture
+## swept by its 35-deg cant through the 0.03 m plate, plus blockout margin;
+## it is not a drawing dimension.
+static func hatch_plate_mesh(datum: CabinDatum) -> ArrayMesh:
+	return _outline_ring_mesh(_outline(datum.hatch_size, 0.06),
+		_ellipse_outline(Vector2(0.38, 0.29), 24), -0.015, 0.015)
+
+
+## Approximately elliptical window pane (TN D-3669 / NASA Ames: ~14 in
+## horizontal major axis, ~8 in vertical minor axis), 0.01 m glazing prism.
+## Mount it with the datum window tilt; see the blockout hatch builder.
+static func window_pane_mesh(datum: CabinDatum) -> ArrayMesh:
+	var outline := _ellipse_outline(datum.window_size, 48)
+	var t := 0.005
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var centre_top := Vector3(0.0, t, 0.0)
+	var centre_bottom := Vector3(0.0, -t, 0.0)
+	for i in outline.size():
+		var next := (i + 1) % outline.size()
+		var a := Vector3(outline[i].x, t, outline[i].y)
+		var b := Vector3(outline[next].x, t, outline[next].y)
+		var c := Vector3(outline[next].x, -t, outline[next].y)
+		var d := Vector3(outline[i].x, -t, outline[i].y)
+		_triangle(surface, centre_top, a, b, Vector3.UP)
+		_triangle(surface, centre_bottom, c, d, Vector3.DOWN)
+		var edge := outline[next] - outline[i]
+		var outward := Vector3(edge.y, 0.0, -edge.x).normalized()
+		var mid := (outline[i] + outline[next]) * 0.5
+		if outward.dot(Vector3(mid.x, 0.0, mid.y)) < 0.0:
+			outward = -outward
+		_quad(surface, d, c, b, a, outward)
 	return surface.commit()
 
 

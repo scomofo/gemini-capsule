@@ -42,8 +42,9 @@ func test_seal_has_a_real_channel_instead_of_a_coplanar_frame_face() -> void:
 
 func test_window_trim_leaves_every_corner_of_the_existing_aperture_clear() -> void:
 	var cabin := _new_cabin()
-	# Corners are deliberately included: rounded glazing inferred from the
-	# panorama's blue mask would intrude here and incorrectly pass a centre ray.
+	# Corners are deliberately included: the trim ring is elliptical (TN
+	# D-3669 ~14x8 in aperture), so the bounding-box corners must stay clear
+	# of trim while the glass fills the ellipse itself.
 	var half: Vector2 = cabin.datum.window_size * 0.5 - Vector2.ONE * 0.001
 	for suffix in ["L", "R"]:
 		var lip := cabin.get_node("Hatch" + suffix + "/Plate/WindowStructuralLip") as MeshInstance3D

@@ -18,7 +18,8 @@
     "docs/SC4_HARDWARE_FINISH_PASS.md",
     "docs/SC4_SEAT_FINISH_PASS.md",
     "docs/COCKPIT_FUNCTIONALITY_PASS.md",
-    "docs/SC4_OXYGEN_RECOVERY_PASS.md"
+    "docs/SC4_OXYGEN_RECOVERY_PASS.md",
+    "reference/incoming/sc4/cabin/panels-deep/PANELS_DEEP_REPORT.md"
   ],
   "authoring": {
     "blend_path": "art/panels.blend",
@@ -53,11 +54,10 @@
     },
     "acceptance": "The existing runtime_ready manifest state is retained. Native profiles and equipment remain blockout/provisional; no new headset, suited-reach, historical-accuracy or Quest-performance acceptance is recorded"
   },
-  "confidence": "provisional NASM photo fit; SC-4 Fig. 3-5 topology; retained owner working dimensions where unchanged",
+  "confidence": "provisional NASM photo fit; SC-4 Fig. 3-5 topology; retained owner working dimensions where unchanged; centre tower width 0.295 m and pedestal width 0.21 m adopted 2026-09-24 from the nut-anchored SEDR 300 photo measurement (\u00b10.025 m / \u00b10.02 m)",
   "not_claimed": [
     "dimensioned installation geometry",
     "Report 8635",
-    "trapezoid window pane",
     "complete or dimensionally verified control/instrument meshes",
     "overlay-validated",
     "source-modelled",

@@ -30,9 +30,15 @@ func test_finish_preserves_both_approved_installations_and_reference_nodes() -> 
 		var expected := Transform3D(expected_basis, Vector3(side * 0.42, 0.20, 0.0))
 		if not seat.transform.is_equal_approx(expected):
 			failures.append(SEATS[i] + ": installation moved")
+		# Reference nodes mirror the datum through the research recline; the
+		# expected values are derived here, not duplicated, so the blockout
+		# and this test cannot drift apart.
+		var d: CabinDatum = cabin.datum
+		var recline := d.seat_recline_basis()
 		var expected_children := {
-			"Pan": Transform3D(Basis.IDENTITY, Vector3(0, -0.45, 0.10)),
-			"Back": Transform3D(Basis(Vector3.RIGHT, deg_to_rad(12.0)), Vector3(0, -0.10, 0.36)),
+			"Pan": Transform3D(recline, recline * d.seat_pan_centre),
+			"Back": Transform3D(recline * Basis(Vector3.RIGHT, deg_to_rad(d.seat_back_angle_deg)),
+				recline * d.seat_back_centre),
 			"DesignEyePoint": Transform3D.IDENTITY,
 		}
 		var references := {}
@@ -196,19 +202,24 @@ func _inside_outline(point: Vector2, outline: PackedVector2Array) -> bool:
 	return false
 
 
-func _pad_envelopes(seat: Node3D) -> Array[Dictionary]:
+func _pad_envelopes(seat: Node3D, d: CabinDatum) -> Array[Dictionary]:
 	# Snapshot of the previously accepted pad silhouettes/envelopes. The
 	# test does not ask the new contour generator to supply its own bounds.
+	# Positions follow the datum (through the research recline); only the
+	# approved outlines are snapshotted.
 	var back: Node3D = seat.get_node("Back")
 	var back_face := back.transform
 	back_face.origin -= back_face.basis.z * 0.049
+	var recline := d.seat_recline_basis()
+	var pan_xf := Transform3D(recline, recline * d.seat_pan_centre)
 	return [{"name": "back", "xf": back_face, "depth": 0.030,
 		"outline": PackedVector2Array([Vector2(-0.168, -0.3225), Vector2(0.168, -0.3225),
 			Vector2(0.192, -0.2625), Vector2(0.1584, -0.0375), Vector2(0.1872, 0.1275),
 			Vector2(0.1488, 0.1725), Vector2(-0.1488, 0.1725), Vector2(-0.1872, 0.1275),
 			Vector2(-0.1584, -0.0375), Vector2(-0.192, -0.2625)]),
 		"centre": Vector2(0, -0.07), "flank": Vector2(0.13, -0.07)},
-		{"name": "pan", "xf": Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, -0.378, 0.075)),
+		{"name": "pan", "xf": pan_xf * Transform3D(Basis(Vector3.RIGHT, PI / 2.0),
+			Vector3(0, d.seat_pan.y * 0.5 + 0.022, -0.025)),
 		"depth": 0.028,
 		"outline": PackedVector2Array([Vector2(-0.1422, -0.1825), Vector2(0.1422, -0.1825),
 			Vector2(0.1872, -0.1375), Vector2(0.1872, 0.1375), Vector2(0.1422, 0.1825),
@@ -241,7 +252,7 @@ func test_cushions_keep_the_approved_envelopes_and_webbing_stays_outside_padding
 		var webbing := _material_faces(detail.mesh, CabinSeatStructure._webbing())
 		assert_gt(cushion.size(), 100, seat_name + ": actual cushion triangles inspected")
 		assert_gt(webbing.size(), 100, seat_name + ": actual webbing triangles inspected")
-		var pads := _pad_envelopes(seat)
+		var pads := _pad_envelopes(seat, cabin.datum)
 		var escaped := 0
 		for point in cushion:
 			var contained := false

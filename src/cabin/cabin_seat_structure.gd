@@ -36,7 +36,13 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 	var cushion := _surface(_cushion())
 	var webbing := _surface(_webbing())
 	var w := datum.seat_pan.x
-	var pan_top := datum.seat_pan_centre.y + datum.seat_pan.y * 0.5
+	# All installed detail follows the research recline: the Pan/Back nodes
+	# carry seat_recline_basis() in their transforms, so detail anchored to
+	# the pan is placed through the same basis. (Built in the upright seat
+	# frame, the guards, pads and straps cut through the reclined backrest.)
+	var recline := datum.seat_recline_basis()
+	var pan_xf := Transform3D(recline, recline * datum.seat_pan_centre)
+	var pan_half_h := datum.seat_pan.y * 0.5
 	var back_face := back.transform
 	back_face.origin -= back_face.basis.z * (datum.seat_back.z * 0.5 + 0.009)
 	var back_h := datum.seat_back.y
@@ -44,20 +50,22 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 
 	# The photograph shows broad guards around the pan, with a low front lip
 	# and a taller shoulder at the rear, rather than conventional armrests.
-	# Profile X is forward (-Z); Y is seat-up. All profile offsets are photo-fit.
+	# Profile X is forward (-Z); Y is pan-local up. All profile offsets are
+	# photo-fit, now measured from the pan centre so they follow the recline.
 	var guard_outline := PackedVector2Array([
-		Vector2(-0.25, pan_top - 0.04), Vector2(0.22, pan_top - 0.04),
-		Vector2(0.25, pan_top + 0.025), Vector2(0.20, pan_top + 0.13),
-		Vector2(0.04, pan_top + 0.18), Vector2(-0.15, pan_top + 0.15),
-		Vector2(-0.25, pan_top + 0.08)])
+		Vector2(-0.25, pan_half_h - 0.04), Vector2(0.22, pan_half_h - 0.04),
+		Vector2(0.25, pan_half_h + 0.025), Vector2(0.20, pan_half_h + 0.13),
+		Vector2(0.04, pan_half_h + 0.18), Vector2(-0.15, pan_half_h + 0.15),
+		Vector2(-0.25, pan_half_h + 0.08)])
 	var guard_basis := Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT)
 	for side in [-1.0, 1.0]:
-		_profile(frame, guard_outline, 0.018,
-			Transform3D(guard_basis, Vector3(side * (w * 0.5 + 0.007), 0, datum.seat_pan_centre.z)))
-		# Rails stay parallel to seat-local Y, the installed ejection axis.
+		_profile(frame, guard_outline, 0.018, pan_xf * Transform3D(guard_basis,
+			Vector3(side * (w * 0.5 + 0.007), 0, 0)))
+		# Ejection rails are seat contents: they pitch with the research
+		# recline, following the backrest, rather than staying seat-vertical.
 		_box(hardware, Vector3(0.025, back_h + 0.07, 0.028),
-			Transform3D(Basis.IDENTITY, Vector3(side * back_w * 0.39,
-				datum.seat_back_centre.y, datum.seat_back_centre.z + 0.09)))
+			back.transform * Transform3D(Basis.IDENTITY,
+				Vector3(side * back_w * 0.39, 0, 0.09)))
 		var shoulder := PackedVector2Array([
 			Vector2(-0.04, -0.10), Vector2(0.055, -0.10),
 			Vector2(0.055, 0.075), Vector2(0.0, 0.12), Vector2(-0.04, 0.07)])
@@ -87,8 +95,8 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 		Vector2(-back_w * 0.31, back_h * 0.23), Vector2(-back_w * 0.39, back_h * 0.17),
 		Vector2(-back_w * 0.33, -back_h * 0.05), Vector2(-back_w * 0.40, -back_h * 0.35)])
 	_contoured_pad(cushion, foam, pad_outline, 0.03, back_face)
-	var pan_pad_xf := Transform3D(Basis(Vector3.RIGHT, PI / 2.0),
-		Vector3(0, pan_top + 0.022, datum.seat_pan_centre.z - 0.025))
+	var pan_pad_xf := pan_xf * Transform3D(Basis(Vector3.RIGHT, PI / 2.0),
+		Vector3(0, pan_half_h + 0.022, -0.025))
 	_contoured_pad(cushion, foam, _clipped_rectangle(w * 0.78, datum.seat_pan.z * 0.73, 0.045),
 		0.028, pan_pad_xf)
 
@@ -102,7 +110,7 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 			back_face * Vector3(side * back_w * 0.18, -back_h * 0.22, -0.075),
 			# A 2 mm clearance lift keeps the thin strap's lower edge above
 			# the unchanged pan-cushion face; this remains a photo-fit route.
-			Vector3(side * w * 0.10, pan_top + 0.057, datum.seat_pan_centre.z + 0.02)])
+			pan_xf * Vector3(side * w * 0.10, pan_half_h + 0.057, 0.02)])
 		var adjuster_xf := _ribbon(webbing, strap, 0.040)
 		# The stills support simple open rectangular adjusters and crossbars.
 		# Their fit here follows the retained provisional strap route; no
@@ -110,15 +118,15 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 		adjuster_xf.origin += adjuster_xf.basis.z * 0.0035
 		_adjuster(frame, hardware, Vector2(0.048, 0.034), 0.003, adjuster_xf)
 		var lap := PackedVector3Array([
-			Vector3(side * w * 0.49, pan_top + 0.06, datum.seat_pan_centre.z + 0.07),
-			Vector3(side * w * 0.29, pan_top + 0.09, datum.seat_pan_centre.z - 0.015),
-			Vector3(side * w * 0.08, pan_top + 0.060, datum.seat_pan_centre.z + 0.015)])
+			pan_xf * Vector3(side * w * 0.49, pan_half_h + 0.08, 0.07),
+			pan_xf * Vector3(side * w * 0.29, pan_half_h + 0.11, -0.015),
+			pan_xf * Vector3(side * w * 0.08, pan_half_h + 0.080, 0.015)])
 		_ribbon(webbing, lap, 0.045)
 	# Retain the former lap-buckle footprint, replacing solid blocks with
 	# restrained open slots and a crossbar; neither a release lever nor labels.
 	_adjuster(frame, hardware, Vector2(0.064, 0.051), 0.010,
-		Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN),
-			Vector3(0, pan_top + 0.077, datum.seat_pan_centre.z + 0.01)))
+		pan_xf * Transform3D(Basis(Vector3.RIGHT, Vector3.BACK, Vector3.DOWN),
+			Vector3(0, pan_half_h + 0.077, 0.01)))
 
 	var mesh := ArrayMesh.new()
 	for surface in [frame, hardware, foam, cushion, webbing]:

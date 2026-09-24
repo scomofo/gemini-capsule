@@ -1,0 +1,35 @@
+{
+  "asset_id": "GEO_WINDOWS",
+  "authoring": {
+    "blend_spec": "docs/CABIN_STRUCTURE_AUTHORING.md (art/cabin_structure.blend is a planned master, not yet authored)"
+  },
+  "confidence": "sourced_drawing_primary: the 14x8 in (0.356x0.203 m) aperture and the ~35-deg mounted tilt are primary-source values, not estimates",
+  "configuration": "SC-4",
+  "date": "2026-09-24",
+  "implementation": {
+    "datum_path": "src/cabin/cabin_datum.gd",
+    "fields": [
+      "window_size",
+      "window_tilt_deg"
+    ],
+    "pane_mesh": "src/cabin/cabin_hatch_structure.gd: window_pane_mesh (approximately elliptical 0.01 m glazing prism)",
+    "plate_opening": "0.38 x 0.29 m elliptical sweep allowance for the 35-deg cant through the 0.03 m plate (blockout, not a drawing dimension)",
+    "wall_cutout": "scenes/cabin/cabin_blockout.gd _wall_shader: elliptical discard evaluated in the tilted pane frame"
+  },
+  "maturity": "blockout",
+  "not_claimed": [
+    "outer pane 15-3/4 x 8-1/2 in dimensions (not modelled; the blockout renders the inner/centre aperture)",
+    "frame assembly bolt circle, titanium spacer and seal stack detail",
+    "rounded-trapezoid frame nuance beyond the approximately-elliptical aperture"
+  ],
+  "schema": 1,
+  "source_ids": [
+    "TN-D-3669",
+    "NASA-AMES-1968"
+  ],
+  "sources": [
+    "NASA TN D-3669: 'The shape of the window (fig. 1) is approximately elliptical, the two inner panes having a horizontal major axis of 14 inches and a vertical minor axis of 8 inches'",
+    "NASA TN D-3669: 'The top of the window is tilted approximately 35 degrees toward the astronaut when it is mounted in the spacecraft'",
+    "NASA Ames window report (Oct 1968): approximately elliptical window; inner and centre panes 14 in horizontal major axis, 8 in vertical minor axis"
+  ]
+}

@@ -26,11 +26,19 @@
     ],
     "implemented_transform": "CabinDatum.seat_installation_basis(side): rotation about cabin Z (outboard, head end moves away from the centreline) then about cabin X (forward, head end moves toward the nose), applied to the whole seat node about the seat reference point",
     "axis_reading_is_interpretation": true,
-    "pivot_status": "seat reference point still the estimated design eye point"
+    "pivot_status": "seat reference point still the estimated design eye point",
+    "recline_adoption_2026_09_24": {
+      "field": "CabinDatum.seat_recline_deg",
+      "value_deg": 52.0,
+      "semantics": "whole-seat recline about the seat-local X axis applied to the seat contents (pan, backrest, installed structure) inside the installation cants",
+      "derivation": "TN D-4031 Fig. 32: seat back 34 deg from the thrust (cabin Z) axis; with the 12-deg backrest-vs-spine offset and 8-deg forward cant, sin(p + 4 deg) = cos(34 deg) gives p = 52 deg",
+      "confidence": "medium-high, NOT L0-closed; graduates with Purdue 52-87155",
+      "note": "seat_back_angle_deg stays 12.0 (backrest-vs-spine design offset); do NOT set it to 34"
+    }
   },
   "drawing_52_00005": {
     "drawing": "52-00005",
-    "title": "Interior Arrangement ‘Gemini’ Spacecraft (Inboard Profile)",
+    "title": "Interior Arrangement \u2018Gemini\u2019 Spacecraft (Inboard Profile)",
     "date": "1962-01-29",
     "archive": "Project Gemini, NASA Johnson Space Center History Archive, Entry 205D, National Archives Fort Worth",
     "access_status": "photographed_zones_publicly_indexed_and_ingested_2026-09-10; stations transcribed; no legible numeric crew-station dimensions at available reproduction",

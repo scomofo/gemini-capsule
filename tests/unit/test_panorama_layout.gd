@@ -202,6 +202,10 @@ func test_hatch_frames_stay_fixed_while_plates_and_windows_open() -> void:
 		assert_eq(frame.global_transform, frame_before, suffix + ": fixed sill does not follow the hinge")
 		assert_ne(window.global_transform, window_before, suffix + ": window follows the opening plate")
 		assert_eq(lip.transform, lip_in_plate, suffix + ": lip stays attached to the moving plate")
-		var pane := window.mesh as BoxMesh
-		assert_almost_eq(pane.size.x, cabin.datum.window_size.x, EPSILON)
-		assert_almost_eq(pane.size.z, cabin.datum.window_size.y, EPSILON)
+		var pane := window.mesh as ArrayMesh
+		# The pane is the approximately elliptical TN D-3669 prism; its
+		# bounding box carries the sourced 14x8 in aperture.
+		assert_not_null(pane, suffix + ": window pane is a generated mesh")
+		var aabb := pane.get_aabb()
+		assert_almost_eq(aabb.size.x, cabin.datum.window_size.x, EPSILON)
+		assert_almost_eq(aabb.size.z, cabin.datum.window_size.y, EPSILON)

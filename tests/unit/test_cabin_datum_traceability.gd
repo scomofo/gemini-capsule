@@ -11,15 +11,23 @@ const OWNER_FIELDS := [
 	"seat_spacing",
 	"seat_back_angle_deg",
 	"seat_pan",
-	"seat_pan_centre",
 	"seat_back",
-	"seat_back_centre",
 	"hatch_size",
 	"hatch_centre_cmd",
 	"hatch_tilt_deg",
-	"window_size",
 	"window_offset_along",
 ]
+# 2026-09-24 research adoptions that graduate OFF the owner list:
+# - seat_pan_centre -> [estimated] (D1 eye-to-pan working estimate,
+#   ΔY≈+0.43/ΔZ≈+0.65 m, ±0.10 m at minimum, assumption-dominated).
+# - seat_back_centre -> [estimated] (blockout placement on the reclined torso
+#   line; the value moved materially with the 52-deg recline and is not a
+#   retained measurement).
+# - window_size -> [drawing] (TN D-3669 / NASA Ames ~14x8 in aperture).
+# seat_back_angle_deg STAYS [owner]: the 34-deg backrest-vs-thrust requirement
+# is research (TN D-4031 Fig. 32, medium-high, NOT L0-closed) implemented by
+# the derived seat_recline_deg; the 12-deg backrest-vs-spine offset remains an
+# owner working value until 52-87155 confirms the installation.
 
 
 func _sheet_rows() -> Dictionary:
@@ -58,14 +66,15 @@ func test_every_datum_field_has_a_tagged_row() -> void:
 		assert_true(fields.has(f), "sheet row %s names a real datum field" % f)
 
 
-func test_historically_sourced_rows_remain_the_seat_cant() -> void:
+func test_historically_sourced_rows() -> void:
 	var rows := _sheet_rows()
 	var sourced: Array[String] = []
 	for f in rows:
 		if rows[f] == "[drawing]" or rows[f] == "[measured]":
 			sourced.append(f)
 	sourced.sort()
-	assert_eq(sourced, ["seat_forward_cant_deg", "seat_outboard_cant_deg"],
+	assert_eq(sourced, ["seat_forward_cant_deg", "seat_outboard_cant_deg",
+		"window_size", "window_tilt_deg"],
 		"update this list when a row graduates to [drawing] or [measured]")
 
 
@@ -91,3 +100,28 @@ func test_seat_installation_cant_matches_sedr() -> void:
 	assert_almost_eq(rad_to_deg(atan2(-y.x, y.y)), 12.0, 0.2)
 	assert_almost_eq(rad_to_deg(asin(-y.z)), 8.0, 0.2)
 	assert_almost_eq(cmd.position.distance_to(d.eye_point_cmd), 0.0, 1e-6)
+
+
+## TN D-4031 Fig. 32: the seat back is 34 deg from the thrust (cabin Z) axis.
+## The 12-deg backrest-vs-spine offset and the 8-deg forward cant stay in the
+## installation, so the whole-seat recline carries the requirement.
+func test_seat_backrest_lands_34_deg_from_thrust_axis() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		var back := cabin.get_node(seat_name + "/Back") as MeshInstance3D
+		var dir: Vector3 = (back.global_basis * Vector3.UP).normalized()
+		assert_almost_eq(rad_to_deg(acos(clampf(dir.z, -1.0, 1.0))), 34.0, 0.5,
+			seat_name + ": backrest 34 deg from the thrust axis")
+
+
+## Cabin-dimension research D1: the reclined pan crosses to the forward side
+## of the eye (cabin -Z is the nose). Working estimate, not a measurement.
+func test_seat_pan_sits_forward_of_eye() -> void:
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var d: CabinDatum = cabin.datum
+	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
+		var pan := cabin.get_node(seat_name + "/Pan") as MeshInstance3D
+		var eye: Vector3 = d.eye_point_cmd
+		eye.x = absf(eye.x) * (-1.0 if seat_name == "CommandPilotSeat" else 1.0)
+		assert_lt(pan.global_position.z, eye.z - 0.3,
+			seat_name + ": pan is several decimetres forward of the eye")
