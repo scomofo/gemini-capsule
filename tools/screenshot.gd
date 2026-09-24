@@ -1,5 +1,6 @@
 ## Renders the main scene from the command pilot eye point and saves PNGs.
-## Usage: godot --path . tools/screenshot.tscn -- out_dir
+## Usage: godot --path . tools/screenshot.tscn -- out_dir [reference]
+## With "reference", only the reference-photo views are rendered.
 ## Needs a display (use xvfb-run on CI/headless machines).
 extends Node
 
@@ -14,19 +15,22 @@ const VIEWS := {
 }
 
 ## Reference-photo viewpoints (docs/GEMINI4_SEAT_VIEW_REFERENCES.md) for
-## qualitative side-by-side QA. Camera offset from the design eye in the
-## cabin frame, rotation, and vertical FOV. The poses are estimates of the
-## photographers' positions, not solved cameras: do not measure on them.
+## the seat-view comparison (docs/SEAT_VIEW_OVERLAY.md): camera position,
+## look target and image-up in the cabin frame, and vertical FOV. The poses
+## are hand-fitted to landmarks, not solved cameras: do not measure on them.
 const REFERENCE_HATCH_OPEN_DEG := 90.0
 const REFERENCE_VIEWS := {
-	# S65-29642: crew awaiting liftoff, shot from above the open hatches
-	# looking down at both seats.
-	"ref_s65_29642_hatch_down": {"offset": Vector3(-0.15, 1.10, 0.05), "rotation": Vector3(deg_to_rad(-80), deg_to_rad(-25), 0), "fov": 65.0},
-	# S65-29650 / 65-H-274: fisheye from the forward end of the cabin
-	# looking aft at both crew members and the panels.
-	"ref_s65_29650_fisheye_aft": {"offset": Vector3(0.42, 1.35, -0.80), "rotation": Vector3(deg_to_rad(-48), PI, 0), "fov": 100.0},
-	# S65-30548/9: in-flight, from the command pilot seat toward the pilot.
-	"ref_s65_30548_across": {"offset": Vector3(-0.10, 0.05, 0.05), "rotation": Vector3(deg_to_rad(-5), deg_to_rad(-60), 0), "fov": 75.0},
+	# S65-29642: crew awaiting liftoff. Both face image-right, turned
+	# slightly toward the camera, with the centre hatch sill along the top:
+	# the camera is in the right hatch opening, forward of the helmets,
+	# looking aft and inboard beneath the sill.
+	"ref_s65_29642_hatch_down": {"position": Vector3(0.62, 0.50, -0.35), "target": Vector3(-0.10, 0.20, 0.05), "up": Vector3(0, 1, 0), "fov": 47.0},
+	# S65-29650 / 65-H-274: fisheye from the white room, on the hatch side
+	# and toward the nose, which is at the bottom of the frame.
+	"ref_s65_29650_fisheye_aft": {"position": Vector3(0.0, 1.60, -1.20), "target": Vector3(0.0, 0.20, 0.0), "up": Vector3(0, 0, 1), "fov": 120.0},
+	# S65-30548/9: in flight, from the command pilot's seat across to the
+	# pilot; the right hatch window frame is at the top left of the photo.
+	"ref_s65_30548_across": {"position": Vector3(-0.10, -0.05, -0.20), "target": Vector3(0.42, 0.40, -0.05), "up": Vector3(0, 1, 0), "fov": 49.0},
 }
 
 
@@ -63,7 +67,8 @@ func _ready() -> void:
 	var cam: Camera3D = main.get_node("PlayerAnchor").get_child(0).get_node("Camera3D")
 	main.get_node("Hud").visible = false   # captures show the cabin, not the debug text
 	main.get_node("Presentation/CockpitGuide").set_capture_visible(false)
-	for view in VIEWS:
+	var reference_only := args.size() > 1 and args[1] == "reference"
+	for view in ([] if reference_only else VIEWS.keys()):
 		cam.rotation = VIEWS[view]
 		for i in range(4):
 			await get_tree().process_frame
@@ -79,8 +84,8 @@ func _ready() -> void:
 			* Basis(Vector3.BACK, -side[1] * deg_to_rad(REFERENCE_HATCH_OPEN_DEG))
 	for view in REFERENCE_VIEWS:
 		var v: Dictionary = REFERENCE_VIEWS[view]
-		cam.position = v["offset"]
-		cam.rotation = v["rotation"]
+		cam.global_position = cabin.to_global(v["position"])
+		cam.look_at(cabin.to_global(v["target"]), cabin.global_basis * v["up"])
 		cam.fov = v["fov"]
 		for i in range(4):
 			await get_tree().process_frame
@@ -88,7 +93,11 @@ func _ready() -> void:
 		img.save_png("%s/%s.png" % [out_dir, view])
 		print("saved %s/%s.png" % [out_dir, view])
 	cam.position = Vector3.ZERO
+	cam.rotation = Vector3.ZERO
 	cam.fov = eye_fov
+	if reference_only:
+		get_tree().quit()
+		return
 	# Supplemental geometry review with neutral diffuse light. The six seated
 	# flight views above retain their original camera and lighting. These are
 	# inspection poses, not solved NASM cameras or flight-lighting evidence.

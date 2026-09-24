@@ -20,6 +20,8 @@ Seat views (camera at the command-pilot design eye): `forward`,
 Reference-photo counterparts (estimated camera poses, both hatches open,
 see `docs/GEMINI4_SEAT_VIEW_REFERENCES.md`): `ref_s65_29642_hatch_down`,
 `ref_s65_29650_fisheye_aft`, `ref_s65_30548_across`. Qualitative only.
+Pass `reference` after the output directory to render only these. For the
+comparison sheets in `seat_view/`, see `docs/SEAT_VIEW_OVERLAY.md`.
 
 `forward.png` is the checked-in README image: the M1 cabin blockout, all
 crew-station rows still `[estimated]` except the seat cant, rendered with

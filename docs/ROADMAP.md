@@ -136,8 +136,12 @@ legible crew-station dimensions, so those rows await Report 8635 or the
 SEDR 300 crew-station/panel figures (`GEOMETRY_SOURCE_MANIFEST.md` §10).
 Done (2026-09-10): the S65 originals (S65-29642/29650/30548 plus optional
 S65-30549/27493; S65-05971 not found in the library) are ingested into
-`reference/NASA-IMG/` via `tools/ingest_reference.py`, so the seat-view
-overlay QA itself is the remaining step.
+`reference/NASA-IMG/` via `tools/ingest_reference.py`. Done (2026-09-24):
+the seat-view comparison (`docs/SEAT_VIEW_OVERLAY.md`) with hand-fitted
+poses and side-by-side sheets from `tools/seat_view_overlay.py`. It is
+qualitative only, because no S65 photograph shows unoccluded rigid structure.
+It raised one lead (the right-hatch window's installation position) and one
+orientation question (S65-29642 handedness). No datum rows changed.
 
 - Replace TBD crew-station datum rows with sourced dimensions.
 - Correct seat-back angle, panel distance/tilt/toe-in, window opening, and cabin width.

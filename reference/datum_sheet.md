@@ -18,7 +18,7 @@ to be replaced.
 | Heat shield diameter | 2.286 m (90 in) | FAM; corroborated 52-00103 Rev B sheet 1 (90.00 DIA at Z103.44) | [drawing] |
 | Spacecraft overall length with adapter | 5.79 m (228 in) | GSFC-NEWS | [drawing] |
 | Adapter max diameter | 3.05 m (120 in) | GSFC-NEWS; corroborated 52-00103 Rev B sheet 1 (120.00 DIA) | [drawing] |
-| Cabin pressure vessel, working aft-envelope diameter | 2.00 m = 2 × `CabinDatum.aft_radius`; model envelope, not free cabin clear width | OWNER_DECISION-20260922-estimated-cockpit-data; derived from the estimated 1.00 m aft radius | [derived] from [estimated] |
+| Cabin pressure vessel, working aft-envelope diameter | 2.228 m = 2 × `CabinDatum.aft_radius`; model envelope, not free cabin clear width (was 2.00 m before the 2026-09-24 OML fit) | SEDR 300 Fig. 2-4 OML less the 1 cm estimated inset (see "SEDR 300 Fig. 2-4 stations") | [derived] from [drawing] + [estimated] |
 | Body origin (simulator) = legacy Gemini structural origin, 13.44 in aft of the LV/spacecraft mating plane; axes legacy +Z → body +X (nose), +X → +Y (starboard), +Y → −Z (crew-down) | `GeminiFrame` | NESC-IB-22-05 App. B; convention corroborated by 52-00103 Rev B, which prints Z13.44 at the booster-separation end of the adapter | [drawing] |
 | Re-entry module overall, museum object (post-flight configuration, R&R section absent) | 228.6 × 251.5 cm (90 × 99 in), 1369.9 kg (3020 lb) | NASM A19670209000 object record | [measured] |
 | RCS (cylindrical) section, museum object, approx. | 64.8 × 100.3 cm (25½ × 39½ in) | NASM A19670209000 object record | [measured] |
@@ -100,6 +100,73 @@ No numeric seat, design-eye, hatch, window or panel dimensions are
 legible in any photographed zone at the available reproduction. Working
 crew-station rows are `[owner]` per the 2026-09-11 owner decisions; 8635
 still supersedes them.
+
+### SEDR 300 Fig. 2-4 stations (registration of the cabin frame)
+
+**Source and measurement.** SEDR 300 Vol. I Fig. 2-4, "Stations Diagram"
+(PDF page 23, p. 2-6), is a left-side profile with leader lines to the Z
+stations. It is a diagram, not a scale drawing:
+- the leaders scatter up to about 2 in about a straight line;
+- Z103.44 and Z108.00 point at almost the same corner;
+- the vertical scale is about 6 % smaller than the station scale.
+
+Measured 2026-09-24 by `tools/measure_sedr_stations.py`:
+- stations are fitted on the cabin-region leaders;
+- radii are calibrated on the 90.00 in heat shield.
+
+**Uncertainty:** about ±2 in (5 cm) along the axis and ±3 cm in radius.
+
+**What the figure gives the crew station.** It locates no panel. It gives two
+things:
+- the window station;
+- the conical outer mould line (OML), which bounds everything inside the
+  spacecraft.
+
+The pressure vessel wall sits inboard of the OML by structure, insulation
+and, at the sides, the equipment bays. None of those offsets is sourced.
+
+| Item | Value | Confidence |
+|---|---|---|
+| Cone aft end (dashed leader to the cone's aft corner) | Z108.00 | [drawing] |
+| Aft / forward equipment-bay door joint and forward edge | Z132.50 / Z160.20 | [drawing] |
+| Hatch window (leader into the window outline) | Z149.15 | [drawing] |
+| Other stations on the figure (adapter, retro section, R&R) | Z13.44, Z16.37, Z66.74, Z70.00, Z94.40, Z103.44, Z173.97, Z191.97, Z201.47, Z233.97, Z239.28 | [drawing] |
+| OML radius on the cabin cone | 1.107 m at Z110, less 0.00951 m per inch forward (half-angle 20.5°); 1.13 m at Z108.00, 0.49 m at Z173.97 | [derived] |
+| Eye station (`CabinStations.EYE_STATION_IN`) | Z135.8 ±2 in: aft bulkhead (`aft_z`) at Z108.00 gives Z135.56; window reference at Z149.15 gives Z136.08 | [derived] from [owner]/[estimated] placements |
+
+**Registration.** The two registrations are independent, because they use
+different model rows. They agree to 0.5 in (1.3 cm). This is the first
+check that ties the owner's working cabin frame to a drawn station. It holds
+only as far as those two model rows do.
+
+**Panels against the OML.** `tests/unit/test_cabin_station_grid.gd` gates
+every panel face against the OML. All faces are inside it. The closest
+corners are:
+- the wings' lower outboard corners, 1.5–3 cm inside;
+- the side circuit-breaker panels' forward upper corners, 2.5–3 cm inside;
+- both of those are within the registration uncertainty, so these panels
+  sit against the skin;
+- the other panels have 7 cm or more.
+
+The test is an outer bound, not a fit check. Real clearance to the pressure
+vessel wall is smaller by the unsourced wall-to-skin offset.
+
+**Vessel cone fitted to the OML (applied 2026-09-24, owner request).**
+Before this pass the model's cone was too shallow:
+- it ran 1.00 m to 0.65 m radius over 1.70 m, a half-angle of 11.6°;
+- forward of about Z137 it lay outside the drawn OML, by 0.11 m at the
+  instrument panels and 0.16 m at the forward end.
+
+`CabinDatum` now follows the OML's 20.5° cone 1 cm inside it:
+- from the cone's aft end to the cabin section's forward end;
+- radius 1.114 m at `aft_z` and 0.489 m at `forward_z` −0.97.
+
+The 1 cm inset is the one unsourced number. It is the smallest that keeps the
+wings and side banks inside the vessel. The real wall-to-skin offset
+(structure, insulation, the side equipment bays) is larger. A sourced offset
+would move those panels inboard.
+
+`test_cabin_station_grid` gates the fit.
 
 ### Recorded envelope conflicts (unresolved)
 
@@ -197,8 +264,8 @@ separate from this estimated asset-delivery basis.
 
 | Item | value | Basis |
 |---|---|---|
-| Pressure vessel inner radius, aft / forward | 1.00 m / 0.65 m | Heat-shield OML 1.143 m less structure and insulation; forward bulkhead diameter from cutaway proportions |
-| Vessel length modelled | 1.70 m (aft_z +0.70 to forward_z −1.00 from the eye station) | Cabin section proportion of the 3.35 m re-entry module |
+| Pressure vessel inner radius, aft / forward | 1.114 m / 0.489 m (was 1.00 / 0.65) | SEDR 300 Fig. 2-4 OML cone (20.5° half-angle) at Z108.24 / Z173.99, 1 cm inside it (`CabinStations.VESSEL_OML_INSET`, unsourced) |
+| Vessel length modelled | 1.67 m (aft_z +0.70 at Z108.24 to forward_z −0.97 at Z173.99, the cabin section's forward end Z173.97; was −1.00) | SEDR 300 Fig. 2-4 stations, registered via `CabinStations.EYE_STATION_IN` |
 | Seat spacing | 0.84 m | OWNER_DECISION-20260911-crew-station-remainder |
 | Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | OWNER_DECISION-20260911-crew-station-remainder |
 | Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Citation pending |
@@ -350,10 +417,10 @@ criterion "every M1 geometry value used by the scene is traceable to
 
 | Field | Row above | Confidence |
 |---|---|---|
-| `aft_radius` | Pressure vessel inner radius, aft | [estimated] |
-| `forward_radius` | Pressure vessel inner radius, forward | [estimated] |
+| `aft_radius` | Pressure vessel inner radius, aft | [derived] |
+| `forward_radius` | Pressure vessel inner radius, forward | [derived] |
 | `aft_z` | Vessel length modelled | [estimated] |
-| `forward_z` | Vessel length modelled | [estimated] |
+| `forward_z` | Vessel length modelled | [derived] |
 | `seat_spacing` | Seat spacing | [owner] |
 | `eye_point_cmd` | Design eye point (cmd pilot) | [owner] |
 | `shoulder_offset` | Reach radius from shoulder | [estimated] |
