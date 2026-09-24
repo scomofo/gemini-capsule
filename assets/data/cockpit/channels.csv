@@ -50,6 +50,7 @@ ctl.hand_controller.roll,float,-1..1,input,Attitude hand controller roll deflect
 ctl.maneuver.x,float,-1..1,input,Maneuver T-handle forward (+) / aft (-) translation command (on/off past 0.5)
 ctl.maneuver.y,float,-1..1,input,Maneuver T-handle right (+) / left (-) translation command (on/off past 0.5)
 ctl.maneuver.z,float,-1..1,input,Maneuver T-handle down (+) / up (-) translation command (on/off past 0.5)
+ctl.hatch.handle,int,-,input,Command pilot hatch actuator handle: 0 latched / 1 unlatched (handle only; the leaf does not open yet)
 maneuver.firing,string,-,maneuver_control,Translation directions the crew is firing (e.g. x+;z-)
 ctl.guid.retro_align,int,position,control,Platform target proxy 0 ORB RATE / 1 RETRO
 ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HALF / 2 LIFT DOWN
@@ -303,6 +304,7 @@ present.thruster_flicker,bool,-,presentation,Any thruster firing
 present.comfort.vignette,float,0..1,presentation,Vignette amount
 present.comfort.horizon,bool,-,presentation,Stabilized horizon aid shown
 present.comfort.authentic,bool,-,presentation,Authentic mode
+hatch.handle_armed,bool,-,interaction,Hatch handle drawn out of stowage and awaiting its hold confirmation
 present.menu.visible,bool,-,presentation,Wrist/palm menu shown
 present.menu.opened_by,string,-,presentation,What last opened the wrist menu: tracked_palm / palm / button / key
 present.menu.phase_choice,string,-,presentation,Wrist menu phase-jump destination
