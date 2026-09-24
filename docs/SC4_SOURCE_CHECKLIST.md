@@ -3,8 +3,9 @@
 Primary McDonnell/NASA installation documents for the Gemini IV (SC-4) crew
 station are not obtainable for this simulator (owner decision 2026-09-24).
 The working basis is the dimensions register,
-[`SC4_DIMENSIONS_REGISTER.md`](SC4_DIMENSIONS_REGISTER.md). It uses a
-ladder of evidence levels:
+[`REQUIRED_DIMENSIONS_REGISTER_v2.md`](../reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md)
+(v2.1, 2026-09-24), with its evidence alongside it under
+`reference/incoming/sc4/cabin/`. It uses a ladder of evidence levels:
 
 - **L0:** a primary source, where one exists;
 - **L1:** proxies such as measured hardware or museum records;
@@ -35,9 +36,9 @@ art, and web prose or AI summaries are not evidence.
 |---|---|---|---|
 | [x] 1 | D7 window extent | 0.356 × 0.203 m across × along (14 × 8 in inner pane, TN D-3669) | applied, `[drawing]` |
 | [ ] 2 | D7 window shape and tilt | rounded trapezoid, "approximately elliptical", top tilted ~35° toward the astronaut | window-shape PR |
-| [ ] 3 | D1 design eye point | redo the RP-1024 projection at cos 34° (not cos 12°), then re-tag `[derived]` if it holds | needs re-derivation |
-| [ ] 4 | D3 seat pan / reference point | pan-drop target from the redone D1 (shifts ~12 cm from the v2 figure) | needs re-derivation |
-| [ ] 5 | D2 seat recline 34° (from the thrust/vehicle axis) | sourced (TN D-4031 p. 18, Fig. 32); applied with items 3–4, since the backrest, eye and pan must move together | seat PR |
+| [ ] 3 | D1 design eye point | stays (−0.42, +0.20, 0) `[owner]`. Only the eye-to-pan vector is estimated (ΔY ≈ +0.43 m, ΔZ ≈ +0.65 m, ±0.10 m at least), and it is an assumption-laden working estimate, not a derivation | redone in v2.1; no runtime change |
+| [ ] 4 | D3 seat pan / reference point | the model's pan sits ~0.10 m aft of the eye; a 34°-reclined torso puts it several decimeters forward. Directional finding only: the provisional cut target is withdrawn | seat re-pitch (owner decision) |
+| [ ] 5 | D2 backrest 34° from the thrust/vehicle axis | TN D-4031 p. 18 and Fig. 32; value high confidence, datum reading medium-high, not closed. Not `seat_back_angle_deg` (that is backrest-vs-spine): representing it means re-pitching the whole seat with the 12°/8° cants kept | seat re-pitch (owner decision), ideally after 52-87155 |
 | [ ] 6 | D4 seat spacing | 0.84 m retained `[owner]`; no source confirms or refutes | graduation path only |
 | [ ] 7 | D5 centre tower/panel width | 0.295 ± 0.025 m (was 0.36 m); 11 of 13 centre-panel controls must be re-placed from the SEDR sheets first | centre-panel PR |
 | [ ] 8 | D5 remaining panel extents | nut-anchored measurement on SEDR 300 Fig. 3-5 sheets 3–4, then position registration on the Fig. 2-4 stations grid | no-new-source program |
@@ -45,17 +46,16 @@ art, and web prose or AI summaries are not evidence.
 | [ ] 10 | D6 hatch clear opening | open. 0.70 × 1.20 m stays `[owner]`; the 28 × 33 in web figure is withdrawn (no source traced) | graduation path only |
 | [ ] 11 | D8 reach | 0.95 m `[estimated]`, ±0.10 m; a reach derivation from RP-1024 arm-reach tables is future work | future |
 
-## 2. Evidence files to commit
+## 2. Evidence files
 
-The register cites evidence produced by the deep hunts. Only TN D-4031
-(`reference/SEAT/`) and TN D-3669 (`reference/incoming/sc4/cabin/hatch-window/`)
-are in the repo. Add the rest under `reference/incoming/sc4/cabin/`, each with a
-`SOURCE.txt` and SHA-256, before the rows that depend on them change:
+The deep-hunt evidence is in the repo under `reference/incoming/sc4/cabin/`,
+with the PDFs and images in Git LFS:
 
-- [ ] `eye-point/NASA-RP-1024-VOL1_eye-height_evidence.txt`, `eye-point/SEARCH_TRAIL.md`
-- [ ] `hatch-window/`: the NASA Ames (Oct 1968) edge-constraints report, TN D-5471
-- [ ] `panels-deep/SCALE_VERIFICATION_SEDR300.md`, `panels-deep/PANELS_DEEP_REPORT.md`, and the working imagery
-- [ ] `seat/SETP-seegemini.pdf`
+- [x] `eye-point/`: the RP-1024 eye-height evidence and the search trail
+- [x] `hatch-window/`: TN D-3669, the NASA Ames (Oct 1968) edge-constraints report, and the GT-7/8/9/12 window evaluation, with `SOURCE.txt`
+- [x] `panels-deep/`: the scale verification and deep report, SEDR 300 Vol. 2, Gemini Design Features, switch specifications and the working imagery
+- [x] `seat/SETP-seegemini.pdf`
+- [x] TN D-4031 at `reference/SEAT/`
 
 ## 3. Cockpit controls to trace
 

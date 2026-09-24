@@ -7,7 +7,8 @@ See `docs/SC4_CANDIDATE_DATA_RECONCILIATION.md` for conflicts, required source l
 ## M1C cabin source handoff
 
 Primary installation documents are not obtainable (owner decision
-2026-09-24). The working basis is `docs/SC4_DIMENSIONS_REGISTER.md`; the
+2026-09-24). The working basis is the dimensions register,
+`cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md`, with its evidence under `cabin/`; the
 owner-facing work list is `docs/SC4_SOURCE_CHECKLIST.md`. Evidence for the
 register belongs under `cabin/` with a `SOURCE.txt` and SHA-256.
 

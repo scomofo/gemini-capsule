@@ -92,7 +92,8 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## report's horizontal 14 in major axis runs across the hatch (owner mapping,
 ## 2026-09-24). The pane is "approximately elliptical" and its top tilts ~35
 ## deg toward the astronaut; this rectangle carries only the extent until
-## the shape/tilt pass. [derived], see docs/SC4_DIMENSIONS_REGISTER.md D7.
+## the shape/tilt pass. [drawing], see datum_sheet.md and the dimensions
+## register (reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md) D7.
 @export var window_size: Vector2 = Vector2(0.356, 0.203)
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
