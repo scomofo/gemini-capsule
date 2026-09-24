@@ -91,7 +91,7 @@ count to delete a named function or claim exact ordering.
 |---|---|---|---|---|---|---|---|
 | C_ATT_MODE | Pedestal | rotary_switch | ATTITUDE CONTROL | DIRECT / PULSE / RATE CMD / RE-ENT RATE CMD / RE-ENT / HORIZ SCAN / PLATFORM | ctl.ace.mode | FAM IV 4-22; X 10-26 | B |
 | L_ACE_PWR | TBD | toggle_switch | ACE POWER | ON / OFF; placement source-pending | ctl.ace.power | FAM VIII supplement missing | C |
-| L_RCS_A, L_RCS_B | TBD | toggle_switch | RCS RING A/B | exact crew-control nomenclature/placement still requires Section VIII/panel transcription | ctl.prop.rcs_* | FAM VIII supplement missing | C |
+| L_RCS_A, L_RCS_B | Pedestal | toggle_switch | CONTROL POWER RCS A / B | ACME / OFF / DIRECT under the pedestal CONTROL POWER legend; crew place both to ACME to check the RCS thrusters | ctl.prop.rcs_* | FAM III Fig. 3-5 sheet 3 p. 3-23; IV (RCS RING A/B to ACME) | B |
 | L_ATT_HAND_CTL | pedestal | hand_controller | ATTITUDE HAND CONTROLLER | 3-axis; detailed scaling source-pending | ctl.hand_controller.* | FAM X 10-32 crew-control telemetry; VIII supplement missing | C |
 | L_MANEUVER_CTL | command station | translation_controller | MANEUVER CONTROLLER | 3-axis; detailed mapping source-pending | ctl.maneuver.* | FAM VIII supplement missing | C |
 
@@ -169,6 +169,35 @@ proxy and must not count as VCC completeness.
 | id | type | label | notes | channel | src | conf |
 |---|---|---|---|---|---|---|
 | L_UHF_SEL | proxy | UHF | binary runtime stand-in only | ctl.comms.uhf.on | FAM IX 9-55..9-61 | C |
+
+## Power and mode controls traced from Figure 3-5 (2026-09-24)
+
+Traced on 2026-09-24 so the runtime rows that had no spec row can be
+classified. Identity, label,
+panel and positions come from SEDR 300 Vol. I Fig. 3-5 sheets 3 and 4
+(S/C 4, pp. 3-23/3-24) and the cited text. The sheets carry **no amp
+ratings and no bus assignments**; none are claimed here. The runtime rows
+that stand in for them are `proxy`: each is a single generic breaker or
+toggle on an estimated panel, not the drawn control.
+
+| id | panel | type | label | positions / behavior | channel | src | conf |
+|---|---|---|---|---|---|---|---|
+| P_PLATFORM_MODE | Pedestal | rotary_switch | PLATFORM | drawn positions OFF, CAGE, SEF (left arc) and BEF, CAGE, FREE (right arc); RESET pushbutton, ACC / ATT lamps and ORB RATE legend beside it. BEF is the retro (blunt-end-forward) attitude | ctl.platform.on, ctl.guid.retro_align (proxies) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV 4-53 (BEF = retro attitude); X 10-44 (platform mode select switch) | B |
+| P_COMPUTER_PWR | Pedestal | toggle_switch | COMPUTER | ON / OFF, beside the COMPUTER mode selector and COMP / RESET | ctl.elec.cb.computer (proxy) | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
+| P_CONTROL_POWER_OAMS | Pedestal | toggle_switch | CONTROL POWER OAMS | MANUVR & ATT / ATT / OFF | ctl.ace.source (proxy) | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
+| P_PROPELLANT | Pedestal | toggle_switch[] | PROPELLANT OAMS, RCS A, RCS B | each ON / OFF | - | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
+| R_AC_POWER | right switch/CB panel | toggle_switch | AC POWER | IGS / OFF / ACME | ctl.elec.cb.platform (proxy) | FAM III Fig. 3-5 sheet 4 p. 3-24; 5-8 (DC-AC inverters) | C |
+| R_ACME_INV | right switch/CB panel | circuit_breaker | ACME INV | ACME inverter feed | ctl.elec.cb.ace (proxy) | FAM III Fig. 3-5 sheet 4 p. 3-24 | C |
+| L_ATT_IND_PWR | left switch/CB panel | toggle_switch | ATT IND | WITH FDI / OFF / W/O FDI (a matching switch is on the right panel) | ctl.elec.cb.att_ind (proxy) | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
+| L_AUDIO_UHF_TR | left switch/CB panel | circuit_breaker[] | AUDIO & UHF T/R 1, 2 | stand-by power to the selected UHF transmitter/receiver; must be ON | ctl.elec.cb.uhf (proxy) | FAM III Fig. 3-5 sheet 4 p. 3-24; IX 9-8..9-11 | B |
+| O_SUIT_FANS | overhead switch/CB panel | circuit_breaker[] | SUIT FANS 1, 2 | feed the suit fans selected by the centre panel SUIT FAN switch (NO. 1 / OFF / NO. 1 & 2) | ctl.elec.cb.suit_fan (proxy) | FAM III Fig. 3-5 sheets 3-4; VI 6-30..6-31 | B |
+| O_LIGHTS | overhead switch/CB panel | circuit_breaker[] | LIGHTS CABIN, ATT IND; CTR LIGHT | CABIN and ATT IND breakers; CTR LIGHT WHT / OFF / RED | ctl.elec.cb.cabin_lights (proxy) | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
+
+No SC-4 control matches the runtime `INSTR` or `SEQ` breakers. Sheet 4's
+instrumentation breakers (BOOST INST, RETRO INST, LDG & REC INST, BIO MED
+INST) feed telemetry, not the panel instruments the `instr` load stands
+for, and the sequence feeds already have their own source-identified rows
+(`L_SEQUENCE_FEEDS`). Both stay `untraced`.
 
 ## Circuit breakers
 

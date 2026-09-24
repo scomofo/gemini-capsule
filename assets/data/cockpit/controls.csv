@@ -28,13 +28,13 @@ Stack2C,RightInstrumentPanel,toggle,2C,45,150,0,ctl.elec.stack_2c,labels=OFF|ON,
 CabinLights,LeftCircuitBreakerPanel,toggle,CABIN LIGHTS,20,30,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM III 3-20,D,4,placeholder,proxy
 AcePower,Pedestal,toggle,ACE POWER,50,-5,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 ComputerOn,Pedestal,toggle,COMPUTER,-110,55,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
-PlatformOn,Pedestal,toggle,PLATFORM,-105,125,0,ctl.platform.on,labels=OFF|ON,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
-AceSource,Pedestal,rotary,ATT CONTROL SOURCE,110,-5,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
+PlatformOn,Pedestal,toggle,PLATFORM,-105,125,0,ctl.platform.on,labels=OFF|ON,P_PLATFORM_MODE,FAM III 3-23 (PLATFORM selector); toggle proxy,D,4,placeholder,proxy
+AceSource,Pedestal,rotary,ATT CONTROL SOURCE,110,-5,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,P_CONTROL_POWER_OAMS,FAM III 3-23 CONTROL POWER; rotary proxy,D,4,placeholder,proxy
 RcsRingA,Pedestal,toggle,RCS A,50,95,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 RcsRingB,Pedestal,toggle,RCS B,110,95,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 # ATTITUDE CONTROL is explicitly on the Pedestal Panel during re-entry (FAM IV 4-22).
 AttControl,Pedestal,rotary,ATT CONTROL,-85,-55,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM IV 4-22/X 10-26,D,4,placeholder,historical
-RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-20,125,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,-,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,untraced
+RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-20,125,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,P_PLATFORM_MODE,FAM III 3-23 SEF/BEF; IV 4-53; toggle proxy,D,4,placeholder,proxy
 # --- command-pilot instruments ---
 GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-145,-45,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM,D,4,placeholder,historical
 EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,125,55,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.feed.event_timer.volts,L_EVT_TIMER,FAM IV 4-42,D,4,placeholder,historical
@@ -71,16 +71,16 @@ ArmAutoRetro,CentreInstrumentPanel,telelight_switch,ARM AUTO RETRO,-150,-70,0,ct
 ManFireRetro,CentreInstrumentPanel,pushbutton,MAN FIRE RETRO,-150,-110,0,ctl.seq.man_fire_retro,,C_MAN_FIRE_RETRO,FAM IV 4-56,D,4,placeholder,historical
 JettRetro,CentreInstrumentPanel,telelight_switch,JETT RETRO,-150,-150,0,ctl.seq.jett_retro,state_channel=seq.ind.jett_retro;power_channel=elec.feed.seq_lights.powered;test_power_channel=elec.bus.main.powered,C_JETT_RETRO,FAM IV 4-56,D,4,placeholder,historical
 # --- left switch/CB panel sequence controls; breaker rows below remain structural fixture ---
-CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,110,0,ctl.elec.cb.ace,rated_amps=7.5,-,STRUCTURAL,D,4,placeholder,untraced
-CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-155,110,0,ctl.elec.cb.att_ind,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-110,110,0,ctl.elec.cb.instr,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-65,110,0,ctl.elec.cb.cabin_lights,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-20,110,0,ctl.elec.cb.computer,rated_amps=10,-,STRUCTURAL,D,4,placeholder,untraced
-CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,25,110,0,ctl.elec.cb.platform,rated_amps=10,-,STRUCTURAL,D,4,placeholder,untraced
-CbUhf,LeftCircuitBreakerPanel,breaker,UHF,70,110,0,ctl.elec.cb.uhf,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
-CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,115,110,0,ctl.elec.cb.suit_fan,rated_amps=5,-,STRUCTURAL,D,4,placeholder,untraced
+CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200,110,0,ctl.elec.cb.ace,rated_amps=7.5,R_ACME_INV,FAM III 3-24 ACME INV; placement proxy,D,4,placeholder,proxy
+CbAttInd,LeftCircuitBreakerPanel,breaker,ATT IND,-155,110,0,ctl.elec.cb.att_ind,rated_amps=5,L_ATT_IND_PWR,FAM III 3-24 ATT IND WITH/W/O FDI; breaker proxy,D,4,placeholder,proxy
+CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-110,110,0,ctl.elec.cb.instr,rated_amps=5,-,FAM III 3-24 searched: no SC-4 INSTR control,D,4,placeholder,untraced
+CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-65,110,0,ctl.elec.cb.cabin_lights,rated_amps=5,O_LIGHTS,FAM III 3-24 overhead LIGHTS CABIN; placement proxy,D,4,placeholder,proxy
+CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-20,110,0,ctl.elec.cb.computer,rated_amps=10,P_COMPUTER_PWR,FAM III 3-23 COMPUTER ON/OFF; breaker proxy,D,4,placeholder,proxy
+CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,25,110,0,ctl.elec.cb.platform,rated_amps=10,R_AC_POWER,FAM III 3-24 AC POWER IGS/OFF/ACME; breaker proxy,D,4,placeholder,proxy
+CbUhf,LeftCircuitBreakerPanel,breaker,UHF,70,110,0,ctl.elec.cb.uhf,rated_amps=5,L_AUDIO_UHF_TR,FAM III 3-24; IX 9-11 AUDIO & UHF T/R 1-2; single-breaker proxy,D,4,placeholder,proxy
+CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,115,110,0,ctl.elec.cb.suit_fan,rated_amps=5,O_SUIT_FANS,FAM III 3-24 overhead SUIT FANS 1-2; placement proxy,D,4,placeholder,proxy
 CbEventTimer,LeftCircuitBreakerPanel,breaker,EVENT TIMER,205,110,0,ctl.elec.cb.event_timer,initial_closed=true;rated_amps=0,L_EVT_TIMER,FAM IV 4-43 CB8-14 (placement estimated),D,4,placeholder,historical
-CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,160,110,0,ctl.elec.cb.sequencer,rated_amps=2,-,STRUCTURAL,D,4,placeholder,untraced
+CbSequencer,LeftCircuitBreakerPanel,breaker,SEQ,160,110,0,ctl.elec.cb.sequencer,rated_amps=2,-,FAM III 3-24 searched: no SC-4 SEQ breaker; feeds are L_SEQUENCE_FEEDS,D,4,placeholder,untraced
 SeqLightsTest,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS TEST,-145,30,0,ctl.seq.lights_test,positions=3;labels=AMBER|OFF|RED & GREEN;initial_position=1,L_SEQ_LIGHT_TEST,FAM IV 4-46,D,4,placeholder,historical
 SeqLightsBright,LeftCircuitBreakerPanel,toggle,SEQ LIGHTS,-75,30,0,ctl.seq.lights_bright,labels=DIM|BRIGHT;initial_position=1,L_SEQ_LIGHT_BRIGHT,FAM IV 4-46,D,4,placeholder,historical
 BoostInsertArm,LeftSwitchPanel,toggle,BOOST-INSERT,-190,30,0,ctl.seq.boost_insert_arm,labels=SAFE|ARM,L_BOOST_INSERT_ARM,FAM IV 4-47,D,4,placeholder,historical
