@@ -71,7 +71,11 @@ pinch/point-and-pinch (`player.pinch_actuations`).
 
 Recorder format 3 writes all S/R/A/C rows individually; format 3 added A7
 and the JSON `grab` evidence (grab count, largest deflection while held). The JSON field
-`ace_power` replaces the old `main_batt_1` evidence. Recenter entries retain
+`ace_power` replaces the old `main_batt_1` evidence. Format 4 lists what
+opened the wrist menu on S6 (`menu_opened_by`) and counts `flights`: a
+wrist phase jump or a new flight replaces the cockpit scene but hands the
+record on, so one headset session writes one record with every row's
+evidence. Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.
 

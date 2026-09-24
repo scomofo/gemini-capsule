@@ -185,8 +185,16 @@ player is stationary in a chair. Mitigations:
   Implemented in `src/presentation/wrist_menu.gd`: shows when the palm
   faces the head (the controller pose, or the palm joint of a tracked
   left hand), pushbuttons touched with the other fingertip; on the
-  desktop it rides on the camera and `M` toggles it. Mission phase jump
-  and quit are not in it yet.
+  desktop it rides on the camera and `M` toggles it. Mission phase jump:
+  **PHASE >** cycles the destination (pad, orbit, retro prep, entry
+  interface), **JUMP** asks and a second **JUMP** within 5 s confirms. A
+  jump always starts a fresh flight (fuel, latches and history reset) and
+  opens that phase's guide. Pad and orbit are the normal starts; retro prep
+  and entry interface load the full-mission checkpoints
+  (`assets/data/missions/gemini_4/checkpoints/`) on top. **QUIT** asks the
+  same way, then sends the close request, so the acceptance recorder writes
+  its record, and exits. Any other button, hiding the menu or 5 s cancels
+  the ask.
 - A "checklist" mode that highlights the next switch in the current
   procedure with a subtle outline (optional, off in "authentic" mode).
   Implemented in `src/presentation/checklist_highlight.gd`.

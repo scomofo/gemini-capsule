@@ -433,3 +433,52 @@ func test_palm_dropout_holds_and_losing_tracking_returns_to_the_controller() -> 
 	assert_true(m.transform.is_equal_approx(Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90), 0, 0)), Vector3(0, 0.06, 0))))
 	assert_false(m.is_shown(), "the controller palm faces away, so the menu closes")
 	XRServer.remove_tracker(tracker)
+
+
+func test_phase_cycles_and_jump_needs_a_confirming_press() -> void:
+	var jumps: Array = []
+	_menu.phase_jump = func(p): jumps.append(p)
+	var epoch := Bus.command_epoch
+	assert_eq(_menu.phase_choice(), "orbit_coast", "ORBIT is the default destination")
+	_menu.activate("phase")
+	assert_eq(_menu.phase_choice(), "retro_prep")
+	assert_eq(Bus.get_value("present.menu.phase_choice"), "retro_prep")
+	assert_eq(_menu._labels["jump"].text, "JUMP\nRETRO")
+	_menu.activate("jump")
+	assert_eq(jumps, [], "the first press only asks")
+	assert_eq(Bus.get_value("present.menu.confirming"), "jump")
+	assert_eq(_menu._labels["jump"].text, "CONFIRM\nRETRO")
+	_menu.activate("jump")
+	assert_eq(jumps, ["retro_prep"], "the second press jumps")
+	assert_eq(Bus.get_value("present.menu.confirming"), "")
+	for i in 2:
+		_menu.activate("phase")
+	assert_eq(_menu.phase_choice(), "prelaunch", "wraps round to the pad")
+	assert_eq(Bus.command_epoch, epoch, "choosing and asking never command the spacecraft")
+
+
+func test_jump_and_quit_confirmations_cancel_and_expire() -> void:
+	var jumps: Array = []
+	var quits: Array = []
+	_menu.phase_jump = func(p): jumps.append(p)
+	_menu.quit_app = func(): quits.append(true)
+	_menu._set_shown(true)
+	_menu.activate("jump")
+	_menu.activate("phase")   # another button cancels the ask
+	_menu.activate("jump")
+	assert_eq(jumps, [], "a cancelled ask needs asking again")
+	_menu._confirm_at_ms -= WristMenu.CONFIRM_MS + 1
+	_menu._process(0.02)
+	assert_eq(Bus.get_value("present.menu.confirming"), "", "an ask expires")
+	_menu.activate("jump")
+	assert_eq(jumps, [], "an expired ask needs asking again")
+	_menu.activate("quit")
+	assert_eq(quits, [], "QUIT asks first, and cancels the pending jump")
+	assert_eq(_menu._labels["quit"].text, "CONFIRM\nQUIT")
+	_menu.activate("hide")
+	assert_eq(Bus.get_value("present.menu.confirming"), "", "hiding the menu cancels the ask")
+	_menu._set_shown(true)
+	_menu.activate("quit")
+	_menu.activate("quit")
+	assert_eq(quits, [true], "QUIT twice quits")
+	assert_eq(jumps, [])
