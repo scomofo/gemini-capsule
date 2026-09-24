@@ -61,6 +61,13 @@ WING_ROTATED_READING = {
     "inboard_height_px": 1475 - 430, "outboard_height_px": 1475 - 850,
     "note": "outboard edge curves in above ~850; inboard edge follows the hatch-actuator rod",
 }
+# The second astronaut's wing, drawn at ~11.4 deg: crop (2550, 800, 4000, 2450),
+# PIL rotate(11.4, expand=True). Its full border is in CabinPanelStructure.
+PILOT_WING_ROTATED_READING = {
+    "sheet": 3, "rotation_deg": 11.4,
+    "bottom_width_px": 1395 - 270, "inboard_height_px": 1405 - 355,
+    "outboard_height_px": 1405 - 845,
+}
 
 
 def _m(px):
@@ -94,6 +101,11 @@ def measure():
     panels["command_pilot_wing"] = {
         "sheet": w["sheet"], "note": w["note"],
         "bottom_m": _m(w["bottom_width_px"]), "top_m": _m(w["top_width_px"]),
+        "inboard_height_m": _m(w["inboard_height_px"]), "outboard_height_m": _m(w["outboard_height_px"]),
+    }
+    w = PILOT_WING_ROTATED_READING
+    panels["second_astronaut_wing"] = {
+        "sheet": w["sheet"], "bottom_m": _m(w["bottom_width_px"]),
         "inboard_height_m": _m(w["inboard_height_px"]), "outboard_height_m": _m(w["outboard_height_px"]),
     }
     out["panels"] = panels
