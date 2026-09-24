@@ -40,7 +40,7 @@ art, and web prose or AI summaries are not evidence.
 | [ ] 4 | D3 seat pan / reference point | the model's pan sits ~0.10 m aft of the eye; a 34°-reclined torso puts it several decimeters forward. Directional finding only: the provisional cut target is withdrawn | seat re-pitch (owner decision) |
 | [ ] 5 | D2 backrest 34° from the thrust/vehicle axis | TN D-4031 p. 18 and Fig. 32; value high confidence, datum reading medium-high, not closed. Not `seat_back_angle_deg` (that is backrest-vs-spine): representing it means re-pitching the whole seat with the 12°/8° cants kept | seat re-pitch (owner decision), ideally after 52-87155 |
 | [ ] 6 | D4 seat spacing | 0.84 m retained `[owner]`; no source confirms or refutes | graduation path only |
-| [ ] 7 | D5 centre tower/panel width | 0.295 ± 0.025 m (was 0.36 m); 11 of 13 centre-panel controls must be re-placed from the SEDR sheets first | centre-panel PR |
+| [x] 7 | D5 centre tower/panel width | 0.295 m wide (was 0.36) and, from the sheet 3 aspect, 0.473 m tall (was 0.726); centre controls re-mapped, pedestal raised to meet it, wings 32.5 mm inboard | applied, positions `[estimated]` |
 | [ ] 8 | D5 remaining panel extents | nut-anchored measurement on SEDR 300 Fig. 3-5 sheets 3–4, then position registration on the Fig. 2-4 stations grid | no-new-source program |
 | [ ] 9 | D5 panel angles | unattested anywhere; carry ±10° bounds | graduation path only |
 | [ ] 10 | D6 hatch clear opening | open. 0.70 × 1.20 m stays `[owner]`; the 28 × 33 in web figure is withdrawn (no source traced) | graduation path only |

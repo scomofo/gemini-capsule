@@ -231,14 +231,29 @@ at the sides. Neither source provides a new metric installation survey.
 
 | Current working region | Centre (m) | Tilt / toe / roll | Extent (m) | Confidence |
 |---|---|---|---|---|
-| Left instrument wing | (−0.405, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
-| Right instrument wing | (+0.405, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
-| Centre tower | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | x ±0.18; local y −0.23 to +0.55 | [estimated] |
+| Left instrument wing | (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
+| Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
+| Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
+| Pedestal | (0, −0.0573, −0.5773) | −52° / 0° / 0° retained | 0.30 × 0.34 | [estimated] |
 | Left lower side-bank strip | (−0.70, −0.075, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
 | Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
 | Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.25 × 0.25 | [estimated] |
 | Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
+
+**Centre panel extent, 2026-09-24.** The centre panel is 0.295 m wide (the
+register's two-method D5 value, ±0.025 m) and 0.473 m tall (±0.040 m): SEDR
+300 Fig. 3-5 sheet 3 draws it as an orthographic front view whose outer border
+is 904 × 1450 px at 300 dpi (`tools/measure_sedr_centre_panel.py`), and that
+aspect ratio sets the height. The absolute sheet scale is not used; its
+toggle-nut anchor spreads 0.22–0.30. The face was previously 0.36 × 0.726 m.
+Its top stays under the hatch header; `CabinPanelStructure.centre_face()` maps
+the earlier face layout and the centre controls onto the new extent, with
+hardware kept at its real size. Sheet 3 draws the pedestal hanging from the
+centre panel's lower edge, so the pedestal moved rigidly from
+(0, −0.381, −0.381) to meet it, and both instrument wings moved 32.5 mm
+inboard to meet the narrower panel. Positions and angles stay `[estimated]`:
+the sheets do not encode them.
 
 The overhead bank's later hatch-visibility fit moves its previous panorama
 centre (0, 0.6150, −0.3556) by approximately 125 mm along the cabin-facing
