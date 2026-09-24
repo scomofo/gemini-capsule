@@ -35,6 +35,30 @@ const CENTRE_BOTTOM := CENTRE_TOP - CENTRE_EXTENT.y
 const CENTRE_BANDS := [CENTRE_BOTTOM, CENTRE_DEEP_END, CENTRE_HEADER_START,
 	CENTRE_HEADER_FACE, CENTRE_SHOULDER, CENTRE_HEADER_TOP]
 
+# Pedestal (register D5; SEDR 300 Fig. 3-5 sheet 3, tools/measure_sedr_panels.py).
+# At the centre panel's sheet scale (0.295 m / 904 px) the upper pedestal
+# panel is 0.294 m wide at its top, tapering to 0.188 m, and 0.218 m tall;
+# the separate lower SUIT FLOW / REPRESS panel below it is 0.185 -> 0.123 m
+# wide and 0.109 m tall. The pedestal controls were authored on a
+# 0.30 x 0.34 m plate tapering to 0.24 m (PEDESTAL_AUTHORED) and are mapped
+# row by row onto the sourced trapezoid by pedestal_face().
+const PEDESTAL_BOTTOM_WIDTH := 0.188
+const PEDESTAL_AUTHORED := Vector2(0.30, 0.34)
+const PEDESTAL_AUTHORED_BOTTOM_WIDTH := 0.24
+const PEDESTAL_LOWER_TOP_WIDTH := 0.185
+const PEDESTAL_LOWER_BOTTOM_WIDTH := 0.123
+const PEDESTAL_LOWER_HEIGHT := 0.109
+const PEDESTAL_LOWER_GAP := 0.008
+
+
+## Map a point authored on the original 0.30 x 0.34 m pedestal onto a
+## pedestal of [param size] whose width tapers to PEDESTAL_BOTTOM_WIDTH.
+static func pedestal_face(p: Vector2, size: Vector2) -> Vector2:
+	var t := clampf((p.y + PEDESTAL_AUTHORED.y / 2.0) / PEDESTAL_AUTHORED.y, 0.0, 1.0)
+	var authored_half := lerpf(PEDESTAL_AUTHORED_BOTTOM_WIDTH, PEDESTAL_AUTHORED.x, t) / 2.0
+	var half := lerpf(PEDESTAL_BOTTOM_WIDTH, size.x, t) / 2.0
+	return Vector2(p.x * half / authored_half, -size.y / 2.0 + t * size.y)
+
 
 ## Map a point authored on the original 0.36 x 0.726 m centre face onto the
 ## sourced extent (see CENTRE_EXTENT).
@@ -63,8 +87,9 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 				Vector2(w, CENTRE_SHOULDER), Vector2(top_w, CENTRE_HEADER_TOP),
 				Vector2(-top_w, CENTRE_HEADER_TOP), Vector2(-w, CENTRE_SHOULDER)])
 		"Pedestal":
-			return PackedVector2Array([Vector2(-half.x * 0.8, -half.y),
-				Vector2(half.x * 0.8, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
+			var bottom := PEDESTAL_BOTTOM_WIDTH / 2.0
+			return PackedVector2Array([Vector2(-bottom, -half.y),
+				Vector2(bottom, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
 	return PackedVector2Array([Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
 		Vector2(half.x, half.y), Vector2(-half.x, half.y)])
 
@@ -90,7 +115,10 @@ static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector
 static func plate_mesh(p: Dictionary) -> ArrayMesh:
 	if p["name"] == "CentreInstrumentPanel":
 		return _centre_plate_mesh()
-	var poly := outline(p)
+	return _prism_mesh(outline(p))
+
+
+static func _prism_mesh(poly: PackedVector2Array) -> ArrayMesh:
 	var indices := Geometry2D.triangulate_polygon(poly)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -255,8 +283,20 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	var pedestal: Transform3D = CabinDatum.panel_transform(by_name["Pedestal"])
 	_bridge(root, "TowerToOverhead", centre * Vector3(0, CENTRE_HEADER_TOP, CENTRE_HEADER_STANDOFF),
 		overhead * Vector3(0, -0.17, 0.0), _centre_half_width(CENTRE_HEADER_TOP), 0.18, metal)
+	var pedestal_size: Vector2 = by_name["Pedestal"]["size"]
 	_bridge(root, "TowerToPedestal", centre * Vector3(0, CENTRE_BOTTOM, -0.002),
-		pedestal * Vector3(0, 0.17, -0.002), CENTRE_EXTENT.x / 2.0, 0.15, metal)
+		pedestal * Vector3(0, pedestal_size.y / 2.0, -0.002), CENTRE_EXTENT.x / 2.0,
+		pedestal_size.x / 2.0, metal)
+	# Sheet 3's separate lower pedestal panel (SUIT FLOW levers, REPRESS
+	# valve) below the control pedestal, in the same plane. Passive plate:
+	# its levers and valve are not modelled.
+	var lower_top := -pedestal_size.y / 2.0 - PEDESTAL_LOWER_GAP
+	var lower := PackedVector2Array([
+		Vector2(-PEDESTAL_LOWER_BOTTOM_WIDTH / 2.0, lower_top - PEDESTAL_LOWER_HEIGHT),
+		Vector2(PEDESTAL_LOWER_BOTTOM_WIDTH / 2.0, lower_top - PEDESTAL_LOWER_HEIGHT),
+		Vector2(PEDESTAL_LOWER_TOP_WIDTH / 2.0, lower_top),
+		Vector2(-PEDESTAL_LOWER_TOP_WIDTH / 2.0, lower_top)])
+	_mesh(root, "PedestalLowerPanel", _prism_mesh(lower), pedestal, metal)
 	# Spine between the two hatch apertures, visible above and behind the tower.
 	_box(root, "HatchCentreSpine", Vector3(0.11, 0.07, 0.85), Vector3(0, 0.70, 0.20), hatch)
 	# Narrow central console and side walls descend from the pedestal between

@@ -119,14 +119,16 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
 	# Sheet 3 draws the pedestal hanging directly from the centre panel's
-	# lower edge. Moved rigidly (tilt unchanged) from (0, -0.381, -0.381) so
-	# its top edge meets the shortened centre panel's bottom edge.
-	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.0573, -0.5773), "size": Vector2(0.30, 0.34), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
+	# lower edge: moved (tilt unchanged) from (0, -0.381, -0.381) so its top
+	# edge meets the shortened centre panel. Size 0.294 x 0.218 m tapering to
+	# 0.188 m, measured on sheet 3 (CabinPanelStructure pedestal constants).
+	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.0197, -0.6254), "size": Vector2(0.294, 0.218), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
 	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
 	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1600, 0.0500),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
-	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.25, 0.25), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
+	# 0.116 m square on sheet 4 (tools/measure_sedr_panels.py); was 0.25 m.
+	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.116, 0.116), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]
 
 

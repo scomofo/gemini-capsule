@@ -6,6 +6,11 @@
 class_name CabinSideEquipment
 extends RefCounted
 
+# Water-management panel scale: sheet 4 draws it 0.116 m square
+# (tools/measure_sedr_panels.py); the detail was laid out in a 0.216 m frame.
+const WATER_SCALE := 0.116 / 0.216
+const WATER_TEXT_SCALE := 0.75
+
 static var _materials: Array[Material] = []
 var _surfaces: Array[SurfaceTool] = []
 var _xf := Transform3D.IDENTITY
@@ -163,38 +168,47 @@ func _retainers(height: float) -> void:
 func _water() -> void:
 	# Sheet 4 shows two upper valve handles and one lower waste-valve handle.
 	# Lever angles are parked display poses, not a simulated flow/state claim.
-	_rect(Vector2(-0.108, -0.108), Vector2(0.108, 0.108))
-	_line(Vector2(0, 0.010), Vector2(0, 0.108))
-	_line(Vector2(-0.108, 0.010), Vector2(0.108, 0.010))
-	_text("CNDSAT VALVE", Vector2(-0.055, 0.095), 0.0043)
-	_text("H2O TANK VALVE", Vector2(0.055, 0.095), 0.0043)
-	_text("WASTE VALVE", Vector2(0, -0.006), 0.0050)
+	# Laid out in a 0.216 m frame and scaled by WATER_SCALE onto the sheet's
+	# 0.116 m panel (tools/measure_sedr_panels.py). Knobs keep their size, the
+	# levers take the drawn ~33 mm length, and lettering is held legible.
+	var k := WATER_SCALE
+	# The border line keeps a few millimetres inside the face edge.
+	var h := 0.100 * k
+	_rect(Vector2(-h, -h), Vector2(h, h))
+	_line(Vector2(0, 0.010 * k), Vector2(0, h))
+	_line(Vector2(-h, 0.010 * k), Vector2(h, 0.010 * k))
+	_text("CNDSAT VALVE", Vector2(-0.055, 0.095) * k, 0.0043 * WATER_TEXT_SCALE)
+	_text("H2O TANK VALVE", Vector2(0.055, 0.095) * k, 0.0043 * WATER_TEXT_SCALE)
+	_text("WASTE VALVE", Vector2(0, -0.006) * k, 0.0050 * WATER_TEXT_SCALE)
 	for item in [[Vector2(-0.055, 0.052), 0.0], [Vector2(0.055, 0.052), PI * 0.5], [Vector2(0, -0.052), PI * 0.25]]:
-		var p: Vector2 = item[0]
+		var p: Vector2 = item[0] * k
 		_cylinder(Vector3(p.x, p.y, 0.009), 0.014, 0.011, 1, 16)
 		_cylinder(Vector3(p.x, p.y, 0.015), 0.011, 0.002, 0, 16)
 		var basis := Basis(Vector3.BACK, float(item[1]))
-		_box(Vector3(p.x, p.y, 0.024), Vector3(0.012, 0.039, 0.013), 0, basis)
+		_box(Vector3(p.x, p.y, 0.024), Vector3(0.010, 0.033, 0.013), 0, basis)
 		_screw(p, 0.032)
-	_text("NORMAL", Vector2(-0.055, 0.078), 0.0038)
-	_text("TANK", Vector2(-0.090, 0.052), 0.0033)
-	_text("TANK DUMP", Vector2(-0.055, 0.022), 0.0038)
-	_text("DUMP", Vector2(0.054, 0.078), 0.0038)
-	_text("NORM", Vector2(0.091, 0.052), 0.0033)
-	_text("PRESS OFF", Vector2(0.054, 0.022), 0.0038)
-	_text("FLUSH", Vector2(0, -0.090), 0.0040)
-	_text("NORM", Vector2(0.031, -0.032), 0.0035)
+	_text("NORMAL", Vector2(-0.055, 0.078) * k, 0.0038 * WATER_TEXT_SCALE)
+	# TANK and NORM sit in the ~14 mm between the upper knobs and the edge.
+	_text("TANK", Vector2(-0.0505, 0.052 * k), 0.0025)
+	_text("TANK DUMP", Vector2(-0.055, 0.022) * k, 0.0038 * WATER_TEXT_SCALE)
+	_text("DUMP", Vector2(0.054, 0.078) * k, 0.0038 * WATER_TEXT_SCALE)
+	_text("NORM", Vector2(0.0505, 0.052 * k), 0.0025)
+	_text("PRESS OFF", Vector2(0.054, 0.022) * k, 0.0038 * WATER_TEXT_SCALE)
+	_text("FLUSH", Vector2(0, -0.090) * k, 0.0040 * WATER_TEXT_SCALE)
+	_text("NORM", Vector2(0.031, -0.032) * k, 0.0035 * WATER_TEXT_SCALE)
 	for x in [-0.093, 0.093]:
 		for y in [-0.096, 0.080]:
-			_screw(Vector2(x, y), 0.003)
+			_screw(Vector2(x, y) * k, 0.003)
 
 
 func _text(text: String, pos: Vector2, height: float) -> void:
 	_caption_count += 1
 	var glyphs := TextMesh.new()
 	glyphs.font = ThemeDB.fallback_font
-	glyphs.font_size = 64
-	glyphs.pixel_size = height / 64.0
+	# TextMesh clamps pixel_size at 0.0001 m, so heights below 6.4 mm at
+	# font size 64 all rendered at that clamp. Reach them through font size.
+	glyphs.pixel_size = 0.0001
+	glyphs.font_size = maxi(1, roundi(height / 0.0001))
 	glyphs.curve_step = 8.0
 	glyphs.depth = 0.0
 	glyphs.text = text

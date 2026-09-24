@@ -26,15 +26,15 @@ Stack2B,RightInstrumentPanel,toggle,2B,0,150,0,ctl.elec.stack_2b,labels=OFF|ON,R
 Stack2C,RightInstrumentPanel,toggle,2C,45,150,0,ctl.elec.stack_2c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 # --- source-pending / proxy general controls ---
 CabinLights,LeftCircuitBreakerPanel,toggle,CABIN LIGHTS,20,30,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM III 3-20,D,4,placeholder,proxy
-AcePower,Pedestal,toggle,ACE POWER,50,-5,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-ComputerOn,Pedestal,toggle,COMPUTER,-110,55,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
-PlatformOn,Pedestal,toggle,PLATFORM,-105,125,0,ctl.platform.on,labels=OFF|ON,P_PLATFORM_MODE,FAM III 3-23 (PLATFORM selector); toggle proxy,D,4,placeholder,proxy
-AceSource,Pedestal,rotary,ATT CONTROL SOURCE,110,-5,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,P_CONTROL_POWER_OAMS,FAM III 3-23 CONTROL POWER; rotary proxy,D,4,placeholder,proxy
-RcsRingA,Pedestal,toggle,RCS A,50,95,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-RcsRingB,Pedestal,toggle,RCS B,110,95,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+AcePower,Pedestal,toggle,ACE POWER,44,-3,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+ComputerOn,Pedestal,toggle,COMPUTER,-102,35,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
+PlatformOn,Pedestal,toggle,PLATFORM,-101,80,0,ctl.platform.on,labels=OFF|ON,P_PLATFORM_MODE,FAM III 3-23 (PLATFORM selector); toggle proxy,D,4,placeholder,proxy
+AceSource,Pedestal,rotary,ATT CONTROL SOURCE,98,-3,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,P_CONTROL_POWER_OAMS,FAM III 3-23 CONTROL POWER; rotary proxy,D,4,placeholder,proxy
+RcsRingA,Pedestal,toggle,RCS A,47,61,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+RcsRingB,Pedestal,toggle,RCS B,104,61,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 # ATTITUDE CONTROL is explicitly on the Pedestal Panel during re-entry (FAM IV 4-22).
-AttControl,Pedestal,rotary,ATT CONTROL,-85,-55,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM IV 4-22/X 10-26,D,4,placeholder,historical
-RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-20,125,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,P_PLATFORM_MODE,FAM III 3-23 SEF/BEF; IV 4-53; toggle proxy,D,4,placeholder,proxy
+AttControl,Pedestal,rotary,ATT CONTROL,-73,-35,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM IV 4-22/X 10-26,D,4,placeholder,historical
+RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-19,80,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,P_PLATFORM_MODE,FAM III 3-23 SEF/BEF; IV 4-53; toggle proxy,D,4,placeholder,proxy
 # --- command-pilot instruments ---
 GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-145,-45,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM,D,4,placeholder,historical
 EventTimer,LeftInstrumentPanel,clock,EVENT TIMER,125,55,0,time.event_timer_s,style=mm:ss;blank_text=--:--;power_channel=elec.feed.event_timer.volts,L_EVT_TIMER,FAM IV 4-42,D,4,placeholder,historical
@@ -57,8 +57,8 @@ MainBusVolts,RightInstrumentPanel,gauge,VOLTS,-65,-70,0,elec.meter.volts,min_val
 MainBusAmps,RightInstrumentPanel,gauge,AMPS,-155,-70,0,elec.meter.amps,min_value=0;max_value=50,C_ELEC_AMPS,FAM V 5-15,D,4,placeholder,historical
 MeterSel,RightInstrumentPanel,rotary,VOLT/AMP SEL,-105,-155,0,ctl.elec.meter_sel,positions=11;labels=MAIN|CCB|OAMS SQ1|OAMS SQ2|BT|1A|1B|1C|2A|2B|2C;detent_deg=20;start_angle_deg=-100,C_METER_SEL,FAM V 5-15..5-18,D,4,placeholder,proxy
 OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,98,310,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts;face_style=vertical;face_caption=QTY %,C_OAMS_QTY,FAM X,D,4,placeholder,historical
-CompMode,Pedestal,rotary,COMPUTER MODE,-65,15,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-StartComp,Pedestal,pushbutton,START COMP,-20,55,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical
+CompMode,Pedestal,rotary,COMPUTER MODE,-59,10,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+StartComp,Pedestal,pushbutton,START COMP,-18,35,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical
 SepSpcft,CentreInstrumentPanel,telelight_switch,SEP SPCFT,-123,377,0,ctl.seq.sep_spcft,state_channel=seq.ind.sep_spcft;amber_test_enabled=false;power_channel=elec.feed.seq_lights.powered;test_power_channel=elec.bus.main.powered,C_SEP_SPCFT,FAM IV 4-53 / III Fig3-5 sheet3 p3-23,D,4,placeholder,historical
 IndRetroAtt,CentreInstrumentPanel,telelight_switch,IND RETRO ATT,-123,323,0,ctl.seq.ind_retro_att,state_channel=seq.ind.ind_retro_att;power_channel=elec.feed.seq_lights.powered;test_power_channel=elec.bus.main.powered,C_IND_RETRO_ATT,FAM IV 4-53,D,4,placeholder,historical
 O2HiRate,CentreInstrumentPanel,telelight_switch,O2 HI RATE,-123,297,0,ctl.seq.o2_hi_rate,state_channel=seq.ind.o2_hi_rate;power_channel=elec.feed.seq_lights.powered;test_power_channel=elec.bus.main.powered,C_O2_HI_RATE,FAM IV 4-54,D,4,placeholder,historical
@@ -92,10 +92,10 @@ RetroSquib2,LeftSwitchPanel,toggle,RETRO SQUIB 2,-50,-35,0,ctl.seq.retro_squib_2
 RetroSquib3,LeftSwitchPanel,toggle,RETRO SQUIB 3,50,-35,0,ctl.seq.retro_squib_3,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
 RetroSquib4,LeftSwitchPanel,toggle,RETRO SQUIB 4,150,-35,0,ctl.seq.retro_squib_4,labels=SAFE|ARM,L_RETRO_SQUIB_ARM,FAM IV 4-48,D,4,placeholder,historical
 # --- landing controls on pedestal ---
-HiAltDrogue,Pedestal,pushbutton,HI ALT DROGUE,-90,-125,0,ctl.seq.hi_alt_drogue,,P_HI_ALT_DROGUE,FAM IV 4-58,D,4,placeholder,historical
-Para,Pedestal,pushbutton,PARA,-30,-125,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,placeholder,historical
-LandingAtt,Pedestal,pushbutton,LDG ATT,30,-125,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
-ParaJett,Pedestal,pushbutton,PARA JETT,90,-125,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
+HiAltDrogue,Pedestal,pushbutton,HI ALT DROGUE,-73,-80,0,ctl.seq.hi_alt_drogue,,P_HI_ALT_DROGUE,FAM IV 4-58,D,4,placeholder,historical
+Para,Pedestal,pushbutton,PARA,-24,-80,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,placeholder,historical
+LandingAtt,Pedestal,pushbutton,LDG ATT,24,-80,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
+ParaJett,Pedestal,pushbutton,PARA JETT,73,-80,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
 RetroDeltaV,LeftInstrumentPanel,numeric,RETRO DV FT/S,0,-135,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,STRUCTURAL,D,4,placeholder,proxy
 ComputerDvPerigee,LeftInstrumentPanel,numeric,PERIGEE DV FT/S,-80,-135,0,guid.comp.dv_perigee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
 ComputerDvApogee,LeftInstrumentPanel,numeric,APOGEE DV FT/S,80,-135,0,guid.comp.dv_apogee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
