@@ -1,8 +1,9 @@
 ## SC-4 overhead switch/circuit-breaker bank, SEDR 300 Vol. I Fig. 3-5
 ## sheet 4, p. 3-24. The drawing supports seven rows, retaining rails and
-## five tethered pull handles. All dimensions/depths are provisional fits.
-## The full schematic is taller than the existing 360 x 340 mm working
-## panel: its grouping is compressed vertically here, not metrically traced.
+## five tethered pull handles. The sheet is a flat front view; it is placed
+## at the sheet scale (SCALE, tools/measure_sedr_panels.py), so the bank is
+## 0.261 m wide at its aft end, ~0.22 m at the handle end and 0.397 m long
+## including the handle strip. Depths and hardware sizes remain fits.
 ## Sixteen individually numbered OAMS heads are supplied by live CSV controls;
 ## this helper retains their source group borders and the remaining hardware.
 class_name CabinOverheadEquipment
@@ -28,7 +29,21 @@ const ROW_RIGHT := [704, 696, 688, 682, 668, 661, 651]
 # A 15.5 mm local downward fit clears the existing central spine by at
 # least 1 mm while keeping the lower tether frame inside the datum outline.
 # This moves only passive detail; the panel datum and cabin structure stay put.
-const DETAIL_Y_OFFSET := -0.0155
+const DETAIL_Y_OFFSET := 0.0
+# Sheet scale (m per sheet pixel at 300 dpi): the centre panel's 0.295 m over
+# 904 px; the toggle nuts on both sheets agree (tools/measure_sedr_panels.py).
+const SCALE := 0.295 / 904.0
+# Crop-pixel origin of the panel frame: the horizontal centre of the drawn
+# border and its top (aft) edge.
+const ORIGIN_X := 416.0
+const TOP_Y := 32.0
+# Drawn outer border in crop pixels: aft corners, the handle strip's forward
+# corners, and the left knee where the near-vertical left border (which
+# carries the retaining rail) steps in (sheet 4 page corners (2064, 482),
+# (2862, 512), (2778, 1720), (2090, 1720), (2070, 1220) less the crop origin).
+const BORDER := [Vector2(24, 32), Vector2(822, 62), Vector2(738, 1270), Vector2(50, 1270), Vector2(30, 770)]
+# The fifth handle's caption, stacked as sheet 4 prints it, right of its cable.
+const RECOCK_CAPTION := Vector2(700, 1090)
 # Zero-based source rows and left-to-right TCA identities after the row's
 # driver selector. Fig. 3-5 sheet 4 labels every one of these heads; unlike
 # broad equipment headings, these provide an individual control identity.
@@ -92,7 +107,7 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("confidence", "D")
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
-	detail.set_meta("placement_basis", "provisional aspect fit to unchanged 0.36 x 0.34 m working panel")
+	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
 	detail.set_meta("round_head_count", 48)
 	detail.set_meta("expected_live_oams_breaker_count", 16)
 	detail.set_meta("guarded_device_count", 1)
@@ -107,7 +122,20 @@ func _build(panel: Node3D) -> void:
 ## Source image Y increases down; panel-local Y increases up. The upper
 ## three rows retain their 180-degree legend orientation within this frame.
 static func _point(p: Vector2) -> Vector2:
-	return Vector2((p.x - 416.0) * 0.000429, 0.16 - (p.y - 35.0) * 0.000259)
+	return Vector2((p.x - ORIGIN_X) * SCALE, extent().y / 2.0 - (p.y - TOP_Y) * SCALE)
+
+
+## Length along the panel is the drawn border's; width is its aft edge.
+static func extent() -> Vector2:
+	return Vector2((BORDER[1] - BORDER[0]).length() * SCALE, (BORDER[3].y - BORDER[0].y) * SCALE)
+
+
+## The drawn outer border in panel-local metres.
+static func outline() -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for corner in BORDER:
+		points.append(_point(corner))
+	return points
 
 
 ## Panel-local CSV locations, including the passive bank's installation fit.
@@ -144,7 +172,7 @@ func _draw_grouping(row: int) -> void:
 func _draw_rails() -> void:
 	# The drawing shows two long retaining rails with three inward tabs each.
 	for side in [-1.0, 1.0]:
-		var x := -0.156 if side < 0.0 else 0.137
+		var x := _point(Vector2(52 if side < 0.0 else 735, 0)).x
 		var top := _point(Vector2(0, 218)).y
 		var bottom := _point(Vector2(0, 765)).y
 		_tube(_metal, PackedVector3Array([Vector3(x, top, 0.016), Vector3(x, bottom, 0.016)]), 0.0018)
@@ -196,9 +224,9 @@ func _draw_legends() -> void:
 	for label in [["CABIN\nRECIRC", Vector2(164, 1085)], ["SNORKEL", Vector2(278, 1085)],
 			["CABIN\nVENT", Vector2(421, 1085)], ["WATER\nSEAL", Vector2(574, 1085)]]:
 		_text(str(label[0]), _point(label[1]), 0.0034)
-	# Full-resolution sheet 4 resolves the fifth handle. Keep its caption to
-	# the right of the live cable, clear of the neighboring WATER SEAL legend.
-	_text("O2 HI RATE\nRECOCK", _point(Vector2(740, 1098)), 0.0034)
+	# Full-resolution sheet 4 resolves the fifth handle. Its caption is stacked
+	# to the right of the live cable, clear of the neighboring WATER SEAL legend.
+	_text("O2\nHI RATE\nRECOCK", _point(RECOCK_CAPTION), 0.0034)
 
 
 func _round_head(p: Vector2) -> void:
@@ -283,8 +311,10 @@ static func _tube(surface: SurfaceTool, points: PackedVector3Array, radius: floa
 func _text(text: String, pos: Vector2, height: float, angle: float = 0.0) -> void:
 	var glyphs := TextMesh.new()
 	glyphs.font = ThemeDB.fallback_font
-	glyphs.font_size = 64
-	glyphs.pixel_size = height / 64.0
+	# TextMesh clamps pixel_size at 0.0001 m; reach small heights through
+	# font size instead (see CabinSideEquipment._text).
+	glyphs.pixel_size = 0.0001
+	glyphs.font_size = maxi(1, roundi(height / 0.0001))
 	glyphs.curve_step = 4.0
 	glyphs.depth = 0.0001
 	glyphs.text = text

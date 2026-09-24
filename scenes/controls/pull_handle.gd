@@ -8,7 +8,7 @@ signal activated
 
 @export var pull_travel: float = 0.006
 ## Fixed upper cable bend in this control's local frame, metres.
-@export var cable_anchor: Vector3 = Vector3(-0.028314, -0.035742, 0.004)
+@export var cable_anchor: Vector3 = Vector3(-0.021538, -0.045033, 0.004)
 
 const REST_Z := 0.009
 const LOOP_RADIUS_X := 0.0026

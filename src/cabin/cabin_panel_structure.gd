@@ -86,6 +86,8 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 			return PackedVector2Array([Vector2(-w, CENTRE_BOTTOM), Vector2(w, CENTRE_BOTTOM),
 				Vector2(w, CENTRE_SHOULDER), Vector2(top_w, CENTRE_HEADER_TOP),
 				Vector2(-top_w, CENTRE_HEADER_TOP), Vector2(-w, CENTRE_SHOULDER)])
+		"OverheadPanel":
+			return CabinOverheadEquipment.outline()
 		"Pedestal":
 			var bottom := PEDESTAL_BOTTOM_WIDTH / 2.0
 			return PackedVector2Array([Vector2(-bottom, -half.y),
@@ -281,8 +283,12 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	var centre: Transform3D = CabinDatum.panel_transform(by_name["CentreInstrumentPanel"])
 	var overhead: Transform3D = CabinDatum.panel_transform(by_name["OverheadPanel"])
 	var pedestal: Transform3D = CabinDatum.panel_transform(by_name["Pedestal"])
+	# Meet the overhead's drawn forward (handle-strip) edge, no wider than it.
+	var overhead_edge := CabinOverheadEquipment.outline()
+	var forward_y := overhead_edge[3].y
+	var forward_half := minf(absf(overhead_edge[2].x), absf(overhead_edge[3].x))
 	_bridge(root, "TowerToOverhead", centre * Vector3(0, CENTRE_HEADER_TOP, CENTRE_HEADER_STANDOFF),
-		overhead * Vector3(0, -0.17, 0.0), _centre_half_width(CENTRE_HEADER_TOP), 0.18, metal)
+		overhead * Vector3(0, forward_y, 0.0), _centre_half_width(CENTRE_HEADER_TOP), forward_half, metal)
 	var pedestal_size: Vector2 = by_name["Pedestal"]["size"]
 	_bridge(root, "TowerToPedestal", centre * Vector3(0, CENTRE_BOTTOM, -0.002),
 		pedestal * Vector3(0, pedestal_size.y / 2.0, -0.002), CENTRE_EXTENT.x / 2.0,
