@@ -45,7 +45,6 @@ respond immediately.
 | Left Menu button | Wrist menu on/off (also opens when the left palm faces you) |
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Trigger or grip on a rotary knob, twist the wrist | Step the selector one detent per ~20° of twist; regrip to go past a wrist's reach |
-| Grip the handle on your hatch overhead, pull it down ~3 cm and hold 1 s | Unlatch the hatch handle (push back up to relatch). The hatch itself does not open yet |
 | Fingertip on a breaker cap, squeeze the trigger, draw back ~1 cm | Pull (open) the breaker; a fingertip pushed in closes it. With hand tracking, pinch the cap with thumb and index instead |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
