@@ -121,7 +121,7 @@ still supersedes them.
 | Centre panel tilt from vertical | 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Left/right panel tilt and toe-in | 16° / 0° on the instrument plates | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Hatch clear opening | 0.70 × 1.20 m, tilt 20°, centre (−0.42, 0.72, −0.05) | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
-| Window clear opening | 0.356 × 0.203 m (across × along the hatch) = the inner panes' 14 × 8 in major/minor axes; the 14 in axis runs inboard-outboard. Offset −0.30 m along hatch retained `[owner]`. The pane is "approximately elliptical" with its top tilted ~35° toward the astronaut; the runtime rectangle carries the extent only until the window-shape pass | NASA TN D-3669 (NTRS 19660028852), "Window description" and Fig. 1; orientation corroborated by NASA Ames (Oct 1968) edge-constraints report; `reference/incoming/sc4/cabin/hatch-window/`; register D7 | [drawing] |
+| Window clear opening | 0.356 × 0.203 m (across × along the hatch) = the inner panes' 14 × 8 in major/minor axes; the 14 in axis runs inboard-outboard. Offset −0.30 m along hatch retained `[owner]`. Shape: "approximately elliptical"; the runtime outline (`CabinWindowOutline`) is a truncated ellipse (semi-major 0.6 of the length, straight blunt end, 0.02 m corner radius) fitted to the TN D-5471 schlieren photographs, `[estimated]` within the `[drawing]` extent. Which end is narrow (`window_narrow_end_inboard`, default inboard) is `[owner]`: no source shows it. Tilt: TN D-3669's "top tilted approximately 35° toward the astronaut" is the Ames report's "35° incidence angle at which an astronaut looks out the window", a viewing angle rather than a pane-in-hatch rotation, so the pane stays in the hatch plane. In the model the eye-to-window-centre ray meets the pane at about 18° incidence; that gap bears on the `[owner]` eye, hatch tilt and window offset and is left to the D1 work | NASA TN D-3669 (NTRS 19660028852), "Window description" and Fig. 1; orientation corroborated by NASA Ames (Oct 1968) edge-constraints report; `reference/incoming/sc4/cabin/hatch-window/`; register D7 | [drawing] |
 
 The seat cant is applied by `CabinDatum.seat_installation_basis()` about
 the owner design-eye / SRP. The manual gives the two angles but not their
@@ -183,7 +183,8 @@ profile.
 Working numbers live in `src/cabin/cabin_datum.gd`. Vessel radii, vessel
 length and shoulder offset stay `[estimated]`. Eye, seat, hatch and the
 window offset remain `[owner]` per the 2026-09-11 decisions; the window
-extent is `[drawing]` from NASA TN D-3669 (2026-09-24); reach is `[owner]` per
+extent is `[drawing]` from NASA TN D-3669 (2026-09-24), its outline shape
+`[estimated]` and its narrow-end side `[owner]`; reach is `[owner]` per
 the 2026-09-12 decision documented below. The panel layout now
 includes explicitly `[estimated]` photo fits from the 2026-09-15 pass below.
 
@@ -320,4 +321,5 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `hatch_open_deg` | Hatch (0 = closed; state, not a dimension) | [derived] |
 | `window_size` | Window | [drawing] |
 | `window_offset_along` | Window | [owner] |
+| `window_narrow_end_inboard` | Window | [owner] |
 | `panels` | Panorama layout correction, 2026-09-15 | [estimated] |

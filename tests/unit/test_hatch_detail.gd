@@ -1,5 +1,5 @@
-## Trim must be physically distinct from its frame and leave the existing
-## window aperture clear. NASM open-hatch photos do not supply a new pane shape.
+## Trim must be physically distinct from its frame and leave the window
+## pane (CabinWindowOutline) clear.
 extends GutTest
 
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
@@ -40,17 +40,28 @@ func test_seal_has_a_real_channel_instead_of_a_coplanar_frame_face() -> void:
 				suffix + ": metal wall continues above and below the narrow channel")
 
 
-func test_window_trim_leaves_every_corner_of_the_existing_aperture_clear() -> void:
+func test_window_trim_and_bezel_leave_the_whole_pane_clear() -> void:
 	var cabin := _new_cabin()
-	# Corners are deliberately included: rounded glazing inferred from the
-	# panorama's blue mask would intrude here and incorrectly pass a centre ray.
-	var half: Vector2 = cabin.datum.window_size * 0.5 - Vector2.ONE * 0.001
-	for suffix in ["L", "R"]:
-		var lip := cabin.get_node("Hatch" + suffix + "/Plate/WindowStructuralLip") as MeshInstance3D
-		for x in [-half.x, 0.0, half.x]:
-			for z in [-half.y, 0.0, half.y]:
-				assert_false(_hits_local(lip, Vector3(x, -0.1, z), Vector3(x, 0.1, z)),
-					suffix + ": original window aperture remains unobstructed at (%s, %s)" % [x, z])
+	# Probe just inside every outline vertex, including the tip and the
+	# rounded blunt corners, where a lip sized to the old rectangle intruded.
+	for pair in [["L", -1.0], ["R", 1.0]]:
+		var plate := cabin.get_node("Hatch" + pair[0] + "/Plate") as Node3D
+		var lip := plate.get_node("WindowStructuralLip") as MeshInstance3D
+		var bezel := plate.get_node("WindowBezel") as MeshInstance3D
+		var outline := CabinWindowOutline.points(cabin.datum.window_size,
+			cabin.datum.window_narrow_sign(pair[1]))
+		for p in outline:
+			var q: Vector2 = p * 0.99
+			for mesh in [lip, bezel]:
+				assert_false(_hits_local(mesh, Vector3(q.x, -0.1, q.y), Vector3(q.x, 0.1, q.y)),
+					pair[0] + ": pane unobstructed at (%s, %s)" % [q.x, q.y])
+		# Just outside the pane the bezel closes the plate's rectangular hole.
+		var corner: Vector2 = cabin.datum.window_size * 0.5 - Vector2.ONE * 0.002
+		for sx in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				assert_true(_hits_local(bezel, Vector3(sx * corner.x, -0.1, sz * corner.y),
+					Vector3(sx * corner.x, 0.1, sz * corner.y)),
+					pair[0] + ": bezel fills the hole corner (%s, %s)" % [sx, sz])
 
 
 func test_formed_returns_keep_deep_support_local_to_the_outboard_sill() -> void:

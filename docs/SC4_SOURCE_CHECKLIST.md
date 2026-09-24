@@ -35,7 +35,7 @@ art, and web prose or AI summaries are not evidence.
 | # | Register row | Value | Status |
 |---|---|---|---|
 | [x] 1 | D7 window extent | 0.356 × 0.203 m across × along (14 × 8 in inner pane, TN D-3669) | applied, `[drawing]` |
-| [ ] 2 | D7 window shape and tilt | rounded trapezoid, "approximately elliptical", top tilted ~35° toward the astronaut | window-shape PR |
+| [x] 2 | D7 window shape and tilt | truncated-ellipse outline fitted to the TN D-5471 schlieren photos, `[estimated]`; narrow end inboard `[owner]` (unsourced). The ~35° is the viewing incidence (NASA Ames 1968), not a pane rotation; the model's eye-to-window incidence is ~18°, a D1 input | applied |
 | [ ] 3 | D1 design eye point | stays (−0.42, +0.20, 0) `[owner]`. Only the eye-to-pan vector is estimated (ΔY ≈ +0.43 m, ΔZ ≈ +0.65 m, ±0.10 m at least), and it is an assumption-laden working estimate, not a derivation | redone in v2.1; no runtime change |
 | [ ] 4 | D3 seat pan / reference point | the model's pan sits ~0.10 m aft of the eye; a 34°-reclined torso puts it several decimeters forward. Directional finding only: the provisional cut target is withdrawn | seat re-pitch (owner decision) |
 | [ ] 5 | D2 backrest 34° from the thrust/vehicle axis | TN D-4031 p. 18 and Fig. 32; value high confidence, datum reading medium-high, not closed. Not `seat_back_angle_deg` (that is backrest-vs-spine): representing it means re-pitching the whole seat with the 12°/8° cants kept | seat re-pitch (owner decision), ideally after 52-87155 |

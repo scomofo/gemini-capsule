@@ -18,12 +18,15 @@ NTRS-19660028852_TN-D-3669_left-window-sighting-accuracy.pdf
 NTRS-19680026998_edge-constraints-spacecraft-window.pdf
   NASA Ames (Oct 1968), Effects of Edge Constraints on Optical Qualities of
   a Spacecraft Window. NTRS 19680026998. Corroborates the axes with the
-  hatch in its installed attitude.
+  hatch in its installed attitude, and states the 35 deg as "the 35
+  incidence angle at which an astronaut looks out the window" (p. 3).
 
 NTRS-19690031424_hatch-window-optical-eval_GT7-8-9-12.pdf
   Hatch-window optical evaluation, GT-7/8/9/12. NTRS 19690031424; the
   register cites it as the TN D-5471 (Nov 1969) cross-check of the
-  rounded-trapezoid outline.
+  rounded-trapezoid outline. Figs. 5-7 (schlierengraphs with the G-VIII,
+  G-IX and G-XII windows) are the profile CabinWindowOutline is fitted to.
 
 Axis mapping: the 14 in major axis runs across the hatch (inboard-outboard);
-the 8 in minor axis runs along the hatch, in the plane of the 35 deg tilt.
+the 8 in minor axis runs along the hatch, the direction in which the 35 deg viewing
+incidence is measured.

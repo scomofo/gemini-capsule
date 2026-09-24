@@ -202,6 +202,7 @@ func test_hatch_frames_stay_fixed_while_plates_and_windows_open() -> void:
 		assert_eq(frame.global_transform, frame_before, suffix + ": fixed sill does not follow the hinge")
 		assert_ne(window.global_transform, window_before, suffix + ": window follows the opening plate")
 		assert_eq(lip.transform, lip_in_plate, suffix + ": lip stays attached to the moving plate")
-		var pane := window.mesh as BoxMesh
-		assert_almost_eq(pane.size.x, cabin.datum.window_size.x, EPSILON)
-		assert_almost_eq(pane.size.z, cabin.datum.window_size.y, EPSILON)
+		# The pane outline spans exactly the sourced 14 x 8 in extent.
+		var pane := window.mesh.get_aabb()
+		assert_almost_eq(pane.size.x, cabin.datum.window_size.x, 1e-3)
+		assert_almost_eq(pane.size.z, cabin.datum.window_size.y, 1e-3)

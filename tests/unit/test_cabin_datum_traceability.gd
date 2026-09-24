@@ -18,6 +18,7 @@ const OWNER_FIELDS := [
 	"hatch_centre_cmd",
 	"hatch_tilt_deg",
 	"window_offset_along",
+	"window_narrow_end_inboard",
 ]
 
 
