@@ -1,0 +1,77 @@
+EVIDENCE: Sitting eye height for the Gemini design-eye derivation (gate M1C)
+================================================================================
+
+Source document
+---------------
+NASA Reference Publication 1024,
+"Anthropometric Source Book -- Volume I: Anthropometry for Designers",
+Webb Associates, Yellow Springs, OH, July 1978.
+NTRS citation: 19790003563 (N79-11734). NTIS reproduction via U.S. Dept. of Commerce.
+
+Mined from the archive.org OCR full text of the NTRS scan:
+  item: nasa_techdoc_19790003563
+  file: nasa_techdoc_19790003563_djvu.txt
+  SHA-256 of the exact bytes mined: 8d960d9eaeb82ce2eb8afe78b4ec3a5b4f4498dd5194ba027e66531294f08122
+  (1,231,141 bytes)
+Full 485 MB PDF of the same scan is available at the same archive.org item;
+not copied here for size. NTRS landing page:
+  https://ntrs.nasa.gov/citations/19790003563
+
+Why this population: Gemini crews were USAF rated aircrewmen selected under
+1960s USAF anthropometric standards. The Source Book's closest large
+rated-aircrew dataset is the 1967 USAF survey of rated aircrewmen. The
+era-exact 1950 USAF survey (WADC-TR-52-321) could not be extracted (truncated
+mirror); the 1967 survey is used and the era difference is disclosed in the
+uncertainty budget rather than guessed at.
+
+EXACT QUOTES (OCR spacing cleaned; wording verbatim)
+----------------------------------------------------
+
+1) Definition, printed p. III-20:
+"EYE HEIGHT, SITTING
+The vertical distance from the sitting surface to the outer corner
+(external canthus) of the eye. The subject sits erect and looks straight
+ahead."
+Uses listed: "Workspace layout; Visual field determinations; Equipment
+design: placement of visual displays and controls."
+
+2) 1967 USAF rated aircrewmen, Ch. VII design example (pp. VII-56--57):
+"...the 1967 USAF survey of rated aircrewmen. For that population the mean
+sitting eye height was 80.95 cm, with the 5th and 95th percentile values at
+76.1 cm and 86.1 cm, respectively."
+Context: seat-adjustment-range example. The same example explicitly warns the
+designer must also account for "factors such as torso slump, seat back
+angle, etc."
+
+3) USAF flyers, Ch. IX accommodation example (p. IX-46):
+"The eye height, sitting, values for USAF flyers are M = 31.87, SD = 1.195"
+(units: inches; 31.87 in = 80.95 cm, consistent with (2); SD = 1.195 in =
+3.04 cm).
+
+NUMBERS ADOPTED FOR THE DERIVATION
+----------------------------------
+Sitting eye height, erect, nude/light clothing, 1967 USAF rated aircrewmen:
+  mean           80.95 cm
+  5th percentile 76.10 cm
+  95th percentile 86.10 cm
+  SD               3.04 cm  (from the inches table, 1.195 in)
+
+Recline correction used in the derivation: torso treated as a rigid link of
+length L = sitting eye height, reclined 12 deg about the hip pivot
+(repo seat_back_angle_deg = 12.0, confirmed as 12 deg recline from vertical
+in scenes/cabin/cabin_blockout.gd line 133: Basis(Vector3.RIGHT, 12 deg)).
+Vertical eye height above the sitting surface = L * cos(12 deg) = 0.97815 * L:
+  mean 79.2 cm | 5th 74.4 cm | 95th 84.2 cm | SD 3.0 cm
+
+CAVEATS RECORDED WITH THE NUMBERS
+---------------------------------
+- Nude/light-clothing basis; the G4C pressure suit adds ~1-2 cm of effective
+  sitting height (bulk under the ischia) and the suit was worn pressurized
+  at launch. Direction: increases eye-above-pan slightly.
+- Erect-torso measurement basis; 1-g torso slump against the seat back
+  reduces eye height ~2-4 cm (the Source Book itself flags slump as a
+  designer consideration).
+- 1967 survey vs Gemini design era (1962-64): disclosed, folded into the
+  budget, not adjusted by guesswork.
+- None of these caveats is large enough to affect the seat-pan finding
+  (0.39 m discrepancy, ~13x the population SD).
