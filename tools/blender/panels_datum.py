@@ -2,7 +2,8 @@
 
 Mirrors CabinDatum.panels + panel_transform in src/cabin/cabin_datum.gd.
 Godot composition is Ry(toe) * Rx(tilt) * Rz(roll). Do not swap it.
-The table includes provisional NASM/FAM photo-fit layout changes (2026-09-15).
+The table includes provisional NASM/FAM photo-fit layout changes (2026-09-15)
+and the 2026-09-24 centre panel extent (register D5, SEDR sheet 3 aspect).
 Runtime silhouettes are authored in CabinPanelStructure, not these scaffold boxes.
 
 Frame map used by the Blender scaffold:
@@ -33,7 +34,7 @@ THICKNESS = 0.02
 PANELS: list[Panel] = [
     {
         "name": "LeftInstrumentPanel",
-        "centre_godot": (-0.4050,  0.0350, -0.6858),
+        "centre_godot": (-0.3725,  0.0350, -0.6858),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
@@ -54,7 +55,7 @@ PANELS: list[Panel] = [
     {
         "name": "CentreInstrumentPanel",
         "centre_godot": ( 0.0000,  0.0254, -0.7176),
-        "size": (0.36, 1.10),
+        "size": (0.295, 1.10),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
         "roll_deg": 0.0,
@@ -73,7 +74,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightInstrumentPanel",
-        "centre_godot": ( 0.4050,  0.0350, -0.6858),
+        "centre_godot": ( 0.3725,  0.0350, -0.6858),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
@@ -94,7 +95,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "Pedestal",
-        "centre_godot": ( 0.0000, -0.3810, -0.3810),
+        "centre_godot": ( 0.0000, -0.0573, -0.5773),
         "size": (0.30, 0.34),
         "tilt_deg": -52.0,
         "toe_deg": 0.0,
