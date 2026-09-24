@@ -234,11 +234,11 @@ at the sides. Neither source provides a new metric installation survey.
 | Left instrument wing | (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
 | Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
-| Pedestal | (0, −0.0573, −0.5773) | −52° / 0° / 0° retained | 0.30 × 0.34 | [estimated] |
+| Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
 | Left lower side-bank strip | (−0.70, −0.075, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
 | Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
 | Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
-| Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.25 × 0.25 | [estimated] |
+| Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.116 × 0.116 | extent: sheet 4; position [estimated] |
 | Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
 
 **Centre panel extent, 2026-09-24.** The centre panel is 0.295 m wide (the
@@ -254,6 +254,26 @@ centre panel's lower edge, so the pedestal moved rigidly from
 (0, −0.381, −0.381) to meet it, and both instrument wings moved 32.5 mm
 inboard to meet the narrower panel. Positions and angles stay `[estimated]`:
 the sheets do not encode them.
+
+**Panel extents measured on sheets 3–4, 2026-09-24.** `tools/measure_sedr_panels.py`
+records the corners it read and redraws them on the sheets (`--overlay`). The
+scale is the centre panel's 0.295 m over 904 px (0.3263 mm/px). Toggle nuts
+read about 45 px across flats on both sheets, so the two sheets share that
+scale to about 3%, and 45 px × 0.3263 mm = 14.7 mm matches a 9/16 in
+(14.29 mm) to MIL (15.1–15.4 mm) panel nut. Extents are ±~2.5 cm, like the
+centre-panel width they are scaled from.
+
+| Panel | Sheet extent (m) | Model before | Applied |
+|---|---|---|---|
+| Pedestal, upper (RADAR to the landing buttons) | 0.295 → 0.188 wide × 0.218 | 0.30 → 0.24 × 0.34 | yes: 0.294 → 0.188 × 0.218, controls mapped by `CabinPanelStructure.pedestal_face()`, top edge still meets the centre panel |
+| Pedestal, lower (SUIT FLOW, REPRESS) | 0.185 → 0.126 × 0.110 | not modelled | yes: passive `PedestalLowerPanel` plate below it |
+| Water management | 0.116 × 0.115 | 0.25 × 0.25 | yes: 0.116 × 0.116, detail scaled |
+| Overhead switch/CB bank | 0.261 → 0.217 × 0.295, plus a ~0.10 pull-handle strip | 0.36 × 0.34 | not yet (overhead pass) |
+| Command pilot wing | 0.374 wide at the bottom, 0.439 at the ABORT housing; 0.341 inboard, 0.204 outboard | ~0.38 / 0.52 wide; 0.50 inboard, ~0.30–0.36 outboard | not yet (wing pass) |
+| Left switch/CB panel | drawn in perspective: edges 0.364 / 0.324 × 0.201 / 0.235 | 0.48 × (0.16 + 0.30) | no metric extent |
+
+The side switch/circuit-breaker panels on sheet 4 are the only perspective
+views on either sheet; their edge lengths are not an extent.
 
 The overhead bank's later hatch-visibility fit moves its previous panorama
 centre (0, 0.6150, −0.3556) by approximately 125 mm along the cabin-facing

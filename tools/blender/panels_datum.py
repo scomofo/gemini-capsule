@@ -95,8 +95,8 @@ PANELS: list[Panel] = [
     },
     {
         "name": "Pedestal",
-        "centre_godot": ( 0.0000, -0.0573, -0.5773),
-        "size": (0.30, 0.34),
+        "centre_godot": ( 0.0000, -0.0197, -0.6254),
+        "size": (0.294, 0.218),
         "tilt_deg": -52.0,
         "toe_deg": 0.0,
         "roll_deg": 0.0,
@@ -146,7 +146,7 @@ PANELS: list[Panel] = [
     {
         "name": "WaterManagementPanel",
         "centre_godot": (0.70, -0.05, 0.43),
-        "size": (0.25, 0.25),
+        "size": (0.116, 0.116),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
         "roll_deg": 0.0,
