@@ -1,63 +1,61 @@
 # SC-4 source checklist
 
-What the Gemini IV sim still needs from real SC-4 sources, taken from the repo's own records:
-`reference/incoming/sc4/crew_station_primary_acquisition_targets.json`, `reference/datum_sheet.md`,
-`assets/data/cockpit/controls.csv` and the SC-4 evidence docs.
+Primary McDonnell/NASA installation documents for the Gemini IV (SC-4) crew
+station are not obtainable for this simulator (owner decision 2026-09-24).
+The working basis is the dimensions register,
+[`REQUIRED_DIMENSIONS_REGISTER_v2.md`](../reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md)
+(v2.1, 2026-09-24), with its evidence alongside it under
+`reference/incoming/sc4/cabin/`. It uses a ladder of evidence levels:
 
-**Why it matters:** these sources close gates M1C (cabin and crew-station calibration) and M3C
-(panel geometry to under 1 cm). They also graduate the cockpit controls that are not yet traced to a source.
+- **L0:** a primary source, where one exists;
+- **L1:** proxies such as measured hardware or museum records;
+- **L2:** derivations, with the arithmetic shown;
+- **selected simulacra:** stand-in values, each with a bound and a named way to replace it.
 
-**Evidence rules:** values must come from a readable source that shows the printed dimension,
-page or zone, revision and SC-4 effectivity. These do not count:
-- photos without a solved camera;
-- proportions taken from perspective line art;
-- web prose or summaries from an AI model.
+This checklist tracks the work that turns the register into runtime geometry.
+
+**Gates:** M1C (cabin and crew-station calibration) and M3C (panel geometry to under 1 cm) stay open. Proxy and
+derived geometry supports a working build; it does not close either gate
+(register, "Test tripwires").
+
+**Evidence rules:** every value carries its register row, its source or
+derivation, a bound, and the datum-sheet tag it earns:
+- `[drawing]` for a dimension printed in a primary source;
+- `[derived]` for shown arithmetic;
+- `[estimated]` for a selected simulacrum;
+- `[owner]` for an owner working datum.
+
+Photos without a solved camera, proportions taken from perspective line
+art, and web prose or AI summaries are not evidence.
 
 ---
 
-## 1. Crew-station dimensions (the core blocker)
+## 1. Crew-station geometry, staged
 
-The McDonnell drawings 52-00103 Rev B and 52-00005 are already in hand; neither has
-crew-station dimensions. The SEDR 300 panel figures give panel identity and layout only.
-
-| # | Needed | Sim uses now | Closes |
+| # | Register row | Value | Status |
 |---|---|---|---|
-| [ ] 1 | Command pilot design eye point, relative to the seat reference | eye (−0.42, 0.20, 0.00) m | M1C |
-| [ ] 2 | Seat back angle | 12° | M1C |
-| [ ] 3 | Eye to centre instrument panel distance; panel tilt | ~0.72 m; 16° | M1C, M3C |
-| [ ] 4 | Left/right instrument panels: position, tilt, toe-in, roll, size | (∓0.405, 0.035, −0.686) m; 16°/0°/±15°; 0.60 × 0.60 m | M3C |
-| [ ] 5 | Centre tower, pedestal, overhead panel, side switch banks, circuit-breaker banks, consoles, water-management panel: position, angles, size | `datum_sheet.md` panel table, all `[estimated]` | M3C |
-| [ ] 6 | Hatch opening size, hatch centre and tilt; window size and position | 0.70 × 1.20 m; tilt 20°; window 0.28 × 0.22 m | M1C |
-| [ ] 7 | Pressure-vessel inner radius (aft and forward) and length | model envelope | M1C |
-| [ ] 8 | Hand-controller and T-handle mounts; stick travel; T-handle throw | stick ±10°; T-handle 15 mm | feel of A7/A8 |
-| [ ] 9 | Hatch actuator handle location and travel | 15 cm inboard of hatch centre, 7 cm below its face; 3 cm pull | hatch handle |
+| [x] 1 | D7 window extent | 0.356 × 0.203 m across × along (14 × 8 in inner pane, TN D-3669) | applied, `[drawing]` |
+| [x] 2 | D7 window shape and tilt | truncated-ellipse outline fitted to the TN D-5471 schlieren photos, `[estimated]`; narrow end inboard `[owner]` (unsourced). The ~35° is the viewing incidence (NASA Ames 1968), not a pane rotation; the model's eye-to-window incidence is ~18°, a D1 input | applied |
+| [ ] 3 | D1 design eye point | stays (−0.42, +0.20, 0) `[owner]`. Only the eye-to-pan vector is estimated (ΔY ≈ +0.43 m, ΔZ ≈ +0.65 m, ±0.10 m at least), and it is an assumption-laden working estimate, not a derivation | redone in v2.1; no runtime change |
+| [ ] 4 | D3 seat pan / reference point | the model's pan sits ~0.10 m aft of the eye; a 34°-reclined torso puts it several decimeters forward. Directional finding only: the provisional cut target is withdrawn | seat re-pitch (owner decision) |
+| [ ] 5 | D2 backrest 34° from the thrust/vehicle axis | TN D-4031 p. 18 and Fig. 32; value high confidence, datum reading medium-high, not closed. Not `seat_back_angle_deg` (that is backrest-vs-spine): representing it means re-pitching the whole seat with the 12°/8° cants kept | seat re-pitch (owner decision), ideally after 52-87155 |
+| [ ] 6 | D4 seat spacing | 0.84 m retained `[owner]`; no source confirms or refutes | graduation path only |
+| [ ] 7 | D5 centre tower/panel width | 0.295 ± 0.025 m (was 0.36 m); 11 of 13 centre-panel controls must be re-placed from the SEDR sheets first | centre-panel PR |
+| [ ] 8 | D5 remaining panel extents | nut-anchored measurement on SEDR 300 Fig. 3-5 sheets 3–4, then position registration on the Fig. 2-4 stations grid | no-new-source program |
+| [ ] 9 | D5 panel angles | unattested anywhere; carry ±10° bounds | graduation path only |
+| [ ] 10 | D6 hatch clear opening | open. 0.70 × 1.20 m stays `[owner]`; the 28 × 33 in web figure is withdrawn (no source traced) | graduation path only |
+| [ ] 11 | D8 reach | 0.95 m `[estimated]`, ±0.10 m; a reach derivation from RP-1024 arm-reach tables is future work | future |
 
-> **Check first:** an unverified web figure puts the hatch opening at about 28 × 33 in
-> (0.71 × 0.84 m). The sim uses 0.70 × 1.20 m. If a source confirms the smaller
-> size, the hatch geometry needs rework.
+## 2. Evidence files
 
-## 2. Where to look, best first
+The deep-hunt evidence is in the repo under `reference/incoming/sc4/cabin/`,
+with the PDFs and images in Git LFS:
 
-- [ ] **McDonnell Report 8635**, *Gemini Spacecraft–Crew Station System Specification*, preferably Revised April 1964
-  (F. E. Jones, contract NAS 9-170). Most likely to contain items 1–5 directly.
-  It is cited in NASA SP-4002 and NASA CR 19660002838; no public scan has been found.
-  Places to ask:
-  - [ ] the NARA office that supplied 52-00103 and 52-00005 (same collection);
-  - [ ] the UH–Clear Lake JSC History Collection;
-  - [ ] the NASA JSC History Office;
-  - [ ] Boeing Historical Archives, which hold McDonnell records.
-- [ ] **A dimensioned crew-station or panel installation drawing**, with title block, drawing number, revision, sheet and effectivity visible:
-  - [ ] McDonnell Print 52-87155, *Schematic of Gemini Capsule, Bottom View Seat Assembly*: Purdue Archives, Neil A. Armstrong papers, MSA 5, Box 18a OS, Folder 2, Item 15.
-        <https://archives.lib.purdue.edu/repositories/2/archival_objects/36856>
-  - [ ] Historic Space Systems, *Panel Assy – Instrument Display* (private archive; request it).
-  - [ ] SC-4 field-change drawings, e.g. the 52-00001 changes dated May 1965 in the same NARA set.
-        These outrank the 1962 baseline for anything they change.
-- [ ] **Gemini Operations Handbook, Section II: Controls and Displays** (9 March 1964).
-  A catalogued copy exists; no public full text has been found. It would give control positions, labels,
-  breaker ratings and buses, and possibly drawing numbers. It covers most of section 3 below.
-- [ ] **Measuring the real spacecraft.** The Gemini IV capsule is at the National Air and Space Museum.
-  What counts: a curator-supplied measured survey, or scaled photogrammetry with known targets. Snapshots do not.
-  See `docs/CABIN_GEOMETRY_SOURCE_LADDER.md` for how owner measurements are treated.
+- [x] `eye-point/`: the RP-1024 eye-height evidence and the search trail
+- [x] `hatch-window/`: TN D-3669, the NASA Ames (Oct 1968) edge-constraints report, and the GT-7/8/9/12 window evaluation, with `SOURCE.txt`
+- [x] `panels-deep/`: the scale verification and deep report, SEDR 300 Vol. 2, Gemini Design Features, switch specifications and the working imagery
+- [x] `seat/SETP-seegemini.pdf`
+- [x] TN D-4031 at `reference/SEAT/`
 
 ## 3. Cockpit controls to trace
 
@@ -81,17 +79,26 @@ For breakers, also give the amp rating and the bus.
 - [ ] Which SC-4 switches had guards or lever locks. None are marked now; the code supports both.
 - [ ] The ATT CONTROL selector: its seven flown detents and their order.
 
+SEDR 300 Vol. I Fig. 3-5 (sheets 3–4, S/C 4) gives panel identity and labels
+for much of this without needing dimensions.
+
 ## 4. Secondary calibration numbers (these do not block the gates)
 
-Likely sources are SEDR 300 Section V and the flight reports.
-- [ ] Electrical values. The topology is already sourced; see `docs/PRIORITY4_ELECTRICAL_STATUS.md`.
+- [ ] Electrical values. The topology is already sourced; see `PRIORITY4_ELECTRICAL_STATUS.md`.
   - [ ] battery internal resistance
   - [ ] per-load currents
   - [ ] MAIN TEST load resistance
   - [ ] breaker trip thresholds
 - [ ] OAMS thruster installation coordinates, other than the attitude-jet station and the TCA 9/10 arm.
 
----
+## 5. Graduation paths (optional; no longer the plan)
+
+These would upgrade rows if they ever arrive (register, "Archive ladder"):
+1. Purdue Aeon reproduction of McDonnell Print 52-87155 (seat installation anchor), which would firm up D1, D3 and D4.
+2. Boeing Historical Services, St. Louis: panel installation drawings (D5 positions and angles).
+3. NASM Technical and Scale Drawings customized search: panel installation and hatch measurements.
+4. NARA Fort Worth RG 255: Report 8635 and crew-station drawings.
+5. Heritage Auctions lot 50040, hatch-shingle blueprints (D6).
 
 ## How to hand a source over
 
@@ -101,6 +108,6 @@ Drop the file in `reference/incoming/sc4/cabin/` or send a link, with:
 3. anything saying which spacecraft it applies to (SC-4 or "S/C 3 & 4");
 4. where it came from (archive, box and folder, or URL).
 
-Claude then transcribes the values through `cabin_geometry_transcription_template.csv` with
-locators and reconciles the frames. `datum_sheet.md`, `CabinDatum` and the traceability test are
-updated together, and the M3C overlay tool is run.
+It is then transcribed through `reference/incoming/sc4/cabin_geometry_transcription_template.csv`
+with locators. `reference/datum_sheet.md`, `CabinDatum` and
+`tests/unit/test_cabin_datum_traceability.gd` are updated together.

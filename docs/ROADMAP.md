@@ -44,7 +44,14 @@ true schedule to v1.0 is now three items of effort, not milestones:
    envelope/station data, so the gross structural envelope graduated and the
    crew-station rows did not — Report 8635 and the SEDR 300 panel figures
    remain required for M1C's design eye and for M3C/untraced controls.
-   The acquisition checklist is `docs/SC4_SOURCE_CHECKLIST.md`.
+   Primary installation documents are not obtainable (owner decision
+   2026-09-24); the working basis is the dimensions register
+   `reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md`, tracked
+   by `docs/SC4_SOURCE_CHECKLIST.md`. The window extent is applied from NASA
+   TN D-3669. The seat stays as modelled: the register's D2/D3 finding is
+   that the whole seat needs re-pitching so the backrest sits 34° from the
+   thrust axis (TN D-4031 Fig. 32), an owner modelling decision awaiting the
+   seat installation anchor (Purdue 52-87155).
 3. **Asset production** through the M5A pipeline: documented materials,
    Blender/native assemblies, working sound recipes and CAPCOM ingestion.
    Updated 2026-09-22: seven material, four geometry and two soft-goods targets

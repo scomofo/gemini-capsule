@@ -166,9 +166,14 @@ func _build_hatches() -> void:
 		_add_box(plate, "Aft", Vector3(hw, t, aft_len), Vector3(0, 0, hl / 2.0 - aft_len / 2.0), _hatch_mat)
 		_add_box(plate, "SideOut", Vector3((hw - ww) / 2.0, t, wl), Vector3(side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
 		_add_box(plate, "SideIn", Vector3((hw - ww) / 2.0, t, wl), Vector3(-side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
-		var win := BoxMesh.new()
-		win.size = Vector3(ww, 0.01, wl)
+		# The plate's rectangular hole is the pane's extent; a bezel fills it
+		# out to the pane's truncated-ellipse outline (CabinWindowOutline).
+		var outline := CabinWindowOutline.points(datum.window_size, datum.window_narrow_sign(side[1]))
+		var bezel := CabinWindowOutline.ring_mesh(CabinWindowOutline.rect(datum.window_size), outline, -t / 2.0, t / 2.0)
+		_add_mesh(plate, "WindowBezel", bezel, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _hatch_mat)
+		var win := CabinWindowOutline.pane_mesh(outline, -0.005, 0.005)
 		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat.duplicate())
+		glass.set_meta("narrow_sign", datum.window_narrow_sign(side[1]))
 		glass.add_to_group("window")
 
 
@@ -184,7 +189,9 @@ func _wall_shader() -> Shader:
 shader_type spatial;
 render_mode cull_front;
 uniform mat4 window_inv[2];
+uniform float window_narrow[2];
 uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
+uniform float window_reach = 0.6;
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
 uniform bool use_material_maps = false;
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap, repeat_enable;
@@ -201,7 +208,11 @@ float vnoise(vec2 p) {
 void fragment() {
 	for (int i = 0; i < 2; i++) {
 		vec3 l = (window_inv[i] * vec4(world_pos, 1.0)).xyz;
-		if (all(lessThan(abs(l), window_half))) { discard; }
+		// Truncated ellipse, as CabinWindowOutline.contains().
+		float s = window_narrow[i];
+		float semi = window_reach * 2.0 * window_half.x;
+		vec2 q = vec2((l.x - s * (window_half.x - semi)) / semi, l.z / window_half.z);
+		if (dot(q, q) <= 1.0 && -s * l.x <= window_half.x && abs(l.y) < window_half.y) { discard; }
 	}
 	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
 	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
@@ -222,12 +233,17 @@ void fragment() {
 func _update_window_cutouts() -> void:
 	var wins := get_tree().get_nodes_in_group("window") if is_inside_tree() else []
 	var invs: Array[Transform3D] = []
+	var narrow := PackedFloat32Array()
 	for w in wins:
 		if is_ancestor_of(w):
 			invs.append((w as Node3D).global_transform.affine_inverse())
+			narrow.append(float(w.get_meta("narrow_sign", 1.0)))
 	while invs.size() < 2:
 		invs.append(Transform3D(Basis.IDENTITY, Vector3(1e6, 1e6, 1e6)))
+		narrow.append(1.0)
 	_wall_mat.set_shader_parameter("window_inv", invs)
+	_wall_mat.set_shader_parameter("window_narrow", narrow)
+	_wall_mat.set_shader_parameter("window_reach", CabinWindowOutline.ELLIPSE_REACH)
 	_wall_mat.set_shader_parameter("window_half",
 		Vector3(datum.window_size.x / 2.0, 0.2, datum.window_size.y / 2.0))
 

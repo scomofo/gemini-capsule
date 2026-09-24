@@ -40,10 +40,14 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		CORNER_RADIUS + FRAME_WIDTH, CORNER_RADIUS - 0.008, -0.140, -0.128)
 	var seal_mesh := _ring_mesh(opening + Vector2.ONE * SEAL_RECESS * 2.0, opening,
 		CORNER_RADIUS + SEAL_RECESS, CORNER_RADIUS, SEAL_BOTTOM, SEAL_TOP)
-	# The exact rectangular window opening is retained. This lip cannot
-	# cover any of the pane or change the shader's window cut-out dimensions.
-	var window_mesh := _ring_mesh(datum.window_size + Vector2.ONE * 0.026,
-		datum.window_size, 0.0, 0.0, -0.035, -0.016)
+	# The lip follows the pane outline outward only, so it cannot cover any
+	# of the pane or change the shader's window cut-out.
+	var window_meshes := {}
+	for side in [-1.0, 1.0]:
+		var narrow := datum.window_narrow_sign(side)
+		window_meshes[side] = CabinWindowOutline.ring_mesh(
+			CabinWindowOutline.points(datum.window_size, narrow, 0.013),
+			CabinWindowOutline.points(datum.window_size, narrow), -0.035, -0.016)
 	for side in [-1.0, 1.0]:
 		var frame := Node3D.new()
 		frame.name = "FixedFrameL" if side < 0.0 else "FixedFrameR"
@@ -61,7 +65,7 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		_add_sill_brackets(frame, datum.hatch_size, side, frame_material)
 		var plate := cabin.get_node_or_null("HatchL/Plate" if side < 0.0 else "HatchR/Plate") as Node3D
 		if plate != null:
-			var lip := _add_mesh(plate, "WindowStructuralLip", window_mesh, trim_material)
+			var lip := _add_mesh(plate, "WindowStructuralLip", window_meshes[side], trim_material)
 			lip.position.z = datum.window_offset_along
 
 

@@ -88,7 +88,16 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var hatch_centre_cmd: Vector3 = Vector3(-0.42, 0.72, -0.05)
 @export var hatch_tilt_deg: float = 20.0      ## forward edge dips toward the nose
 @export var hatch_open_deg: float = 0.0
-@export var window_size: Vector2 = Vector2(0.28, 0.22)
+## Inner pane 14 x 8 in (NASA TN D-3669, 1966, "Window description"): the
+## report's horizontal 14 in major axis runs across the hatch (owner mapping,
+## 2026-09-24). This is the pane's extent; CabinWindowOutline gives the
+## "approximately elliptical" truncated shape inside it. [drawing], see
+## datum_sheet.md and the dimensions register
+## (reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md) D7.
+@export var window_size: Vector2 = Vector2(0.356, 0.203)
+## Which end of the major axis carries the pane's narrow, rounded end. The
+## sources show the shape but not which way it faces in the hatch. [owner]
+@export var window_narrow_end_inboard: bool = true
 @export var window_offset_along: float = -0.30 ## from hatch centre toward the nose
 
 # --- panels: Array of Dictionaries with PANEL_FIELDS ---
@@ -148,6 +157,12 @@ func hatch_handle_mount() -> Transform3D:
 	var z := -hatch.y
 	var y := -hatch.z
 	return Transform3D(Basis(y.cross(z), y, z), hatch_centre_cmd + hatch * hatch_handle_offset)
+
+
+## Sign of the local X end that carries the window's narrow end, for the
+## hatch on [param side] (-1 left, +1 right; inboard is -side).
+func window_narrow_sign(side: float) -> float:
+	return -side if window_narrow_end_inboard else side
 
 
 func shoulder_cmd() -> Vector3:
