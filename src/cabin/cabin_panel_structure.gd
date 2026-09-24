@@ -50,6 +50,48 @@ const PEDESTAL_LOWER_BOTTOM_WIDTH := 0.123
 const PEDESTAL_LOWER_HEIGHT := 0.109
 const PEDESTAL_LOWER_GAP := 0.008
 
+# Instrument wings (register D5; SEDR 300 Fig. 3-5 sheet 3). Each wing is
+# drawn rotated on the page; it is read in a frame rotated back by
+# COMMAND_WING_ROTATION / PILOT_WING_ROTATION (crops (300, 800, 1750, 2450)
+# and (2550, 800, 4000, 2450), PIL rotate with expand). Frame pixels convert
+# at the sheet scale, anchored at each wing's inboard-bottom corner, which
+# stays where the earlier photo-fit wing met the centre panel: +/-0.164 m,
+# -0.20 m in wing-local coordinates (inboard is +X on the left wing).
+const SHEET_SCALE := 0.295 / 904.0
+const COMMAND_WING_ROTATION := -15.0
+const PILOT_WING_ROTATION := 11.4
+const COMMAND_WING_ANCHOR := Vector2(1500, 1478)
+const PILOT_WING_ANCHOR := Vector2(270, 1405)
+const WING_ANCHOR_M := Vector2(0.164, -0.20)
+# Drawn borders in frame pixels: bottom edge, inboard edge along the hatch
+# actuator rod, the raised ABORT section, and the outboard shoulder.
+const COMMAND_WING_BORDER := [Vector2(345, 1475), Vector2(1500, 1480), Vector2(1690, 455),
+	Vector2(1330, 435), Vector2(1000, 580), Vector2(620, 640), Vector2(610, 725),
+	Vector2(460, 750), Vector2(345, 880)]
+const PILOT_WING_BORDER := [Vector2(270, 1405), Vector2(1395, 1405), Vector2(1400, 845),
+	Vector2(1350, 730), Vector2(1135, 645), Vector2(1125, 555), Vector2(725, 500),
+	Vector2(560, 400), Vector2(430, 355), Vector2(60, 355)]
+
+
+## Command pilot wing (LeftInstrumentPanel): sheet 3 frame pixel -> local m.
+static func command_wing_point(px: Vector2) -> Vector2:
+	return WING_ANCHOR_M + Vector2(px.x - COMMAND_WING_ANCHOR.x, COMMAND_WING_ANCHOR.y - px.y) * SHEET_SCALE
+
+
+## Second astronaut's wing (RightInstrumentPanel): inboard is -X.
+static func pilot_wing_point(px: Vector2) -> Vector2:
+	return Vector2(-WING_ANCHOR_M.x, WING_ANCHOR_M.y) \
+		+ Vector2(px.x - PILOT_WING_ANCHOR.x, PILOT_WING_ANCHOR.y - px.y) * SHEET_SCALE
+
+
+static func _wing_outline(border: Array, pilot: bool) -> PackedVector2Array:
+	var points := PackedVector2Array()
+	for px in border:
+		points.append(pilot_wing_point(px) if pilot else command_wing_point(px))
+	if Geometry2D.is_polygon_clockwise(points):
+		points.reverse()
+	return points
+
 
 ## Map a point authored on the original 0.30 x 0.34 m pedestal onto a
 ## pedestal of [param size] whose width tapers to PEDESTAL_BOTTOM_WIDTH.
@@ -69,17 +111,10 @@ static func centre_face(p: Vector2) -> Vector2:
 static func outline(p: Dictionary) -> PackedVector2Array:
 	var half: Vector2 = p["size"] / 2.0
 	match str(p["name"]):
-		"LeftInstrumentPanel", "RightInstrumentPanel":
-			var points := PackedVector2Array([
-				Vector2(-0.22, -0.20), Vector2(0.164, -0.20),
-				Vector2(0.298, 0.30), Vector2(0.248, 0.30),
-				Vector2(0.08, 0.22), Vector2(-0.10, 0.18),
-				Vector2(-0.19, 0.16), Vector2(-0.22, 0.10)])
-			if p["name"] == "RightInstrumentPanel":
-				for i in range(points.size()):
-					points[i].x = -points[i].x
-				points.reverse()
-			return points
+		"LeftInstrumentPanel":
+			return _wing_outline(COMMAND_WING_BORDER, false)
+		"RightInstrumentPanel":
+			return _wing_outline(PILOT_WING_BORDER, true)
 		"CentreInstrumentPanel":
 			var w := CENTRE_EXTENT.x / 2.0
 			var top_w := centre_face(Vector2(0.17, 0.0)).x

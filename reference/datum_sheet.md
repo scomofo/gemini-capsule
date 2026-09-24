@@ -231,8 +231,8 @@ at the sides. Neither source provides a new metric installation survey.
 
 | Current working region | Centre (m) | Tilt / toe / roll | Extent (m) | Confidence |
 |---|---|---|---|---|
-| Left instrument wing | (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
-| Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; shaped edge | [estimated] |
+| Left instrument wing | (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
+| Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
 | Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
 | Left lower side-bank strip | (−0.70, −0.075, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
@@ -269,8 +269,26 @@ centre-panel width they are scaled from.
 | Pedestal, lower (SUIT FLOW, REPRESS) | 0.185 → 0.126 × 0.110 | not modelled | yes: passive `PedestalLowerPanel` plate below it |
 | Water management | 0.116 × 0.115 | 0.25 × 0.25 | yes: 0.116 × 0.116, detail scaled |
 | Overhead switch/CB bank | 0.261 → 0.217 × 0.295, plus a ~0.10 pull-handle strip | 0.36 × 0.34 | yes: the whole sheet 4 drawing at the sheet scale, 0.261 × 0.404 including the handle strip, outline from the drawn border (`CabinOverheadEquipment.outline()`) |
-| Command pilot wing | 0.374 wide at the bottom, 0.439 at the ABORT housing; 0.341 inboard, 0.204 outboard | ~0.38 / 0.52 wide; 0.50 inboard, ~0.30–0.36 outboard | not yet (wing pass) |
+| Command pilot wing | 0.374 wide at the bottom, 0.439 at the ABORT housing; 0.341 inboard, 0.204 outboard | ~0.38 / 0.52 wide; 0.50 inboard, ~0.30–0.36 outboard | yes: drawn border, drawn items at their sheet positions (below) |
+| Second astronaut's wing | 0.367 wide at the bottom; 0.343 inboard, 0.183 outboard (drawn at ~11.4°) | mirror of the command wing | yes: its own drawn border and positions |
 | Left switch/CB panel | drawn in perspective: edges 0.364 / 0.324 × 0.201 / 0.235 | 0.48 × (0.16 + 0.30) | no metric extent |
+
+**Wings, 2026-09-24.** Sheet 3 draws each wing rotated on the page (command
+wing ~15°, second astronaut's ~11.4°). `CabinPanelStructure` reads each in a
+frame rotated back by that angle, converts frame pixels at the sheet scale,
+and anchors them at the wing's inboard-bottom corner (±0.164, −0.20 m local,
+unchanged). The outline is the drawn border. Controls with a drawn
+counterpart sit at its drawn position: DROGUE EMERG, the 40K/10.6K lamps,
+ALT, the DESCENT dial (PITCH RATE proxy), the blank round instrument
+(GET clock), the FDAI, the event timer with its STBY/STOP button and UP/DN
+switch, the LONGITUDINAL ACCEL dial (G-load), the 1A–2C stack row, the
+SECT PWR/CNTL switches, the DC AMPS/VOLTS dials and the meter selector. The
+three ΔV numerics are proxies 50 mm wide; they are centred on the drawn IVI at
+a 51 mm pitch instead of the drawn ~40 mm window pitch. The timer set/start/
+reset helpers, which have no drawn control, sit on the drawn blank plate
+below the timer. The right-wing FDAI, clock, selector box, computer and
+keypad housings are centred on their drawn positions (the keypad 5 px low,
+its fitted housing being 12 mm taller than drawn).
 
 The side switch/circuit-breaker panels on sheet 4 are the only perspective
 views on either sheet; their edge lengths are not an extent.

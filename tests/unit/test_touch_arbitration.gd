@@ -1,0 +1,62 @@
+## One fingertip crossing actuates one control, even where close pitch puts
+## the tip inside several touch volumes (ControlBase._neighbour_is_nearer).
+extends GutTest
+
+const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
+const TOGGLE := preload("res://scenes/controls/toggle_switch.tscn")
+
+
+func _tip_at(point: Vector3) -> Interactor:
+	var tip: Interactor = add_child_autofree(Interactor.new())
+	tip.global_position = point
+	return tip
+
+
+func test_only_the_nearest_of_three_close_toggles_takes_the_crossing() -> void:
+	var panel: Node3D = add_child_autofree(Node3D.new())
+	var switches: Array = []
+	for i in 3:
+		var sw: Node3D = TOGGLE.instantiate()
+		sw.channel = "ctl.test.arbitration_%d" % i
+		sw.position = Vector3((i - 1) * 0.021, 0, 0)
+		panel.add_child(sw)
+		switches.append(sw)
+	var middle: Node3D = switches[1]
+	var tip := _tip_at(middle.get_node("Touch").global_position + Vector3(0.004, 0, 0))
+	tip.velocity = Vector3(0, 1, 0)
+	for sw in switches:
+		assert_true(sw._reaches(tip.global_position, 0.012), "the 12 mm tip reaches all three volumes")
+		sw._on_area_entered(tip)
+	assert_eq(switches.map(func(sw): return sw.position_index), [0, 1, 0],
+		"only the toggle nearest the tip moves")
+
+
+func test_a_direct_call_without_contact_is_not_arbitrated() -> void:
+	var panel: Node3D = add_child_autofree(Node3D.new())
+	var sw: Node3D = TOGGLE.instantiate()
+	panel.add_child(sw)
+	var other: Node3D = TOGGLE.instantiate()
+	other.position = Vector3(0.021, 0, 0)
+	panel.add_child(other)
+	var tip := _tip_at(Vector3(1, 1, 1))
+	tip.velocity = Vector3(0, 1, 0)
+	sw._on_area_entered(tip)
+	assert_eq(sw.position_index, 1)
+
+
+func test_each_wing_control_wins_a_tip_at_its_own_touch_centre() -> void:
+	var cabin: Node3D = CABIN.instantiate()
+	cabin.datum = CabinDatum.new()
+	add_child_autofree(cabin)
+	CockpitLayout.load_default().build(cabin)
+	var failures: Array[String] = []
+	for panel_name in ["LeftInstrumentPanel", "RightInstrumentPanel"]:
+		for child in cabin.panel_node(panel_name).get_children():
+			var control := child as ControlBase
+			if control == null or control._touch == null:
+				continue
+			var tip := _tip_at(control._touch.global_position)
+			if control._neighbour_is_nearer(tip):
+				failures.append("%s/%s" % [panel_name, control.name])
+			tip.free()
+	assert_eq(failures, [] as Array[String], "wing controls lose their own centre to a neighbour")

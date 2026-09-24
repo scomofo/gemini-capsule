@@ -31,7 +31,9 @@ static func build(cabin: Node3D) -> void:
 
 	# The 120 mm square FDAI housing is the dominant right-wing instrument.
 	# Its parked face deliberately has no channel subscription or fake values.
-	var fdai := Vector2(0.082, 0.035)
+	# Group centres are the sheet 3 drawing positions (frame pixels, see
+	# CabinPanelStructure.pilot_wing_point); housings keep their fitted sizes.
+	var fdai := CabinPanelStructure.pilot_wing_point(Vector2(875, 872))
 	_square_aperture(housing, fdai, 0.120, 0.045, 0.002, 0.024)
 	_aperture_lip(housing, fdai)
 	_ring(metal, fdai, 0.0443, 0.0434, 0.02725)
@@ -39,7 +41,7 @@ static func build(cabin: Node3D) -> void:
 	_screws(metal, ink, fdai, Vector2(0.105, 0.105), 0.024)
 	# Small upper round instrument: sheet 3 supports its silhouette but its
 	# identity is not settled here. Tick art only; no invented legend/needle.
-	var secondary := Vector2(0.172, 0.085)
+	var secondary := CabinPanelStructure.pilot_wing_point(Vector2(1165, 800))
 	_box(housing, Vector3(0.048, 0.048, 0.013), Vector3(secondary.x, secondary.y, 0.008))
 	_disc(ink, secondary, 0.020, 0.016)
 	_ring(metal, secondary, 0.022, 0.020, 0.017)
@@ -51,7 +53,7 @@ static func build(cabin: Node3D) -> void:
 
 	# The actual NASM face resolves this rectangle as two selector handles,
 	# not a second attitude display. Parked geometry only, without actions.
-	var rate := Vector2(0.172, 0.005)
+	var rate := CabinPanelStructure.pilot_wing_point(Vector2(1215, 1000))
 	_box(housing, Vector3(0.052, 0.065, 0.016), Vector3(rate.x, rate.y, 0.009))
 	_box(ink, Vector3(0.042, 0.053, 0.001), Vector3(rate.x, rate.y, 0.018))
 	for x in [-0.012, 0.012]:
@@ -64,7 +66,7 @@ static func build(cabin: Node3D) -> void:
 
 	# Lower computer interface. The ADDRESS/MESSAGE slots remain blank.
 	# Decorative pushbuttons/keycaps have no collision or input behaviour.
-	var computer := Vector2(0.055, -0.128)
+	var computer := CabinPanelStructure.pilot_wing_point(Vector2(860, 1240))
 	_box(housing, Vector3(0.130, 0.070, 0.013), Vector3(computer.x, computer.y, 0.008))
 	_box(ink, Vector3(0.119, 0.023, 0.002), Vector3(computer.x, computer.y + 0.013, 0.016))
 	for i in 10:
@@ -83,7 +85,9 @@ static func build(cabin: Node3D) -> void:
 	_label(root, "ComputerOff", "OFF", Vector3(computer.x - 0.047, computer.y - 0.030, 0.018), 0.0030)
 	_screws(metal, ink, computer, Vector2(0.119, 0.059), 0.0145)
 
-	var keypad := Vector2(0.170, -0.125)
+	# The fitted keypad housing is 12 mm taller than drawn; its centre sits
+	# 5 px lower than drawn so it clears the selector box above.
+	var keypad := CabinPanelStructure.pilot_wing_point(Vector2(1210, 1252))
 	_box(housing, Vector3(0.070, 0.092, 0.014), Vector3(keypad.x, keypad.y, 0.009))
 	for row in 3:
 		var y := keypad.y + 0.026 - float(row) * 0.023
