@@ -55,7 +55,7 @@ func _complete_retro_from_prep() -> void:
 
 
 func _fly_manual_landing() -> void:
-	rt.controls["AttControl"].set_position_index(4) # RE-ENT capability path
+	rt.controls["AttControl"].set_position_index(rt.controls["AttControl"].position_of_value(4)) # RE-ENT capability path
 	rt.controls["LandingArm"].set_position_index(1)
 	var drogue := false
 	var para := false

@@ -33,7 +33,7 @@ AceSource,Pedestal,rotary,ATT CONTROL SOURCE,98,-3,0,ctl.ace.source,positions=2;
 RcsRingA,Pedestal,toggle,RCS A,47,61,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 RcsRingB,Pedestal,toggle,RCS B,104,61,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 # ATTITUDE CONTROL is explicitly on the Pedestal Panel during re-entry (FAM IV 4-22).
-AttControl,Pedestal,rotary,ATT CONTROL,-73,-35,0,ctl.ace.mode,positions=7;labels=DIRECT|PULSE|RATE CMD|RE-ENT RATE CMD|RE-ENT|HORIZ SCAN|PLATFORM;detent_deg=25;start_angle_deg=-75,C_ATT_MODE,FAM IV 4-22/X 10-26,D,4,placeholder,historical
+AttControl,Pedestal,rotary,ATT CONTROL,-73,-35,0,ctl.ace.mode,positions=7;labels=HORIZ SCAN|RATE CMD|DIRECT|PULSE|RE-ENT RATE CMD|RE-ENT|PLATFORM;values=5|2|0|1|3|4|6;initial_position=2;detent_deg=45;start_angle_deg=-135,C_ATT_MODE,FAM IV 4-22/X 10-26; SEDR 300 Fig. 3-5 sheet 3 detent order (7th drawn PARA; PLATFORM kept by owner decision 2026-09-24),D,4,placeholder,historical
 RetroAttAlign,Pedestal,toggle,RETRO ATT ALIGN,-19,80,0,ctl.guid.retro_align,labels=ORB RATE|RETRO,P_PLATFORM_MODE,FAM III 3-23 SEF/BEF; IV 4-53; toggle proxy,D,4,placeholder,proxy
 # --- command-pilot instruments ---
 GetClock,LeftInstrumentPanel,clock,ELAPSED TIME,-97,-67,0,time.get_s,style=hhh:mm:ss;power_channel=elec.bus.main.volts,L_GET,FAM,D,4,placeholder,historical

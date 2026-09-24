@@ -86,7 +86,9 @@ one: the right type and positions, on the right panel.
 
 **Also:**
 - [ ] Which SC-4 switches had guards or lever locks. None are marked now; the code supports both.
-- [ ] The ATT CONTROL selector: its seven flown detents and their order. Sheet 3 draws DIRECT, PULSE, RATE CMD, RATE CMD (RE-ENT), RE-ENT, HOR SCAN and PARA.
+- [x] The ATT CONTROL selector: its seven detents and their order. Sheet 3 draws them clockwise from lower left, 45° apart, with the knob at PULSE straight up: HOR SCAN, RATE CMD, DIRECT, PULSE, RATE CMD (RE-ENT), RE-ENT, PARA. The SEDR telemetry list (p. 361) gives the same order with PLATFORM in place of PARA.
+  - Applied (2026-09-24): `AttControl` takes the drawn order and angles. A new rotary `values` parameter keeps `ctl.ace.mode` at ACE's mode numbers, so procedures, checkpoints and the bus are unchanged. The orbit-coast checkpoint's detent index is updated to match.
+  - The 7th detent stays PLATFORM by owner decision (2026-09-24), because the Gemini IV retro and entry procedures fly in it. Sheet 3's PARA (pitch bias to the attitude balls for landing, SEDR p. 119, CB12-8) is recorded here as the drawn S/C 4 label and is not modelled.
 
 ## 4. Secondary calibration numbers (these do not block the gates)
 
