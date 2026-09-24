@@ -160,7 +160,7 @@ func _overhead_samples() -> Dictionary:
 	samples["guard/device"] = Vector3(guard.x, guard.y, 0.015)
 	for side in [-1.0, 1.0]:
 		samples["guard/side%s" % side] = Vector3(guard.x + side * 0.008, guard.y, 0.017)
-		var rail_x := -0.156 if side < 0 else 0.137
+		var rail_x := CabinOverheadEquipment._point(Vector2(52 if side < 0 else 735, 0)).x
 		for station in [218, 258, 475, 715, 765]:
 			var y := CabinOverheadEquipment._point(Vector2(0, station)).y
 			samples["rail%s/station%d" % [side, station]] = Vector3(rail_x, y, 0.021)
