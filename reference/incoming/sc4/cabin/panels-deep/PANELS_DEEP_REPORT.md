@@ -211,6 +211,16 @@ calibration plane or on partial/obscured regions: **±4–6 cm**.
 - `scratch/` — ruler-annotated measurement crops (evidence for §7).
 - `cs_*.jpg`, `faces/`, `tiles-l0/` — pre-existing reference material, untouched.
 
+**Repository note (2026-09-24, added when this report was brought into the
+repo):** `scratch/`, `manual.txt`, `faces/`, `tiles-l0/` and the SEDR 300
+Vol 1 PDF copy named above were never committed, on `scout/cabin-research`
+or here. The ruler-annotated crops that §7 cites are therefore not
+auditable from the repository. SEDR 300 Vol I is in the repo as
+`reference/FAM/SEDR300-VOL1.pdf` (same SHA-256 `4206e468…`), with sheets 3
+and 4 rasterized under `reference/incoming/sc4/cabin/panels/`. Treat §7's
+pixel values as the analyst's record; any geometry change that relies on
+them must re-derive the measurement with a committed, reproducible method.
+
 ## 12. Open items / caveats
 
 1. **MS35058K PDF not archived** (Verical 403; Mouser MS-100746 timed out).
