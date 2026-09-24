@@ -59,6 +59,9 @@ func test_orbit_start_is_powered_with_controls_in_reach() -> void:
 	assert_not_null(t_handle, "the maneuver T-handle stands at the command station")
 	assert_true(t_handle.is_in_group(Grabber.GROUP))
 	assert_not_null(main.get_node_or_null("Systems/ManeuverControl"), "crew translation reaches the OAMS TCAs")
+	var hatch: Node3D = main._controls.get("HatchHandle")
+	assert_not_null(hatch, "the hatch handle is on the command pilot's hatch")
+	assert_eq(int(Bus.get_value("ctl.hatch.handle", -1)), 0, "latched at start")
 
 
 func test_pad_start_is_cold() -> void:

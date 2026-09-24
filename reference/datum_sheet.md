@@ -304,6 +304,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `shoulder_offset` | Reach radius from shoulder | [estimated] |
 | `hand_controller_mount` | Attitude hand controller on the centre console (NASA-HIST-DIAG layout only, no dimension) | [estimated] |
 | `maneuver_controller_mount` | Maneuver T-handle at the command station, left hand (COCKPIT_SPEC L_MANEUVER_CTL; no position sourced) | [estimated] |
+| `hatch_handle_offset` | Command pilot's hatch actuator handle, offset from the left hatch centre in the hatch frame (no position sourced; placed within reach) | [estimated] |
 | `reach` | Reach radius from shoulder | [owner] |
 | `seat_back_angle_deg` | Seat back angle | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |

@@ -11,6 +11,7 @@ const HAND_CONTROLLER_INPUT := preload("res://src/interaction/hand_controller_in
 const HAND_CONTROLLER := preload("res://scenes/controls/hand_controller.tscn")
 const MANEUVER_CONTROLLER := preload("res://scenes/controls/maneuver_controller.tscn")
 const MANEUVER_CONTROL := preload("res://src/systems/maneuver_control.gd")
+const HATCH_HANDLE := preload("res://scenes/controls/hatch_handle.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
@@ -233,6 +234,15 @@ func _populate_panels() -> void:
 	t_handle.set_meta("cockpit_id", "ManeuverController")
 	_cabin.add_child(t_handle)
 	_controls["ManeuverController"] = t_handle
+	# Command pilot's hatch actuator handle (handle only; the leaf does not open).
+	var hatch_handle: Node3D = HATCH_HANDLE.new()
+	hatch_handle.name = "HatchHandle"
+	hatch_handle.channel = "ctl.hatch.handle"
+	hatch_handle.label = "HATCH HANDLE"
+	hatch_handle.transform = _cabin.datum.hatch_handle_mount()
+	hatch_handle.set_meta("cockpit_id", "HatchHandle")
+	_cabin.add_child(hatch_handle)
+	_controls["HatchHandle"] = hatch_handle
 
 
 func _next_checklist() -> void:
