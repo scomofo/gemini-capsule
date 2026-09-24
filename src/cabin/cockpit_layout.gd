@@ -252,6 +252,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return # Numbered caps retain the dense source bank's group legends.
 	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator", "telelight_switch"]:
 		return
+	if r["type"] == "pushbutton" and bool(node.get("face_legend")):
+		return # Legend is printed on the cap.
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
 	l.pixel_size = letter_height / 64.0

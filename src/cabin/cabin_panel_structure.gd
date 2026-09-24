@@ -5,15 +5,41 @@ class_name CabinPanelStructure
 extends RefCounted
 
 const DEPTH := 0.055
+# Centre panel extent (register D5, reference/incoming/sc4/cabin/
+# REQUIRED_DIMENSIONS_REGISTER_v2.md). SEDR 300 Fig. 3-5 sheet 3 draws the
+# S/C 4 centre panel as an orthographic front view whose outer border is
+# 904 x 1450 px at 300 dpi (tools/measure_sedr_centre_panel.py). The width is
+# the register's two-method 0.295 +/- 0.025 m; the height follows from the
+# sheet's aspect ratio. The face layout was first fitted at 0.36 x 0.726 m
+# (CENTRE_AUTHORED); centre_face() maps that authoring plane onto the sourced
+# extent, keeping the top edge under the hatch header. Vertical position is
+# still an estimate: the sheets do not encode installed positions.
+const CENTRE_SHEET_PX := Vector2(904.0, 1450.0)
+const CENTRE_WIDTH := 0.295
+const CENTRE_EXTENT := Vector2(CENTRE_WIDTH, CENTRE_WIDTH * CENTRE_SHEET_PX.y / CENTRE_SHEET_PX.x)
+const CENTRE_AUTHORED := Vector2(0.36, 0.726)
+const CENTRE_TOP := 0.496
+const CENTRE_SCALE := Vector2(CENTRE_EXTENT.x / CENTRE_AUTHORED.x,
+	CENTRE_EXTENT.y / CENTRE_AUTHORED.y)
 # NASM's exposed ECS bank sits on a formed header below the aperture rim.
 # The old full-height, deep extrusion crossed the closed hatch leaves.
-# These are provisional fit dimensions, not a spacecraft section drawing.
-const CENTRE_HEADER_START := 0.4075
-const CENTRE_HEADER_FACE := 0.4105
-const CENTRE_HEADER_TOP := 0.496
+# These are provisional fit dimensions, not a spacecraft section drawing,
+# authored in the 0.36 x 0.726 m plane and mapped like the rest of the face.
+const CENTRE_HEADER_START := CENTRE_TOP - (CENTRE_TOP - 0.4075) * CENTRE_SCALE.y
+const CENTRE_HEADER_FACE := CENTRE_TOP - (CENTRE_TOP - 0.4105) * CENTRE_SCALE.y
+const CENTRE_HEADER_TOP := CENTRE_TOP
 const CENTRE_HEADER_STANDOFF := 0.060
-const CENTRE_BANDS := [-0.23, 0.35, CENTRE_HEADER_START,
-	CENTRE_HEADER_FACE, 0.486, CENTRE_HEADER_TOP]
+const CENTRE_SHOULDER := CENTRE_TOP - (CENTRE_TOP - 0.486) * CENTRE_SCALE.y
+const CENTRE_DEEP_END := CENTRE_TOP - (CENTRE_TOP - 0.35) * CENTRE_SCALE.y
+const CENTRE_BOTTOM := CENTRE_TOP - CENTRE_EXTENT.y
+const CENTRE_BANDS := [CENTRE_BOTTOM, CENTRE_DEEP_END, CENTRE_HEADER_START,
+	CENTRE_HEADER_FACE, CENTRE_SHOULDER, CENTRE_HEADER_TOP]
+
+
+## Map a point authored on the original 0.36 x 0.726 m centre face onto the
+## sourced extent (see CENTRE_EXTENT).
+static func centre_face(p: Vector2) -> Vector2:
+	return Vector2(p.x * CENTRE_SCALE.x, CENTRE_TOP - (CENTRE_TOP - p.y) * CENTRE_SCALE.y)
 
 
 static func outline(p: Dictionary) -> PackedVector2Array:
@@ -31,9 +57,11 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 				points.reverse()
 			return points
 		"CentreInstrumentPanel":
-			return PackedVector2Array([Vector2(-0.18, -0.23), Vector2(0.18, -0.23),
-				Vector2(0.18, 0.486), Vector2(0.17, CENTRE_HEADER_TOP),
-				Vector2(-0.17, CENTRE_HEADER_TOP), Vector2(-0.18, 0.486)])
+			var w := CENTRE_EXTENT.x / 2.0
+			var top_w := centre_face(Vector2(0.17, 0.0)).x
+			return PackedVector2Array([Vector2(-w, CENTRE_BOTTOM), Vector2(w, CENTRE_BOTTOM),
+				Vector2(w, CENTRE_SHOULDER), Vector2(top_w, CENTRE_HEADER_TOP),
+				Vector2(-top_w, CENTRE_HEADER_TOP), Vector2(-w, CENTRE_SHOULDER)])
 		"Pedestal":
 			return PackedVector2Array([Vector2(-half.x * 0.8, -half.y),
 				Vector2(half.x * 0.8, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
@@ -89,20 +117,21 @@ static func _centre_front_z(y: float) -> float:
 
 
 static func _centre_half_width(y: float) -> float:
-	return lerpf(0.18, 0.17, clampf((y - 0.486) / (CENTRE_HEADER_TOP - 0.486), 0.0, 1.0))
+	return lerpf(CENTRE_EXTENT.x / 2.0, centre_face(Vector2(0.17, 0.0)).x,
+		clampf((y - CENTRE_SHOULDER) / (CENTRE_HEADER_TOP - CENTRE_SHOULDER), 0.0, 1.0))
 
 
 static func _centre_back_z(y: float) -> float:
 	# The upper header is a 2 mm face with a further 2 mm returned carrier.
 	# A full 55/120 mm extrusion here would pass back through the hatch rim.
 	var thickness := lerpf(DEPTH, 0.002,
-		clampf((y - 0.35) / (CENTRE_HEADER_START - 0.35), 0.0, 1.0))
+		clampf((y - CENTRE_DEEP_END) / (CENTRE_HEADER_START - CENTRE_DEEP_END), 0.0, 1.0))
 	return _centre_front_z(y) - thickness
 
 
 static func _centre_carrier_back_z(y: float) -> float:
 	var depth := lerpf(0.12, 0.004,
-		clampf((y - 0.35) / (CENTRE_HEADER_START - 0.35), 0.0, 1.0))
+		clampf((y - CENTRE_DEEP_END) / (CENTRE_HEADER_START - CENTRE_DEEP_END), 0.0, 1.0))
 	return _centre_front_z(y) - depth
 
 
@@ -226,8 +255,8 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	var pedestal: Transform3D = CabinDatum.panel_transform(by_name["Pedestal"])
 	_bridge(root, "TowerToOverhead", centre * Vector3(0, CENTRE_HEADER_TOP, CENTRE_HEADER_STANDOFF),
 		overhead * Vector3(0, -0.17, 0.0), _centre_half_width(CENTRE_HEADER_TOP), 0.18, metal)
-	_bridge(root, "TowerToPedestal", centre * Vector3(0, -0.23, -0.002),
-		pedestal * Vector3(0, 0.17, -0.002), 0.18, 0.15, metal)
+	_bridge(root, "TowerToPedestal", centre * Vector3(0, CENTRE_BOTTOM, -0.002),
+		pedestal * Vector3(0, 0.17, -0.002), CENTRE_EXTENT.x / 2.0, 0.15, metal)
 	# Spine between the two hatch apertures, visible above and behind the tower.
 	_box(root, "HatchCentreSpine", Vector3(0.11, 0.07, 0.85), Vector3(0, 0.70, 0.20), hatch)
 	# Narrow central console and side walls descend from the pedestal between

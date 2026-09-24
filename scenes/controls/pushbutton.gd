@@ -5,9 +5,14 @@ extends ControlBase
 ## Emitted on every press (after the value and bus update).
 signal activated
 
+const TELELIGHT_FACE := preload("res://scenes/instruments/telelight_indicator.gd")
+
 @export var latching: bool = false
 @export var lamp_channel: String = ""
 @export var lamp_colour: Color = Color(1.0, 0.85, 0.3)
+## Print the label on the cap, as the source draws it, instead of the
+## layout's panel caption below the bezel.
+@export var face_legend: bool = false
 
 var pressed: bool = false
 var value: bool = false
@@ -26,6 +31,10 @@ func _ready() -> void:
 	_lamp_mat.emission = lamp_colour
 	_lamp_mat.emission_energy_multiplier = 0.0
 	$Cap/Mesh.material_override = _lamp_mat
+	if face_legend:
+		var legend := TELELIGHT_FACE.add_face_legend(_cap, $Cap/Mesh, label)
+		if legend:
+			legend.modulate = CabinMaterials.lettering_colour()
 	if lamp_channel != "":
 		Bus.subscribe(lamp_channel, _on_lamp)
 	if channel != "":

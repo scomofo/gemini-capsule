@@ -53,18 +53,21 @@ func test_instrument_power_preserves_panel_ink_contrast() -> void:
 	presentation.free()
 
 
-func test_manual_retro_caption_clears_the_next_sequence_cap() -> void:
+func test_manual_retro_legend_is_on_its_cap_as_drawn() -> void:
+	# SEDR 300 Fig. 3-5 sheet 3 prints MAN FIRE RETRO inside the round button.
+	# At the sourced ~26 mm telelight pitch a caption below the bezel would
+	# cover the JETT RETRO cap, so the legend sits on the cap instead.
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	CockpitLayout.load_default().build(cabin)
 	await get_tree().process_frame
 	var panel: Node3D = cabin.panel_node("CentreInstrumentPanel")
-	var caption: Label3D = panel.get_node("ManFireRetroLabel")
-	var caption_bounds := caption.get_aabb()
+	assert_null(panel.get_node_or_null("ManFireRetroLabel"), "no panel caption below the button")
+	var legend := panel.get_node_or_null("ManFireRetro/Cap/FaceLegend") as Label3D
+	assert_not_null(legend, "legend printed on the cap")
+	if legend:
+		assert_eq(legend.text, "MAN\nFIRE\nRETRO")
 	var cap: MeshInstance3D = panel.get_node("JettRetro/Cap/Mesh")
 	var next_cap_top := panel.to_local(cap.to_global(cap.mesh.get_aabb().end)).y
-	var caption_bottom := caption.position.y + caption_bounds.position.y
-	assert_gt(caption_bottom - next_cap_top, 0.002, "manual-fire caption does not cover JETT RETRO cap")
 	var bezel: MeshInstance3D = panel.get_node("ManFireRetro/Bezel")
 	var bezel_bottom := panel.to_local(bezel.to_global(bezel.mesh.get_aabb().position)).y
-	var caption_top := caption.position.y + caption_bounds.end.y
-	assert_gt(bezel_bottom - caption_top, 0.0019, "caption also clears its own button")
+	assert_gt(bezel_bottom - next_cap_top, 0.002, "button clears the JETT RETRO cap")

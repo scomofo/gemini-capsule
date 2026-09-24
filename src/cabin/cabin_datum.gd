@@ -109,7 +109,10 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var panels: Array[Dictionary] = [
 	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
 	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
-	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.36, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
+	# Width 0.295 m (register D5); the shaped face is CabinPanelStructure's
+	# outline (0.295 x 0.473 m, top under the hatch header). size.y stays the
+	# control-placement bound, not the face height.
+	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
 	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	{"name": "RightInstrumentPanel", "centre": Vector3( 0.4050,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.

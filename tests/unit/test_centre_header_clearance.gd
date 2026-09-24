@@ -141,8 +141,9 @@ func test_header_support_is_real_and_lower_control_face_stays_planar() -> void:
 				str(row["id"]) + ": existing control keeps its original planar face")
 	# Sample the ECS body's four inset corners and centre, independently of
 	# the helper that constructs this header. Each needs a solid front skin.
-	for xy in [Vector2(-0.162, 0.412), Vector2(0.162, 0.412),
+	for authored in [Vector2(-0.162, 0.412), Vector2(0.162, 0.412),
 			Vector2(-0.162, 0.494), Vector2(0.162, 0.494), Vector2(0, 0.453)]:
+		var xy := CabinPanelStructure.centre_face(authored)
 		assert_almost_eq(_first_hit_z(plate.mesh, xy), 0.060, 0.000001,
 			"ECS subplate has a formed supporting face")
 	var bridge: MeshInstance3D = cabin.get_node("PanelStructure/TowerToOverhead")
