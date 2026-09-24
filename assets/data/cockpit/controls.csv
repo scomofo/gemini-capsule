@@ -49,6 +49,7 @@ FdiRefCmd,LeftInstrumentPanel,rotary,REF,-123.168,-13.014,0,ctl.fdi.cmd.ref,posi
 FdiModeCmd,LeftInstrumentPanel,rotary,MODE,-86.456,-13.014,0,ctl.fdi.cmd.mode,positions=3;labels=RATE|MIX|ATT;detent_deg=35;start_angle_deg=-35,L_FDI_MODE,SEDR 300 Fig. 3-5 sheet 3 MODE RATE/MIX/ATT,D,4,placeholder,historical
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,52,-5,0,guid.indicator.valid,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
 AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT,-159,-150,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM IV 4-59,D,4,placeholder,historical
+Descent,LeftInstrumentPanel,gauge,DESCENT FT/SEC,-156,-67,0,dyn.descent_mps,converter=mps_to_fps;min_value=0;max_value=70;min_angle_deg=0;max_angle_deg=-178;scale_points=0:0|10:-42|20:-85|30:-116|50:-148|70:-178,L_DESCENT,SEDR 300 Fig. 3-5 sheet 3,C,4,placeholder,historical
 GLoad,LeftInstrumentPanel,gauge,LONG ACCEL,171,77,0,dyn.accel_g,min_value=-6;max_value=16;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM IV 4-51,D,4,placeholder,historical
 Alt40K,LeftInstrumentPanel,lamp,40K FT,-154,5,0,seq.ind.40k,,L_40K,FAM IV 4-59,D,4,placeholder,historical
 Alt106K,LeftInstrumentPanel,lamp,10.6K FT,-154,-18,0,seq.ind.10_6k,,L_10_6K,FAM IV 4-59,D,4,placeholder,historical

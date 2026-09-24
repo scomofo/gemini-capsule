@@ -35,6 +35,7 @@ Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
 | L_FDI_REF | rotary_switch | REF | flight director reference RDR / PLAT / CMP, one beside each FDAI; S/C 4 has no radar and CMP steering is not modelled, so only PLAT drives the needles | ctl.fdi.{cmd,plt}.ref | SEDR 300 Fig. 3-5 sheet 3 | B |
 | L_FDI_MODE | rotary_switch | MODE | flight director needles RATE / MIX / ATT, one beside each FDAI; S/C 4 has no separate rate indicator (MIX split estimated) | ctl.fdi.{cmd,plt}.mode | SEDR 300 Fig. 3-5 sheet 3; IV (roll mix) | B |
 | L_ALT | gauge_round | ALTITUDE | standard aircraft altimeter used during landing | dyn.alt_m | FAM IV 4-59 | B |
+| L_DESCENT | gauge_round | DESCENT FT/SEC | 0 to 70 ft/s, non-linear dial (10, 20, 30, 50, 70 marks measured off the drawing); reads the rate of fall along the local vertical, pneumatic lag not modelled | dyn.descent_mps | SEDR 300 Fig. 3-5 sheet 3 | C |
 | L_ACCEL | gauge_round | LONG ACCEL | −6 to +16 g, positive/negative memory pointers | dyn.accel_g | FAM IV 4-51 | B |
 | L_EVT_TIMER | event_timer | EVENT TIMER | starts from liftoff; current extra set/start/stop controls remain structural until exact panel operation is located | time.event_timer | FAM IV 4-42..4-43 | C |
 | L_GET | elapsed_time | ELAPSED TIME | mission elapsed display | time.get | FAM | C |

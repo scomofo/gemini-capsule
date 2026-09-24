@@ -243,6 +243,7 @@ retro.delta_v_mps,float,m/s,retro,Accumulated retro delta-v
 retro.complete,bool,-,retro,All four motors burned out
 dyn.alt_m,float,m,dynamics,Geocentric altitude above equatorial radius
 dyn.speed_mps,float,m/s,dynamics,Inertial speed
+dyn.descent_mps,float,m/s,dynamics,Rate of fall along the local vertical (descent positive)
 dyn.mass_kg,float,kg,dynamics,Vehicle mass
 dyn.lat_deg,float,deg,dynamics,Geodetic latitude
 dyn.lon_deg,float,deg,dynamics,Longitude

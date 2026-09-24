@@ -389,6 +389,9 @@ func _publish() -> void:
 	Bus.set_value("dyn.v_eci_mps", [orbit.v.x, orbit.v.y, orbit.v.z])
 	Bus.set_value("dyn.alt_m", orbit.altitude())
 	Bus.set_value("dyn.speed_mps", orbit.v.length())
+	# Rate of fall along the local vertical (descent positive), what the
+	# DESCENT FT/SEC rate-of-climb gauge reads.
+	Bus.set_value("dyn.descent_mps", -orbit.r.normalized().dot(orbit.v))
 	Bus.set_value("dyn.mass_kg", mass)
 	Bus.set_value("dyn.cg_x_m", cg.x)
 	Bus.set_value("dyn.accel_g", accel_g)

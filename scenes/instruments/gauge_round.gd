@@ -13,6 +13,10 @@ extends Node3D
 @export var max_angle_deg: float = 135.0
 ## Optional non-linear scale: maps normalised value (0..1) to normalised sweep.
 @export var calibration: Curve
+## Drawn dial as "value:angle" pairs in rising value order (angle CW positive
+## from the top). When set, the needle interpolates between them and each is
+## a numbered mark, replacing the linear min/max sweep and its eleven marks.
+@export var scale_points: PackedStringArray = PackedStringArray()
 ## Unpowered gauges park at min; set to a bus voltage channel to model it.
 @export var power_channel: String = ""
 @export var power_min_volts: float = 20.0
@@ -63,7 +67,8 @@ func _build_scale() -> void:
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
 	instances.mesh = mark
-	instances.instance_count = 11
+	var marks := _mark_values()
+	instances.instance_count = marks.size()
 	var ticks := MultiMeshInstance3D.new()
 	ticks.name = "ScaleMarks"
 	ticks.multimesh = instances
@@ -72,10 +77,10 @@ func _build_scale() -> void:
 	var numerals := Node3D.new()
 	numerals.name = "Numerals"
 	add_child(numerals)
-	for i in range(11):
-		var display := lerpf(min_value, max_value, i / 10.0)
+	for i in marks.size():
+		var display: float = marks[i]
 		var angle := deg_to_rad(scale_angle_for(display))
-		var major := i % 5 == 0
+		var major := i % 5 == 0 or not scale_points.is_empty()
 		var length := 0.0036 if major else 0.0020
 		var radius := 0.025 - length / 2.0
 		var basis := Basis(Vector3.BACK, -angle) * Basis.from_scale(Vector3(0.0009, length, 0.0002))
@@ -280,6 +285,16 @@ func angle_for(display_value: float) -> float:
 
 ## Fixed face markings use the calibration even when the powered needle parks.
 func scale_angle_for(display_value: float) -> float:
+	var points := _points()
+	if not points.is_empty():
+		if display_value <= points[0].x:
+			return points[0].y
+		for i in range(1, points.size()):
+			if display_value <= points[i].x:
+				var a: Vector2 = points[i - 1]
+				var b: Vector2 = points[i]
+				return lerpf(a.y, b.y, inverse_lerp(a.x, b.x, display_value))
+		return points[-1].y
 	return lerpf(min_angle_deg, max_angle_deg, _scale_fraction_for(display_value))
 
 
@@ -292,6 +307,28 @@ func position_for(display_value: float) -> float:
 
 func scale_position_for(display_value: float) -> float:
 	return lerpf(VERTICAL_MIN_Y, VERTICAL_MAX_Y, _scale_fraction_for(display_value))
+
+
+## Values carrying a scale mark: the drawn points, or eleven even steps.
+func _mark_values() -> Array:
+	var out := []
+	var points := _points()
+	if not points.is_empty():
+		for p in points:
+			out.append(p.x)
+		return out
+	for i in range(11):
+		out.append(lerpf(min_value, max_value, i / 10.0))
+	return out
+
+
+func _points() -> Array:
+	var out := []
+	for pair in scale_points:
+		var parts := pair.split(":")
+		if parts.size() == 2:
+			out.append(Vector2(float(parts[0]), float(parts[1])))
+	return out
 
 
 func _scale_fraction_for(display_value: float) -> float:

@@ -127,8 +127,9 @@ prints the inventory completeness). Decisions taken from the audit above:
 |---|---|
 | Electrical inventory-blocked | SC-4 source inventory corrected (4 main, 3 squib, 6 adapter, `SC4_ELECTRICAL_EVIDENCE.md`); every battery switch, the bus tie, both bus lamps and the whole breaker bank are `untraced` until the SC-3/4 control figures and breaker schedule are indexed. |
 | `AltitudeNmi` proxy-mismatch | Replaced by `AltitudeFt`, a round gauge in feet (0–100,000, L_ALT type), `historical`; dial markings still confidence D. |
+| `Descent` | DESCENT FT/SEC (SEDR 300 sheet 3, the former PITCH RATE spot), 0–70 ft/s on the drawn non-linear dial: 0 at the top, 10, 20, 30, 50, 70 counter-clockwise at −42°, −85°, −116°, −148°, −178° (`scale_points`). Reads `dyn.descent_mps`, the rate of fall along the local vertical; the pneumatic lag and static-port behaviour are not modelled. Confidence C. |
 | `OamsQty` proxy-mismatch (units) | Reads the new `prop.oams.qty_pct` channel on a 0–100 % scale (C_OAMS_QTY), `historical`. |
-| `PitchRate` | Retired: S/C 4 shows rates on the FDAI needles (REF / MODE selectors on each wing, `FlightDirector`). Its sheet 3 spot is the DESCENT FT/SEC gauge, not yet modelled. |
+| `PitchRate` | Retired: S/C 4 shows rates on the FDAI needles (REF / MODE selectors on each wing, `FlightDirector`). Its sheet 3 spot is the DESCENT FT/SEC gauge (`Descent`). |
 | `CabinLights` | The overhead CTR LIGHT WHT / OFF / RED switch (SEDR 300 p. 3-20, sheet 4); `historical`. The lamp-mounted rheostats and hatch floodlight selectors are not modelled. |
 | `RetroDeltaV`, `ComputerDvPerigee`, `ComputerDvApogee` | Retired for the three-axis IVI (`Ivi`, `IviFwdAft`, `IviLeftRight`, `IviDnUp`; SEDR 300 sheet 3). Computer loading estimated. |
 | `MeterSel` / `AmpSel` | Separate voltmeter (11 positions) and ammeter (7 positions) selectors as drawn on sheet 3 and described in SEDR 300 V 5-7, 5-18/5-19; `historical`. |
