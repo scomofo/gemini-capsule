@@ -51,7 +51,8 @@ func test_orbit_start_is_powered_with_controls_in_reach() -> void:
 	assert_true(Bus.get_value("elec.cabin_lights.on", false), "cabin lights on")
 	assert_true(main.get_node("CabinLight").visible, "cabin light follows the bus")
 	assert_true(Bus.get_value("ace.active", false), "ACE powered")
-	assert_eq(main._controls["AttControl"].position_index, 2, "RATE CMD selected")
+	var att: Node = main._controls["AttControl"]
+	assert_eq(att.labels[att.position_index], "RATE CMD", "RATE CMD selected")
 	var stick: Node3D = main._controls.get("AttHandController")
 	assert_not_null(stick, "the attitude hand controller stands on the centre console")
 	assert_true(stick.is_in_group(Grabber.GROUP), "and can be grabbed")

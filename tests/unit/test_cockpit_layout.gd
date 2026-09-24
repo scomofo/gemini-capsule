@@ -59,7 +59,23 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 		if CockpitLayout.TYPES[r["type"]]["kind"] == "control":
 			assert_true(Bus.has_channel(r["channel"]), "%s published its initial state" % r["id"])
 	assert_eq(made["AttControl"].positions, 7)
-	assert_eq(made["AttControl"].labels, PackedStringArray(["DIRECT", "PULSE", "RATE CMD", "RE-ENT RATE CMD", "RE-ENT", "HORIZ SCAN", "PLATFORM"]))
+	# SEDR 300 Fig. 3-5 sheet 3: clockwise from lower left, 45 deg apart, the
+	# knob drawn at PULSE straight up. The 7th detent is drawn PARA; PLATFORM
+	# is kept there by owner decision. Channel values keep ACE's mode order.
+	assert_eq(made["AttControl"].labels, PackedStringArray(["HORIZ SCAN", "RATE CMD", "DIRECT", "PULSE", "RE-ENT RATE CMD", "RE-ENT", "PLATFORM"]))
+	assert_eq(made["AttControl"].values, PackedInt32Array([5, 2, 0, 1, 3, 4, 6]))
+	assert_eq(made["AttControl"].labels[made["AttControl"].position_index], "DIRECT", "starts in DIRECT")
+	# ace.gd: 0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 HORIZ SCAN, 6 PLATFORM
+	var mode_of := {"DIRECT": 0, "PULSE": 1, "RATE CMD": 2, "RE-ENT RATE CMD": 3, "RE-ENT": 4, "HORIZ SCAN": 5, "PLATFORM": 6}
+	for i in 7:
+		made["AttControl"].set_position_index(i)
+		assert_eq(Bus.get_value("ctl.ace.mode"), mode_of[made["AttControl"].labels[i]],
+			"detent %d publishes the ACE mode it is labelled" % i)
+	made["AttControl"].set_position_index(made["AttControl"].labels.find("PULSE"))
+	assert_almost_eq(made["AttControl"].knob_angle_deg(), 0.0, 1e-4, "PULSE straight up, as drawn")
+	made["AttControl"].set_position_index(0)
+	assert_almost_eq(made["AttControl"].knob_angle_deg(), -135.0, 1e-4, "HORIZ SCAN at lower left")
+	made["AttControl"].set_position_index(made["AttControl"].labels.find("DIRECT"))
 	assert_eq(made["AttControl"].get_parent().name, "Pedestal", "FAM IV 4-22 places ATT CONTROL on pedestal")
 	assert_eq(made["MainBatt1"].get_parent().name, "RightSwitchPanel", "FAM V 5-7 places MAIN BATTERIES with right switch/CB controls")
 	assert_eq(made["SepOamsLine"].get_parent().name, "CentreInstrumentPanel", "Sequence Panel is on left side of Center Panel")

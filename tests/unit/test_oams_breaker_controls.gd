@@ -198,7 +198,7 @@ func test_ace_attitude_requests_cannot_bypass_open_breakers() -> void:
 	var controls := runtime.controls
 	controls["MainBatt1"].position_index = 1
 	controls["AcePower"].position_index = 1
-	controls["AttControl"].position_index = 0 # DIRECT
+	controls["AttControl"].position_index = controls["AttControl"].position_of_value(0) # DIRECT
 	controls["AceSource"].position_index = 0 # OAMS
 	for tca in [5, 6]:
 		var breaker := _breaker(controls, tca)

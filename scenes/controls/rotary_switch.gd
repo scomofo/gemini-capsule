@@ -1,4 +1,5 @@
-## Rotary selector with detents. Publishes the integer position. Position 0
+## Rotary selector with detents. Publishes the integer position, or its
+## entry in [member values] when set. Position 0
 ## is the counter-clockwise stop; each detent turns the knob clockwise by
 ## [member detent_deg]. A fingertip crossing left-to-right steps clockwise.
 ##
@@ -31,6 +32,10 @@ var _grab_index := 0
 @export var initial_position: int = 0
 ## Angle of position 0 relative to straight up, degrees (negative = CCW).
 @export var start_angle_deg: float = -30.0
+## Value published for each position, in detent order. Empty publishes the
+## position index. Lets a selector keep its drawn detent order while its
+## channel keeps the values its consumers and checkpoints already use.
+@export var values: PackedInt32Array = []
 
 var position_index: int = 0:
 	set = set_position_index
@@ -49,7 +54,19 @@ func set_position_index(i: int) -> void:
 	if _knob:
 		_knob.rotation.z = -deg_to_rad(start_angle_deg + detent_deg * position_index)
 	if channel != "":
-		Bus.set_value(channel, position_index)
+		Bus.set_value(channel, value_at(position_index))
+
+
+## Channel value of detent [param i].
+func value_at(i: int) -> int:
+	return values[i] if i < values.size() else i
+
+
+## Detent that publishes [param value], or -1.
+func position_of_value(value: int) -> int:
+	if values.is_empty():
+		return value if value >= 0 and value < positions else -1
+	return values.find(value)
 
 
 func _touch_direction(v_local: Vector3) -> int:

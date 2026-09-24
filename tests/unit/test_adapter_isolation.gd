@@ -19,7 +19,7 @@ func before_each() -> void:
 		rt.controls[id].set_position_index(1)
 	rt.controls["SquibBatt1"].set_position_index(2)
 	rt.controls["RetroPowerArm"].set_position_index(1)
-	rt.controls["AttControl"].set_position_index(0)
+	rt.controls["AttControl"].set_position_index(rt.controls["AttControl"].position_of_value(0)) # DIRECT
 	SimClock.advance(0.06)
 	assert_eq(rt.sequencer.phase, "retro_prep")
 	assert_true(Bus.get_value("elec.bus.main.powered"), "adapter alone powers MAIN")

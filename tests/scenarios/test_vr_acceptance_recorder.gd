@@ -56,7 +56,8 @@ func test_fingertip_crossing_counts_as_touch() -> void:
 
 
 func test_rate_cmd_stick_response_is_measured() -> void:
-	assert_eq(_main._controls["AttControl"].position_index, 2, "RATE CMD from the orbit start")
+	var att: Node = _main._controls["AttControl"]
+	assert_eq(att.labels[att.position_index], "RATE CMD", "RATE CMD from the orbit start")
 	assert_gte(float(_rec.record["rate_cmd"]["selected_at_s"]), 0.0)
 	Bus.set_value("ctl.hand_controller.pitch", 0.8)
 	for i in range(3):

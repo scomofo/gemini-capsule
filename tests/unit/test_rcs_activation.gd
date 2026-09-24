@@ -60,7 +60,7 @@ func _configure_ace(runtime: SimRuntime, mode: int = 0) -> void:
 	runtime.controls["MainBatt1"].position_index = 1
 	runtime.controls["AcePower"].position_index = 1
 	runtime.controls["AceSource"].position_index = 1
-	runtime.controls["AttControl"].position_index = mode
+	runtime.controls["AttControl"].position_index = runtime.controls["AttControl"].position_of_value(mode)
 	SimClock.advance(0.02)
 
 
