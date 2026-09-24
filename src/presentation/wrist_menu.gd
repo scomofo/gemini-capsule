@@ -1,13 +1,19 @@
 ## Wrist/palm menu (ROADMAP M5B, VR_INTERACTION.md §5). A small panel of
 ## pushbuttons that rides on the left hand in XR and shows when the palm
 ## faces the head; on the desktop it rides on the camera and toggles with
-## M. Buttons: recentre, eye height up/down (seated-height calibration),
+## M. With optical hand tracking on the left hand the menu rides the
+## tracked palm instead, and the palm gesture reads the palm joint; a fist
+## never opens it (a fist is a grab). Buttons: recentre, eye height up/down (seated-height calibration),
 ## vignette, horizon aid, authentic mode, checklist highlight, time
-## slower/faster, pause, next checklist. Comfort settings persist in
+## slower/faster, pause, next checklist, phase jump (PHASE > picks the
+## destination, JUMP asks and a second JUMP confirms) and quit (QUIT, then
+## QUIT again to confirm). Comfort settings persist in
 ## user://comfort.json. Presentation only: it never writes a ctl.* channel
 ## and never moves the camera.
 ##
-## Writes: present.menu.visible, player.eye_height_offset_m
+## Writes: present.menu.visible, present.menu.opened_by,
+##         present.menu.phase_choice, present.menu.confirming,
+##         player.eye_height_offset_m
 class_name WristMenu
 extends Node3D
 
@@ -24,7 +30,15 @@ const BUTTONS := [
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
 	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
 	["start_flight", "START FLT"], ["cancel_start", "CANCEL"], ["archive", "ARCHIVE"],
+	["phase", "PHASE >"], ["jump", "JUMP\nORBIT"], ["quit", "QUIT"],
 ]
+## Phase-jump destinations, in PHASE > order: id -> short label. main.gd
+## maps each id to a fresh start (and a mission checkpoint where needed).
+const PHASES := [["prelaunch", "PAD"], ["orbit_coast", "ORBIT"],
+	["retro_prep", "RETRO"], ["entry_interface", "ENTRY"]]
+## A JUMP or QUIT waits this long for its confirming second press
+## (real time: the sim clock may be paused).
+const CONFIRM_MS := 5000
 const COLS := 3
 const PITCH := Vector2(0.045, 0.03)
 
@@ -33,6 +47,8 @@ const PITCH := Vector2(0.045, 0.03)
 ## the left hand. Unverified per controller (VR_ACCEPTANCE.md), so the
 ## left controller's menu button toggles the menu as well.
 @export var palm_axis: Vector3 = Vector3.RIGHT
+## Offset of the menu out of a tracked palm, metres.
+const TRACKED_PALM_OFFSET := 0.05
 ## Controller action that toggles the menu (Vive XR Elite / Focus 3: the
 ## left Menu button; Touch: the left menu button; Index: B when unbound).
 const TOGGLE_ACTION := "menu_button"
@@ -43,6 +59,9 @@ var rig: Node3D
 var comfort: Node
 var head: Node3D
 var hand: Node3D
+## The left TrackedHand (xr_rig.gd). While it is tracked the menu follows
+## its palm instead of the controller.
+var tracked_hand: TrackedHand
 var checklist_next: Callable
 var guide_next: Callable
 var guide_continue: Callable
@@ -50,13 +69,21 @@ var guide_read: Callable
 var guide_start: Callable
 var guide_cancel_start: Callable
 var archive_toggle: Callable
+## phase_jump(phase_id) replaces the flight; quit_app() ends the session.
+var phase_jump: Callable
+var quit_app: Callable
+var phase_index := 1
 var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
+var _labels: Dictionary = {}
+var _confirming := ""   # "", "jump" or "quit"
+var _confirm_at_ms := 0
 var _touch_layers: Dictionary = {}
 var _shown := false
 var _pinned := false   # desktop: shown by key, not by palm
 var _palm_dismissed := false   # rearm only after the hand leaves the gesture
+var _hand_local := Transform3D.IDENTITY   # pose on the controller
 
 
 func _ready() -> void:
@@ -88,9 +115,11 @@ func _ready() -> void:
 		l.pixel_size = 0.0004
 		l.position = Vector3(0, 0.012, 0.004)
 		b.add_child(l)
+		_labels[id] = l
 		_buttons[id] = b
 		_touch_layers[id] = b.get_node("Touch").collision_layer
 	_set_shown(false)
+	_refresh_confirm_labels()
 	load_settings()
 
 
@@ -106,6 +135,7 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 		hand.add_child(self)
 		position = Vector3(0.0, 0.06, 0.0)
 		rotation_degrees = Vector3(-90, 0, 0)
+		_hand_local = transform
 		if hand.has_signal("button_pressed"):
 			hand.button_pressed.connect(_on_hand_button)
 	else:
@@ -116,17 +146,61 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 
 
 func _process(_delta: float) -> void:
-	if hand and head:
-		var palm: Vector3 = hand.global_transform.basis * palm_axis
-		var to_head: Vector3 = (head.global_position - hand.global_position).normalized()
-		var d := palm.dot(to_head)
-		if d < hide_dot:
-			_palm_dismissed = false
-		if not _shown and not _palm_dismissed and d > show_dot:
-			_pinned = false
-			_set_shown(true)
-		elif _shown and d < hide_dot and not _pinned:
-			_set_shown(false)
+	_process_confirm_timeout()
+	if head == null:
+		return
+	var d := NAN
+	var source := ""
+	var can_open := true
+	if tracked_hand != null and tracked_hand.tracked:
+		_ride_tracked_palm(true)
+		# A palm joint dropout holds the menu where it was, open or closed.
+		if tracked_hand.has_palm():
+			var palm: Transform3D = tracked_hand.global_transform * tracked_hand.palm_pose()
+			global_transform = tracked_palm_frame(palm)
+			d = _facing(-palm.basis.y, palm.origin)
+			source = "tracked_palm"
+			# Read the grip now rather than trusting only the cached fist,
+			# which updates at the physics rate and starts open when tracking
+			# is (re)acquired mid-fist. An unreadable grip does not open it.
+			var grip := tracked_hand.grip_distance()
+			can_open = not tracked_hand.fist and not is_nan(grip) and grip >= TrackedHand.GRAB_CLOSE_M
+	elif hand:
+		_ride_tracked_palm(false)
+		d = _facing(hand.global_transform.basis * palm_axis, hand.global_position)
+		source = "palm"
+	if is_nan(d):
+		return
+	if d < hide_dot:
+		_palm_dismissed = false
+	if not _shown and not _palm_dismissed and can_open and d > show_dot:
+		_pinned = false
+		_set_shown(true, source)
+	elif _shown and d < hide_dot and not _pinned:
+		_set_shown(false)
+
+
+## How squarely a palm normal at [param origin] faces the head (cosine).
+func _facing(normal: Vector3, origin: Vector3) -> float:
+	return normal.normalized().dot((head.global_position - origin).normalized())
+
+
+## Menu pose for a tracked palm (global): face out of the palm, lettering
+## up along the fingers, TRACKED_PALM_OFFSET clear of the hand. The palm
+## joint's -Y is out of the palm and -Z toward the fingertips.
+static func tracked_palm_frame(palm: Transform3D) -> Transform3D:
+	var b := palm.basis.orthonormalized()
+	var out := -b.y
+	return Transform3D(Basis(-b.x, -b.z, out), palm.origin + out * TRACKED_PALM_OFFSET)
+
+
+## Detach from the controller while the tracked palm carries the menu.
+func _ride_tracked_palm(on: bool) -> void:
+	if top_level == on:
+		return
+	top_level = on
+	if not on:
+		transform = _hand_local
 
 
 ## Controller toggle, independent of the palm gesture.
@@ -136,7 +210,7 @@ func _on_hand_button(action: String) -> void:
 			_dismiss()
 		else:
 			_pinned = true
-			_set_shown(true)
+			_set_shown(true, "button")
 
 
 func _dismiss() -> void:
@@ -147,11 +221,13 @@ func _dismiss() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if hand == null and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
-		_set_shown(not _shown)
+		_set_shown(not _shown, "key")
 
 
-func _set_shown(on: bool) -> void:
+func _set_shown(on: bool, source: String = "") -> void:
 	_shown = on
+	if on and source != "":
+		Bus.set_value("present.menu.opened_by", source)
 	visible = on
 	for id in _buttons:
 		var b: Node3D = _buttons[id]
@@ -165,6 +241,8 @@ func _set_shown(on: bool) -> void:
 			t.monitorable = on
 			# Invisible menu buttons must not intercept cabin pointer rays.
 			t.collision_layer = int(_touch_layers.get(id, 1)) if on else 0
+	if not on:
+		_disarm()
 	Bus.set_value("present.menu.visible", on)
 
 
@@ -189,6 +267,9 @@ func activate(id: String) -> void:
 
 
 func _on_button(id: String) -> void:
+	# Any other button cancels a pending JUMP/QUIT confirmation.
+	if id != _confirming:
+		_disarm()
 	match id:
 		"recenter":
 			if rig and rig.has_method("recenter"):
@@ -243,10 +324,59 @@ func _on_button(id: String) -> void:
 		"archive":
 			if archive_toggle.is_valid():
 				archive_toggle.call()
+		"phase":
+			phase_index = (phase_index + 1) % PHASES.size()
+			_refresh_confirm_labels()
+		"jump":
+			if _confirmed("jump") and phase_jump.is_valid():
+				phase_jump.call(phase_choice())
+		"quit":
+			if _confirmed("quit") and quit_app.is_valid():
+				quit_app.call()
 		"hide":
 			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
 		comfort.update_from_bus()
+
+
+## The selected phase-jump destination id.
+func phase_choice() -> String:
+	return PHASES[phase_index][0]
+
+
+## First press arms [param id]; a second press within CONFIRM_MS returns
+## true. An expired arm counts as a first press again.
+func _confirmed(id: String) -> bool:
+	var now := Time.get_ticks_msec()
+	if _confirming == id and now - _confirm_at_ms <= CONFIRM_MS:
+		_disarm()
+		return true
+	_confirming = id
+	_confirm_at_ms = now
+	_refresh_confirm_labels()
+	return false
+
+
+func _disarm() -> void:
+	if _confirming == "":
+		return
+	_confirming = ""
+	_refresh_confirm_labels()
+
+
+func _process_confirm_timeout() -> void:
+	if _confirming != "" and Time.get_ticks_msec() - _confirm_at_ms > CONFIRM_MS:
+		_disarm()
+
+
+func _refresh_confirm_labels() -> void:
+	var dest: String = PHASES[phase_index][1]
+	if _labels.has("jump"):
+		_labels["jump"].text = ("CONFIRM\n" if _confirming == "jump" else "JUMP\n") + dest
+	if _labels.has("quit"):
+		_labels["quit"].text = "CONFIRM\nQUIT" if _confirming == "quit" else "QUIT"
+	Bus.set_value("present.menu.phase_choice", phase_choice())
+	Bus.set_value("present.menu.confirming", _confirming)
 
 
 func settings() -> Dictionary:

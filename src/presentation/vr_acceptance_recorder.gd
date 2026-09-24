@@ -26,7 +26,7 @@ var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 3,
+	"format_version": 4,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -43,6 +43,8 @@ var record := {
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
 	"menu_opened": false,
+	"menu_opened_by": [],
+	"flights": 1,
 	"written_utc": "",
 }
 
@@ -51,6 +53,9 @@ var _last_origin := Vector3.INF
 var _ignore_origin_until_ms := 0
 var _touch_count_at_control := 0
 var _written := false
+## Grabs counted by the flights this record carried over from (the bus
+## counter restarts with each new flight).
+var _grab_base := 0
 
 
 func _ready() -> void:
@@ -65,8 +70,25 @@ func _ready() -> void:
 	Bus.subscribe("ctl.ace.power", _on_ace_power)
 	Bus.subscribe("ctl.ace.mode", _on_ace_mode)
 	Bus.subscribe("present.menu.visible", func(v): if bool(v): record["menu_opened"] = true)
+	Bus.subscribe("present.menu.opened_by", _on_menu_opened_by)
 	if xr_interface:
 		xr_interface.session_stopping.connect(_on_session_stopping)
+
+
+## State to hand to the recorder of a replacing flight (phase jump, new
+## flight): the same headset session keeps one record.
+func carry_state() -> Dictionary:
+	return {"record": record.duplicate(true), "t0_ms": _t0_ms, "written": _written}
+
+
+## Continue the record carried from the flight this one replaced. Bus
+## counters restart with the new flight, so they add to the carried totals.
+func adopt(state: Dictionary) -> void:
+	record = (state["record"] as Dictionary).duplicate(true)
+	_t0_ms = int(state["t0_ms"])
+	_written = bool(state["written"])
+	_grab_base = int(record["grab"]["count"])
+	record["flights"] = int(record.get("flights", 1)) + 1
 
 
 func _elapsed_s() -> float:
@@ -104,6 +126,13 @@ func _on_recenter(count) -> void:
 ## A1 evidence. The latest OFF->ON transition wins: an orbit start enables
 ## ACE by script, and the tester then cycles the reachable pedestal switch
 ## OFF/ON by touch with neutral hand-controller inputs.
+func _on_menu_opened_by(v) -> void:
+	var by := str(v)
+	var seen: Array = record["menu_opened_by"]
+	if by != "" and not seen.has(by):
+		seen.append(by)
+
+
 func _on_ace_power(v) -> void:
 	if int(v) == 1:
 		record["ace_power"]["on_at_s"] = _elapsed_s()
@@ -129,7 +158,7 @@ func _process(delta: float) -> void:
 		rc["max_pitch_rate_deg_s"] = maxf(rc["max_pitch_rate_deg_s"], absf(float(Bus.get_value("guid.rate.pitch", 0.0))))
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
 	# A7: a grab of the console stick, and how far the held stick moved.
-	record["grab"]["count"] = int(Bus.get_value("player.grab_actuations", 0))
+	record["grab"]["count"] = _grab_base + int(Bus.get_value("player.grab_actuations", 0))
 	if bool(Bus.get_value("player.hand_controller_grabbed", false)):
 		var g: Dictionary = record["grab"]
 		for axis in ["pitch", "yaw", "roll"]:
@@ -201,7 +230,7 @@ func markdown() -> String:
 	var drop_pct := 100.0 * float(fr["dropped"]) / maxf(1.0, float(fr["count"]))
 	var rc: Dictionary = r["rate_cmd"]
 	var lines := PackedStringArray()
-	lines.append("Headset run %s, Godot %s, rig `%s`, refresh %.0f Hz" % [r["started_utc"], r["godot"], r["rig"], r["refresh_hz"]])
+	lines.append("Headset run %s, Godot %s, rig `%s`, refresh %.0f Hz, %d flight(s) (phase jumps keep one record)" % [r["started_utc"], r["godot"], r["rig"], r["refresh_hz"], int(r.get("flights", 1))])
 	lines.append("")
 	lines.append("Commit/build: ______; headset/controllers: ______; OpenXR runtime: ______")
 	lines.append("")
@@ -216,7 +245,10 @@ func markdown() -> String:
 	lines.append("| S4 | Tracking origin stays seated (LOCAL) | | %s: reference_space %d (1 = LOCAL), origin moved outside recenter %d times |" % [
 		_yn(int(r["reference_space"]) == 1 and int(r["origin_moves_outside_recenter"]) == 0), r["reference_space"], r["origin_moves_outside_recenter"]])
 	lines.append("| S5 | Clean session end / headset removal | | %s: %s |" % [_yn(bool(r["clean_stop"])), "session_stopping or close request seen, record written" if r["clean_stop"] else "record written from exit without a session stop"])
-	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works | | %s: menu %s during the session; which input opened it is the tester's note |" % [_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened"])
+	var openers: Array = r["menu_opened_by"]
+	lines.append("| S6 | Wrist menu opens on the left Menu button; note whether the palm gesture works (controller and tracked hand) | | %s: menu %s during the session%s |" % [
+		_yn(bool(r["menu_opened"])), "opened" if r["menu_opened"] else "never opened",
+		"; opened by " + ", ".join(PackedStringArray(openers)) if not openers.is_empty() else ""])
 	lines.append("")
 	lines.append("## Reach and cabin")
 	lines.append("| # | Check | Pass? | Notes |")

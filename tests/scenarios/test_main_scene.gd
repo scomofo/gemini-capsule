@@ -131,3 +131,76 @@ func test_loading_flight_restarts_guide_and_preserves_live_menu_preferences() ->
 	assert_eq(main.get_node("Presentation/ChecklistAssist").step, 0)
 	assert_false(Bus.get_value("present.checklist.highlight_enabled", true))
 	assert_eq(Bus.get_value("present.checklist.total"), 15)
+
+
+## Phase jump from the wrist menu: a fresh scene replaces the flight, loads
+## the mission checkpoint for retro prep / entry and opens that phase's guide.
+func _jump(main: Node, phase_id: String) -> Node:
+	var replaced: Array = []
+	main.flight_restarted.connect(func(r): replaced.append(r))
+	main._menu.phase_jump.call(phase_id)
+	await get_tree().process_frame
+	assert_eq(replaced.size(), 1, phase_id + ": the flight was replaced")
+	return replaced[0] if replaced.size() > 0 else null
+
+
+func test_wrist_phase_jump_starts_each_phase_fresh() -> void:
+	var main = _boot("orbit_coast")
+	main._menu.highlight_enabled = false
+	main._menu.publish_state()
+	# phase id -> mission phase after the jump, GET floor (checkpoint starts)
+	var expect := {
+		"retro_prep": ["retro_prep", 400.0],
+		"entry_interface": ["reentry", 1000.0],
+		"prelaunch": ["prelaunch", -INF],
+		"orbit_coast": ["orbit_coast", -INF],
+	}
+	var current: Node = main
+	for phase_id in ["retro_prep", "entry_interface", "prelaunch", "orbit_coast"]:
+		current._menu.phase_index = WristMenu.PHASES.map(func(p): return p[0]).find(phase_id)
+		var next: Node = await _jump(current, phase_id)
+		if next == null:
+			return
+		if current != main:
+			current.queue_free()
+		current = next
+		assert_eq(Bus.get_value("mission.phase"), expect[phase_id][0], phase_id)
+		assert_true(bool(Bus.get_value("checkpoint.ok", true)), phase_id + ": " + str(Bus.get_value("checkpoint.error", "")))
+		assert_gt(SimClock.get_seconds, float(expect[phase_id][1]), phase_id + ": the checkpoint's GET")
+		assert_eq(current.get_node("Presentation/ChecklistAssist").path, current.PHASE_JUMPS[phase_id][2], phase_id + " opens its guide")
+		assert_eq(current._menu.phase_choice(), phase_id, "the destination carries over for a repeat")
+		assert_false(bool(Bus.get_value("present.checklist.highlight_enabled", true)), "menu preferences carry over")
+	current.queue_free()
+
+
+func test_wrist_menu_quit_is_wired() -> void:
+	var main = _boot("orbit_coast")
+	assert_true(main._menu.quit_app.is_valid())
+	assert_eq(main._menu.quit_app.get_method(), "_quit")
+
+
+func test_phase_jump_keeps_one_acceptance_record_and_the_session() -> void:
+	var main = _boot("orbit_coast")
+	Bus.set_value("player.xr_session", true)
+	Bus.set_value("player.xr_refresh_hz", 90.0)
+	var rec: Node = main.get_node("Presentation/VrAcceptanceRecorder")
+	rec.record["session_begun_after_s"] = 1.5
+	rec.record["recenters"].append({"n": 1})
+	Bus.set_value("player.grab_actuations", 2)
+	rec._process(0.011)
+	Bus.set_value("present.menu.opened_by", "button")
+	var next: Node = await _jump(main, "retro_prep")
+	if next == null:
+		return
+	var rec2: Node = next.get_node("Presentation/VrAcceptanceRecorder")
+	assert_ne(rec2, rec)
+	assert_eq(rec2.record["session_begun_after_s"], 1.5, "S2 evidence survives the jump")
+	assert_eq(rec2.record["recenters"].size(), 1, "S3 evidence survives")
+	assert_eq(rec2.record["menu_opened_by"], ["button"])
+	assert_eq(int(rec2.record["flights"]), 2)
+	assert_true(bool(Bus.get_value("player.xr_session")), "the running session stays published")
+	assert_eq(float(Bus.get_value("player.xr_refresh_hz")), 90.0)
+	Bus.set_value("player.grab_actuations", 1)   # the new flight's counter restarts
+	rec2._process(0.011)
+	assert_eq(int(rec2.record["grab"]["count"]), 3, "grabs add across flights")
+	next.queue_free()

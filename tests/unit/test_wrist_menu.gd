@@ -289,3 +289,196 @@ func test_wrist_archive_button_delegates_without_time_or_control_changes() -> vo
 	assert_eq(Bus.command_epoch, epoch)
 	assert_eq(SimClock.get_seconds, 0.0)
 	assert_false(FileAccess.file_exists(SETTINGS))
+
+
+## A left tracked hand whose palm sits 35 cm in front of and 30 cm below
+## the head. out_to_head true faces the palm at the head; fist curls the
+## middle, ring and little fingers.
+func _tracked_left(tracker: XRHandTracker, palm_origin: Vector3, out_to_head: bool, fist: bool) -> Transform3D:
+	var out := (_cam.global_position - palm_origin).normalized()
+	if not out_to_head:
+		out = -out
+	var fingers := (Vector3.UP - out * out.dot(Vector3.UP)).normalized()
+	# XR_EXT_hand_tracking palm joint: -Y out of the palm, -Z to the fingertips.
+	var y := -out
+	var z := -fingers
+	var palm := Transform3D(Basis(y.cross(z), y, z), palm_origin)
+	var valid := XRHandTracker.HAND_JOINT_FLAG_POSITION_VALID | XRHandTracker.HAND_JOINT_FLAG_POSITION_TRACKED
+	for j in XRHandTracker.HAND_JOINT_MAX:
+		tracker.set_hand_joint_flags(j, valid)
+		tracker.set_hand_joint_transform(j, Transform3D(Basis.IDENTITY, palm_origin + fingers * 0.09))
+	tracker.set_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM, palm)
+	tracker.set_hand_joint_transform(XRHandTracker.HAND_JOINT_THUMB_TIP, Transform3D(Basis.IDENTITY, palm_origin + palm.basis.x * 0.06))
+	if fist:
+		for j in TrackedHand.FIST_TIPS:
+			tracker.set_hand_joint_transform(j, Transform3D(Basis.IDENTITY, palm_origin + out * 0.03))
+	tracker.has_tracking_data = true
+	return palm
+
+
+func _tracked_menu() -> Array:
+	var tracker := XRHandTracker.new()
+	tracker.name = &"/user/hand_tracker/left"
+	tracker.hand = XRPositionalTracker.TRACKER_HAND_LEFT
+	XRServer.add_tracker(tracker)
+	var controller := Node3D.new()
+	controller.name = "LeftHand"
+	_rig.add_child(controller)
+	# The controller pose points its palm axis away from the head, so only
+	# the tracked palm can open the menu.
+	var pos := _cam.global_position + Vector3(0.3, -0.3, -0.35)
+	var away := (pos - _cam.global_position).normalized()
+	var up := (Vector3.UP - away * away.dot(Vector3.UP)).normalized()
+	controller.global_transform = Transform3D(Basis(away, up, away.cross(up)), pos)
+	var th := TrackedHand.new()
+	th.hand = TrackedHand.Hand.LEFT
+	_rig.add_child(th)
+	th.set_process(false)
+	th.set_physics_process(false)
+	var m: WristMenu = MENU.new()
+	m.settings_path = SETTINGS
+	m.setup(_rig, _comfort, _cam, controller, Callable())
+	m.tracked_hand = th
+	return [tracker, th, m, controller]
+
+
+func _step(th: TrackedHand, m: WristMenu) -> void:
+	th.update_pose()
+	th.update_grab()
+	m._process(0.02)
+
+
+func test_tracked_palm_facing_the_head_opens_the_menu_on_the_palm() -> void:
+	var parts := _tracked_menu()
+	var tracker: XRHandTracker = parts[0]
+	var th: TrackedHand = parts[1]
+	var m: WristMenu = parts[2]
+	var at := _cam.global_position + Vector3(0, -0.3, -0.35)
+	var palm := _tracked_left(tracker, at, true, false)
+	_step(th, m)
+	assert_true(th.tracked)
+	assert_true(m.is_shown(), "a tracked palm facing the head opens the menu")
+	assert_eq(Bus.get_value("present.menu.opened_by"), "tracked_palm")
+	var out := -palm.basis.y
+	assert_almost_eq(m.global_position, at + out * WristMenu.TRACKED_PALM_OFFSET, Vector3.ONE * 1e-5, "rides just off the palm")
+	assert_almost_eq(m.global_basis.z, out, Vector3.ONE * 1e-5, "faces out of the palm")
+	assert_almost_eq(m.global_basis.y, -palm.basis.z, Vector3.ONE * 1e-5, "lettering up along the fingers")
+	assert_almost_eq(m.global_basis.x.dot(_cam.global_basis.x), 1.0, 0.05, "reads left to right from the head")
+	_tracked_left(tracker, at, false, false)
+	_step(th, m)
+	assert_false(m.is_shown(), "turning the palm away hides it")
+	XRServer.remove_tracker(tracker)
+
+
+func test_a_fist_never_opens_the_menu() -> void:
+	var parts := _tracked_menu()
+	var tracker: XRHandTracker = parts[0]
+	var th: TrackedHand = parts[1]
+	var m: WristMenu = parts[2]
+	var at := _cam.global_position + Vector3(0, -0.3, -0.35)
+	_tracked_left(tracker, at, true, true)
+	_step(th, m)
+	assert_true(th.fist)
+	assert_false(m.is_shown(), "a fist is a grab, not the menu gesture")
+	_tracked_left(tracker, at, true, false)
+	_step(th, m)
+	assert_true(m.is_shown(), "opening the hand toward the head shows it")
+	XRServer.remove_tracker(tracker)
+
+
+func test_a_fist_acquired_between_physics_steps_does_not_open_the_menu() -> void:
+	var parts := _tracked_menu()
+	var tracker: XRHandTracker = parts[0]
+	var th: TrackedHand = parts[1]
+	var m: WristMenu = parts[2]
+	var at := _cam.global_position + Vector3(0, -0.3, -0.35)
+	# Tracking arrives mid-fist; the render frame runs before the physics
+	# step that would set th.fist.
+	_tracked_left(tracker, at, true, true)
+	th.update_pose()
+	m._process(0.02)
+	assert_false(th.fist, "cached fist not refreshed yet")
+	assert_false(m.is_shown(), "the live grip still reads a fist")
+	# A fist joint that is not validly tracked does not open it either.
+	_tracked_left(tracker, at, true, false)
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_RING_FINGER_TIP, 0)
+	th.update_pose()
+	m._process(0.02)
+	assert_false(m.is_shown(), "an unreadable grip does not open the menu")
+	XRServer.remove_tracker(tracker)
+
+
+func test_palm_dropout_holds_and_losing_tracking_returns_to_the_controller() -> void:
+	var parts := _tracked_menu()
+	var tracker: XRHandTracker = parts[0]
+	var th: TrackedHand = parts[1]
+	var m: WristMenu = parts[2]
+	var controller: Node3D = parts[3]
+	var at := _cam.global_position + Vector3(0, -0.3, -0.35)
+	_tracked_left(tracker, at, true, false)
+	_step(th, m)
+	assert_true(m.is_shown())
+	var held := m.global_transform
+	tracker.set_hand_joint_flags(XRHandTracker.HAND_JOINT_PALM, 0)
+	tracker.set_hand_joint_transform(XRHandTracker.HAND_JOINT_PALM, Transform3D(Basis.IDENTITY, at + Vector3(0, 1, 0)))
+	_step(th, m)
+	assert_true(th.tracked)
+	assert_true(m.is_shown(), "a palm joint dropout neither opens nor closes the menu")
+	assert_true(m.global_transform.is_equal_approx(held), "and leaves it where it was")
+	tracker.has_tracking_data = false
+	_step(th, m)
+	assert_false(th.tracked)
+	assert_eq(m.get_parent(), controller)
+	assert_false(m.top_level, "back on the controller")
+	assert_true(m.transform.is_equal_approx(Transform3D(Basis.from_euler(Vector3(deg_to_rad(-90), 0, 0)), Vector3(0, 0.06, 0))))
+	assert_false(m.is_shown(), "the controller palm faces away, so the menu closes")
+	XRServer.remove_tracker(tracker)
+
+
+func test_phase_cycles_and_jump_needs_a_confirming_press() -> void:
+	var jumps: Array = []
+	_menu.phase_jump = func(p): jumps.append(p)
+	var epoch := Bus.command_epoch
+	assert_eq(_menu.phase_choice(), "orbit_coast", "ORBIT is the default destination")
+	_menu.activate("phase")
+	assert_eq(_menu.phase_choice(), "retro_prep")
+	assert_eq(Bus.get_value("present.menu.phase_choice"), "retro_prep")
+	assert_eq(_menu._labels["jump"].text, "JUMP\nRETRO")
+	_menu.activate("jump")
+	assert_eq(jumps, [], "the first press only asks")
+	assert_eq(Bus.get_value("present.menu.confirming"), "jump")
+	assert_eq(_menu._labels["jump"].text, "CONFIRM\nRETRO")
+	_menu.activate("jump")
+	assert_eq(jumps, ["retro_prep"], "the second press jumps")
+	assert_eq(Bus.get_value("present.menu.confirming"), "")
+	for i in 2:
+		_menu.activate("phase")
+	assert_eq(_menu.phase_choice(), "prelaunch", "wraps round to the pad")
+	assert_eq(Bus.command_epoch, epoch, "choosing and asking never command the spacecraft")
+
+
+func test_jump_and_quit_confirmations_cancel_and_expire() -> void:
+	var jumps: Array = []
+	var quits: Array = []
+	_menu.phase_jump = func(p): jumps.append(p)
+	_menu.quit_app = func(): quits.append(true)
+	_menu._set_shown(true)
+	_menu.activate("jump")
+	_menu.activate("phase")   # another button cancels the ask
+	_menu.activate("jump")
+	assert_eq(jumps, [], "a cancelled ask needs asking again")
+	_menu._confirm_at_ms -= WristMenu.CONFIRM_MS + 1
+	_menu._process(0.02)
+	assert_eq(Bus.get_value("present.menu.confirming"), "", "an ask expires")
+	_menu.activate("jump")
+	assert_eq(jumps, [], "an expired ask needs asking again")
+	_menu.activate("quit")
+	assert_eq(quits, [], "QUIT asks first, and cancels the pending jump")
+	assert_eq(_menu._labels["quit"].text, "CONFIRM\nQUIT")
+	_menu.activate("hide")
+	assert_eq(Bus.get_value("present.menu.confirming"), "", "hiding the menu cancels the ask")
+	_menu._set_shown(true)
+	_menu.activate("quit")
+	_menu.activate("quit")
+	assert_eq(quits, [true], "QUIT twice quits")
+	assert_eq(jumps, [])

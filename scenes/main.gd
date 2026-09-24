@@ -35,6 +35,19 @@ const CHECKLIST_TITLES := ["Start here: cockpit familiarization", "Prelaunch: el
 	"Launch and insertion", "Orbit: rate-command practice", "Retro preparation",
 	"Retrofire", "Entry and parachutes", "Oxygen high-rate check", "Computer: orbit adjustment"]
 
+## Wrist-menu phase jumps (WristMenu.PHASES): phase id -> fresh start phase,
+## the mission checkpoint to load on top of it ("" for none) and the guide
+## to open. Retro prep and entry interface are the full-mission checkpoints
+## (MISSION_PROCEDURE_TESTING.md, provenance simulation_checkpoint).
+const CHECKPOINT_DIR := "res://assets/data/missions/gemini_4/checkpoints/"
+const PROCEDURE_DIR := "res://assets/data/missions/gemini_4/procedures/"
+const PHASE_JUMPS := {
+	"prelaunch": ["prelaunch", "", PROCEDURE_DIR + "prelaunch_power.json"],
+	"orbit_coast": ["orbit_coast", "", PROCEDURE_DIR + "orbit_rate_command.json"],
+	"retro_prep": ["orbit_coast", CHECKPOINT_DIR + "retro_prep.json", PROCEDURE_DIR + "retro_prep.json"],
+	"entry_interface": ["orbit_coast", CHECKPOINT_DIR + "entry_interface.json", PROCEDURE_DIR + "entry_chutes.json"],
+}
+
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
 ## press T for liftoff).
 @export var start_phase: String = "orbit_coast"
@@ -58,6 +71,13 @@ var _show_telemetry := false
 var _restart_pending := false
 var _starting_checklist_path := ""
 var _starting_preferences: Dictionary = {}
+var _starting_checkpoint := ""
+var _starting_phase_index := -1
+## Headset-gate evidence handed over from the flight this one replaced.
+var _carried_recorder_state: Dictionary = {}
+## Session state published once by the running OpenXR session; a replaced
+## flight must keep it, since the session does not begin again.
+const SESSION_CHANNELS := ["player.xr_session", "player.xr_focus", "player.xr_refresh_hz"]
 
 
 func _ready() -> void:
@@ -95,6 +115,9 @@ func _ready() -> void:
 	_menu = menu
 	menu.name = "WristMenu"
 	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _toggle_checklist)
+	if _xr_interface:
+		# A tracked left hand carries the menu on its palm (VR_INTERACTION.md §2).
+		menu.tracked_hand = _rig.tracked_hands["LeftHand"]
 	if not _starting_preferences.is_empty():
 		menu.apply_preferences(_starting_preferences)
 	menu.guide_next = _next_checklist
@@ -103,6 +126,12 @@ func _ready() -> void:
 	menu.guide_start = _start_checklist_flight_prompt
 	menu.guide_cancel_start = _cancel_checklist_flight_prompt
 	menu.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
+	menu.phase_jump = _jump_to_phase
+	if _starting_phase_index >= 0:
+		# Keep the jump destination, so a tester can repeat the same start.
+		menu.phase_index = _starting_phase_index
+		menu._refresh_confirm_labels()
+	menu.quit_app = _quit
 	var hl := CHECKLIST_HIGHLIGHT.new()
 	hl.name = "ChecklistHighlight"
 	hl.controls = _controls
@@ -118,6 +147,10 @@ func _ready() -> void:
 	rec.rig = _rig
 	rec.xr_interface = _xr_interface
 	$Presentation.add_child(rec)
+	if not _carried_recorder_state.is_empty():
+		# One acceptance record per headset session, across phase jumps and
+		# new flights.
+		rec.adopt(_carried_recorder_state)
 	var mission := Mission.load_file(MISSION_PATH)
 	_sequencer.mission = mission
 	_sequencer.dynamics = _dynamics
@@ -150,6 +183,8 @@ func _ready() -> void:
 	elif start_phase == "prelaunch":
 		_guide.select_index(1)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
+	if _starting_checkpoint != "":
+		_load_flight(_starting_checkpoint)
 
 
 ## A direct orbit start is a powered spacecraft: set the switches the
@@ -235,12 +270,65 @@ func _request_checklist_flight(phase: String, checklist_path: String) -> void:
 	_replace_flight.call_deferred(phase, checklist_path)
 
 
-func _replace_flight(phase: String, checklist_path: String) -> void:
+## Wrist-menu phase jump: a fresh flight at [param phase_id] (PHASE_JUMPS),
+## never an in-place rewind, so spent fuel, latches and history go too.
+func _jump_to_phase(phase_id: String) -> void:
+	if _restart_pending or not PHASE_JUMPS.has(phase_id):
+		return
+	_restart_pending = true
+	var jump: Array = PHASE_JUMPS[phase_id]
+	# Leave the button callback before detaching the old cockpit.
+	_replace_flight.call_deferred(jump[0], jump[2], jump[1])
+
+
+## Wrist-menu QUIT: let every node write its exit record (the acceptance
+## recorder listens for the close request), then end the session.
+func _quit() -> void:
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().quit()
+
+
+## Load a flight checkpoint over the running scene and re-sync presentation
+## (the F9 path and a phase jump's checkpoint start).
+func _load_flight(path: String) -> bool:
+	var session := {}
+	for c in SESSION_CHANNELS:
+		if Bus.has_channel(c):
+			session[c] = Bus.get_value(c)
+	if not _runtime.load_checkpoint(path):
+		push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
+		return false
+	# A checkpoint carries flight truth, not the headset session; the restore
+	# cleared the bus, so republish the session the runtime will not repeat.
+	for c in session:
+		if not Bus.has_channel(c):
+			Bus.set_value(c, session[c])
+	# Checklist progress is presentation state, not flight-save truth.
+	# Re-evaluate it from the restored controls and prerequisites.
+	if _guide:
+		_guide.restart()
+	if _menu:
+		_menu.publish_state()
+	if _rig and _rig.has_method("zoom_factor"):
+		_rig.set_zoom_factor(_rig.zoom_factor())
+	return true
+
+
+func _replace_flight(phase: String, checklist_path: String, checkpoint: String = "") -> void:
 	var replacement: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	replacement.start_phase = phase
 	replacement._starting_checklist_path = checklist_path
+	replacement._starting_checkpoint = checkpoint
+	replacement._starting_phase_index = _menu.phase_index
 	replacement._starting_preferences = _menu.settings()
 	replacement._checkpoint_path = _checkpoint_path
+	var rec := get_node_or_null("Presentation/VrAcceptanceRecorder")
+	if rec:
+		replacement._carried_recorder_state = rec.carry_state()
+	var session := {}
+	for c in SESSION_CHANNELS:
+		if Bus.has_channel(c):
+			session[c] = Bus.get_value(c)
 	var parent := get_parent()
 	var tree := get_tree()
 	var was_current := tree.current_scene == self
@@ -249,6 +337,8 @@ func _replace_flight(phase: String, checklist_path: String) -> void:
 	parent.remove_child(self)
 	Bus.reset()
 	SimClock.reset()
+	for c in session:
+		Bus.set_value(c, session[c])
 	parent.add_child(replacement)
 	if was_current:
 		tree.current_scene = replacement
@@ -365,15 +455,5 @@ func _unhandled_input(event: InputEvent) -> void:
 				else:
 					push_error("Main: checkpoint save failed: " + _runtime.last_checkpoint_error)
 			KEY_F9:
-				if _runtime.load_checkpoint(_checkpoint_path):
-					# Checklist progress is presentation state, not flight-save truth.
-					# Re-evaluate it from the restored controls and prerequisites.
-					if _guide:
-						_guide.restart()
-					if _menu:
-						_menu.publish_state()
-					if _rig and _rig.has_method("zoom_factor"):
-						_rig.set_zoom_factor(_rig.zoom_factor())
+				if _load_flight(_checkpoint_path):
 					print("Main: checkpoint restored")
-				else:
-					push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
