@@ -101,6 +101,71 @@ legible in any photographed zone at the available reproduction. Working
 crew-station rows are `[owner]` per the 2026-09-11 owner decisions; 8635
 still supersedes them.
 
+### SEDR 300 Fig. 2-4 stations (registration of the cabin frame)
+
+**Source and measurement.** SEDR 300 Vol. I Fig. 2-4, "Stations Diagram"
+(PDF page 23, p. 2-6), is a left-side profile with leader lines to the Z
+stations. It is a diagram, not a scale drawing:
+- the leaders scatter up to about 2 in about a straight line;
+- Z103.44 and Z108.00 point at almost the same corner;
+- the vertical scale is about 6 % smaller than the station scale.
+
+Measured 2026-09-24 by `tools/measure_sedr_stations.py`:
+- stations are fitted on the cabin-region leaders;
+- radii are calibrated on the 90.00 in heat shield.
+
+**Uncertainty:** about ±2 in (5 cm) along the axis and ±3 cm in radius.
+
+**What the figure gives the crew station.** It locates no panel. It gives two
+things:
+- the window station;
+- the conical outer mould line (OML), which bounds everything inside the
+  spacecraft.
+
+The pressure vessel wall sits inboard of the OML by structure, insulation
+and, at the sides, the equipment bays. None of those offsets is sourced.
+
+| Item | Value | Confidence |
+|---|---|---|
+| Cone aft end (dashed leader to the cone's aft corner) | Z108.00 | [drawing] |
+| Aft / forward equipment-bay door joint and forward edge | Z132.50 / Z160.20 | [drawing] |
+| Hatch window (leader into the window outline) | Z149.15 | [drawing] |
+| Other stations on the figure (adapter, retro section, R&R) | Z13.44, Z16.37, Z66.74, Z70.00, Z94.40, Z103.44, Z173.97, Z191.97, Z201.47, Z233.97, Z239.28 | [drawing] |
+| OML radius on the cabin cone | 1.107 m at Z110, less 0.00951 m per inch forward (half-angle 20.5°); 1.13 m at Z108.00, 0.49 m at Z173.97 | [derived] |
+| Eye station (`CabinStations.EYE_STATION_IN`) | Z135.8 ±2 in: aft bulkhead (`aft_z`) at Z108.00 gives Z135.56; window reference at Z149.15 gives Z136.08 | [derived] from [owner]/[estimated] placements |
+
+**Registration.** The two registrations are independent, because they use
+different model rows. They agree to 0.5 in (1.3 cm). This is the first
+check that ties the owner's working cabin frame to a drawn station. It holds
+only as far as those two model rows do.
+
+**Panels against the OML.** `tests/unit/test_cabin_station_grid.gd` gates
+every panel face against the OML. All faces are inside it. The closest
+corners are:
+- the wings' lower outboard corners, 1.5–3 cm inside;
+- the side circuit-breaker panels' forward upper corners, 2.5–3 cm inside;
+- both of those are within the registration uncertainty, so these panels
+  sit against the skin;
+- the other panels have 7 cm or more.
+
+The test is an outer bound, not a fit check. Real clearance to the pressure
+vessel wall is smaller by the unsourced wall-to-skin offset.
+
+**Finding (not applied).** The model's pressure-vessel cone is too shallow
+against this OML:
+- the model runs 1.00 m to 0.65 m radius over 1.70 m, a half-angle of 11.6°;
+- the drawing's cone has a half-angle of 20.5°;
+- aft of the eye station, the model's wall is inside the OML (1.00 m against
+  1.13 m at Z108);
+- forward of about Z137, the model's wall is **outside** it: 0.71 m against
+  0.60 m at the instrument panels (Z163), and 0.65 m against 0.49 m at the
+  forward end (Z174.9, which is itself forward of the cabin section's
+  Z173.97 end).
+
+Bringing the vessel inside the OML narrows the forward cabin by 10–15 cm or
+more in radius. That touches the wings and side banks, which are already at
+the skin. It is an owner modelling decision, recorded here and not applied.
+
 ### Recorded envelope conflicts (unresolved)
 
 - Re-entry module length: GSFC-NEWS 132 in vs 135.53 in from 52-00103
