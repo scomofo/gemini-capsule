@@ -25,7 +25,7 @@ Stack2A,RightInstrumentPanel,toggle,2A,-100,28,0,ctl.elec.stack_2a,labels=OFF|ON
 Stack2B,RightInstrumentPanel,toggle,2B,-79,28,0,ctl.elec.stack_2b,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 Stack2C,RightInstrumentPanel,toggle,2C,-58,28,0,ctl.elec.stack_2c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 # --- source-pending / proxy general controls ---
-CabinLights,LeftCircuitBreakerPanel,toggle,CABIN LIGHTS,20,30,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM III 3-20,D,4,placeholder,proxy
+CabinLights,OverheadPanel,toggle,CTR LIGHT,-50.907,91.698,0,ctl.elec.cabin_lights,positions=3;labels=WHT|OFF|RED;values=1|0|2;initial_position=1,L_CABIN_LIGHTS,FAM III 3-20 centre floodlight WHITE-OFF-RED; SEDR 300 Fig. 3-5 sheet 4 CTR LIGHT,D,4,placeholder,historical
 AcePower,Pedestal,toggle,ACE POWER,44,-3,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 ComputerOn,Pedestal,toggle,COMPUTER,-102,35,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
 PlatformOn,Pedestal,toggle,PLATFORM,-101,80,0,ctl.platform.on,labels=OFF|ON,P_PLATFORM_MODE,FAM III 3-23 (PLATFORM selector); toggle proxy,D,4,placeholder,proxy

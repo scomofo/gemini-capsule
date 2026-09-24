@@ -30,7 +30,7 @@ ctl.elec.adapter_batt_4,int,position,checkpoint_compat,Deprecated pre-source ada
 ctl.elec.adapter_batt_5,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
 ctl.elec.adapter_batt_6,int,position,checkpoint_compat,Deprecated pre-source adapter battery toggle
 ctl.elec.bus_tie,int,position,checkpoint_compat,Deprecated pre-source Main/Common bus tie
-ctl.elec.cabin_lights,int,position,control,CABIN LIGHTS binary proxy
+ctl.elec.cabin_lights,int,position,control,CTR LIGHT centre floodlight: 0 OFF / 1 WHT / 2 RED
 ctl.elec.meter_sel,int,position,control,Voltmeter selector: index into electrical.json meter_positions
 ctl.elec.amp_sel,int,position,control,Ammeter selector: index into electrical.json meter_positions (BT or adapter 1A-2C)
 ctl.elec.cb.*,bool,closed,control,Circuit breakers closed=true

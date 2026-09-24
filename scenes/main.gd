@@ -184,6 +184,9 @@ func _ready() -> void:
 	elif start_phase == "prelaunch":
 		_guide.select_index(1)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
+	# CTR LIGHT WHT / OFF / RED (FAM III 3-20): the floodlight carries both bulbs.
+	var white := _cabin_light.light_color
+	Bus.subscribe("ctl.elec.cabin_lights", func(v): _cabin_light.light_color = Color(1.0, 0.18, 0.12) if int(v) == 2 else white)
 	if _starting_checkpoint != "":
 		_load_flight(_starting_checkpoint)
 

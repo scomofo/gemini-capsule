@@ -78,8 +78,9 @@ To promote a proxy to `historical`, the runtime control has to become the drawn
 one: the right type and positions, on the right panel.
 
 **8 proxies.** For each, find the real control or instrument it stands in for:
-- [ ] CABIN LIGHTS [ ] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
+- [x] CABIN LIGHTS [ ] PITCH RATE [x] VOLT/AMP SEL [ ] RETRO DV FT/S
 - [ ] PERIGEE DV FT/S [ ] APOGEE DV FT/S [x] ABORT CONTROL [x] UHF
+  - CABIN LIGHTS (2026-09-24): SEDR 300 p. 3-20 describes three flood lamps, each with a rheostat on the lamp fixture. The two hatch floodlights have WHITE-OFF-RED selectors, and the centre floodlight's WHITE-OFF-RED switch is in the overhead's forward row. Sheet 4 draws it as CTR LIGHT (WHT / OFF / RED), third row, first head. `CabinLights` is now that switch at its drawn head, publishing 1 WHT / 0 OFF / 2 RED; the model's floodlight turns red on RED. The lamp-mounted rheostats and hatch floodlight selectors are not modelled.
   - ABORT CONTROL (2026-09-24): SEDR 300 Fig. 4-1 draws the S/C 3 and 4 handle as a ball knob in a V gate on a yellow-and-black striped plate. NORMAL is at the top of the left arm, SHUTDOWN at the bottom and ABORT at the top of the right arm, so ABORT is reached only through SHUTDOWN. The Section IV text places it on the command pilot's side, next to the left switch/CB panel in the figure. `AbortHandle` is now a `gate_lever` with that gate, on the left console where it already was. Plate and gate dimensions are estimated from the figure's proportions. The long rod on sheet 3's wing edge also appears on the sequence-panel column in Fig. 4-1, so it is not the abort handle.
   - VOLT/AMP SEL (2026-09-24): S/C 3 and 4 carry "a conventional voltmeter and ammeter, with associated selector switches" (SEDR 300 V 5-7). Sheet 3 draws both full-circle dials, read at 600 dpi and against V 5-18/5-19:
     - ammeter, 7 positions 51.4° apart: 2A, 2B, 2C, BT, 1A, 1B, 1C;

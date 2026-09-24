@@ -320,7 +320,7 @@
       },
       {
         "control": "CabinLights",
-        "value": "ON"
+        "value": "WHT"
       },
       {
         "control": "AcePower",

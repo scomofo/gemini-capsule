@@ -124,7 +124,7 @@ func test_inventory_roles_and_completeness_report() -> void:
 	for r in layout.rows:
 		by_id[r["id"]] = r["role"]
 	assert_eq(by_id["PitchRate"], "proxy", "round pitch-rate gauge still stands in for cross-pointer")
-	assert_eq(by_id["CabinLights"], "proxy", "binary control stands in for three rheostats/colour selectors")
+	assert_eq(by_id["CabinLights"], "historical", "the overhead CTR LIGHT WHT/OFF/RED switch")
 	assert_eq(by_id["UhfSel"], "historical", "UHF is the drawn NO.1/OFF/NO.2 toggle")
 	assert_eq(by_id["AbortHandle"], "historical", "the S/C 3/4 gated abort handle of SEDR Fig. 4-1")
 	assert_eq(by_id["MainBatt1"], "historical", "OFF/ON/TEST main-battery control is source-backed")
@@ -143,7 +143,7 @@ func test_inventory_roles_and_completeness_report() -> void:
 	gut.p("inventory completeness: %d/%d spec rows historical, %d proxied, %d missing; %d untraced, %d dev rows" % [
 		rep["historical"].size(), rep["spec_total"], rep["proxy"].size(), rep["missing"].size(), rep["untraced"], rep["dev"]])
 	assert_true(rep["proxy"].has("L_ARI"))
-	assert_true(rep["proxy"].has("L_CABIN_LIGHTS"))
+	assert_true(rep["historical"].has("L_CABIN_LIGHTS"), "CTR LIGHT is the drawn switch")
 	assert_true(rep["historical"].has("R_MAIN_BATTERIES"))
 	assert_true(rep["historical"].has("C_SEP_OAMS"))
 	assert_true(rep["historical"].has("P_LDG_ATT"))

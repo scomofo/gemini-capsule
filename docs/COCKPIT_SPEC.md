@@ -157,7 +157,7 @@ The current single `CabinLights` toggle remains a **proxy**, not historical.
 
 | id | type | label | notes | channel | src | conf |
 |---|---|---|---|---|---|---|
-| L_CABIN_LIGHTS | proxy | CABIN LIGHTS | current binary stand-in for three rheostats / WHITE-OFF-RED selectors | ctl.elec.cabin_lights | FAM III 3-20 | C |
+| L_CABIN_LIGHTS | toggle_switch | CTR LIGHT | centre floodlight WHT / OFF / RED, overhead forward row; the lamp-mounted rheostats and hatch floodlight selectors are not modelled | ctl.elec.cabin_lights | FAM III 3-20; SEDR sheet 4 | B |
 
 ## Communications
 

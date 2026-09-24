@@ -48,6 +48,9 @@ const RECOCK_CAPTION := Vector2(700, 1090)
 # driver selector. Fig. 3-5 sheet 4 labels every one of these heads; unlike
 # broad equipment headings, these provide an individual control identity.
 # CockpitLayout builds their live replacements after this passive helper.
+## CTR LIGHT WHT/OFF/RED (SEDR 300 p. 3-20: the centre floodlight switch is
+## in the overhead's forward row), third row first head; a live CSV toggle.
+const CTR_LIGHT_HEAD := Vector2i(2, 0)
 const LIVE_OAMS_ROW_TCAS := {
 	4: [9, 10, 11, 12, 13, 14, 15, 16],
 	5: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -84,6 +87,8 @@ func _build(panel: Node3D) -> void:
 		for head in ROW_X[row].size():
 			if LIVE_OAMS_ROW_TCAS.has(row) and head > 0:
 				continue
+			if row == CTR_LIGHT_HEAD.x and head == CTR_LIGHT_HEAD.y:
+				continue
 			_round_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])))
 	# The upper left third-row device is shown with a rectangular guard.
 	# Retain that distinct silhouette, without selecting an ON/OFF pose.
@@ -108,7 +113,8 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("round_head_count", 48)
+	detail.set_meta("round_head_count", 47)
+	detail.set_meta("expected_live_toggle_count", 1)
 	detail.set_meta("expected_live_oams_breaker_count", 16)
 	detail.set_meta("guarded_device_count", 1)
 	detail.set_meta("retaining_rail_count", 2)
@@ -136,6 +142,13 @@ static func outline() -> PackedVector2Array:
 	for corner in BORDER:
 		points.append(_point(corner))
 	return points
+
+
+## Panel-local CSV location of the live CTR LIGHT switch, millimetres.
+static func ctr_light_position_mm() -> Vector2:
+	var p := _point(Vector2(ROW_X[CTR_LIGHT_HEAD.x][CTR_LIGHT_HEAD.y], ROW_Y[CTR_LIGHT_HEAD.x]))
+	p.y += DETAIL_Y_OFFSET
+	return p * 1000.0
 
 
 ## Panel-local CSV locations, including the passive bank's installation fit.
