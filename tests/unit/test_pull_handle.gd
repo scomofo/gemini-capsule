@@ -3,8 +3,8 @@ extends GutTest
 
 const HANDLE := preload("res://scenes/controls/pull_handle.tscn")
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
-const CONTROL_POSITION := Vector3(0.112398, -0.105435, 0)
-const FIXED_BEND := Vector3(0.084084, -0.141177, 0.004)
+const CONTROL_POSITION := Vector3(0.085498, -0.113888, 0)
+const FIXED_BEND := Vector3(0.063960, -0.158921, 0.004)
 
 
 func before_each() -> void:
@@ -163,19 +163,24 @@ func test_installed_handle_replaces_only_the_fifth_loop_and_retains_lower_cable_
 	var old_loop_vertices := 0
 	var lower_cable_vertices := 0
 	var caption_vertices := 0
+	var cable_end := CabinOverheadEquipment._point(Vector2(612, 1206))
+	var caption := CabinOverheadEquipment._point(CabinOverheadEquipment.RECOCK_CAPTION)
+	var outline := CabinOverheadEquipment.outline()
 	for point in passive.mesh.get_faces():
 		var p := panel.to_local(passive.to_global(point))
 		if absf(p.x - CONTROL_POSITION.x) < 0.0035 and absf(p.y - CONTROL_POSITION.y) < 0.010 \
 				and p.z > 0.005:
 			old_loop_vertices += 1
 		if absf(p.x - FIXED_BEND.x) < 0.001 and p.y < FIXED_BEND.y + 0.0001 \
-				and p.y > -0.1588 and p.z > 0.003:
+				and p.y > cable_end.y + 0.003 and p.z > 0.003:
 			lower_cable_vertices += 1
-		# This unused right-hand zone contains only the new printed caption;
-		# WATER SEAL remains around x=.068 m, clear of these actual glyphs.
-		if p.x > 0.120 and p.y < -0.115 and p.y > -0.146 and p.z > 0.0015 and p.z < 0.0025:
+		# The zone right of the live cable holds only the printed caption;
+		# WATER SEAL sits left of the cable, clear of these glyphs.
+		if absf(p.x - caption.x) < 0.012 and absf(p.y - caption.y) < 0.010 \
+				and p.z > 0.0015 and p.z < 0.0025:
 			caption_vertices += 1
-			assert_lt(p.x, 0.175, "caption stays inside the unchanged panel width")
+			assert_true(Geometry2D.is_point_in_polygon(Vector2(p.x, p.y), outline),
+				"caption stays inside the drawn border")
 	assert_eq(old_loop_vertices, 0, "the moving grip does not duplicate its passive predecessor")
 	assert_gt(lower_cable_vertices, 12, "lower bend-to-mount hardware stays passive")
 	assert_gt(caption_vertices, 20, "source caption has actual printed glyph geometry in the clear right-hand area")

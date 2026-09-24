@@ -86,6 +86,8 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 			return PackedVector2Array([Vector2(-w, CENTRE_BOTTOM), Vector2(w, CENTRE_BOTTOM),
 				Vector2(w, CENTRE_SHOULDER), Vector2(top_w, CENTRE_HEADER_TOP),
 				Vector2(-top_w, CENTRE_HEADER_TOP), Vector2(-w, CENTRE_SHOULDER)])
+		"OverheadPanel":
+			return CabinOverheadEquipment.outline()
 		"Pedestal":
 			var bottom := PEDESTAL_BOTTOM_WIDTH / 2.0
 			return PackedVector2Array([Vector2(-bottom, -half.y),

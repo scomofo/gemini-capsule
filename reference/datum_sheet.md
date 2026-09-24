@@ -239,7 +239,7 @@ at the sides. Neither source provides a new metric installation survey.
 | Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
 | Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.116 × 0.116 | extent: sheet 4; position [estimated] |
-| Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.36 × 0.34 | [estimated] |
+| Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.261 × 0.404, drawn border | extent: sheet 4; position [estimated] |
 
 **Centre panel extent, 2026-09-24.** The centre panel is 0.295 m wide (the
 register's two-method D5 value, ±0.025 m) and 0.473 m tall (±0.040 m): SEDR
@@ -268,7 +268,7 @@ centre-panel width they are scaled from.
 | Pedestal, upper (RADAR to the landing buttons) | 0.295 → 0.188 wide × 0.218 | 0.30 → 0.24 × 0.34 | yes: 0.294 → 0.188 × 0.218, controls mapped by `CabinPanelStructure.pedestal_face()`, top edge still meets the centre panel |
 | Pedestal, lower (SUIT FLOW, REPRESS) | 0.185 → 0.126 × 0.110 | not modelled | yes: passive `PedestalLowerPanel` plate below it |
 | Water management | 0.116 × 0.115 | 0.25 × 0.25 | yes: 0.116 × 0.116, detail scaled |
-| Overhead switch/CB bank | 0.261 → 0.217 × 0.295, plus a ~0.10 pull-handle strip | 0.36 × 0.34 | not yet (overhead pass) |
+| Overhead switch/CB bank | 0.261 → 0.217 × 0.295, plus a ~0.10 pull-handle strip | 0.36 × 0.34 | yes: the whole sheet 4 drawing at the sheet scale, 0.261 × 0.404 including the handle strip, outline from the drawn border (`CabinOverheadEquipment.outline()`) |
 | Command pilot wing | 0.374 wide at the bottom, 0.439 at the ABORT housing; 0.341 inboard, 0.204 outboard | ~0.38 / 0.52 wide; 0.50 inboard, ~0.30–0.36 outboard | not yet (wing pass) |
 | Left switch/CB panel | drawn in perspective: edges 0.364 / 0.324 × 0.201 / 0.235 | 0.48 × (0.16 + 0.30) | no metric extent |
 
@@ -279,7 +279,7 @@ The overhead bank's later hatch-visibility fit moves its previous panorama
 centre (0, 0.6150, −0.3556) by approximately 125 mm along the cabin-facing
 panel normal and 75 mm along panel-local +Y. Rounded to the current datum,
 the cabin displacement is Y −0.0888 m and Z +0.1156 m (aft, toward the crew).
-Its 68.5° tilt and 0.36 × 0.34 m extent are retained. This is an [estimated]
+Its 68.5° tilt is retained; its extent is now the sheet 4 drawing at the sheet scale (0.261 × 0.404 m, 2026-09-24; was 0.36 × 0.34 m). The placement is an [estimated]
 installation adjustment, not a new owner measurement or sourced dimension;
 the historical owner row (0, 0.4572, −0.3556) above remains unchanged. See
 [the hatch-frame visibility pass](../docs/HATCH_FRAME_VISIBILITY_PASS.md)

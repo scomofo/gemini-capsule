@@ -117,7 +117,8 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
-	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.36, 0.34), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
+	# Sheet 4 extent at the sheet scale (CabinOverheadEquipment.outline()); was 0.36 x 0.34.
+	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.261, 0.404), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
 	# Sheet 3 draws the pedestal hanging directly from the centre panel's
 	# lower edge: moved (tilt unchanged) from (0, -0.381, -0.381) so its top
 	# edge meets the shortened centre panel. Size 0.294 x 0.218 m tapering to
