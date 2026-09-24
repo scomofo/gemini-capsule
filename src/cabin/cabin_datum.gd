@@ -24,10 +24,15 @@ extends Resource
 const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachable"]
 
 # --- pressure vessel (inner mould line), truncated cone on the Z axis ---
-@export var aft_radius: float = 1.00          ## at the heat shield end, m
-@export var forward_radius: float = 0.65      ## at the forward bulkhead, m
+# The cone follows the SEDR 300 Fig. 2-4 outer mould line (CabinStations:
+# 20.5 deg half-angle) CabinStations.VESSEL_OML_INSET inside it, from the cone's aft end
+# (Z108.00, aft_z) to the cabin section's forward end (Z173.97, forward_z).
+# The inset is the one unsourced number: the real wall-to-skin offset
+# (structure, insulation, equipment bays at the sides) is larger.
+@export var aft_radius: float = 1.114         ## at the heat shield end, m
+@export var forward_radius: float = 0.489     ## at the forward bulkhead, m
 @export var aft_z: float = 0.70               ## heat-shield bulkhead station, m (behind crew)
-@export var forward_z: float = -1.00          ## forward bulkhead station, m
+@export var forward_z: float = -0.97          ## forward bulkhead station, m
 
 # --- crew stations (command pilot, left seat; pilot is mirrored in X) ---
 @export var seat_spacing: float = 0.84        ## seat centreline to centreline, m

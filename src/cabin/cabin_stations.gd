@@ -24,6 +24,10 @@ const CONE_FORWARD_STATION_IN := 173.97
 ## 20.5 deg), radii calibrated on the 90.00 in heat shield. [derived]
 const OML_RADIUS_AT_Z110 := 1.107
 const OML_DR_PER_IN := 0.00951
+## How far CabinDatum's pressure-vessel cone sits inside the OML. Not
+## sourced: the smallest inset that keeps the panels (1.5-3 cm from the OML
+## at the wings and side banks) inside the vessel. [estimated]
+const VESSEL_OML_INSET := 0.01
 
 
 ## Z station (inches) of cabin-frame z (metres, -Z toward the nose).

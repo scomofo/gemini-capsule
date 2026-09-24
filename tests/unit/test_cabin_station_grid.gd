@@ -25,6 +25,17 @@ func test_the_oml_cone_matches_the_sourced_envelope() -> void:
 	assert_almost_eq(rad_to_deg(atan(drop / (60.0 * 0.0254))), 20.5, 0.5)
 
 
+func test_the_pressure_vessel_lies_inside_the_outer_mould_line() -> void:
+	var d := CabinDatum.new()
+	assert_almost_eq(CabinStations.station(d.forward_z), CabinStations.CONE_FORWARD_STATION_IN, 0.3,
+		"the forward bulkhead ends at the cabin section's forward end")
+	for i in 11:
+		var z := lerpf(d.aft_z, d.forward_z, i / 10.0)
+		var clearance := CabinStations.oml_radius(CabinStations.station(z)) - d.radius_at(z)
+		assert_almost_eq(clearance, CabinStations.VESSEL_OML_INSET, 0.003,
+			"vessel wall %.3f m inside the OML at Z%.1f" % [clearance, CabinStations.station(z)])
+
+
 func test_every_panel_face_is_inside_the_outer_mould_line() -> void:
 	var d := CabinDatum.new()
 	var failures: Array[String] = []
