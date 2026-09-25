@@ -28,7 +28,7 @@ func test_side_hardware_fits_its_installed_faces_without_new_input_targets() -> 
 	assert_eq(escaped.size(), 0, "bank mesh vertices fit actual panel faces; first escape: " + str(escaped[0] if not escaped.is_empty() else "none"))
 	assert_gt(points.size(), 1000, "probe inspects nonempty actual geometry")
 	assert_lt(points.size() / 3, 15000, "bank detail stays within its static geometry budget")
-	assert_eq(detail.mesh.get_surface_count(), 4, "bank hardware and captions share four draw surfaces")
+	assert_eq(detail.mesh.get_surface_count(), 3, "bank hardware and captions share three draw surfaces (the lever banks use no hatch-metal caps)")
 
 
 func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:

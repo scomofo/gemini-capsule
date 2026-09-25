@@ -10,7 +10,7 @@
   "steps": [
     {"action": "set_control", "target": "MainBatt1", "value": "ON"},
     {"action": "push_breaker", "target": "CbComputer"},
-    {"action": "push_breaker", "target": "CbPlatform"},
+    {"action": "set_control", "target": "AcPower", "value": "IGS"},
     {"action": "set_control", "target": "PlatformMode", "value": "SEF"},
     {"action": "set_control", "target": "ComputerOn", "value": "ON"},
     {"action": "set_control", "target": "CompMode", "value": "ASC"},

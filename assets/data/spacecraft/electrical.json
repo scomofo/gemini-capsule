@@ -37,7 +37,7 @@
   "protection": {
     "_status": "synthetic",
     "_note": "Opt-in ctl.elec.protection_enabled. Instantaneous threshold on delivered branch current, evaluated each simulation step; NOT a historical thermal or magnetic curve. Ratings mirror the nine existing untraced controls.csv fixtures. Missing/zero ratings have no automatic protection. Source-traced logic breakers remain manual. Fault extra_amps inputs are bounded synthetic constant-current loads. At zero-voltage collapse, available source current is allocated in proportion to branch demand; this is not short-circuit physics.",
-    "ratings_amps": {"ace": 7.5, "instr": 5.0, "cabin_lights": 5.0, "computer": 10.0, "platform": 10.0, "uhf_1": 5.0, "uhf_2": 5.0, "suit_fan": 5.0, "sequencer": 2.0}
+    "ratings_amps": {"ace": 7.5, "instr": 5.0, "cabin_lights": 5.0, "computer": 10.0, "uhf_1": 5.0, "uhf_2": 5.0, "suit_fan": 5.0, "sequencer": 2.0}
   },
   "battery_test": {
     "_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4) and V 5-15..5-19: shared MAIN TEST resistor/shunt path, BT current and voltage indication, 0-20 A SC4 ammeter.",
@@ -71,7 +71,7 @@
     {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
     {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},
     {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
-    {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.mode", "amps": 5.0},
+    {"id": "platform", "bus": "main", "breaker": "", "switch": "ctl.platform.mode", "requires": {"ctl.elec.ac_power": 1}, "amps": 5.0, "_note": "Needs the right-panel AC POWER switch at IGS (SEDR 300 sheet 4). The ACME position is not modelled beyond removing IGS power."},
     {"id": "uhf_1", "bus": "main", "breaker": "ctl.elec.cb.uhf_1", "switch": "ctl.comms.uhf.on", "switch_value": 1, "amps": 2.5, "_note": "AUDIO & UHF T/R 1 feeds UHF NO.1 (SEDR 300 sheet 4; IX 9-11)."},
     {"id": "uhf_2", "bus": "main", "breaker": "ctl.elec.cb.uhf_2", "switch": "ctl.comms.uhf.on", "switch_value": 2, "amps": 2.5, "_note": "AUDIO & UHF T/R 2 feeds UHF NO.2."},
     {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "inhibit": "ecs.equipment_disconnect", "amps": 3.0},

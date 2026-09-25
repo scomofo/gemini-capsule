@@ -61,6 +61,12 @@ static func _on(channel: String, default: bool = false) -> bool:
 ## it selects that value (one UHF set per AUDIO & UHF T/R breaker).
 ## "switch_default" stands in for an unpublished switch (headless runs).
 static func _load_switch_on(l: Dictionary) -> bool:
+	# "requires": further selector positions the load needs; an unpublished
+	# selector counts as satisfied.
+	var requires: Dictionary = l.get("requires", {})
+	for channel in requires:
+		if int(Bus.get_value(channel, int(requires[channel]))) != int(requires[channel]):
+			return false
 	var fallback := int(l.get("switch_default", 0))
 	if l.has("switch_value"):
 		return int(Bus.get_value(str(l["switch"]), fallback)) == int(l["switch_value"])

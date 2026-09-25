@@ -43,7 +43,7 @@ func test_live_proxy_retains_data_binding_inside_passive_equipment() -> void:
 	var built := layout.build(cabin)
 	# CB8-14 plus the 19 protected sequence-feed breakers joined the 106
 	# existing controls in the prior systems slices; passive art adds none.
-	assert_eq(built.size(), 135, "mapped hardware; the proxy pass added the AMPS selector, the pilot FDAI, both REF/MODE pairs and the IVI with its rockers, and retired PITCH RATE and the three delta-V readouts; DESCENT FT/SEC took the PITCH RATE spot; the PLATFORM selector replaced the PLATFORM and RETRO ATT ALIGN toggles; ATT IND and AUDIO & UHF T/R 1/2 took their drawn left-panel switches")
+	assert_eq(built.size(), 136, "mapped hardware; the proxy pass added the AMPS selector, the pilot FDAI, both REF/MODE pairs and the IVI with its rockers, and retired PITCH RATE and the three delta-V readouts; DESCENT FT/SEC took the PITCH RATE spot; the PLATFORM selector replaced the PLATFORM and RETRO ATT ALIGN toggles; ATT IND and AUDIO & UHF T/R 1/2 took their drawn left-panel switches; the right panel adds the pilot ATT IND and AC POWER for the PLATFORM breaker")
 	var quantity: Node3D = built["OamsQty"]
 	assert_eq(quantity.channel, "prop.oams.qty_pct")
 	assert_eq(quantity.face_style, "vertical")
