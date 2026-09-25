@@ -42,11 +42,16 @@ func test_orbit_start_is_powered_with_controls_in_reach() -> void:
 	assert_eq(Bus.get_value("player.rig"), "desktop", "no runtime here: desktop rig")
 	var cam: Camera3D = main.get_node("PlayerAnchor").get_child(0).get_node("Camera3D")
 	assert_gt(main._controls.size(), 40, "controls built from controls.csv")
+	# Each crew member reaches their own side: the pilot's FDI REF/MODE pair
+	# sits at its drawn spot, outboard on the pilot's wing, 1.21 m from the
+	# command pilot's eye but well within the pilot's.
+	var pilot_eye := cam.global_position * Vector3(-1, 1, 1)
 	var near := 0
 	for c in main._controls.values():
-		if c.global_position.distance_to(cam.global_position) < 1.2:
+		var reach := minf(c.global_position.distance_to(cam.global_position), c.global_position.distance_to(pilot_eye))
+		if reach < 1.2:
 			near += 1
-	assert_eq(near, main._controls.size(), "every control within reach of the eye point")
+	assert_eq(near, main._controls.size(), "every control within reach of a crew eye point")
 	assert_gt(Bus.get_value("elec.bus.main.volts", 0.0), 20.0, "main bus live on a direct orbit start")
 	assert_true(Bus.get_value("elec.cabin_lights.on", false), "cabin lights on")
 	assert_true(main.get_node("CabinLight").visible, "cabin light follows the bus")

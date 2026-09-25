@@ -161,6 +161,15 @@ func _ready() -> void:
 		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
 		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
 		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
+	# FDAI needles and the IVI: display systems outside the checkpoint set.
+	var flight_director: Node = load("res://src/systems/flight_director.gd").new()
+	flight_director.name = "FlightDirector"
+	$Systems.add_child(flight_director)
+	_runtime.displays["flight_director"] = flight_director
+	var ivi: Node = load("res://src/systems/ivi.gd").new()
+	ivi.name = "Ivi"
+	$Systems.add_child(ivi)
+	_runtime.displays["ivi"] = ivi
 	_sequencer.start(start_phase)
 	if start_phase != "prelaunch":
 		_apply_start_controls(mission.data.get("orbit_start_controls", {}).get("controls", []))
@@ -184,6 +193,9 @@ func _ready() -> void:
 	elif start_phase == "prelaunch":
 		_guide.select_index(1)
 	Bus.subscribe("elec.cabin_lights.on", func(on): _cabin_light.visible = bool(on))
+	# CTR LIGHT WHT / OFF / RED (FAM III 3-20): the floodlight carries both bulbs.
+	var white := _cabin_light.light_color
+	Bus.subscribe("ctl.elec.cabin_lights", func(v): _cabin_light.light_color = Color(1.0, 0.18, 0.12) if int(v) == 2 else white)
 	if _starting_checkpoint != "":
 		_load_flight(_starting_checkpoint)
 

@@ -150,6 +150,20 @@ func test_sc4_meter_selector_and_main_battery_test_position() -> void:
 	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), 29.3 / 3.05, 1e-9)
 
 
+func test_sc4_voltmeter_and_ammeter_have_separate_selectors() -> void:
+	# SEDR 300 V 5-7: on S/C 3 and 4 the voltmeter and ammeter each have
+	# their own selector. The ammeter stays on BT while the voltmeter moves.
+	_sw("ctl.elec.main_batt_1", 2)
+	_squibs_on()
+	_sw("ctl.elec.meter_sel", 1)
+	_sw("ctl.elec.amp_sel", 4)
+	_step()
+	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.common_control.volts"), 1e-9,
+		"voltmeter follows its own selector")
+	assert_almost_eq(float(Bus.get_value("elec.meter.amps")), float(Bus.get_value("elec.test.amps")), 1e-9,
+		"ammeter stays on BT")
+
+
 func test_power_down() -> void:
 	for i in range(1, 5):
 		_sw("ctl.elec.main_batt_%d" % i, 1)

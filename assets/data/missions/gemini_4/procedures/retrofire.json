@@ -19,7 +19,7 @@
     {"action": "set_control", "target": "SquibBatt2", "value": "ON"},
     {"action": "set_control", "target": "SquibBatt3", "value": "ON"},
     {"action": "set_control", "target": "AcePower", "value": "ON"},
-    {"action": "set_control", "target": "UhfSel", "value": "T-R"},
+    {"action": "set_control", "target": "UhfSel", "value": "NO.1"},
     {"action": "set_control", "target": "RcsRingA", "value": "ON"},
     {"action": "set_control", "target": "RcsRingB", "value": "ON"},
     {"action": "set_control", "target": "AceSource", "value": "RCS"},

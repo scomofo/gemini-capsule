@@ -25,7 +25,7 @@ Stack2A,RightInstrumentPanel,toggle,2A,-100,28,0,ctl.elec.stack_2a,labels=OFF|ON
 Stack2B,RightInstrumentPanel,toggle,2B,-79,28,0,ctl.elec.stack_2b,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 Stack2C,RightInstrumentPanel,toggle,2C,-58,28,0,ctl.elec.stack_2c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 # --- source-pending / proxy general controls ---
-CabinLights,LeftCircuitBreakerPanel,toggle,CABIN LIGHTS,20,30,0,ctl.elec.cabin_lights,labels=OFF|ON,L_CABIN_LIGHTS,FAM III 3-20,D,4,placeholder,proxy
+CabinLights,OverheadPanel,toggle,CTR LIGHT,-50.907,91.698,0,ctl.elec.cabin_lights,positions=3;labels=WHT|OFF|RED;values=1|0|2;initial_position=1,L_CABIN_LIGHTS,FAM III 3-20 centre floodlight WHITE-OFF-RED; SEDR 300 Fig. 3-5 sheet 4 CTR LIGHT,D,4,placeholder,historical
 AcePower,Pedestal,toggle,ACE POWER,44,-3,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 ComputerOn,Pedestal,toggle,COMPUTER,-102,35,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
 PlatformOn,Pedestal,toggle,PLATFORM,-101,80,0,ctl.platform.on,labels=OFF|ON,P_PLATFORM_MODE,FAM III 3-23 (PLATFORM selector); toggle proxy,D,4,placeholder,proxy
@@ -44,18 +44,23 @@ TimerStop,LeftInstrumentPanel,pushbutton,STOP,87,-70,0,ctl.timer.stop,,L_EVT_TIM
 TimerReset,LeftInstrumentPanel,pushbutton,RESET,130,-129,0,ctl.timer.reset,,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetMin,LeftInstrumentPanel,rotary,SET MIN,91,-171,0,ctl.timer.set_min,positions=10;labels=0|1|2|3|4|5|6|7|8|9;detent_deg=30;start_angle_deg=-135,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
 TimerSetSec,LeftInstrumentPanel,rotary,SET SEC,130,-171,0,ctl.timer.set_sec10,positions=6;labels=00|10|20|30|40|50;detent_deg=30;start_angle_deg=-75,L_EVT_TIMER,STRUCTURAL,D,4,placeholder,historical
-FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,2,-40,0,guid.indicator.attitude,,L_FDAI,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+FDAI,LeftInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,2,-40,0,guid.indicator.attitude,needle_prefix=guid.fdi.cmd,L_FDAI,FAM VIII SUPPLEMENT MISSING; needles SEDR 300 IV (retro bias; roll mix),D,4,placeholder,historical
+FdiRefCmd,LeftInstrumentPanel,rotary,REF,-123.168,-13.014,0,ctl.fdi.cmd.ref,positions=3;labels=RDR|PLAT|CMP;initial_position=1;detent_deg=35;start_angle_deg=-35,L_FDI_REF,SEDR 300 Fig. 3-5 sheet 3 REF RDR/PLAT/CMP,D,4,placeholder,historical
+FdiModeCmd,LeftInstrumentPanel,rotary,MODE,-86.456,-13.014,0,ctl.fdi.cmd.mode,positions=3;labels=RATE|MIX|ATT;detent_deg=35;start_angle_deg=-35,L_FDI_MODE,SEDR 300 Fig. 3-5 sheet 3 MODE RATE/MIX/ATT,D,4,placeholder,historical
 FdaiOffFlag,LeftInstrumentPanel,flag,OFF,52,-5,0,guid.indicator.valid,inverted=true,L_FDAI,FAM,D,4,placeholder,historical
 AltitudeFt,LeftInstrumentPanel,gauge,ALTITUDE FT,-159,-150,0,dyn.alt_m,converter=m_to_ft;min_value=0;max_value=100000;min_angle_deg=-135;max_angle_deg=135;power_channel=elec.bus.main.volts,L_ALT,FAM IV 4-59,D,4,placeholder,historical
-PitchRate,LeftInstrumentPanel,gauge,PITCH RATE,-156,-67,0,guid.rate.pitch,min_value=-10;max_value=10;min_angle_deg=-90;max_angle_deg=90;power_channel=elec.bus.main.volts,L_ARI,STRUCTURAL,D,4,placeholder,proxy
 GLoad,LeftInstrumentPanel,gauge,LONG ACCEL,171,77,0,dyn.accel_g,min_value=-6;max_value=16;min_angle_deg=-135;max_angle_deg=135,L_ACCEL,FAM IV 4-51,D,4,placeholder,historical
 Alt40K,LeftInstrumentPanel,lamp,40K FT,-154,5,0,seq.ind.40k,,L_40K,FAM IV 4-59,D,4,placeholder,historical
 Alt106K,LeftInstrumentPanel,lamp,10.6K FT,-154,-18,0,seq.ind.10_6k,,L_10_6K,FAM IV 4-59,D,4,placeholder,historical
 EmergDrogue,LeftInstrumentPanel,pushbutton,EMERG 10.6K DROGUE,-184,-10,0,ctl.seq.emerg_drogue,,L_EMERG_DROGUE,FAM IV 4-59,D,4,placeholder,historical
 # --- center-panel instruments and SC-4 Sequence Panel strip ---
-MainBusVolts,RightInstrumentPanel,gauge,VOLTS,-66,-130,0,elec.meter.volts,min_value=0;max_value=35,C_ELEC_VOLTS,FAM V 5-18,D,4,placeholder,historical
-MainBusAmps,RightInstrumentPanel,gauge,AMPS,-131,-130,0,elec.meter.amps,min_value=0;max_value=50,C_ELEC_AMPS,FAM V 5-15,D,4,placeholder,historical
-MeterSel,RightInstrumentPanel,rotary,VOLT/AMP SEL,-66,-182,0,ctl.elec.meter_sel,positions=11;labels=MAIN|CCB|OAMS SQ1|OAMS SQ2|BT|1A|1B|1C|2A|2B|2C;detent_deg=20;start_angle_deg=-100,C_METER_SEL,FAM V 5-15..5-18,D,4,placeholder,proxy
+FdaiPilot,RightInstrumentPanel,fdai,FLIGHT DIRECTOR ATTITUDE INDICATOR,33.428,-26.067,0,guid.indicator.attitude,needle_prefix=guid.fdi.plt,L_FDAI,SEDR 300 Fig. 3-5 sheet 3 second astronaut FDAI,D,4,placeholder,historical
+FdiRefPlt,RightInstrumentPanel,rotary,REF,124.8,-80.89,0,ctl.fdi.plt.ref,positions=3;labels=RDR|PLAT|CMP;initial_position=1;detent_deg=35;start_angle_deg=-35,L_FDI_REF,SEDR 300 Fig. 3-5 sheet 3 REF RDR/PLAT/CMP,D,4,placeholder,historical
+FdiModePlt,RightInstrumentPanel,rotary,MODE,162.327,-80.89,0,ctl.fdi.plt.mode,positions=3;labels=RATE|MIX|ATT;detent_deg=35;start_angle_deg=-35,L_FDI_MODE,SEDR 300 Fig. 3-5 sheet 3 MODE RATE/MIX/ATT,D,4,placeholder,historical
+MainBusVolts,RightInstrumentPanel,gauge,DC VOLTS,-66,-130,0,elec.meter.volts,min_value=0;max_value=50,C_ELEC_VOLTS,FAM V 5-18/5-19 0-50 VDC; SEDR sheet 3,D,4,placeholder,historical
+MainBusAmps,RightInstrumentPanel,gauge,DC AMPS,-131,-130,0,elec.meter.amps,min_value=0;max_value=20,C_ELEC_AMPS,FAM V 5-18 S/C 4 0-20 A; SEDR sheet 3,D,4,placeholder,historical
+MeterSel,RightInstrumentPanel,rotary,VOLTS SEL,-66,-182,0,ctl.elec.meter_sel,positions=11;labels=1A|1B|1C|2A|2B|2C|BT|M|S1|S2|C;values=5|6|7|8|9|10|4|0|2|3|1;initial_position=7;detent_deg=32.727;start_angle_deg=180,C_METER_SEL,FAM V 5-18/5-19; SEDR 300 Fig. 3-5 sheet 3 dial read at 600 dpi,D,4,placeholder,historical
+AmpSel,RightInstrumentPanel,rotary,AMPS SEL,-131,-182,0,ctl.elec.amp_sel,positions=7;labels=2A|2B|2C|BT|1A|1B|1C;values=8|9|10|4|5|6|7;initial_position=3;detent_deg=51.429;start_angle_deg=-128.571,C_AMMETER_SEL,FAM V 5-18 S/C 4 ammeter selector; SEDR 300 Fig. 3-5 sheet 3 dial read at 600 dpi,D,4,placeholder,historical
 OamsQty,CentreInstrumentPanel,gauge,OAMS PROP QTY %,98,310,0,prop.oams.qty_pct,min_value=0;max_value=100;power_channel=elec.bus.main.volts;face_style=vertical;face_caption=QTY %,C_OAMS_QTY,FAM X,D,4,placeholder,historical
 CompMode,Pedestal,rotary,COMPUTER MODE,-59,10,0,ctl.comp.mode,positions=5;labels=PRE-LN|ASC|CTCH-UP|RNDZ|RE-ENT;detent_deg=30;start_angle_deg=-60,C_COMP_MODE,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 StartComp,Pedestal,pushbutton,START COMP,-18,35,0,ctl.comp.start,lamp_channel=guid.comp.running,C_START_COMP,FAM IV 4-22,D,4,placeholder,historical
@@ -96,14 +101,15 @@ HiAltDrogue,Pedestal,pushbutton,HI ALT DROGUE,-73,-80,0,ctl.seq.hi_alt_drogue,,P
 Para,Pedestal,pushbutton,PARA,-24,-80,0,ctl.seq.para,,P_PARA,FAM IV 4-58,D,4,placeholder,historical
 LandingAtt,Pedestal,pushbutton,LDG ATT,24,-80,0,ctl.seq.landing_att,,P_LDG_ATT,FAM IV 4-58,D,4,placeholder,historical
 ParaJett,Pedestal,pushbutton,PARA JETT,73,-80,0,ctl.seq.para_jett,,P_PARA_JETT,FAM IV 4-59,D,4,placeholder,historical
-RetroDeltaV,LeftInstrumentPanel,numeric,RETRO DV FT/S,-2,-137,0,retro.delta_v_mps,converter=mps_to_fps;format=%03.0f;power_channel=elec.bus.main.volts,L_IVI,STRUCTURAL,D,4,placeholder,proxy
-ComputerDvPerigee,LeftInstrumentPanel,numeric,PERIGEE DV FT/S,-53,-137,0,guid.comp.dv_perigee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
-ComputerDvApogee,LeftInstrumentPanel,numeric,APOGEE DV FT/S,49,-137,0,guid.comp.dv_apogee_mps,converter=mps_to_fps;format=%+05.0f;power_channel=elec.bus.main.volts;valid_channel=guid.comp.output_valid,L_IVI,IGS-ASCENT-E E-16 / placement estimated,D,4,placeholder,proxy
+Ivi,LeftInstrumentPanel,ivi,DELTA V FT/SEC,-2.427,-138.65,0,guid.ivi.fwd_fps,,L_IVI,SEDR 300 Fig. 3-5 sheet 3 IVI (computer loading estimated),D,4,placeholder,historical
+IviFwdAft,LeftInstrumentPanel,toggle,AFT FWD,-42.239,-174.546,-90,ctl.ivi.fwd,positions=3;labels=AFT|-|FWD;values=-1|0|1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker,D,4,placeholder,historical
+IviLeftRight,LeftInstrumentPanel,toggle,L R,-2.427,-174.546,-90,ctl.ivi.right,positions=3;labels=L|-|R;values=-1|0|1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker,D,4,placeholder,historical
+IviDnUp,LeftInstrumentPanel,toggle,DN UP,36.08,-174.546,-90,ctl.ivi.down,positions=3;labels=DN|-|UP;values=1|0|-1;initial_position=1;momentary_positions=0|2;rest_position=1,L_IVI_INSERT,SEDR 300 Fig. 3-5 sheet 3 IVI rocker (DN left / UP right as drawn),D,4,placeholder,historical
 # --- development / still-source-pending helpers ---
 BankMode,LeftConsole,rotary,RE-ENT BANK,-100,-40,0,ctl.guid.bank_mode,positions=3;labels=LIFT UP|HALF|LIFT DOWN,-,PHYSICS 3.4,D,4,placeholder,dev
 BlackoutLamp,LeftConsole,lamp,BLACKOUT,0,-40,0,aero.blackout,,-,PHYSICS 3.4,D,4,placeholder,dev
-AbortHandle,LeftConsole,rotary,ABORT CONTROL,100,40,0,ctl.seq.abort_handle,positions=3;labels=NORMAL|SHUTDOWN|ABORT;detent_deg=35,L_ABORT_CONTROL,FAM IV 4-52,D,4,placeholder,proxy
-UhfSel,CentreInstrumentPanel,rotary,UHF,-60,181,0,ctl.comms.uhf.on,positions=2;labels=OFF|T-R;detent_deg=40;start_angle_deg=-20,L_UHF_SEL,FAM IX 9-55..9-61,D,4,placeholder,proxy
+AbortHandle,LeftConsole,gate_lever,ABORT CONTROL,100,40,0,ctl.seq.abort_handle,positions=3;labels=NORMAL|SHUTDOWN|ABORT,L_ABORT_CONTROL,FAM IV 4-52; SEDR 300 Fig. 4-1 S/C 3 & 4 gated handle (dimensions estimated),D,4,placeholder,historical
+UhfSel,CentreInstrumentPanel,toggle,UHF,-8,191,-90,ctl.comms.uhf.on,positions=3;labels=NO.1|OFF|NO.2;values=1|0|2;initial_position=1,L_UHF_SEL,SEDR 300 Fig. 3-5 sheet 3 UHF NO.1/OFF/NO.2; FAM IX 9-55..9-61,D,4,placeholder,historical
 # --- individually identified overhead OAMS TCA breakers ---
 O2Recock,OverheadPanel,pull_handle,O2 HI RATE RECOCK,85.498,-113.888,0,ctl.ecs.o2_recock,,O_O2_RECOCK,FAM III Fig3-5 sheet4 p3-24 / VI 6-29 and 6-41,D,4,placeholder,historical
 CbOamsTca1,OverheadPanel,breaker,TCA 1,-63.308,-20.885,0,ctl.elec.cb.oams_tca_1,face_style=overhead;face_number=1;initial_closed=true;rated_amps=0,O_OAMS_TCA_BREAKERS,FAM III Fig3-5 sheet4 p3-24,D,4,placeholder,historical

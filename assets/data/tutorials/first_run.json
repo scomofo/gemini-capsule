@@ -46,7 +46,7 @@
   {
    "action": "set_control",
    "target": "CabinLights",
-   "value": "ON"
+   "value": "WHT"
   },
   {
    "action": "set_control",

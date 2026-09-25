@@ -153,7 +153,7 @@
     },
     "CabinLights": {
       "guard_open": false,
-      "position_index": 0
+      "position_index": 1
     },
     "CbAce": {
       "closed": true
@@ -336,7 +336,7 @@
       "value": false
     },
     "MeterSel": {
-      "position_index": 0
+      "position_index": 7
     },
     "O2HiRate": {
       "value": false
@@ -488,7 +488,7 @@
       "value": false
     },
     "UhfSel": {
-      "position_index": 1
+      "position_index": 0
     }
   },
   "dynamics": {

@@ -32,7 +32,8 @@ Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
 | id | type | label | range / notes | channel | src | conf |
 |---|---|---|---|---|---|---|
 | L_FDAI | fdai | FLIGHT DIRECTOR ATTITUDE INDICATOR | 8-ball plus rate/error needles; detailed Section VIII behavior source-pending | guid.att.*, guid.rate.*, guid.err.* | FAM VIII supplement missing | C |
-| L_ARI | attitude_rate | RATE | historical cross-pointer family; exact scale/source locator still pending | guid.rate.* | FAM | C |
+| L_FDI_REF | rotary_switch | REF | flight director reference RDR / PLAT / CMP, one beside each FDAI; S/C 4 has no radar and CMP steering is not modelled, so only PLAT drives the needles | ctl.fdi.{cmd,plt}.ref | SEDR 300 Fig. 3-5 sheet 3 | B |
+| L_FDI_MODE | rotary_switch | MODE | flight director needles RATE / MIX / ATT, one beside each FDAI; S/C 4 has no separate rate indicator (MIX split estimated) | ctl.fdi.{cmd,plt}.mode | SEDR 300 Fig. 3-5 sheet 3; IV (roll mix) | B |
 | L_ALT | gauge_round | ALTITUDE | standard aircraft altimeter used during landing | dyn.alt_m | FAM IV 4-59 | B |
 | L_ACCEL | gauge_round | LONG ACCEL | −6 to +16 g, positive/negative memory pointers | dyn.accel_g | FAM IV 4-51 | B |
 | L_EVT_TIMER | event_timer | EVENT TIMER | starts from liftoff; current extra set/start/stop controls remain structural until exact panel operation is located | time.event_timer | FAM IV 4-42..4-43 | C |
@@ -40,7 +41,8 @@ Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
 | L_ABORT | lamp | ABORT | two red indicators, one per pilot, illuminate on abort command | seq.abort_lamp | FAM IV 4-50 | B |
 | L_40K | lamp | 40K FT | amber cue from 40,000-ft barostat when landing control/light circuits are armed | seq.ind.40k | FAM IV 4-59 | B |
 | L_10_6K | lamp | 10.6K FT | amber cue from 10,600-ft barostat; cue only, does not deploy a chute | seq.ind.10_6k | FAM IV 4-59 | B |
-| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | three-axis ft/s counters | guid.ivi.* | FAM | B |
+| L_IVI | ivi | INCREMENTAL VELOCITY INDICATOR | three-axis ft/s counters with FWD/AFT, L/R, UP/DN direction lamps; counts down on sensed thrust, loaded by the computer (loading estimated) | guid.ivi.* | SEDR 300 sheet 3 | B |
+| L_IVI_INSERT | toggle_switch | IVI MANUAL INSERT | three spring-return rockers AFT/FWD, L/R, DN/UP under the IVI counters | ctl.ivi.* | SEDR 300 sheet 3 | B |
 
 ## Center panel — Sequence Panel (SC-4)
 
@@ -79,7 +81,8 @@ count to delete a named function or claim exact ordering.
 | C_ECS_O2 | gauge_dual | O2 QTY / PRESS | | ecs.o2.* | FAM VI | B |
 | C_ELEC_VOLTS | gauge_round | VOLTMETER | S/C 3/4 main/common-control/OAMS-squib buses; BT plus MAIN BATTERY TEST; adapter 1A–2C | elec.meter.volts | FAM V 5-18 | B |
 | C_ELEC_AMPS | gauge_round | AMMETER | S/C 3/4 battery/adapter monitoring; selector is separate historically | elec.meter.amps | FAM V 5-15..5-18 | B |
-| C_METER_SEL | rotary_switch | VOLT/AMP SELECT (proxy) | one runtime selector proxies the historically separate associated selectors | ctl.elec.meter_sel | FAM V 5-15..5-18 | C |
+| C_METER_SEL | rotary_switch | VOLTMETER SELECTOR | 11 positions: 1A–2C, BT, M (main), S1/S2 (OAMS squib buses), C (common control) | ctl.elec.meter_sel | FAM V 5-18/5-19; SEDR 300 sheet 3 | B |
+| C_AMMETER_SEL | rotary_switch | AMMETER SELECTOR | 7 positions: BT and adapter batteries 1A–2C | ctl.elec.amp_sel | FAM V 5-18 | B |
 | C_MDIU | mdiu | MANUAL DATA INSERTION UNIT | detailed behavior requires Section VIII or equivalent source | guid.mdiu.* | FAM VIII supplement missing | C |
 | C_COMP_MODE | rotary_switch | COMPUTER MODE | PRE-LN / ASC / CTCH-UP / RNDZ / RE-ENT; detailed behavior source-pending | ctl.comp.mode | FAM VIII supplement missing | C |
 | C_COMP_ON | toggle_switch | COMPUTER | ON / OFF | ctl.comp.on | FAM IV 4-22 (re-entry OFF action) | C |
@@ -156,7 +159,7 @@ The current single `CabinLights` toggle remains a **proxy**, not historical.
 
 | id | type | label | notes | channel | src | conf |
 |---|---|---|---|---|---|---|
-| L_CABIN_LIGHTS | proxy | CABIN LIGHTS | current binary stand-in for three rheostats / WHITE-OFF-RED selectors | ctl.elec.cabin_lights | FAM III 3-20 | C |
+| L_CABIN_LIGHTS | toggle_switch | CTR LIGHT | centre floodlight WHT / OFF / RED, overhead forward row; the lamp-mounted rheostats and hatch floodlight selectors are not modelled | ctl.elec.cabin_lights | FAM III 3-20; SEDR sheet 4 | B |
 
 ## Communications
 

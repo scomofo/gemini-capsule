@@ -392,6 +392,9 @@ func _publish() -> void:
 	Bus.set_value("dyn.mass_kg", mass)
 	Bus.set_value("dyn.cg_x_m", cg.x)
 	Bus.set_value("dyn.accel_g", accel_g)
+	# Thrust (thrusters and retro rockets) per unit mass along the body axes,
+	# the part of the motion the IVI counts.
+	Bus.set_value("dyn.thrust_accel_body", last_force_body / mass if mass > 0.0 else Vector3.ZERO)
 	Bus.set_value("dyn.landed", landed)
 	Bus.set_value("sys.coast_ok", coast_ok())
 	if not last_aero.is_empty():

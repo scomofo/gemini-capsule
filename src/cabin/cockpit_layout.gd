@@ -21,6 +21,7 @@ const TYPES := {
 	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
 	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
 	"pull_handle": {"scene": "res://scenes/controls/pull_handle.tscn", "kind": "control"},
+	"gate_lever": {"scene": "res://scenes/controls/gate_lever.tscn", "kind": "control"},
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
 	"telelight_indicator": {"scene": "res://scenes/instruments/telelight_indicator.tscn", "kind": "display"},
 	"gauge": {"scene": "res://scenes/instruments/gauge_round.tscn", "kind": "display"},
@@ -28,6 +29,7 @@ const TYPES := {
 	"clock": {"scene": "res://scenes/instruments/clock_display.tscn", "kind": "display"},
 	"flag": {"scene": "res://scenes/instruments/flag_indicator.tscn", "kind": "display"},
 	"fdai": {"scene": "res://scenes/instruments/fdai.tscn", "kind": "display"},
+	"ivi": {"scene": "res://scenes/instruments/ivi.tscn", "kind": "display"},
 }
 
 var rows: Array[Dictionary] = []

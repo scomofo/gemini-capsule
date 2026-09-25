@@ -83,8 +83,17 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(made["MainBatt1"].labels, PackedStringArray(["OFF", "ON", "TEST"]))
 	assert_eq(made["SquibBatt1"].labels, PackedStringArray(["UMB", "OFF", "ON"]))
 	assert_true(made["FdaiOffFlag"].inverted)
-	assert_almost_eq(made["PitchRate"].min_value, -10.0, 1e-9)
+	assert_false(made.has("PitchRate"), "S/C 4 has no separate rate gauge; rates are on the FDAI needles")
+	assert_eq(made["FdiModeCmd"].labels, PackedStringArray(["RATE", "MIX", "ATT"]))
+	assert_eq(made["FdiRefPlt"].labels, PackedStringArray(["RDR", "PLAT", "CMP"]))
+	assert_eq(made["FdaiPilot"].needle_prefix, "guid.fdi.plt")
 	assert_eq(made["MeterSel"].positions, 11)
+	# SEDR sheet 3: separate voltmeter and ammeter selectors, full-circle dials.
+	assert_eq(made["MeterSel"].labels[made["MeterSel"].position_index], "M", "voltmeter starts on the main bus")
+	assert_eq(Bus.get_value("ctl.elec.meter_sel"), 0)
+	assert_eq(made["AmpSel"].positions, 7)
+	assert_eq(made["AmpSel"].labels[made["AmpSel"].position_index], "BT")
+	assert_eq(Bus.get_value("ctl.elec.amp_sel"), 4, "BT is meter position 4")
 	made["AttControl"].actuate(1)
 	assert_eq(Bus.get_value("ctl.ace.mode"), 1)
 	assert_not_null(cabin.panel_node("RightSwitchPanel").get_node_or_null("MainBatt1Label"))
@@ -117,10 +126,9 @@ func test_inventory_roles_and_completeness_report() -> void:
 	var by_id := {}
 	for r in layout.rows:
 		by_id[r["id"]] = r["role"]
-	assert_eq(by_id["PitchRate"], "proxy", "round pitch-rate gauge still stands in for cross-pointer")
-	assert_eq(by_id["CabinLights"], "proxy", "binary control stands in for three rheostats/colour selectors")
-	assert_eq(by_id["UhfSel"], "proxy", "binary UHF control is not the SC-4 Voice Control Center")
-	assert_eq(by_id["AbortHandle"], "proxy", "generic toggle geometry is not the mechanical abort handle")
+	assert_eq(by_id["CabinLights"], "historical", "the overhead CTR LIGHT WHT/OFF/RED switch")
+	assert_eq(by_id["UhfSel"], "historical", "UHF is the drawn NO.1/OFF/NO.2 toggle")
+	assert_eq(by_id["AbortHandle"], "historical", "the S/C 3/4 gated abort handle of SEDR Fig. 4-1")
 	assert_eq(by_id["MainBatt1"], "historical", "OFF/ON/TEST main-battery control is source-backed")
 	assert_eq(by_id["Sect1Pwr"], "historical", "SC-4 adapter batteries use section/stack control topology")
 	assert_eq(by_id["SepOamsLine"], "historical", "sequence telelight/switch source-backed")
@@ -136,8 +144,9 @@ func test_inventory_roles_and_completeness_report() -> void:
 	var rep := layout.coverage()
 	gut.p("inventory completeness: %d/%d spec rows historical, %d proxied, %d missing; %d untraced, %d dev rows" % [
 		rep["historical"].size(), rep["spec_total"], rep["proxy"].size(), rep["missing"].size(), rep["untraced"], rep["dev"]])
-	assert_true(rep["proxy"].has("L_ARI"))
-	assert_true(rep["proxy"].has("L_CABIN_LIGHTS"))
+	for sid in ["L_FDI_REF", "L_FDI_MODE"]:
+		assert_true(rep["historical"].has(sid), sid + " is the drawn FDI switch")
+	assert_true(rep["historical"].has("L_CABIN_LIGHTS"), "CTR LIGHT is the drawn switch")
 	assert_true(rep["historical"].has("R_MAIN_BATTERIES"))
 	assert_true(rep["historical"].has("C_SEP_OAMS"))
 	assert_true(rep["historical"].has("P_LDG_ATT"))

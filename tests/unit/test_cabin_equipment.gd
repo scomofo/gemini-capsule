@@ -43,7 +43,7 @@ func test_live_proxy_retains_data_binding_inside_passive_equipment() -> void:
 	var built := layout.build(cabin)
 	# CB8-14 plus the 19 protected sequence-feed breakers joined the 106
 	# existing controls in the prior systems slices; passive art adds none.
-	assert_eq(built.size(), 128, "mapped hardware plus the two explicit orbit-adjust display proxies")
+	assert_eq(built.size(), 134, "mapped hardware; the proxy pass added the AMPS selector, the pilot FDAI, both REF/MODE pairs and the IVI with its rockers, and retired PITCH RATE and the three delta-V readouts")
 	var quantity: Node3D = built["OamsQty"]
 	assert_eq(quantity.channel, "prop.oams.qty_pct")
 	assert_eq(quantity.face_style, "vertical")
@@ -54,5 +54,10 @@ func test_live_proxy_retains_data_binding_inside_passive_equipment() -> void:
 	assert_null(cabin.panel_node("CentreInstrumentPanel").get_node_or_null("OamsQtyLabel"), "linear face owns its readable caption")
 	var uhf: Node3D = built["UhfSel"]
 	assert_eq(uhf.channel, "ctl.comms.uhf.on")
+	assert_eq(uhf.labels, PackedStringArray(["NO.1", "OFF", "NO.2"]), "SEDR sheet 3 UHF toggle")
+	assert_eq(Bus.get_value("ctl.comms.uhf.on"), 0, "starts OFF")
+	uhf.actuate(-1)
+	assert_eq(Bus.get_value("ctl.comms.uhf.on"), 1, "NO.1 powers the UHF load")
 	uhf.actuate(1)
-	assert_eq(Bus.get_value("ctl.comms.uhf.on"), 1, "visual regrouping preserves binary UHF proxy")
+	uhf.actuate(1)
+	assert_eq(Bus.get_value("ctl.comms.uhf.on"), 2, "NO.2 powers it too")
