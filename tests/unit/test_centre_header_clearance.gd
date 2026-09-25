@@ -137,6 +137,11 @@ func test_header_support_is_real_and_lower_control_face_stays_planar() -> void:
 	for row in CockpitLayout.load_default().rows:
 		if row["panel"] == "CentreInstrumentPanel":
 			var xy := Vector2(float(row["x_mm"]), float(row["y_mm"])) * 0.001
+			var z := float(CockpitLayout.parse_params(row["params"]).get("z_mm", "0")) * 0.001
+			if z > 0.0:
+				# Standoff controls sit on the header, at or above its surface.
+				assert_between(_first_hit_z(plate.mesh, xy), 0.0, z, str(row["id"]) + ": seated on the header")
+				continue
 			assert_almost_eq(_first_hit_z(plate.mesh, xy), 0.0, 0.000001,
 				str(row["id"]) + ": existing control keeps its original planar face")
 	# Sample the ECS body's four inset corners and centre, independently of

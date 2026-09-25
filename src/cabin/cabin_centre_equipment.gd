@@ -248,7 +248,8 @@ func _build(panel: Node3D) -> void:
 	_placement_offset = UPPER_BANK_OFFSET
 	_box(Vector3(0,0.473,0.002),Vector3(0.327,0.085,0.004),0)
 	_decal(Vector2(0,0.473),Vector2(0.325,0.083),0.0045)
-	for x in [-0.149,-0.111,-0.072,-0.034,0.001,0.036,0.073,0.111,0.148]:
+	# SUIT FAN (x=-0.149) is the live SuitFanSel control (controls.csv z_mm).
+	for x in [-0.111,-0.072,-0.034,0.001,0.036,0.073,0.111,0.148]:
 		_toggle(x,0.451)
 	for x in [-0.111,-0.091,-0.072,0.0,0.073,0.092,0.111]:
 		_lamp(x,0.492)

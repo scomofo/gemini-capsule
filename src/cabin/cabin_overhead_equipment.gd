@@ -54,10 +54,11 @@ const CTR_LIGHT_HEAD := Vector2i(2, 0)
 ## Heads whose circuits are live CSV breakers (row, head) -> control id.
 ## LIGHTS CABIN, SUIT FANS 1 and RCS SQUIB 1/2 carry exactly those legends;
 ## O2 RATE CNTL (the O2 HI RATE feed) and ACME 1 CNTL (the ACME CNTL feed)
-## are matched by legend only. SUIT FANS 2 and ACME 2 CNTL stay passive.
+## are matched by legend only. SUIT FANS 2 feeds fan 2 (SUIT FAN NO. 1 & 2).
+## ACME 2 CNTL stays passive.
 const LIVE_BREAKER_HEADS := {
 	Vector2i(2, 2): "CbCabinLights", Vector2i(2, 7): "CbSeqFeed16",
-	Vector2i(1, 9): "CbSuitFan",
+	Vector2i(1, 9): "CbSuitFan", Vector2i(1, 8): "CbSuitFan2",
 	Vector2i(3, 2): "CbSeqFeed19", Vector2i(3, 7): "CbSeqFeed17", Vector2i(3, 8): "CbSeqFeed18",
 }
 const LIVE_OAMS_ROW_TCAS := {
@@ -124,7 +125,7 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("round_head_count", 41)
+	detail.set_meta("round_head_count", 40)
 	detail.set_meta("expected_live_breaker_count", LIVE_BREAKER_HEADS.size())
 	detail.set_meta("expected_live_toggle_count", 1)
 	detail.set_meta("expected_live_oams_breaker_count", 16)

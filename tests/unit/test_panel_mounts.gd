@@ -25,7 +25,8 @@ func _assert_mounts(cabin: Node3D) -> void:
 		if not made.has(row["id"]): continue
 		var panel: Dictionary = panels_by_name[row["panel"]]
 		var plane: Transform3D = cabin.global_transform * CabinDatum.panel_transform(panel)
-		var expected: Vector3 = plane * Vector3(float(row["x_mm"]) / 1000.0, float(row["y_mm"]) / 1000.0, 0)
+		var z := float(CockpitLayout.parse_params(row["params"]).get("z_mm", "0")) / 1000.0
+		var expected: Vector3 = plane * Vector3(float(row["x_mm"]) / 1000.0, float(row["y_mm"]) / 1000.0, z)
 		assert_almost_eq(made[row["id"]].global_position.distance_to(expected), 0.0, 1e-6, row["id"] + ": CSV coordinates")
 		assert_almost_eq(made[row["id"]].global_basis.z.dot(plane.basis.z), 1.0, 1e-6, row["id"] + ": faces the crew")
 		var label: Label3D = cabin.panel_node(row["panel"]).get_node_or_null(row["id"] + "Label")

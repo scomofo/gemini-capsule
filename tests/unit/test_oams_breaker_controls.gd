@@ -76,7 +76,7 @@ func test_source_numbered_controls_replace_the_sixteen_passive_heads() -> void:
 		if band.visible or not breaker.closed:
 			failures.append("TCA %d push does not close/hide band" % tca)
 	var overhead: MeshInstance3D = cabin.panel_node("OverheadPanel").get_node("OverheadEquipment")
-	assert_eq(overhead.get_meta("round_head_count"), 41, "sixteen operative caps, six breakers and CTR LIGHT replace, rather than duplicate, passive heads")
+	assert_eq(overhead.get_meta("round_head_count"), 40, "sixteen operative caps, seven breakers and CTR LIGHT replace, rather than duplicate, passive heads")
 	assert_eq(overhead.get_meta("expected_live_oams_breaker_count"), 16)
 	assert_eq(failures, [] as Array[String], "all sixteen installed OAMS controls: " + str(failures))
 

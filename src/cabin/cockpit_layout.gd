@@ -33,6 +33,11 @@ const TYPES := {
 	"ivi": {"scene": "res://scenes/instruments/ivi.tscn", "kind": "display"},
 }
 
+## Placement parameters CockpitLayout consumes itself rather than setting on
+## the control: z_mm stands a control off the panel plane (e.g. on the
+## centre panel's projecting upper bank).
+const LAYOUT_PARAMS := ["z_mm"]
+
 var rows: Array[Dictionary] = []
 var channels: Dictionary = {}
 var spec_ids: Dictionary = {}
@@ -162,6 +167,8 @@ func validate(datum: CabinDatum) -> bool:
 		if TYPES.has(r.get("type", "")):
 			var probe: Node = load(TYPES[r["type"]]["scene"]).instantiate()
 			for k in parse_params(r.get("params", "")):
+				if k in LAYOUT_PARAMS:
+					continue
 				if not _has_property(probe, k):
 					errors.append("%s: %s has no property '%s'" % [where, r["type"], k])
 			probe.free()
@@ -235,8 +242,10 @@ func build(cabin: Node3D) -> Dictionary:
 			node.set("label", r["label"])
 		var params := parse_params(r["params"])
 		for k in params:
-			node.set(k, coerce(node, k, params[k]))
-		node.position = Vector3(float(r["x_mm"]) / 1000.0, float(r["y_mm"]) / 1000.0, 0.0)
+			if k not in LAYOUT_PARAMS:
+				node.set(k, coerce(node, k, params[k]))
+		node.position = Vector3(float(r["x_mm"]) / 1000.0, float(r["y_mm"]) / 1000.0,
+			float(params.get("z_mm", "0")) / 1000.0)
 		node.rotation.z = deg_to_rad(float(r["rot_deg"]))
 		node.set_meta("row", r)
 		node.set_meta("cockpit_id", r["id"])
@@ -249,6 +258,8 @@ func build(cabin: Node3D) -> Dictionary:
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	if r["type"] == "pull_handle":
 		return # Cable handles retain their source-positioned bank captions.
+	if parse_params(r["params"]).has("z_mm"):
+		return # Standoff-mounted hardware wears the legend printed on its bank art.
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
 	if r["type"] == "breaker" and str(node.get("face_style")) == "overhead":
