@@ -245,7 +245,8 @@ func publish_state() -> void:
 	# renderer separately applies the Main Bus normal/test lamp supply.
 	var separated := bool(Bus.get_value("mission.event.sep_booster", false))
 	Bus.set_value("seq.ind.sep_spcft", GREEN if separated and _bia_squib_power_available() else OFF)
-	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]))
+	# Retro jettison removes the retro bias (SEDR 300 p. 4-21).
+	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]) and not retro_jett_done)
 	Bus.set_value("seq.rcs_activated", rcs_isolation_open)
 	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and FEEDS.powered("retro_auto") and _retro_rockets_armed())
 

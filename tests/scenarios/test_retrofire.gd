@@ -30,13 +30,13 @@ func before_each() -> void:
 	Bus.set_value("ctl.ace.source", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)
 	Bus.set_value("ctl.prop.rcs_b", 1)
-	Bus.set_value("ctl.platform.on", 1)
+	Bus.set_value("ctl.platform.mode", 2)
 	Bus.set_value("ctl.ace.mode", 6)   # PLATFORM
 	SimClock.advance(0.05)
 
 
 func _align_retro(timeout_s: float = 150.0) -> float:
-	Bus.set_value("ctl.guid.retro_align", 1)
+	Bus.set_value("ctl.platform.mode", 4)
 	var t0 := SimClock.get_seconds
 	while not Bus.get_value("guid.retro_att_ok", false) and SimClock.get_seconds - t0 < timeout_s:
 		SimClock.advance(1.0)

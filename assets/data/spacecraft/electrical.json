@@ -71,7 +71,7 @@
     {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
     {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},
     {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
-    {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.on", "amps": 5.0},
+    {"id": "platform", "bus": "main", "breaker": "ctl.elec.cb.platform", "switch": "ctl.platform.mode", "amps": 5.0},
     {"id": "uhf", "bus": "main", "breaker": "ctl.elec.cb.uhf", "switch": "ctl.comms.uhf.on", "amps": 2.5},
     {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "inhibit": "ecs.equipment_disconnect", "amps": 3.0},
     {"id": "sequencer", "bus": "common_control", "breaker": "ctl.elec.cb.sequencer", "switch": "", "amps": 0.5}

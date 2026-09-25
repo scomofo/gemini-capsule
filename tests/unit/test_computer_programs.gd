@@ -11,7 +11,7 @@ func before_each() -> void:
 	rt.dynamics.orbit.use_j2 = false
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.comp.on", 1)
-	Bus.set_value("ctl.platform.on", 1)
+	Bus.set_value("ctl.platform.mode", 2)
 	Bus.set_value("ctl.comp.mode", 1)
 	SimClock.advance(0.02)
 

@@ -62,6 +62,9 @@ func test_tr5_cues_and_btry_pwr_confirmation_are_state_not_attitude() -> void:
 	assert_true(Bus.get_value("seq.retro_bias_selected"))
 	assert_eq(Bus.get_value("seq.ind.ind_retro_att"), 2, "green confirms retro-bias selection")
 	assert_false(Bus.get_value("guid.retro_att_ok"), "IND RETRO ATT is not an attitude-achieved lamp")
+	Bus.set_value("mission.event.sep_retro", true)
+	_advance()
+	assert_false(Bus.get_value("seq.retro_bias_selected"), "retro jettison removes the retro bias (SEDR 300 p. 4-21)")
 
 
 func test_tr30_separation_telelight_requires_retro_power_and_latches_green() -> void:

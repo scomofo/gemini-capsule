@@ -103,7 +103,7 @@ func test_bus_ties_feed_oams_squib_buses_not_common_control() -> void:
 
 func test_voltage_sag_under_load_and_paralleling() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	for sw in ["ctl.ace.power", "ctl.elec.cabin_lights", "ctl.comp.on", "ctl.platform.on", "ctl.comms.uhf.on"]:
+	for sw in ["ctl.ace.power", "ctl.elec.cabin_lights", "ctl.comp.on", "ctl.platform.mode", "ctl.comms.uhf.on"]:
 		_sw(sw, 1)
 	_step()
 	var v1: float = Bus.get_value("elec.bus.main.volts")
@@ -252,7 +252,7 @@ func test_sc4_elec_05_adapter_capacity_brackets_reported_margin() -> void:
 	_sw("ctl.comms.uhf.on", 1)
 	_step()
 	var essential: float = Bus.get_value("elec.bus.main.amps")
-	for sw in ["ctl.comp.on", "ctl.platform.on", "ctl.elec.cabin_lights"]:
+	for sw in ["ctl.comp.on", "ctl.platform.mode", "ctl.elec.cabin_lights"]:
 		_sw(sw, 1)
 	_step()
 	var everything: float = Bus.get_value("elec.bus.main.amps")

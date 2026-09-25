@@ -1,9 +1,20 @@
 ## Guidance references (ROADMAP M4C subset): the platform target attitude
-## for PLATFORM mode and the RETRO ATT indication. Orbit-rate reference is
-## the LVLH-aligned body (identity); RETRO ATT ALIGN selects the retro
-## attitude from retro.json.
+## for PLATFORM mode and the RETRO ATT indication, set by the pedestal
+## PLATFORM selector (SEDR 300 Fig. 3-5 sheet 3: OFF, CAGE, SEF, ORB RATE,
+## BEF, CAGE, FREE).
 ##
-## Reads:  ctl.guid.retro_align (0/1), guid.att.lvlh, ctl.guid.bank_mode,
+## OFF leaves the platform unpowered. CAGE powers it with the gimbals caged to
+## the spacecraft, so it gives no attitude reference. SEF and ORB RATE give the
+## LVLH-aligned body (identity); the horizon-scanner slaving that tells them
+## apart is not modelled, since attitude truth is ideal. BEF gives the retro
+## (blunt-end-forward) attitude from retro.json, as does the retro bias the
+## IND RETRO ATT telelight applies (SEDR 300 pp. 4-13, 4-53) in any other
+## referenced mode. FREE holds the reference fixed in inertial space from the
+## moment it is selected. The automatic free-mode selection at TR-30 s
+## (p. 4-21) is not modelled.
+##
+## Reads:  ctl.platform.mode, seq.retro_bias_selected, guid.att.lvlh,
+##         dyn.r_eci_m, dyn.v_eci_mps, ctl.guid.bank_mode,
 ##         ctl.comp.mode (COMPUTER MODE detent), ctl.comp.start (START COMP),
 ##         elec.load.computer/platform/att_ind.powered
 ## Writes: guid.platform.target (Quaternion or null), guid.platform.valid,
@@ -20,6 +31,8 @@ extends Node
 
 ## Physical COMPUTER MODE detents in spec order (C_COMP_MODE).
 const COMP_MODES := ["PRE-LN", "ASC", "CTCH-UP", "RNDZ", "RE-ENT"]
+## PLATFORM selector values (ctl.platform.mode); both CAGE detents give 1.
+enum Platform { OFF, CAGE, SEF, ORB_RATE, BEF, FREE }
 const ORBIT_ADJUST := preload("res://src/systems/orbit_adjust_program.gd")
 const OBC_PROGRAMS := preload("res://src/computer/obc_programs.gd")
 
@@ -34,6 +47,9 @@ var _target_apogee_m := 0.0
 var _spacecraft := 0
 # Last powered FDAI sample; held through either supply loss and checkpointed.
 var indicated_attitude := Quaternion.IDENTITY
+# FREE: the reference held in inertial space (LVLH-body-to-ECI rotation of the
+# target when FREE was selected), or null outside FREE.
+var free_reference: Variant = null
 
 
 func _ready() -> void:
@@ -81,7 +97,49 @@ func tick(_dt: float) -> void:
 		_clear_computer_sample()
 	if _indicator_available():
 		indicated_attitude = Bus.get_value("guid.att.lvlh")
+	_track_free_mode()
 	publish_state()
+
+
+func _platform_mode() -> int:
+	return int(Bus.get_value("ctl.platform.mode", Platform.OFF))
+
+
+## Capture the inertial reference on entering FREE; drop it on leaving.
+func _track_free_mode() -> void:
+	if _platform_mode() != Platform.FREE or not _platform_available():
+		free_reference = null
+		return
+	if free_reference == null:
+		var frame = _lvlh_body_frame()
+		if frame is Quaternion:
+			free_reference = ((frame as Quaternion) * _held_target()).normalized()
+
+
+## The LVLH-body frame in ECI as a rotation, or null without a state vector.
+static func _lvlh_body_frame() -> Variant:
+	var r = Bus.get_value("dyn.r_eci_m", null)
+	var v = Bus.get_value("dyn.v_eci_mps", null)
+	if not (r is Array and v is Array and r.size() == 3 and v.size() == 3):
+		return null
+	var l := Frames.lvlh_basis_in_eci(Vector3(r[0], r[1], r[2]), Vector3(v[0], v[1], v[2]))
+	return Basis(l.x, l.z.cross(l.x), l.z).orthonormalized().get_rotation_quaternion()
+
+
+## The target a non-FREE mode would hold: retro in BEF or under retro bias,
+## otherwise the LVLH-aligned body.
+func _held_target() -> Quaternion:
+	if _platform_mode() == Platform.BEF or bool(Bus.get_value("seq.retro_bias_selected", false)):
+		return retro_attitude()
+	return Quaternion.IDENTITY
+
+
+func platform_target() -> Quaternion:
+	if free_reference is Quaternion:
+		var frame = _lvlh_body_frame()
+		if frame is Quaternion:
+			return ((frame as Quaternion).inverse() * (free_reference as Quaternion)).normalized()
+	return _held_target()
 
 
 func _computer_mode() -> int:
@@ -152,7 +210,8 @@ func _publish_computer() -> void:
 
 
 func _platform_available() -> bool:
-	return bool(Bus.get_value("elec.load.platform.powered", false)) and Bus.get_value("guid.att.lvlh") is Quaternion
+	return bool(Bus.get_value("elec.load.platform.powered", false)) and _platform_mode() != Platform.CAGE \
+		and Bus.get_value("guid.att.lvlh") is Quaternion
 
 
 func _indicator_available() -> bool:
@@ -163,8 +222,7 @@ func _indicator_available() -> bool:
 ## running indication or taking a new FDAI sample. Pending input belongs to
 ## the next real tick.
 func publish_state() -> void:
-	var align := int(Bus.get_value("ctl.guid.retro_align", 0)) == 1
-	var target := retro_attitude() if align else Quaternion.IDENTITY
+	var target := platform_target()
 	var available := _platform_available()
 	Bus.set_value("guid.platform.valid", available)
 	Bus.set_value("guid.platform.target", target if available else null)
@@ -186,9 +244,12 @@ func publish_state() -> void:
 	_publish_computer()
 
 func snapshot() -> Dictionary:
-	return {"comp_running": comp_running, "start_previous": _start_prev,
+	var d := {"comp_running": comp_running, "start_previous": _start_prev,
 		"comp_mode_previous": _comp_mode_previous, "comp_sample": _comp_sample.duplicate(), "comp_sample_get": _comp_sample_get,
 		"indicated_attitude": [indicated_attitude.x, indicated_attitude.y, indicated_attitude.z, indicated_attitude.w]}
+	if free_reference is Quaternion:
+		d["free_reference"] = [free_reference.x, free_reference.y, free_reference.z, free_reference.w]
+	return d
 
 
 func restore(d: Dictionary) -> void:
@@ -204,3 +265,5 @@ func restore(d: Dictionary) -> void:
 	# Subsequent unpowered ticks hold it; restoration does not advance a sample.
 	var q: Array = d.get("indicated_attitude", [])
 	indicated_attitude = Quaternion(q[0], q[1], q[2], q[3]).normalized() if q.size() == 4 else Bus.get_value("guid.att.lvlh", Quaternion.IDENTITY)
+	var f = d.get("free_reference", null)
+	free_reference = Quaternion(f[0], f[1], f[2], f[3]).normalized() if f is Array and f.size() == 4 else null
