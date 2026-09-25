@@ -43,14 +43,22 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	for child in mount.get_children():
 		if child is ControlBase:
 			control_count += 1
-	assert_eq(int(detail.get_meta("round_head_count", 0)), 47, "only the residual heads stay passive")
+	assert_eq(int(detail.get_meta("round_head_count", 0)), 41, "only the residual heads stay passive")
 	assert_eq(live.size(), 16, "live controls occupy every individually numbered source TCA position")
-	assert_eq(control_count, 18, "sixteen OAMS heads, the CTR LIGHT switch and the fifth recock grip are the live hardware")
-	assert_eq(int(detail.get_meta("round_head_count", 0)) + live.size() + int(detail.get_meta("expected_live_toggle_count", 0)), 64,
+	assert_eq(control_count, 24, "sixteen OAMS heads, six circuit breakers, the CTR LIGHT switch and the fifth recock grip are the live hardware")
+	assert_eq(int(detail.get_meta("round_head_count", 0)) + live.size() + int(detail.get_meta("expected_live_toggle_count", 0))
+		+ int(detail.get_meta("expected_live_breaker_count", 0)), 64,
 		"all source heads remain represented")
 	var ctr := mount.get_node_or_null("CabinLights") as Node3D
 	var ctr_at := CabinOverheadEquipment.ctr_light_position_mm() / 1000.0
 	assert_true(ctr != null and ctr.position.is_equal_approx(Vector3(ctr_at.x, ctr_at.y, 0)), "CTR LIGHT takes its drawn head")
+	var breakers := CabinOverheadEquipment.live_breaker_positions_mm()
+	assert_eq(breakers.size(), 6)
+	for id in breakers:
+		var breaker := mount.get_node_or_null(id) as Node3D
+		var at: Vector2 = breakers[id] / 1000.0
+		assert_true(breaker != null and Vector2(breaker.position.x, breaker.position.y).distance_to(at) < 0.0005,
+			"%s takes its drawn head" % id)
 	assert_eq(int(detail.get_meta("tethered_handle_count", 0)), 5)
 	assert_eq(int(detail.get_meta("passive_tethered_handle_count", 0)), 4)
 	assert_eq(int(detail.get_meta("expected_live_pull_handle_count", 0)), 1)
