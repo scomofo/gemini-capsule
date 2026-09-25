@@ -58,8 +58,9 @@ func _clear_jets(dynamics: Dynamics) -> void:
 
 func _configure_ace(runtime: SimRuntime, mode: int = 0) -> void:
 	runtime.controls["MainBatt1"].position_index = 1
-	runtime.controls["AcePower"].position_index = 1
-	runtime.controls["AceSource"].position_index = 1
+	runtime.controls["CtlPwrOams"].position_index = 0
+	runtime.controls["CtlPwrRcsA"].position_index = 2
+	runtime.controls["CtlPwrRcsB"].position_index = 2
 	runtime.controls["AttControl"].position_index = runtime.controls["AttControl"].position_of_value(mode)
 	SimClock.advance(0.02)
 
@@ -72,7 +73,7 @@ func test_missing_or_false_activation_blocks_every_direct_rcs_command_and_saved_
 	var dynamics: Dynamics = add_child_autofree(Dynamics.new())
 	Mission.load_default().start_in_orbit(dynamics)
 	var ace: Node = add_child_autofree(ACE.new())
-	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 0); Bus.set_value("ctl.ctlpwr.rcs_a", 1); Bus.set_value("ctl.ctlpwr.rcs_b", 1)
 	Bus.set_value("ctl.prop.rcs_a", 1)
 	Bus.set_value("ctl.prop.rcs_b", 1)
 	assert_false(Bus.has_channel("seq.rcs_activated"), "bare/headless owner has no activation writer")

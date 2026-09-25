@@ -26,12 +26,14 @@ Stack2B,RightInstrumentPanel,toggle,2B,-79,28,0,ctl.elec.stack_2b,labels=OFF|ON,
 Stack2C,RightInstrumentPanel,toggle,2C,-58,28,0,ctl.elec.stack_2c,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 # --- source-pending / proxy general controls ---
 CabinLights,OverheadPanel,toggle,CTR LIGHT,-50.907,91.698,0,ctl.elec.cabin_lights,positions=3;labels=WHT|OFF|RED;values=1|0|2;initial_position=1,L_CABIN_LIGHTS,FAM III 3-20 centre floodlight WHITE-OFF-RED; SEDR 300 Fig. 3-5 sheet 4 CTR LIGHT,D,4,placeholder,historical
-AcePower,Pedestal,toggle,ACE POWER,44,-3,0,ctl.ace.power,labels=OFF|ON,L_ACE_PWR,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+CtlPwrOams,Pedestal,toggle,OAMS CONTROL POWER,20,-3,0,ctl.ctlpwr.oams,positions=3;labels=OFF|ATT|MANUVR & ATT,P_CONTROL_POWER_OAMS,SEDR 300 Fig. 3-5 sheet 3 pedestal CONTROL POWER OAMS MANUVR & ATT / ATT / OFF; ATT powers the ACE on OAMS and MANUVR & ATT adds translation (estimated),D,4,placeholder,historical
 ComputerOn,Pedestal,toggle,COMPUTER,-102,35,0,ctl.comp.on,labels=OFF|ON,C_COMP_ON,FAM IV 4-22,D,4,placeholder,historical
 PlatformMode,Pedestal,rotary,PLATFORM,-59,55,0,ctl.platform.mode,positions=7;labels=OFF|CAGE|SEF|ORB RATE|BEF|CAGE|FREE;values=0|1|2|3|4|1|5;initial_position=0;detent_deg=45;start_angle_deg=-135,P_PLATFORM_MODE,SEDR 300 Fig. 3-5 sheet 3 p. 3-23; IV 4-13/4-53; X 10-44,C,4,placeholder,historical
-AceSource,Pedestal,rotary,ATT CONTROL SOURCE,98,-3,0,ctl.ace.source,positions=2;labels=OAMS|RCS;detent_deg=40;start_angle_deg=-20,P_CONTROL_POWER_OAMS,FAM III 3-23 CONTROL POWER; rotary proxy,D,4,placeholder,proxy
-RcsRingA,Pedestal,toggle,RCS A,47,61,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,L_RCS_A,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
-RcsRingB,Pedestal,toggle,RCS B,104,61,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,L_RCS_B,FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+CtlPwrRcsA,Pedestal,toggle,RCS A CONTROL POWER,60,-3,0,ctl.ctlpwr.rcs_a,positions=3;labels=DIRECT|OFF|ACME;values=2|0|1;initial_position=1,L_RCS_A,SEDR 300 Fig. 3-5 sheet 3 pedestal CONTROL POWER RCS A ACME / OFF / DIRECT; DIRECT fires the ring from the hand controller (estimated),D,4,placeholder,historical
+CtlPwrRcsB,Pedestal,toggle,RCS B CONTROL POWER,104,-3,0,ctl.ctlpwr.rcs_b,positions=3;labels=DIRECT|OFF|ACME;values=2|0|1;initial_position=1,L_RCS_B,SEDR 300 Fig. 3-5 sheet 3 pedestal CONTROL POWER RCS B ACME / OFF / DIRECT; DIRECT fires the ring from the hand controller (estimated),D,4,placeholder,historical
+OamsProp,Pedestal,toggle,OAMS PROP,20,61,0,ctl.prop.oams,labels=OFF|ON;initial_position=1,P_PROPELLANT,SEDR 300 Fig. 3-5 sheet 3 pedestal PROPELLANT OAMS ON / OFF,D,4,placeholder,historical
+RcsRingA,Pedestal,toggle,RCS A,60,61,0,ctl.prop.rcs_a,labels=OFF|ON;initial_position=1,P_PROPELLANT,SEDR 300 Fig. 3-5 sheet 3 pedestal PROPELLANT RCS A ON / OFF; FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
+RcsRingB,Pedestal,toggle,RCS B,104,61,0,ctl.prop.rcs_b,labels=OFF|ON;initial_position=1,P_PROPELLANT,SEDR 300 Fig. 3-5 sheet 3 pedestal PROPELLANT RCS B ON / OFF; FAM VIII SUPPLEMENT MISSING,D,4,placeholder,historical
 # ATTITUDE CONTROL is explicitly on the Pedestal Panel during re-entry (FAM IV 4-22).
 AttControl,Pedestal,rotary,ATT CONTROL,-73,-35,0,ctl.ace.mode,positions=7;labels=HORIZ SCAN|RATE CMD|DIRECT|PULSE|RE-ENT RATE CMD|RE-ENT|PLATFORM;values=5|2|0|1|3|4|6;initial_position=2;detent_deg=45;start_angle_deg=-135,C_ATT_MODE,FAM IV 4-22/X 10-26; SEDR 300 Fig. 3-5 sheet 3 detent order (7th drawn PARA; PLATFORM kept by owner decision 2026-09-24),D,4,placeholder,historical
 # --- command-pilot instruments ---

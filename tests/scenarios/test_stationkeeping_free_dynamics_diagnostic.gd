@@ -95,7 +95,7 @@ func test_centered_rate_command_is_mixed_with_translation_without_attitude_reset
 	add_child_autofree(ace) # registers before harness, so its duty is upstream
 	Bus.set_value("elec.load.ace.powered", true)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.RATE_CMD)
-	Bus.set_value("ctl.ace.source", 0)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	Bus.set_value("ctl.hand_controller.pitch", 0.0)
 	Bus.set_value("ctl.hand_controller.yaw", 0.0)
 	Bus.set_value("ctl.hand_controller.roll", 0.0)

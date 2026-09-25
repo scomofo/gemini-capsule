@@ -5,7 +5,14 @@
 ## Reads:  ctl.hand_controller.pitch|yaw|roll (-1..1)
 ##         ctl.ace.mode (0 DIRECT, 1 PULSE, 2 RATE CMD, 3 RE-ENT RATE CMD, 4 RE-ENT, 5 HORIZ SCAN, 6 PLATFORM)
 ##         guid.platform.target (Quaternion, body relative to LVLH-aligned body, PLATFORM mode)
-##         ctl.ace.source (0 OAMS / 1 RCS), ctl.prop.rcs_a, ctl.prop.rcs_b (0/1)
+##         ctl.ctlpwr.oams (0 OFF / 1 ATT / 2 MANUVR & ATT),
+##         ctl.ctlpwr.rcs_a|b (0 OFF / 1 ACME / 2 DIRECT), the pedestal CONTROL
+##         POWER switches (SEDR 300 Fig. 3-5 sheet 3), and the PROPELLANT
+##         switches ctl.prop.oams, ctl.prop.rcs_a, ctl.prop.rcs_b (0/1).
+##         The ACE flies OAMS while OAMS control power is on (outside the
+##         re-entry modes), otherwise the rings at ACME. A ring at DIRECT is
+##         fired straight from the hand controller, bypassing the ACE and its
+##         mode. The switch semantics are [estimated]: Section VIII is missing.
 ##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
 ##         elec.load.ace.powered
 ## Writes: prop.thruster.<id>.cmd (bool), prop.thruster.<id>.duty (valve-open
@@ -21,6 +28,9 @@ const RCS_ISOLATION := preload("res://src/systems/rcs_isolation.gd")
 ## flown detent with no control law here: the ACE publishes
 ## ace.mode_implemented = false and fires nothing.
 enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, HORIZ_SCAN, PLATFORM }
+## CONTROL POWER positions (ctl.ctlpwr.*).
+enum OamsPower { OFF, ATT, MANUVR_ATT }
+enum RcsPower { OFF, ACME, DIRECT }
 
 @export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
 @export var rate_deadband_deg_s: float = 0.2
@@ -64,20 +74,27 @@ func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
 
 
-## Thruster systems the ACE may use for the selected source and mode.
+## Thruster systems the ACE may use in [param mode], from CONTROL POWER.
 func active_systems(mode: int) -> Array:
-	var sel: String = "RCS" if int(Bus.get_value("ctl.ace.source", 0)) == 1 else "OAMS"
-	if mode == Mode.REENTRY_RATE_CMD or mode == Mode.REENTRY:
-		sel = "RCS"
-	if sel == "OAMS":
-		return ["OAMS"] if ADAPTER_INTERFACE.connected() else []
-	if not RCS_ISOLATION.activated():
-		return []
+	var reentry := mode == Mode.REENTRY_RATE_CMD or mode == Mode.REENTRY
+	# An unpublished OAMS switch (headless systems without a cockpit) is ATT.
+	if not reentry and int(Bus.get_value("ctl.ctlpwr.oams", OamsPower.ATT)) != OamsPower.OFF:
+		var oams_ok := ADAPTER_INTERFACE.connected() and int(Bus.get_value("ctl.prop.oams", 1)) == 1
+		return ["OAMS"] if oams_ok else []
+	return rings_at(RcsPower.ACME)
+
+
+## RCS rings whose CONTROL POWER switch is at [param position], with RCS
+## activated and the ring's PROPELLANT switch ON.
+## An unpublished ring switch (headless systems) is ACME.
+static func rings_at(position: int) -> Array:
 	var out := []
-	if int(Bus.get_value("ctl.prop.rcs_a", 1)) == 1:
-		out.append("RCS_A")
-	if int(Bus.get_value("ctl.prop.rcs_b", 1)) == 1:
-		out.append("RCS_B")
+	if not RCS_ISOLATION.activated():
+		return out
+	for ring in ["a", "b"]:
+		if int(Bus.get_value("ctl.ctlpwr.rcs_" + ring, RcsPower.ACME)) == position \
+				and int(Bus.get_value("ctl.prop.rcs_" + ring, 1)) == 1:
+			out.append("RCS_" + ring.to_upper())
 	return out
 
 
@@ -188,6 +205,19 @@ func tick(dt: float) -> void:
 						open = clampf(remaining / delta, 0.0, 1.0) * dt
 			_axis_open[axis] = open
 			_last_rate[axis] = rate
+	# RCS DIRECT: the hand controller fires the ring's jets for the whole
+	# step, whatever the ACE is doing. Needs main bus power; not on the chutes.
+	var direct := rings_at(RcsPower.DIRECT)
+	if not direct.is_empty() and bool(Bus.get_value("elec.bus.main.powered", false)) \
+			and Bus.get_value("recovery.hang_deg", null) == null:
+		for axis in ["roll", "pitch", "yaw"]:
+			var stick := float(Bus.get_value("ctl.hand_controller." + axis, 0.0))
+			if absf(stick) <= detent:
+				continue
+			var group: String = axis + ("+" if stick > 0.0 else "-")
+			for sys in direct:
+				for id in table.group_in_system(group, sys):
+					_pulse_timer[id] = maxf(_pulse_timer.get(id, 0.0), dt)
 	for group in cmds:
 		var axis: String = group.substr(0, group.length() - 1)
 		for sys in systems:

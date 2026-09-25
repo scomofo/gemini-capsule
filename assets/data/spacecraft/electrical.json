@@ -66,7 +66,7 @@
     {"id": "event_timer", "bus": "main", "breaker": "ctl.elec.cb.event_timer", "_source": "FAM SEDR 300 Vol I IV 4-43: CB8-14 supplies EVENT TIMER and K3-11 contact B", "_note": "Logical feed only; timer current and breaker rating are not calibrated."}
   ],
   "loads": [
-    {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "ctl.ace.power", "amps": 4.0},
+    {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "", "switch_any": {"ctl.ctlpwr.oams": [1, 2], "ctl.ctlpwr.rcs_a": [1], "ctl.ctlpwr.rcs_b": [1]}, "amps": 4.0, "_note": "The ACE runs when CONTROL POWER puts OAMS at ATT or MANUVR & ATT or an RCS ring at ACME (SEDR 300 sheet 3; estimated)."},
     {"id": "att_ind", "bus": "main", "breaker": "", "switch": "ctl.att_ind.cmd", "switch_default": 1, "amps": 1.5, "_note": "Left-panel ATT IND WITH FDI / OFF / W/O FDI switch (SEDR 300 sheet 4); either ON position powers the indicators."},
     {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
     {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},

@@ -1,16 +1,18 @@
 {
   "bus": {
     "ctl.ace.mode": 0,
-    "ctl.ace.power": 1,
-    "ctl.ace.source": 0,
     "ctl.att_ind.cmd": 1,
     "ctl.att_ind.plt": 1,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
     "ctl.comp.start": false,
+    "ctl.ctlpwr.oams": 1,
+    "ctl.ctlpwr.rcs_a": 0,
+    "ctl.ctlpwr.rcs_b": 0,
     "ctl.ecs.o2_recock": false,
     "ctl.elec.ac_power": 1,
+    "ctl.elec.amp_sel": 4,
     "ctl.elec.bus_tie_1": 0,
     "ctl.elec.bus_tie_2": 0,
     "ctl.elec.cabin_lights": 0,
@@ -76,8 +78,16 @@
     "ctl.elec.stack_2a": 1,
     "ctl.elec.stack_2b": 1,
     "ctl.elec.stack_2c": 1,
+    "ctl.fdi.cmd.mode": 0,
+    "ctl.fdi.cmd.ref": 1,
+    "ctl.fdi.plt.mode": 0,
+    "ctl.fdi.plt.ref": 1,
     "ctl.guid.bank_mode": 0,
+    "ctl.ivi.down": 0,
+    "ctl.ivi.fwd": 0,
+    "ctl.ivi.right": 0,
     "ctl.platform.mode": 2,
+    "ctl.prop.oams": 1,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
     "ctl.seq.abort_handle": 0,
@@ -124,18 +134,17 @@
     "AbortHandle": {
       "position_index": 0
     },
-    "AcePower": {
+    "AcPower": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
-    "AceSource": {
-      "position_index": 0
+    "AmpSel": {
+      "position_index": 3
     },
     "ArmAutoRetro": {
       "value": false
     },
-    "AcPower": {
-      "guard_open": false,
+    "AttControl": {
       "position_index": 2
     },
     "AttIndCmd": {
@@ -144,9 +153,6 @@
     },
     "AttIndPlt": {
       "guard_open": false,
-      "position_index": 2
-    },
-    "AttControl": {
       "position_index": 2
     },
     "BankMode": {
@@ -307,14 +313,50 @@
       "guard_open": false,
       "position_index": 0
     },
+    "CtlPwrOams": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "CtlPwrRcsA": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "CtlPwrRcsB": {
+      "guard_open": false,
+      "position_index": 1
+    },
     "EmergDrogue": {
       "value": false
+    },
+    "FdiModeCmd": {
+      "position_index": 0
+    },
+    "FdiModePlt": {
+      "position_index": 0
+    },
+    "FdiRefCmd": {
+      "position_index": 1
+    },
+    "FdiRefPlt": {
+      "position_index": 1
     },
     "HiAltDrogue": {
       "value": false
     },
     "IndRetroAtt": {
       "value": false
+    },
+    "IviDnUp": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "IviFwdAft": {
+      "guard_open": false,
+      "position_index": 1
+    },
+    "IviLeftRight": {
+      "guard_open": false,
+      "position_index": 1
     },
     "JettRetro": {
       "value": false
@@ -353,6 +395,10 @@
     },
     "O2Recock": {
       "value": false
+    },
+    "OamsProp": {
+      "guard_open": false,
+      "position_index": 1
     },
     "Para": {
       "value": false
@@ -493,6 +539,7 @@
       "value": false
     },
     "UhfSel": {
+      "guard_open": false,
       "position_index": 0
     }
   },

@@ -179,7 +179,7 @@ func test_rate_command_settles_near_command_with_hysteresis() -> void:
 
 
 func test_reentry_rate_command_uses_rcs_with_wider_deadband() -> void:
-	Bus.set_value("ctl.ace.source", 0)   # ignored in re-entry modes
+	Bus.set_value("ctl.ctlpwr.oams", 1)   # ignored in re-entry modes
 	Bus.set_value("ctl.ace.mode", ACE.Mode.REENTRY_RATE_CMD)
 	Bus.set_value("ctl.hand_controller.yaw", 0.5)
 	SimClock.advance(3.0)
@@ -206,13 +206,13 @@ func test_reentry_mode_holds_commanded_bank() -> void:
 
 
 func test_both_rcs_rings_double_authority() -> void:
-	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 0); Bus.set_value("ctl.ctlpwr.rcs_a", 1); Bus.set_value("ctl.ctlpwr.rcs_b", 1)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
 	SimClock.advance(2.0)
 	var both: float = Bus.get_value("guid.rate.pitch")
 	before_each()
-	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 0); Bus.set_value("ctl.ctlpwr.rcs_a", 1); Bus.set_value("ctl.ctlpwr.rcs_b", 1)
 	Bus.set_value("ctl.prop.rcs_b", 0)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)

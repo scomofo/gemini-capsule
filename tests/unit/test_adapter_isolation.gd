@@ -15,7 +15,7 @@ func before_each() -> void:
 		autofree(node)
 	rt.sequencer.start("orbit_coast")
 	for id in ["Sect1Pwr", "Sect1Cntl", "Sect2Pwr", "Sect2Cntl",
-			"Stack1A", "Stack1B", "Stack1C", "Stack2A", "Stack2B", "Stack2C", "AcePower"]:
+			"Stack1A", "Stack1B", "Stack1C", "Stack2A", "Stack2B", "Stack2C", "CtlPwrOams"]:
 		rt.controls[id].set_position_index(1)
 	rt.controls["SquibBatt1"].set_position_index(2)
 	rt.controls["RetroPowerArm"].set_position_index(1)
