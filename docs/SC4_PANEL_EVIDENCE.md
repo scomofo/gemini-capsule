@@ -58,13 +58,13 @@ It does **not** validate placement. Every generated row is currently confidence 
 | `OamsQty` | `C_OAMS_QTY` | OAMS quantity indication is source-supported; cockpit spec says 0–100%, generated gauge displays converted lbm to 450. | **proxy-mismatch** in calibration/units. |
 | `CbAce` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
 | `CbAttInd` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
-| `CbInstr` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbInstr` | — | Retired 2026-09-25: sheets 3-4 draw no INSTR breaker (the right panel's BOOST / RETRO / LDG & REC / BIO MED INST breakers are instrumentation feeds, not this load). The instrument-lighting load follows the main bus. | **retired**. |
 | `CbCabinLights` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
-| `CbComputer` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
+| `CbComputer` | — | Retired 2026-09-25: no computer breaker is drawn; the pedestal COMPUTER ON / OFF switch (`ComputerOn`) switches the computer load. | **retired**. |
 | `CbPlatform` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
 | `CbUhf` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
 | `CbSuitFan` | — | Exact SC-4 breaker label/rating not traced. | **untraced / geometry-blocked**. |
-| `CbSequencer` | — | Sequencing power/protection exists, but exact breaker identity/rating is not traced. | **untraced / geometry-blocked**. |
+| `CbSequencer` | — | Retired 2026-09-25: sheet 4 draws the individual sequence breakers (the `CbSeqFeed` rows), not one SEQ breaker; the sequencer load follows the common-control bus. | **retired**. |
 
 ## High-priority corrections before M3C
 

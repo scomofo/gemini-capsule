@@ -88,5 +88,5 @@ func test_drawn_rows_and_passive_levers_fill_the_panel() -> void:
 	for id in ["CbSeqFeed1", "CbSeqFeed13", "CbUhf1"]:
 		assert_eq(by_id[id]["type"], "switch_breaker", id + " is a lever switch/breaker")
 	var detail: MeshInstance3D = cabin.get_node("SideEquipment")
-	assert_eq(CabinSideEquipment.LEFT_PASSIVE.size(), 14, "drawn switches with unmodelled circuits")
+	assert_eq(CabinSideEquipment.LEFT_PASSIVE.size(), 13, "drawn switches with unmodelled circuits (the second ELECT TIMER is the live CB8-14)")
 	assert_gt(int(detail.get_meta("passive_circuit_caps", 0)), 14)

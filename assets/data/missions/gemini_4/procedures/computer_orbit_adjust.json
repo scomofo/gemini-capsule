@@ -9,7 +9,6 @@
   "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
   "steps": [
     {"action": "set_control", "target": "MainBatt1", "value": "ON"},
-    {"action": "push_breaker", "target": "CbComputer"},
     {"action": "set_control", "target": "AcPower", "value": "IGS"},
     {"action": "set_control", "target": "PlatformMode", "value": "SEF"},
     {"action": "set_control", "target": "ComputerOn", "value": "ON"},
@@ -17,9 +16,9 @@
     {"expect": "channel", "target": "elec.load.computer.powered", "is_true": true, "within_s": 0.1},
     {"action": "press_control", "target": "StartComp"},
     {"expect": "channel", "target": "guid.comp.output_valid", "is_true": true, "within_s": 1.0, "text": "Verify PERIGEE and APOGEE velocity readouts are available"},
-    {"action": "pull_breaker", "target": "CbComputer"},
+    {"action": "set_control", "target": "ComputerOn", "value": "OFF"},
     {"expect": "channel", "target": "guid.comp.output_valid", "is_true": false, "within_s": 0.1, "text": "Verify velocity readouts blank with computer power removed"},
-    {"action": "push_breaker", "target": "CbComputer"},
+    {"action": "set_control", "target": "ComputerOn", "value": "ON"},
     {"expect": "channel", "target": "elec.load.computer.powered", "is_true": true, "within_s": 0.1},
     {"action": "press_control", "target": "StartComp"},
     {"expect": "channel", "target": "guid.comp.output_valid", "is_true": true, "within_s": 1.0, "text": "Verify velocity readouts return after START COMP"}

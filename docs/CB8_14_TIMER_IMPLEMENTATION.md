@@ -13,11 +13,14 @@ not a calibrated timer motor or relay model.
 ## Implemented path
 
 - `electrical.json` declares a dedicated logical feed through CB8-14.
-  Electrical publishes its powered state and voltage; the untraced INSTR
-  breaker is independent. No additional current or breaker rating is invented.
+  Electrical publishes its powered state and voltage, independently of the
+  instrument-lighting load (whose INSTR stand-in breaker has been retired). No additional current or breaker rating is invented.
 - The cockpit exposes `CbEventTimer`, and the timer display uses that feed.
-  The breaker location remains an estimated placement in the existing fixture;
-  the control's rating is unknown (`rated_amps=0`).
+  It is the second switch of the left switch/CB panel's second row: SEDR 300
+  IV 4-42..4-43 lists that row as ELECTRONIC TIMER (CB8-43), EVENT TIMER
+  (CB8-14), BOOST CUTOFF 1, 2..., and sheet 4 prints ELECT TIMER on both of
+  the first two switches. The ELECTRONIC TIMER breaker is drawn but not
+  modelled. The rating is unknown (`rated_amps=0`).
 - Both runtime construction paths connect newly fired liftoff events to the
   timer. The callback resolves live electrical contacts without advancing
   charge, resets the counter to zero, and starts count-up.

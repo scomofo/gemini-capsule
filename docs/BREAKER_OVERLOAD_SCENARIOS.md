@@ -35,9 +35,11 @@ new save schema or thermal state is introduced. Trip cause/history is not saved.
 
 ## Ratings and limits
 
-`electrical.json` holds nine ratings matching the existing untraced generic
-`controls.csv` fixtures. The integration test checks that these agree. They are
-**not promoted to historical ratings**. Missing, zero or invalid ratings receive
+`electrical.json` holds five ratings, one per rated breaker control (ACME
+INV, LIGHTS CABIN, AUDIO & UHF T/R 1 and 2, SUIT FANS 1). The integration
+test checks that these agree. They are **not promoted to historical
+ratings**. The INSTR, COMPUTER, SEQ and PLATFORM stand-in breakers were
+retired once sheets 3-4 showed no such breakers. Missing, zero or invalid ratings receive
 no automatic protection. Source-traced logic-only breakers are excluded because
 their branch currents/ratings have not been calibrated.
 

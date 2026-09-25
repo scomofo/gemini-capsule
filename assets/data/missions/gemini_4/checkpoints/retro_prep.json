@@ -24,9 +24,7 @@
     "ctl.elec.cb.boost_insert_1": true,
     "ctl.elec.cb.boost_insert_2": true,
     "ctl.elec.cb.cabin_lights": true,
-    "ctl.elec.cb.computer": true,
     "ctl.elec.cb.event_timer": true,
-    "ctl.elec.cb.instr": true,
     "ctl.elec.cb.landing_seq_1": true,
     "ctl.elec.cb.landing_seq_2": true,
     "ctl.elec.cb.o2_hi_rate": true,
@@ -55,7 +53,6 @@
     "ctl.elec.cb.retro_seq_2": true,
     "ctl.elec.cb.seq_lights": true,
     "ctl.elec.cb.seq_lights_control": true,
-    "ctl.elec.cb.sequencer": true,
     "ctl.elec.cb.suit_fan": true,
     "ctl.elec.cb.tr5": true,
     "ctl.elec.cb.uhf_1": true,
@@ -183,13 +180,7 @@
     "CbCabinLights": {
       "closed": true
     },
-    "CbComputer": {
-      "closed": true
-    },
     "CbEventTimer": {
-      "closed": true
-    },
-    "CbInstr": {
       "closed": true
     },
     "CbOamsTca1": {
@@ -295,9 +286,6 @@
       "closed": true
     },
     "CbSeqFeed9": {
-      "closed": true
-    },
-    "CbSequencer": {
       "closed": true
     },
     "CbSuitFan": {
