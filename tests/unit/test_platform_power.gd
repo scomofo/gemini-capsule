@@ -11,7 +11,7 @@ func before_each() -> void:
 	rt = _build()
 	rt.sequencer.start("orbit_coast")
 	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.platform.on", 1)
+	Bus.set_value("ctl.platform.mode", 2)
 	Bus.set_value("ctl.ace.power", 1)
 	Bus.set_value("ctl.ace.mode", 6)
 	_sample(25.0)
@@ -43,7 +43,7 @@ func _assert_held(expected: Quaternion) -> void:
 func test_platform_switch_loss_holds_display_and_stops_steering() -> void:
 	assert_gt(_total_duty(), 0.0, "powered platform corrects the attitude error")
 	var held: Quaternion = Bus.get_value("guid.indicator.attitude")
-	Bus.set_value("ctl.platform.on", 0)
+	Bus.set_value("ctl.platform.mode", 0)
 	_sample(70.0)
 	assert_false(Bus.get_value("guid.platform.valid"))
 	assert_false(Bus.get_value("guid.indicator.valid"))
@@ -54,7 +54,7 @@ func test_platform_switch_loss_holds_display_and_stops_steering() -> void:
 	assert_false(Bus.get_value("ace.autonomous"))
 	assert_eq(_total_duty(), 0.0)
 	_assert_held(held)
-	Bus.set_value("ctl.platform.on", 1)
+	Bus.set_value("ctl.platform.mode", 2)
 	_sample(70.0)
 	assert_true(Bus.get_value("guid.indicator.valid"))
 	assert_true(Bus.get_value("ace.active"))
@@ -95,7 +95,7 @@ func test_platform_breaker_and_main_bus_loss_invalidate_reference() -> void:
 		assert_true(Bus.get_value("guid.platform.valid"), channel)
 
 func test_manual_modes_remain_available_without_platform() -> void:
-	Bus.set_value("ctl.platform.on", 0)
+	Bus.set_value("ctl.platform.mode", 0)
 	Bus.set_value("ctl.hand_controller.pitch", 0.5)
 	Bus.set_value("seq.rcs_activated", true)
 	for mode in [0, 1, 2, 3]:
@@ -111,7 +111,7 @@ func test_manual_modes_remain_available_without_platform() -> void:
 func test_power_loss_discards_pending_valve_commands_on_tick_and_restore() -> void:
 	# Exercise a pulse longer than one step, including a checkpoint between steps.
 	rt.systems.ace._pulse_timer["oams_5"] = 0.1
-	Bus.set_value("ctl.platform.on", 0)
+	Bus.set_value("ctl.platform.mode", 0)
 	rt.systems.electrical.tick(0.0)
 	var saved := rt.snapshot()
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
@@ -186,7 +186,7 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 		autofree(system)
 	rt.sequencer.start("orbit_coast")
 	rt.controls.MainBatt1.set_position_index(1)
-	rt.controls.PlatformOn.set_position_index(1)
+	rt.controls.PlatformMode.set_position_index(2)
 	_sample(35.0)
 	var flag := rt.cabin.find_child("FdaiOffFlag", true, false)
 	var fdai := rt.cabin.find_child("FDAI", true, false)
@@ -199,12 +199,12 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	rt.controls.CbPlatform.closed = false
 	var saved := rt.snapshot()
 	saved.erase("controls")
-	rt.controls.PlatformOn.set_position_index(0)
+	rt.controls.PlatformMode.set_position_index(0)
 	rt.controls.CbPlatform.closed = true
 	rt.controls.CbAttInd.closed = true
 	_sample(100.0)
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
-	assert_eq(rt.controls.PlatformOn.position_index, 1)
+	assert_eq(rt.controls.PlatformMode.position_index, 2, "SEF from the bus")
 	assert_false(rt.controls.CbPlatform.closed)
 	assert_false(rt.controls.CbAttInd.closed)
 	assert_true(flag.shown)

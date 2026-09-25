@@ -54,7 +54,7 @@ func _ready() -> void:
 	var cabin_root: Node = main.get_node("CabinBlockout")
 	var panel_of := _control_panels()
 	for entry in [["MainBatt1", 1], ["MainBatt2", 1], ["MainBatt3", 1],
-			["SquibBatt1", 1], ["CabinLights", 1], ["AcePower", 1], ["PlatformOn", 1], ["AttControl", 1]]:
+			["SquibBatt1", 1], ["CabinLights", 1], ["AcePower", 1], ["PlatformMode", 2], ["AttControl", 1]]:
 		_actuate(cabin_root, panel_of, str(entry[0]), int(entry[1]))
 	_press(cabin_root, panel_of, "LampTest")
 	# Move into daylight, fly heads-down (rolled 180) so the hatch windows

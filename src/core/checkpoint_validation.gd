@@ -7,7 +7,7 @@ const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
 	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool", "abort_jett_delay_s?": "number"},
-	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array", "comp_mode_previous?": "integer", "comp_sample?": "object", "comp_sample_get?": "number"},
+	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array", "free_reference?": "array", "comp_mode_previous?": "integer", "comp_sample?": "object", "comp_sample_get?": "number"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
@@ -153,6 +153,13 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 					var attitude := Quaternion(q[0], q[1], q[2], q[3])
 					if not attitude.is_finite() or not is_finite(attitude.length_squared()) or attitude.length_squared() <= 0.0:
 						return "checkpoint systems.guidance.indicated_attitude must have finite nonzero length"
+				if state.has("free_reference"):
+					var f: Array = state["free_reference"]
+					error = _vector(f, 4, "systems.guidance.free_reference")
+					if error != "": return error
+					var reference := Quaternion(f[0], f[1], f[2], f[3])
+					if not reference.is_finite() or reference.length_squared() <= 0.0:
+						return "checkpoint systems.guidance.free_reference must have finite nonzero length"
 			"environmental_control":
 				if state.has("previous_inputs"):
 					error = _map(state["previous_inputs"], "bool", "systems.environmental_control.previous_inputs", [], owners[name].INPUT_CHANNELS)

@@ -189,14 +189,14 @@ func restore(value: Variant) -> bool:
 	if controls.has("CbEventTimer") and not d.get("controls", {}).get("CbEventTimer", {}).has("closed"):
 		controls["CbEventTimer"].set("closed", bool(Bus.get_value("ctl.elec.cb.event_timer", true)))
 	# Sparse checkpoints still carry the platform/indicator switches on the bus.
-	for id in ["CbPlatform", "CbAttInd", "PlatformOn"]:
-		if not controls.has(id):
+	for id in ["CbPlatform", "CbAttInd"]:
+		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("closed"):
 			continue
-		var control: Node = controls[id]
-		var prop := "position_index" if id == "PlatformOn" else "closed"
-		if not d.get("controls", {}).get(id, {}).has(prop):
-			var restored_input = Bus.get_value(control.get("channel"), 0 if id == "PlatformOn" else true)
-			control.set(prop, int(restored_input) if id == "PlatformOn" else bool(restored_input))
+		var breaker: Node = controls[id]
+		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), true)))
+	if controls.has("PlatformMode") and not d.get("controls", {}).get("PlatformMode", {}).has("position_index"):
+		var selector: Node = controls["PlatformMode"]
+		selector.set("position_index", selector.position_of_value(int(Bus.get_value("ctl.platform.mode", 0))))
 	for id in controls:
 		var control: Node = controls[id]
 		if not id.begins_with("CbSeqFeed") or d.get("controls", {}).get(id, {}).has("closed"):

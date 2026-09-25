@@ -8,8 +8,8 @@
 ## sequencer "switches the FDI roll channel to the mix mode for re-entry",
 ## but the Section VIII guidance supplement that would define MIX is not in
 ## the manual, so that split is [estimated]. PLAT error is to
-## guid.platform.target, which is the retro attitude once RETRO ATT ALIGN
-## applies retro bias, so the needles null at retro attitude as the SEDR
+## guid.platform.target, which is the retro attitude in BEF or once IND
+## RETRO ATT applies retro bias, so the needles null at retro attitude as the SEDR
 ## describes. S/C 4 carried no rendezvous radar and the computer's steering
 ## outputs are not modelled, so RDR and CMP give no attitude signal.
 ## Needle full-scale values are [estimated].

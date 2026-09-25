@@ -75,8 +75,7 @@
     "ctl.elec.stack_2b": 1,
     "ctl.elec.stack_2c": 1,
     "ctl.guid.bank_mode": 0,
-    "ctl.guid.retro_align": 0,
-    "ctl.platform.on": 1,
+    "ctl.platform.mode": 2,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
     "ctl.seq.abort_handle": 0,
@@ -350,9 +349,8 @@
     "ParaJett": {
       "value": false
     },
-    "PlatformOn": {
-      "guard_open": false,
-      "position_index": 1
+    "PlatformMode": {
+      "position_index": 2
     },
     "RcsActivate": {
       "value": false
@@ -364,10 +362,6 @@
     "RcsRingB": {
       "guard_open": false,
       "position_index": 1
-    },
-    "RetroAttAlign": {
-      "guard_open": false,
-      "position_index": 0
     },
     "RetroJettArm": {
       "guard_open": false,

@@ -38,7 +38,7 @@ ctl.elec.cb.*,bool,closed,control,Circuit breakers closed=true
 ctl.comp.on,int,position,control,COMPUTER ON/OFF
 ctl.comp.mode,int,position,control,COMPUTER MODE 0 PRE-LN / 1 ASC / 2 CTCH-UP / 3 RNDZ / 4 RE-ENT
 ctl.comp.start,bool,-,control,START COMP pushbutton
-ctl.platform.on,int,position,control,PLATFORM power proxy
+ctl.platform.mode,int,position,control,PLATFORM selector 0 OFF / 1 CAGE / 2 SEF / 3 ORB RATE / 4 BEF / 5 FREE
 ctl.comms.uhf.on,int,position,control,UHF transceiver binary VCC proxy
 ctl.ace.power,int,position,control,ACE POWER switch
 ctl.ace.mode,int,position,control,ATT CONTROL 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 HORIZ SCAN / 6 PLATFORM
@@ -53,7 +53,6 @@ ctl.maneuver.y,float,-1..1,input,Maneuver T-handle right (+) / left (-) translat
 ctl.maneuver.z,float,-1..1,input,Maneuver T-handle down (+) / up (-) translation command (on/off past 0.5)
 ctl.hatch.handle,int,-,input,Command pilot hatch actuator handle: 0 latched / 1 unlatched (handle only; the leaf does not open yet)
 maneuver.firing,string,-,maneuver_control,Translation directions the crew is firing (e.g. x+;z-)
-ctl.guid.retro_align,int,position,control,Platform target proxy 0 ORB RATE / 1 RETRO
 ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HALF / 2 LIFT DOWN
 # --- source-backed sequence panel / arm controls (FAM IV) ---
 ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED & GREEN
