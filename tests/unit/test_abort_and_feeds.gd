@@ -343,7 +343,7 @@ func test_installed_breakers_and_sparse_restore_use_the_source_channels() -> voi
 	var holder: Node = add_child_autofree(Node.new())
 	var installed := SimRuntime.build(holder, "", true)
 	installed.sequencer.start("orbit_coast")
-	installed.controls["MainBatt1"].set("position_index", 1)
+	installed.controls["MainBatt1"].set("position_index", 2)
 	installed.controls["SquibBatt1"].set("position_index", 2)
 	installed.controls["SquibBatt2"].set("position_index", 2)
 	for control in ["BoostInsertArm", "RetroPowerArm", "LandingArm"]:

@@ -119,7 +119,7 @@ func test_reader_only_describes_a_guard_when_the_control_has_one() -> void:
 		control.set(key, CockpitLayout.coerce(control, key, params[key]))
 	guide.read_control("MainBatt1")
 	assert_false(guide._reader.text.contains("Guard:"))
-	assert_string_contains(guide._reader.text, "OFF / ON / TEST", "uses the installed row's actual positions")
+	assert_string_contains(guide._reader.text, "TEST / OFF / ON", "uses the installed row's actual positions")
 	# No current inventory row enables guarded=true. Exercise the actual
 	# configurable guard prefab without inventing a new historical control.
 	var guarded: ControlBase = TOGGLE.instantiate()

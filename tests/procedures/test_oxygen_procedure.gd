@@ -41,7 +41,7 @@ func test_same_oxygen_check_resets_the_powered_post_tr5_latch() -> void:
 func test_crew_guide_highlights_recock_and_waits_for_pull_and_release() -> void:
 	var assist: Node = add_child_autofree(ASSIST.new())
 	assist.load(PROCEDURE)
-	rt.controls["MainBatt1"].set_position_index(1)
+	rt.controls["MainBatt1"].set_position_index(2)
 	rt.controls["SquibBatt1"].set_position_index(2)
 	rt.controls["CbSuitFan"].set_closed(true)
 	SimClock.advance(0.04)

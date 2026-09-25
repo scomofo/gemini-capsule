@@ -4,20 +4,28 @@
 ## BEF, CAGE, FREE).
 ##
 ## OFF leaves the platform unpowered. CAGE powers it with the gimbals caged to
-## the spacecraft, so it gives no attitude reference. SEF and ORB RATE give the
-## LVLH-aligned body (identity); the horizon-scanner slaving that tells them
-## apart is not modelled, since attitude truth is ideal. BEF gives the retro
-## (blunt-end-forward) attitude from retro.json, as does the retro bias the
-## IND RETRO ATT telelight applies (SEDR 300 pp. 4-13, 4-53) in any other
-## referenced mode. FREE holds the reference fixed in inertial space from the
-## moment it is selected. The automatic free-mode selection at TR-30 s
-## (p. 4-21) is not modelled.
+## the spacecraft, so it gives no attitude reference. SEF gives the
+## LVLH-aligned body (identity); horizon-scanner slaving is not modelled,
+## since attitude truth is ideal. BEF gives the retro (blunt-end-forward)
+## attitude from retro.json, as does the retro bias the IND RETRO ATT
+## telelight applies (SEDR 300 pp. 4-13, 4-53) in any other referenced mode.
+## ORB RATE anchors the platform to the local vertical when it is selected,
+## then leaves roll and yaw inertially free and torques pitch down at the
+## preset orbital rate (246.4 deg/hr, the Gemini IV postflight bias; see
+## reference/gemini_platform_gimbal_kinematics.json). The residual between
+## that preset and the true orbital rate shows as a slow pitch drift. FREE
+## holds the reference fixed in inertial space from the moment it is selected.
+## Retro fire puts the platform in free mode (SEDR 300 retrofire and MAN FIRE
+## RETRO descriptions): when the first retro motor fires with the platform
+## referenced, guidance holds FREE until the crew next moves the selector.
 ##
 ## Reads:  ctl.platform.mode, seq.retro_bias_selected, guid.att.lvlh,
 ##         dyn.r_eci_m, dyn.v_eci_mps, ctl.guid.bank_mode,
+##         mission.event_get.retro_1 (retrofire selects FREE),
 ##         ctl.comp.mode (COMPUTER MODE detent), ctl.comp.start (START COMP),
 ##         elec.load.computer/platform/att_ind.powered
 ## Writes: guid.platform.target (Quaternion or null), guid.platform.valid,
+##         guid.platform.auto_free (retrofire FREE latched),
 ##         guid.indicator.attitude (held Quaternion), guid.indicator.valid,
 ##         guid.retro_att_ok (bool),
 ##         guid.att_error_deg, guid.bank_cmd_deg (RE-ENT mode bank command:
@@ -50,6 +58,16 @@ var indicated_attitude := Quaternion.IDENTITY
 # FREE: the reference held in inertial space (LVLH-body-to-ECI rotation of the
 # target when FREE was selected), or null outside FREE.
 var free_reference: Variant = null
+# ORB RATE: the platform frame (LVLH-body-to-ECI rotation) when ORB RATE was
+# selected and the GET of that anchor, or null outside ORB RATE.
+var orb_rate_reference: Variant = null
+var orb_rate_epoch_s := 0.0
+# Retrofire FREE: latched when the first retro motor fires in a referenced
+# mode, with the crew selection it overrides; cleared when that selection
+# changes. retro_seen records that the latch opportunity has passed.
+var auto_free := false
+var auto_free_mode := -1
+var retro_seen := false
 
 
 func _ready() -> void:
@@ -97,23 +115,69 @@ func tick(_dt: float) -> void:
 		_clear_computer_sample()
 	if _indicator_available():
 		indicated_attitude = Bus.get_value("guid.att.lvlh")
+	_track_auto_free()
 	_track_free_mode()
+	_track_orb_rate()
 	publish_state()
 
 
-func _platform_mode() -> int:
+## The crew's PLATFORM selection.
+func _selected_mode() -> int:
 	return int(Bus.get_value("ctl.platform.mode", Platform.OFF))
 
 
+## The mode the platform is in: the selection, or FREE after retrofire.
+func _platform_mode() -> int:
+	return Platform.FREE if auto_free else _selected_mode()
+
+
+## Retrofire selects FREE once, at the first motor; moving the selector
+## hands the platform back to the crew.
+func _track_auto_free() -> void:
+	if auto_free and _selected_mode() != auto_free_mode:
+		auto_free = false
+	if retro_seen or Bus.get_value("mission.event_get.retro_1", null) == null:
+		return
+	retro_seen = true
+	if _selected_mode() in [Platform.SEF, Platform.ORB_RATE, Platform.BEF] and _platform_available():
+		auto_free = true
+		auto_free_mode = _selected_mode()
+
+
 ## Capture the inertial reference on entering FREE; drop it on leaving.
+## Coming from ORB RATE the platform stops where its pitch torquing left it.
 func _track_free_mode() -> void:
 	if _platform_mode() != Platform.FREE or not _platform_available():
 		free_reference = null
 		return
 	if free_reference == null:
+		if orb_rate_reference is Quaternion:
+			free_reference = (_orb_rate_platform() * _held_target()).normalized()
+			return
 		var frame = _lvlh_body_frame()
 		if frame is Quaternion:
 			free_reference = ((frame as Quaternion) * _held_target()).normalized()
+
+
+## Anchor the ORB RATE platform to the local vertical on selection; drop it
+## on leaving.
+func _track_orb_rate() -> void:
+	if _platform_mode() != Platform.ORB_RATE or not _platform_available():
+		orb_rate_reference = null
+		return
+	if orb_rate_reference == null:
+		var frame = _lvlh_body_frame()
+		if frame is Quaternion:
+			orb_rate_reference = frame
+			orb_rate_epoch_s = SimClock.get_seconds
+
+
+## The ORB RATE platform frame in ECI now: the anchor pitched down about its
+## +Y at the preset orbital rate since selection.
+func _orb_rate_platform() -> Quaternion:
+	var elapsed := maxf(SimClock.get_seconds - orb_rate_epoch_s, 0.0)
+	var pitch := deg_to_rad(-GeminiPlatformKinematics.GEMINI_IV_ORBIT_RATE_BIAS_DEG_HR * elapsed / 3600.0)
+	return ((orb_rate_reference as Quaternion) * Quaternion(Vector3(0, 1, 0), pitch)).normalized()
 
 
 ## The LVLH-body frame in ECI as a rotation, or null without a state vector.
@@ -129,16 +193,18 @@ static func _lvlh_body_frame() -> Variant:
 ## The target a non-FREE mode would hold: retro in BEF or under retro bias,
 ## otherwise the LVLH-aligned body.
 func _held_target() -> Quaternion:
-	if _platform_mode() == Platform.BEF or bool(Bus.get_value("seq.retro_bias_selected", false)):
+	if _selected_mode() == Platform.BEF or bool(Bus.get_value("seq.retro_bias_selected", false)):
 		return retro_attitude()
 	return Quaternion.IDENTITY
 
 
 func platform_target() -> Quaternion:
-	if free_reference is Quaternion:
-		var frame = _lvlh_body_frame()
-		if frame is Quaternion:
+	var frame = _lvlh_body_frame()
+	if frame is Quaternion:
+		if free_reference is Quaternion:
 			return ((frame as Quaternion).inverse() * (free_reference as Quaternion)).normalized()
+		if orb_rate_reference is Quaternion:
+			return ((frame as Quaternion).inverse() * _orb_rate_platform() * _held_target()).normalized()
 	return _held_target()
 
 
@@ -225,6 +291,7 @@ func publish_state() -> void:
 	var target := platform_target()
 	var available := _platform_available()
 	Bus.set_value("guid.platform.valid", available)
+	Bus.set_value("guid.platform.auto_free", auto_free)
 	Bus.set_value("guid.platform.target", target if available else null)
 	Bus.set_value("guid.indicator.valid", _indicator_available())
 	Bus.set_value("guid.indicator.attitude", indicated_attitude)
@@ -249,6 +316,12 @@ func snapshot() -> Dictionary:
 		"indicated_attitude": [indicated_attitude.x, indicated_attitude.y, indicated_attitude.z, indicated_attitude.w]}
 	if free_reference is Quaternion:
 		d["free_reference"] = [free_reference.x, free_reference.y, free_reference.z, free_reference.w]
+	if orb_rate_reference is Quaternion:
+		d["orb_rate_reference"] = [orb_rate_reference.x, orb_rate_reference.y, orb_rate_reference.z, orb_rate_reference.w]
+		d["orb_rate_epoch_s"] = orb_rate_epoch_s
+	d["auto_free"] = auto_free
+	d["auto_free_mode"] = auto_free_mode
+	d["retro_seen"] = retro_seen
 	return d
 
 
@@ -267,3 +340,10 @@ func restore(d: Dictionary) -> void:
 	indicated_attitude = Quaternion(q[0], q[1], q[2], q[3]).normalized() if q.size() == 4 else Bus.get_value("guid.att.lvlh", Quaternion.IDENTITY)
 	var f = d.get("free_reference", null)
 	free_reference = Quaternion(f[0], f[1], f[2], f[3]).normalized() if f is Array and f.size() == 4 else null
+	var o = d.get("orb_rate_reference", null)
+	orb_rate_reference = Quaternion(o[0], o[1], o[2], o[3]).normalized() if o is Array and o.size() == 4 else null
+	orb_rate_epoch_s = float(d.get("orb_rate_epoch_s", SimClock.get_seconds))
+	auto_free = bool(d.get("auto_free", false))
+	auto_free_mode = int(d.get("auto_free_mode", -1))
+	# Older saves: a retrofire already on the record has had its chance.
+	retro_seen = bool(d.get("retro_seen", Bus.get_value("mission.event_get.retro_1", null) != null))

@@ -67,7 +67,7 @@ func _check_installed_cut(id: String, event: String) -> void:
 		assert_eq(float(Bus.get_value("elec.source.%s.amps" % battery)), 0.0)
 		assert_almost_eq(float(rt.systems.electrical.charge_ah[battery]), float(charge[battery]), 1e-12)
 	# Cabin batteries and squib feeds remain usable, but cannot reconnect OAMS.
-	rt.controls["MainBatt1"].set_position_index(1)
+	rt.controls["MainBatt1"].set_position_index(2)
 	SimClock.advance(0.04)
 	assert_true(Bus.get_value("elec.bus.main.powered"))
 	assert_true(Bus.get_value("elec.bus.common_control.powered"))

@@ -190,7 +190,7 @@ func restore(value: Variant) -> bool:
 		controls["CbEventTimer"].set("closed", bool(Bus.get_value("ctl.elec.cb.event_timer", true)))
 	# Sparse checkpoints still carry the platform/indicator switches on the bus.
 	# Value-mapped selectors restore from their published values.
-	for id in ["AttIndCmd", "AttIndPlt", "AcPower", "SuitFanSel"]:
+	for id in ["AttIndCmd", "AttIndPlt", "AcPower", "SuitFanSel", "MainBatt1", "MainBatt2", "MainBatt3", "MainBatt4"]:
 		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("position_index"):
 			continue
 		var selector: Node = controls[id]

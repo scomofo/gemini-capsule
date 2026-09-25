@@ -312,7 +312,7 @@ func test_installed_cb8_14_and_sparse_restore_match_electrical_truth() -> void:
 	var breaker: Node = runtime.controls["CbEventTimer"]
 	assert_eq(breaker.channel, "ctl.elec.cb.event_timer")
 	assert_eq(breaker.rated_amps, 0.0, "unknown rating is not invented")
-	runtime.controls["MainBatt1"].set("position_index", 1)
+	runtime.controls["MainBatt1"].set("position_index", 2)
 	breaker.actuate(0)
 	SimClock.advance(0.02)
 	assert_false(Bus.get_value("elec.feed.event_timer.powered"))

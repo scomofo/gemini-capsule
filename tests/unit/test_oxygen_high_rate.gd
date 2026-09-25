@@ -26,7 +26,7 @@ func before_each() -> void:
 
 
 func _main(on: bool = true) -> void:
-	rt.controls["MainBatt1"].position_index = 1 if on else 0
+	rt.controls["MainBatt1"].position_index = 2 if on else 1
 	SimClock.advance(0.02)
 
 

@@ -259,7 +259,7 @@ func test_emergency_requires_power_arm_and_a_fresh_crew_press() -> void:
 	runtime.controls["EmergDrogue"].release()
 	SimClock.advance(0.02)
 	# CB6-1 supplies the barostat lamps from Main; squib power alone is insufficient.
-	runtime.controls["MainBatt1"].position_index = 1
+	runtime.controls["MainBatt1"].position_index = 2
 	# A barostat cue alone must not use either normal or emergency path.
 	runtime.dynamics.orbit.r = runtime.dynamics.orbit.r.normalized().mul(Orbit.RE + 2500.0)
 	SimClock.advance(0.1)
