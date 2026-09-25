@@ -89,6 +89,7 @@
     "ctl.ivi.fwd": 0,
     "ctl.ivi.right": 0,
     "ctl.platform.mode": 4,
+    "ctl.platform.reset": false,
     "ctl.prop.oams": 1,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
@@ -127,7 +128,7 @@
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
-    "get_s": 1051.51999999933,
+    "get_s": 1046.51999999934,
     "liftoff_jd": 2438915.13609954,
     "paused": false,
     "rate": 1.0
@@ -366,19 +367,19 @@
     },
     "MainBatt1": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt2": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt3": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt4": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "ManFireRetro": {
       "value": false
@@ -404,6 +405,9 @@
     },
     "PlatformMode": {
       "position_index": 4
+    },
+    "PlatformReset": {
+      "value": false
     },
     "RcsActivate": {
       "value": false
@@ -552,38 +556,38 @@
 
     },
     "omega_body": [
-      0.00362585787661374,
-      0.00362247414886951,
-      0.0000751330517232418
+      0.00171742227394134,
+      -0.00216683256439865,
+      -0.00051143707241863
     ],
     "propellant": {
       "OAMS": 189.954657354227,
-      "RCS_A": 14.2672872444386,
-      "RCS_B": 14.2672872444386,
+      "RCS_A": 14.020634354952,
+      "RCS_B": 14.020634354952,
       "RETRO": 0.0
     },
     "q": [
-      -0.8687704205513,
-      0.0649792551994324,
-      -0.03339459374547,
-      -0.489796370267868
+      -0.825856566429138,
+      0.228185594081879,
+      0.282581955194473,
+      -0.431323349475861
     ],
     "r_eci": [
-      -1776422.35377762,
-      5450879.88676701,
-      3063123.86593507
+      -1739955.32998881,
+      5457109.04555444,
+      3072943.94663765
     ],
     "use_j2": true,
     "v_eci": [
-      -7381.66810748318,
-      -1365.11823964792,
-      -2077.70789371833
+      -7395.08502284639,
+      -1326.70802671451,
+      -2056.3828123735
     ]
   },
   "mission": {
     "fired": {
       "beco": 156.000000000006,
-      "entry_interface": 1051.37999999933,
+      "entry_interface": 1046.35999999934,
       "liftoff": 0.0,
       "retro_1": 432.059999999897,
       "retro_2": 442.779999999887,
@@ -597,7 +601,7 @@
       "sep_retro": 477.299999999856
     },
     "phase": "reentry",
-    "phase_entry_get": 1051.37999999933
+    "phase_entry_get": 1046.35999999934
   },
   "mission_data_version": 8.0,
   "mission_id": "gemini_4",
@@ -611,9 +615,9 @@
         "yaw": 0
       },
       "last_rate": {
-        "pitch": 0.207515447693562,
-        "roll": 0.207746059959543,
-        "yaw": 0.00430928824355937
+        "pitch": -0.12437674426994,
+        "roll": 0.098400727773482,
+        "yaw": -0.0293121270140267
       },
       "pulse_armed": {
         "pitch": true,
@@ -632,13 +636,13 @@
         "adapter_batt_4": 399.74438600396,
         "adapter_batt_5": 399.74438600396,
         "adapter_batt_6": 399.74438600396,
-        "main_batt_1": 44.0244474359086,
-        "main_batt_2": 44.0244474359086,
-        "main_batt_3": 44.0244474359086,
-        "main_batt_4": 44.1777999999727,
-        "squib_batt_1": 14.9510851851731,
-        "squib_batt_2": 14.9510851851731,
-        "squib_batt_3": 14.9510851851731
+        "main_batt_1": 44.0306974359088,
+        "main_batt_2": 44.0306974359088,
+        "main_batt_3": 44.0306974359088,
+        "main_batt_4": 44.1840499999729,
+        "squib_batt_1": 14.9513166666547,
+        "squib_batt_2": 14.9513166666547,
+        "squib_batt_3": 14.9513166666547
       }
     },
     "environmental_control": {
@@ -658,7 +662,7 @@
         "stop": false
       },
       "running": true,
-      "seconds": 1051.51999999933
+      "seconds": 1046.51999999934
     },
     "ground_network": {
       "delivered": {
@@ -666,24 +670,33 @@
         "1": 10.0199999999999,
         "2": 160.000000000008,
         "3": 345.019999999976,
-        "4": 958.119999999419,
+        "4": 958.359999999418,
         "5": 434.079999999895,
-        "6": 1051.37999999933
+        "6": 1046.35999999934
       }
     },
     "guidance": {
+      "auto_free": true,
+      "auto_free_mode": 4,
       "comp_mode_previous": 0,
       "comp_running": false,
       "comp_sample": {
 
       },
       "comp_sample_get": -1.0,
-      "indicated_attitude": [
-        -0.141601577401161,
-        0.00467208726331592,
-        -0.989911317825317,
-        0.00165185704827309
+      "free_reference": [
+        0.824972748756409,
+        -0.232272461056709,
+        -0.281482696533203,
+        0.431551694869995
       ],
+      "indicated_attitude": [
+        -0.482895016670227,
+        -0.00116018776316196,
+        -0.875666379928589,
+        -0.00442714989185333
+      ],
+      "retro_seen": true,
       "start_previous": false
     },
     "historical_comms": {
@@ -693,7 +706,7 @@
       "splashdown_get": -1.0
     },
     "retro": {
-      "delta_v": 106.047709999924
+      "delta_v": 106.047758078965
     },
     "sequence_control": {
       "abort_jett_delay_s": 45.0,

@@ -196,7 +196,7 @@ func test_translation_pair_loses_only_the_opened_tca() -> void:
 func test_ace_attitude_requests_cannot_bypass_open_breakers() -> void:
 	var runtime := await _runtime()
 	var controls := runtime.controls
-	controls["MainBatt1"].position_index = 1
+	controls["MainBatt1"].position_index = 2
 	controls["CtlPwrOams"].position_index = 1
 	controls["AttControl"].position_index = controls["AttControl"].position_of_value(0) # DIRECT
 	for tca in [5, 6]:

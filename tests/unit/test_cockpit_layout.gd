@@ -80,7 +80,7 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(made["MainBatt1"].get_parent().name, "RightSwitchPanel", "FAM V 5-7 places MAIN BATTERIES with right switch/CB controls")
 	assert_eq(made["SepOamsLine"].get_parent().name, "CentreInstrumentPanel", "Sequence Panel is on left side of Center Panel")
 	assert_eq(made["SepOamsLine"].state_channel, "seq.ind.sep_oams")
-	assert_eq(made["MainBatt1"].labels, PackedStringArray(["OFF", "ON", "TEST"]))
+	assert_eq(made["MainBatt1"].labels, PackedStringArray(["TEST", "OFF", "ON"]))
 	assert_eq(made["SquibBatt1"].labels, PackedStringArray(["UMB", "OFF", "ON"]))
 	assert_true(made["FdaiOffFlag"].inverted)
 	assert_false(made.has("PitchRate"), "S/C 4 has no separate rate gauge; rates are on the FDAI needles")

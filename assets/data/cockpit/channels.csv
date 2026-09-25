@@ -39,6 +39,7 @@ ctl.comp.on,int,position,control,COMPUTER ON/OFF
 ctl.comp.mode,int,position,control,COMPUTER MODE 0 PRE-LN / 1 ASC / 2 CTCH-UP / 3 RNDZ / 4 RE-ENT
 ctl.comp.start,bool,-,control,START COMP pushbutton
 ctl.platform.mode,int,position,control,PLATFORM selector 0 OFF / 1 CAGE / 2 SEF / 3 ORB RATE / 4 BEF / 5 FREE
+ctl.platform.reset,bool,-,control,PLATFORM RESET pushbutton (drawn; its platform circuit is source-pending and not modelled)
 ctl.comms.uhf.on,int,position,control,UHF transceiver binary VCC proxy
 ctl.ecs.suit_fan,int,position,control,SUIT FAN 1 NO. 1 / 0 OFF / 2 NO. 1 & 2
 ctl.att_ind.cmd,int,position,control,Command pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
@@ -415,5 +416,8 @@ elec.feed.rcs_squib_2.powered,bool,-,electrical,RCS SQUIB 2 protected feed
 ctl.elec.cb.acme_control,bool,-,control,ACME CNTL closed
 elec.feed.acme_control.powered,bool,-,electrical,ACME CNTL protected feed
 guid.platform.valid,bool,-,guidance,Powered platform reference available
+guid.platform.auto_free,bool,-,guidance,Retrofire holds the platform in FREE until the crew moves the PLATFORM selector
+guid.platform.acc_lamp,bool,-,guidance,PLATFORM ACC lamp (drawn; its signal is source-pending and nothing drives it; lamp test only)
+guid.platform.att_lamp,bool,-,guidance,PLATFORM ATT lamp (drawn; its signal is source-pending and nothing drives it; lamp test only)
 guid.indicator.valid,bool,-,guidance,Platform reference and ATT IND supply available
 guid.indicator.attitude,quaternion,-,guidance,Last powered FDAI attitude sample

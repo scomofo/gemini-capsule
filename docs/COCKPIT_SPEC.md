@@ -105,7 +105,7 @@ Section V establishes the **crew switching topology**, not just battery count.
 
 | id | panel | type | label | positions / behavior | channel | src | conf |
 |---|---|---|---|---|---|---|---|
-| R_MAIN_BATTERIES | right switch/CB panel | toggle[] | MAIN BATTERIES 1–4 | OFF / ON / TEST; TEST works with meter BT selection; all four ON makes BTRY PWR green | ctl.elec.main_batt_1..4 | FAM V 5-7; 5-14..5-18 | B |
+| R_MAIN_BATTERIES | right switch/CB panel | toggle[] | MAIN BATTERIES 1–4 | TEST / OFF / ON (bottom to top, ON up as drawn); TEST works with meter BT selection; all four ON makes BTRY PWR green | ctl.elec.main_batt_1..4 | FAM V 5-7; 5-14..5-18 | B |
 | R_SQUIB_BATTERIES | right switch/CB panel | toggle[] | SQUIB BATTERIES | No.1/2 include UMB for prelaunch external squib-bus power; batteries remain ON through mission until landing | ctl.elec.squib_batt_1..3 | FAM V 5-10..5-13 | B |
 | R_BUS_TIES | right switch/CB panel | toggle[] | BUS-TIE | normally OFF; each provides Main Bus power to an OAMS squib bus when required | ctl.elec.bus_tie_1/2 | FAM V 5-12 | B |
 | O_OAMS_TCA_BREAKERS | overhead switch/CB panel | breaker[] | TCA 1–16 | individually labelled OAMS attitude 1–8 and maneuver 9–16 thruster circuit breakers; runtime open inhibits matching thruster; ratings and detailed feed topology unmodelled | ctl.elec.cb.oams_tca_1..16 | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
@@ -186,7 +186,7 @@ toggle on an estimated panel, not the drawn control.
 
 | id | panel | type | label | positions / behavior | channel | src | conf |
 |---|---|---|---|---|---|---|---|
-| P_PLATFORM_MODE | Pedestal | rotary_switch | PLATFORM | drawn positions OFF, CAGE, SEF (left arc) and BEF, CAGE, FREE (right arc); RESET pushbutton, ACC / ATT lamps and ORB RATE legend beside it. BEF is the retro (blunt-end-forward) attitude | ctl.platform.on, ctl.guid.retro_align (proxies) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV 4-53 (BEF = retro attitude); X 10-44 (platform mode select switch) | B |
+| P_PLATFORM_MODE | Pedestal | rotary_switch | PLATFORM | drawn positions OFF, CAGE, SEF (left arc) and BEF, CAGE, FREE (right arc); RESET pushbutton (`PlatformReset`, inert) between the ACC and ATT lamps (`PlatformAcc`, `PlatformAtt`, lamp test only; their signals are source-pending) and the ORB RATE legend at the top detent. BEF is the retro (blunt-end-forward) attitude; ORB RATE anchors to the local vertical on selection and torques pitch down at 246.4 deg/hr (Gemini IV); retrofire selects FREE until the selector is next moved | ctl.platform.on, ctl.guid.retro_align (proxies) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV 4-53 (BEF = retro attitude); X 10-44 (platform mode select switch) | B |
 | P_CONTROL_POWER_OAMS | Pedestal | toggle_switch | CONTROL POWER OAMS | MANUVR & ATT / ATT / OFF | ctl.ctlpwr.oams: ATT powers the ACE on OAMS; MANUVR & ATT adds the translation jets (estimated). S/C 4 has no separate ACE POWER switch | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | P_PROPELLANT | Pedestal | toggle_switch[] | PROPELLANT OAMS, RCS A, RCS B | each ON / OFF | - | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | R_AC_POWER | right switch/CB panel | toggle_switch | AC POWER | IGS / OFF / ACME at its drawn position; the platform load needs IGS. What ACME alone powers is not modelled | ctl.elec.ac_power | FAM III Fig. 3-5 sheet 4 p. 3-24; 5-8 (DC-AC inverters) | C |

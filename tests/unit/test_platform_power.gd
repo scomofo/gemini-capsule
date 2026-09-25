@@ -185,7 +185,7 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	for system in rt.systems.values():
 		autofree(system)
 	rt.sequencer.start("orbit_coast")
-	rt.controls.MainBatt1.set_position_index(1)
+	rt.controls.MainBatt1.set_position_index(2)
 	rt.controls.PlatformMode.set_position_index(2)
 	_sample(35.0)
 	var flag := rt.cabin.find_child("FdaiOffFlag", true, false)

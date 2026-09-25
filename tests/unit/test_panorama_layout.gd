@@ -89,7 +89,7 @@ func test_operational_controls_clear_the_complete_cabin_structure() -> void:
 				blockers.append(str(cabin.get_path_to(mesh)))
 		assert_eq(blockers, [] as Array[String], row["id"] + ": cabin geometry hides or encloses its face")
 		checked += 1
-	assert_eq(checked, 135, "137 controls except the two documented pre-existing seat occlusions")
+	assert_eq(checked, 138, "140 controls except the two documented pre-existing seat occlusions")
 
 
 func test_all_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:
@@ -142,7 +142,7 @@ func test_all_control_centres_land_on_their_shaped_rendered_face() -> void:
 	for panel in cabin.datum.panels:
 		panels[panel["name"]] = panel
 	var rows := CockpitLayout.load_default().rows
-	assert_eq(rows.size(), 137, "137 mapped controls and displays")
+	assert_eq(rows.size(), 140, "140 mapped controls and displays")
 	for row in rows:
 		var point := Vector2(float(row["x_mm"]), float(row["y_mm"])) / 1000.0
 		var panel: Dictionary = panels[row["panel"]]

@@ -36,7 +36,7 @@ also offer **Start a new orbit flight** when their starting conditions are unmet
    and magnifies from your current seat position. The green ring identifies
    the switch, and **Current** reports its actual setting.
 4. Use the plain mouse wheel to choose the requested position. MAIN BATT 1
-   has **OFF / ON / TEST** positions, so a click may require another click to
+   has **TEST / OFF / ON** positions (ON at the top), so a click may require another click to
    cycle to the requested setting. Then restore **ON** when prompted.
 5. Continue through cabin lighting, PULSE and RATE CMD. **K** commands positive
    pitch; **I** commands negative pitch. Release the keys when told to let the

@@ -22,7 +22,7 @@ func _runtime() -> SimRuntime:
 
 
 func _power_activation(runtime: SimRuntime) -> void:
-	runtime.controls["MainBatt1"].position_index = 1
+	runtime.controls["MainBatt1"].position_index = 2
 	runtime.controls["SquibBatt1"].position_index = 2
 	runtime.controls["RetroPowerArm"].position_index = 1
 	SimClock.advance(0.02)
@@ -57,7 +57,7 @@ func _clear_jets(dynamics: Dynamics) -> void:
 
 
 func _configure_ace(runtime: SimRuntime, mode: int = 0) -> void:
-	runtime.controls["MainBatt1"].position_index = 1
+	runtime.controls["MainBatt1"].position_index = 2
 	runtime.controls["CtlPwrOams"].position_index = 0
 	runtime.controls["CtlPwrRcsA"].position_index = 2
 	runtime.controls["CtlPwrRcsB"].position_index = 2
@@ -163,7 +163,7 @@ func test_either_squib_feed_opens_both_rings_without_common_control_but_green_ne
 	var initial := _checkpoint(runtime)
 	for path in [1, 2]:
 		assert_true(runtime.restore(initial), runtime.last_checkpoint_error)
-		runtime.controls["MainBatt1"].position_index = 1
+		runtime.controls["MainBatt1"].position_index = 2
 		runtime.controls["BusTie%d" % path].position_index = 1
 		runtime.controls["SquibBatt1"].position_index = 1 # OFF
 		runtime.controls["SquibBatt2"].position_index = 1 # OFF
@@ -259,7 +259,7 @@ func test_activation_survives_loss_of_switch_power_and_adapter_interface_cuts() 
 	var runtime := _runtime()
 	_activate(runtime)
 	_configure_ace(runtime)
-	runtime.controls["MainBatt1"].position_index = 0
+	runtime.controls["MainBatt1"].position_index = 1
 	runtime.controls["SquibBatt1"].position_index = 1
 	runtime.controls["RetroPowerArm"].position_index = 0
 	SimClock.advance(0.04)

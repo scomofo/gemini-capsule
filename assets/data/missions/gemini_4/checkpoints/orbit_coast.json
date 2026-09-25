@@ -86,6 +86,7 @@
     "ctl.ivi.fwd": 0,
     "ctl.ivi.right": 0,
     "ctl.platform.mode": 2,
+    "ctl.platform.reset": false,
     "ctl.prop.oams": 1,
     "ctl.prop.rcs_a": 1,
     "ctl.prop.rcs_b": 1,
@@ -363,19 +364,19 @@
     },
     "MainBatt1": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt2": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt3": {
       "guard_open": false,
-      "position_index": 1
+      "position_index": 2
     },
     "MainBatt4": {
       "guard_open": false,
-      "position_index": 0
+      "position_index": 1
     },
     "ManFireRetro": {
       "value": false
@@ -401,6 +402,9 @@
     },
     "PlatformMode": {
       "position_index": 2
+    },
+    "PlatformReset": {
+      "value": false
     },
     "RcsActivate": {
       "value": false
@@ -657,6 +661,8 @@
       }
     },
     "guidance": {
+      "auto_free": false,
+      "auto_free_mode": -1,
       "comp_mode_previous": 0,
       "comp_running": false,
       "comp_sample": {
@@ -669,6 +675,7 @@
         -0.00587041536346078,
         0.999905467033386
       ],
+      "retro_seen": false,
       "start_previous": false
     },
     "historical_comms": {

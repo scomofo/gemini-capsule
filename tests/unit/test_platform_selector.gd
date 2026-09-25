@@ -98,3 +98,69 @@ func test_the_selector_publishes_the_drawn_detents() -> void:
 	assert_almost_eq(knob.knob_angle_deg(), 0.0, 1e-6, "ORB RATE at the top")
 	knob.set_position_index(5)
 	assert_eq(Bus.get_value("ctl.test.platform"), Guidance.Platform.CAGE, "both CAGE detents cage")
+
+
+func test_orb_rate_pitches_the_reference_down_at_the_preset_rate() -> void:
+	_mode(Guidance.Platform.ORB_RATE)
+	assert_almost_eq(_target_angle_deg(Quaternion.IDENTITY), 0.0, 1e-4, "anchored to the local vertical")
+	# One minute on: the orbit turns the local vertical 4 deg; the platform
+	# has pitched down 246.4 / 60 deg. The residual is the drift.
+	SimClock.get_seconds = 60.0
+	_set_orbit(4.0)
+	_g.tick(0.02)
+	var torqued := 246.4 / 60.0
+	var t: Quaternion = Bus.get_value("guid.platform.target")
+	# Small angles: read the vector part, which float quaternions keep precisely.
+	var v := Vector3(t.x, t.y, t.z)
+	assert_almost_eq(rad_to_deg(2.0 * asin(v.length())), absf(torqued - 4.0), 1e-3, "pitch residual only")
+	assert_almost_eq(absf(v.normalized().y), 1.0, 1e-3, "about the pitch axis")
+	var saved: Dictionary = _g.snapshot()
+	assert_true(saved.has("orb_rate_reference"))
+	_mode(Guidance.Platform.SEF)
+	assert_false(_g.snapshot().has("orb_rate_reference"), "leaving ORB RATE drops the anchor")
+	Bus.set_value("ctl.platform.mode", Guidance.Platform.ORB_RATE)
+	_g.restore(saved)
+	_g.publish_state()
+	assert_almost_eq(rad_to_deg((Bus.get_value("guid.platform.target") as Quaternion).angle_to(t)), 0.0, 1e-4,
+		"the anchor and its epoch survive a restore")
+
+
+func test_orb_rate_to_free_holds_where_the_platform_was() -> void:
+	_mode(Guidance.Platform.ORB_RATE)
+	SimClock.get_seconds = 60.0
+	_set_orbit(4.0)
+	_g.tick(0.02)
+	var t: Quaternion = Bus.get_value("guid.platform.target")
+	_mode(Guidance.Platform.FREE)
+	assert_almost_eq(_target_angle_deg(t), 0.0, 1e-4)
+
+
+func test_retrofire_selects_free_until_the_crew_moves_the_selector() -> void:
+	_mode(Guidance.Platform.BEF)
+	assert_false(Bus.get_value("guid.platform.auto_free"))
+	Bus.set_value("mission.event_get.retro_1", 100.0)
+	_g.tick(0.02)
+	assert_true(Bus.get_value("guid.platform.auto_free"), "retrofire puts the platform in free mode")
+	assert_almost_eq(_target_angle_deg(_g.retro_attitude()), 0.0, 1e-4, "holding the retro attitude")
+	_set_orbit(10.0)
+	_g.tick(0.02)
+	assert_almost_eq(_target_angle_deg(_g.retro_attitude()), 10.0, 1e-3, "now held in inertial space")
+	var saved: Dictionary = _g.snapshot()
+	_mode(Guidance.Platform.SEF)
+	assert_false(Bus.get_value("guid.platform.auto_free"), "the crew takes the platform back")
+	assert_almost_eq(_target_angle_deg(Quaternion.IDENTITY), 0.0, 1e-4)
+	_mode(Guidance.Platform.BEF)
+	assert_false(Bus.get_value("guid.platform.auto_free"), "retrofire selects FREE only once")
+	Bus.set_value("ctl.platform.mode", Guidance.Platform.BEF)
+	_g.restore(saved)
+	_g.publish_state()
+	assert_true(Bus.get_value("guid.platform.auto_free"), "the latch survives a restore")
+	assert_almost_eq(_target_angle_deg(_g.retro_attitude()), 10.0, 1e-3)
+
+
+func test_retrofire_leaves_an_unreferenced_platform_alone() -> void:
+	_mode(Guidance.Platform.CAGE)
+	Bus.set_value("mission.event_get.retro_1", 100.0)
+	_g.tick(0.02)
+	_mode(Guidance.Platform.SEF)
+	assert_false(Bus.get_value("guid.platform.auto_free"), "the chance passed while caged")

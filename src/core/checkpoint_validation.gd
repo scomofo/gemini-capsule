@@ -7,7 +7,7 @@ const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
 	"sequence_control": {"latched?": "object", "previous_inputs?": "object", "rcs_isolation_open?": "bool", "abort_jett_delay_s?": "number"},
-	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array", "free_reference?": "array", "comp_mode_previous?": "integer", "comp_sample?": "object", "comp_sample_get?": "number"},
+	"guidance": {"comp_running?": "bool", "start_previous?": "bool", "indicated_attitude?": "array", "free_reference?": "array", "orb_rate_reference?": "array", "orb_rate_epoch_s?": "number", "auto_free?": "bool", "auto_free_mode?": "integer", "retro_seen?": "bool", "comp_mode_previous?": "integer", "comp_sample?": "object", "comp_sample_get?": "number"},
 	"ace": {"pulse_armed": "object", "firing": "object", "pulse_timer": "object", "last_rate?": "object"},
 	"retro": {"delta_v": "number"},
 	"recovery": {"splashdown_get": "number"},
@@ -93,6 +93,9 @@ static func validate(d: Dictionary, mission: Mission, dynamics: Dynamics, system
 	var comp_sample_get := float(d["systems"].get("guidance", {}).get("comp_sample_get", -1.0))
 	if comp_sample_get >= 0.0 and comp_sample_get > float(d["clock"]["get_s"]) + 1e-9:
 		return "checkpoint systems.guidance.comp_sample_get cannot be in the future"
+	var orb_epoch = d["systems"].get("guidance", {}).get("orb_rate_epoch_s", null)
+	if is_number(orb_epoch) and float(orb_epoch) > float(d["clock"]["get_s"]) + 1e-9:
+		return "checkpoint systems.guidance.orb_rate_epoch_s cannot be in the future"
 	error = _controls(d.get("controls", {}), controls)
 	if error != "": return error
 	for channel in d.get("bus", {}):
@@ -160,6 +163,15 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 					var reference := Quaternion(f[0], f[1], f[2], f[3])
 					if not reference.is_finite() or reference.length_squared() <= 0.0:
 						return "checkpoint systems.guidance.free_reference must have finite nonzero length"
+				if state.has("orb_rate_reference"):
+					var o: Array = state["orb_rate_reference"]
+					error = _vector(o, 4, "systems.guidance.orb_rate_reference")
+					if error != "": return error
+					var anchor := Quaternion(o[0], o[1], o[2], o[3])
+					if not anchor.is_finite() or anchor.length_squared() <= 0.0:
+						return "checkpoint systems.guidance.orb_rate_reference must have finite nonzero length"
+					if not state.has("orb_rate_epoch_s"):
+						return "checkpoint systems.guidance.orb_rate_reference needs orb_rate_epoch_s"
 			"environmental_control":
 				if state.has("previous_inputs"):
 					error = _map(state["previous_inputs"], "bool", "systems.environmental_control.previous_inputs", [], owners[name].INPUT_CHANNELS)

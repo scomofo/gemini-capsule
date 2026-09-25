@@ -97,7 +97,12 @@ func test_visible_guide_finds_actual_control_and_observes_crew_actions() -> void
 	assert_lt(camera.fov, 90.0)
 	assert_eq(camera.position, initial_pose.origin, "Find turns and magnifies from the same seat")
 	assert_eq(Bus.command_epoch, command_epoch, "reading does not operate a control")
+	# The orbit start leaves the main batteries OFF; OFF sits between TEST
+	# (down) and ON (up), so the crew's down throw reaches TEST, not OFF.
 	main._controls["MainBatt1"].actuate_far(-1)
+	SimClock.advance(0.02)
+	assert_eq(assist.step, 3, "TEST is not the requested OFF")
+	main._controls["MainBatt1"].actuate_far(1)
 	SimClock.advance(0.02)
 	assert_eq(assist.step, 4, "actual OFF action advances to ON")
 	main._controls["MainBatt1"].actuate_far(1)
