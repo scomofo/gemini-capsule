@@ -11,6 +11,7 @@
     "ctl.ctlpwr.rcs_a": 1,
     "ctl.ctlpwr.rcs_b": 1,
     "ctl.ecs.o2_recock": false,
+    "ctl.ecs.suit_fan": 1,
     "ctl.elec.ac_power": 1,
     "ctl.elec.amp_sel": 4,
     "ctl.elec.bus_tie_1": 0,
@@ -54,6 +55,7 @@
     "ctl.elec.cb.seq_lights": true,
     "ctl.elec.cb.seq_lights_control": true,
     "ctl.elec.cb.suit_fan": true,
+    "ctl.elec.cb.suit_fan_2": true,
     "ctl.elec.cb.tr5": true,
     "ctl.elec.cb.uhf_1": true,
     "ctl.elec.cb.uhf_2": true,
@@ -291,6 +293,9 @@
     "CbSuitFan": {
       "closed": true
     },
+    "CbSuitFan2": {
+      "closed": true
+    },
     "CbUhf1": {
       "closed": true
     },
@@ -509,6 +514,10 @@
     },
     "StartComp": {
       "value": false
+    },
+    "SuitFanSel": {
+      "guard_open": false,
+      "position_index": 2
     },
     "TimerDir": {
       "guard_open": false,

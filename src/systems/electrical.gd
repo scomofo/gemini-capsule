@@ -71,7 +71,7 @@ static func _load_switch_on(l: Dictionary) -> bool:
 	if l.has("switch_any"):
 		var any_on := false
 		for channel in l["switch_any"]:
-			var value := int(Bus.get_value(channel, 0))
+			var value := int(Bus.get_value(channel, int(l.get("switch_default", 0))))
 			for want in l["switch_any"][channel]:
 				if value == int(want):
 					any_on = true

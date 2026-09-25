@@ -127,6 +127,7 @@ prints the inventory completeness). Decisions taken from the audit above:
 |---|---|
 | Electrical inventory-blocked | SC-4 source inventory corrected (4 main, 3 squib, 6 adapter, `SC4_ELECTRICAL_EVIDENCE.md`); every battery switch, the bus tie, both bus lamps and the whole breaker bank are `untraced` until the SC-3/4 control figures and breaker schedule are indexed. |
 | `AltitudeNmi` proxy-mismatch | Replaced by `AltitudeFt`, a round gauge in feet (0–100,000, L_ALT type), `historical`; dial markings still confidence D. |
+| SUIT FAN | `SuitFanSel` (NO. 1 / OFF / NO. 1 & 2) on the centre upper bank; `CbSuitFan2` live on the overhead SUIT FANS 2 head. |
 | CONTROL POWER / PROPELLANT | `CtlPwrOams`, `CtlPwrRcsA`/`B` and `OamsProp` replace `AcePower` and `AceSource`; the ACE load follows the CONTROL POWER switches, RCS DIRECT fires a ring from the hand controller, translation needs MANUVR & ATT (semantics estimated). |
 | Overhead breakers | `CbCabinLights`, `CbSuitFan` and `CbSeqFeed16`-`19` take their drawn overhead heads (O2 RATE CNTL and ACME 1 CNTL matched by legend). INSTR, COMPUTER, SEQ and EVENT TIMER stay in the left panel's provisional row. |
 | Right switch/CB panel | Sheet 4 layout applied: `CbAce` is the ACME INV lever switch/breaker, `AcPower` (IGS / OFF / ACME) replaces `CbPlatform`, `AttIndPlt` gates the pilot's needles, BUSS TIE 1/2 move to their drawn row, and 25 drawn switches without modelled circuits are passive levers. |

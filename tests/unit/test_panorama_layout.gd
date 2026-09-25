@@ -89,7 +89,7 @@ func test_operational_controls_clear_the_complete_cabin_structure() -> void:
 				blockers.append(str(cabin.get_path_to(mesh)))
 		assert_eq(blockers, [] as Array[String], row["id"] + ": cabin geometry hides or encloses its face")
 		checked += 1
-	assert_eq(checked, 133, "135 controls except the two documented pre-existing seat occlusions")
+	assert_eq(checked, 135, "137 controls except the two documented pre-existing seat occlusions")
 
 
 func test_all_sequence_controls_are_visible_past_panel_faces_and_structure() -> void:
@@ -142,16 +142,21 @@ func test_all_control_centres_land_on_their_shaped_rendered_face() -> void:
 	for panel in cabin.datum.panels:
 		panels[panel["name"]] = panel
 	var rows := CockpitLayout.load_default().rows
-	assert_eq(rows.size(), 135, "135 mapped controls and displays")
+	assert_eq(rows.size(), 137, "137 mapped controls and displays")
 	for row in rows:
 		var point := Vector2(float(row["x_mm"]), float(row["y_mm"])) / 1000.0
 		var panel: Dictionary = panels[row["panel"]]
 		assert_true(Geometry2D.is_point_in_polygon(point, CabinPanelStructure.outline(panel)),
 			row["id"] + ": control lies inside the actual shaped silhouette")
 		var mount: Transform3D = cabin.panel_node(row["panel"]).global_transform
-		var front := mount * Vector3(point.x, point.y, FACE_OFFSET)
-		var behind := mount * Vector3(point.x, point.y, -0.001)
-		assert_true(_hits_mesh(cabin.panel_mesh(row["panel"]), front, behind),
+		# A standoff row (z_mm) mounts on projecting equipment, not the plate.
+		var z := float(CockpitLayout.parse_params(row["params"]).get("z_mm", "0")) / 1000.0
+		var front := mount * Vector3(point.x, point.y, z + FACE_OFFSET)
+		var behind := mount * Vector3(point.x, point.y, z - 0.001)
+		var face: MeshInstance3D = cabin.panel_mesh(row["panel"])
+		if z > 0.0:
+			face = cabin.panel_node(row["panel"]).get_node("CentreEquipment")
+		assert_true(_hits_mesh(face, front, behind),
 			row["id"] + ": rendered front face exists under its attachment")
 
 
