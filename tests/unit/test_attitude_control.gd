@@ -197,7 +197,7 @@ func test_ace_needs_power() -> void:
 
 func test_rcs_select_uses_rcs_thrusters() -> void:
 	_make_vehicle()
-	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 0); Bus.set_value("ctl.ctlpwr.rcs_a", 1); Bus.set_value("ctl.ctlpwr.rcs_b", 1)
 	Bus.set_value("ctl.prop.rcs_b", 0)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.DIRECT)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
@@ -227,7 +227,7 @@ func test_platform_hold_on_both_rcs_rings_does_not_chatter() -> void:
 	var v := _make_vehicle()
 	var dyn: Dynamics = v[0]
 	Bus.set_value("seq.config", "reentry")
-	Bus.set_value("ctl.ace.source", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 0); Bus.set_value("ctl.ctlpwr.rcs_a", 1); Bus.set_value("ctl.ctlpwr.rcs_b", 1)
 	Bus.set_value("elec.load.platform.powered", true) # isolated powered-reference fixture
 	Bus.set_value("ctl.ace.mode", ACE.Mode.PLATFORM)
 	Bus.set_value("guid.platform.target", Quaternion.IDENTITY)

@@ -94,8 +94,8 @@ count to delete a named function or claim exact ordering.
 | id | panel | type | label | positions / notes | channel | src | conf |
 |---|---|---|---|---|---|---|---|
 | C_ATT_MODE | Pedestal | rotary_switch | ATTITUDE CONTROL | DIRECT / PULSE / RATE CMD / RE-ENT RATE CMD / RE-ENT / HORIZ SCAN / PLATFORM | ctl.ace.mode | FAM IV 4-22; X 10-26 | B |
-| L_ACE_PWR | TBD | toggle_switch | ACE POWER | ON / OFF; placement source-pending | ctl.ace.power | FAM VIII supplement missing | C |
-| L_RCS_A, L_RCS_B | Pedestal | toggle_switch | CONTROL POWER RCS A / B | ACME / OFF / DIRECT under the pedestal CONTROL POWER legend; crew place both to ACME to check the RCS thrusters | ctl.prop.rcs_* | FAM III Fig. 3-5 sheet 3 p. 3-23; IV (RCS RING A/B to ACME) | B |
+| L_RCS_A, L_RCS_B | Pedestal | toggle_switch | CONTROL POWER RCS A / B | ACME / OFF / DIRECT under the pedestal CONTROL POWER legend; crew place both to ACME to check the RCS thrusters | ctl.ctlpwr.rcs_a, ctl.ctlpwr.rcs_b (ACME powers the ACE on that ring; DIRECT fires it from the hand controller, estimated) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV (RCS RING A/B to ACME) | B |
+| P_PROPELLANT | Pedestal | toggle_switch | PROPELLANT OAMS, RCS A / B | ON / OFF; a system's jets fire only with its propellant switch ON | ctl.prop.oams, ctl.prop.rcs_a, ctl.prop.rcs_b | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | L_ATT_HAND_CTL | pedestal | hand_controller | ATTITUDE HAND CONTROLLER | 3-axis; detailed scaling source-pending | ctl.hand_controller.* | FAM X 10-32 crew-control telemetry; VIII supplement missing | C |
 | L_MANEUVER_CTL | command station | translation_controller | MANEUVER CONTROLLER | 3-axis; detailed mapping source-pending | ctl.maneuver.* | FAM VIII supplement missing | C |
 
@@ -188,7 +188,7 @@ toggle on an estimated panel, not the drawn control.
 |---|---|---|---|---|---|---|---|
 | P_PLATFORM_MODE | Pedestal | rotary_switch | PLATFORM | drawn positions OFF, CAGE, SEF (left arc) and BEF, CAGE, FREE (right arc); RESET pushbutton, ACC / ATT lamps and ORB RATE legend beside it. BEF is the retro (blunt-end-forward) attitude | ctl.platform.on, ctl.guid.retro_align (proxies) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV 4-53 (BEF = retro attitude); X 10-44 (platform mode select switch) | B |
 | P_COMPUTER_PWR | Pedestal | toggle_switch | COMPUTER | ON / OFF, beside the COMPUTER mode selector and COMP / RESET | ctl.elec.cb.computer (proxy) | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
-| P_CONTROL_POWER_OAMS | Pedestal | toggle_switch | CONTROL POWER OAMS | MANUVR & ATT / ATT / OFF | ctl.ace.source (proxy) | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
+| P_CONTROL_POWER_OAMS | Pedestal | toggle_switch | CONTROL POWER OAMS | MANUVR & ATT / ATT / OFF | ctl.ctlpwr.oams: ATT powers the ACE on OAMS; MANUVR & ATT adds the translation jets (estimated). S/C 4 has no separate ACE POWER switch | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | P_PROPELLANT | Pedestal | toggle_switch[] | PROPELLANT OAMS, RCS A, RCS B | each ON / OFF | - | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | R_AC_POWER | right switch/CB panel | toggle_switch | AC POWER | IGS / OFF / ACME at its drawn position; the platform load needs IGS. What ACME alone powers is not modelled | ctl.elec.ac_power | FAM III Fig. 3-5 sheet 4 p. 3-24; 5-8 (DC-AC inverters) | C |
 | R_ACME_INV | right switch/CB panel | circuit_breaker | ACME INV | ACME inverter feed, a lever switch/breaker at its drawn position (the ACE load; trips on overload) | ctl.elec.cb.ace | FAM III Fig. 3-5 sheet 4 p. 3-24 | C |

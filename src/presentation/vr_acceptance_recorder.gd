@@ -9,7 +9,7 @@
 ## subjective rows are left for the tester. Presentation only: reads the
 ## bus and the rig, never writes a ctl.* channel.
 ##
-## Reads:  player.*, ctl.ace.power, ctl.ace.mode,
+## Reads:  player.*, ctl.ctlpwr.oams, ctl.ace.mode,
 ##         ctl.hand_controller.*, guid.rate.*, perf.*, elec.load.ace.powered
 ## Writes: player.touch_actuations is written by ControlBase; this node
 ##         writes nothing to the bus.
@@ -73,7 +73,7 @@ func _ready() -> void:
 	Bus.subscribe("player.xr_focus", func(v): if bool(v): record["focus_seen"] = true)
 	Bus.subscribe("player.xr_refresh_hz", func(v): record["refresh_hz"] = float(v))
 	Bus.subscribe("player.recenter_count", _on_recenter)
-	Bus.subscribe("ctl.ace.power", _on_ace_power)
+	Bus.subscribe("ctl.ctlpwr.oams", _on_ace_power)
 	Bus.subscribe("ctl.ace.mode", _on_ace_mode)
 	Bus.subscribe("present.menu.visible", func(v): if bool(v): record["menu_opened"] = true)
 	Bus.subscribe("present.menu.opened_by", _on_menu_opened_by)
@@ -143,12 +143,12 @@ func _on_menu_opened_by(v) -> void:
 
 
 func _on_ace_power(v) -> void:
-	if int(v) == 1:
+	if int(v) != 0:
 		record["ace_power"]["on_at_s"] = _elapsed_s()
 		record["ace_power"]["powered_after"] = false
 		var touches := int(Bus.get_value("player.touch_actuations", 0))
 		record["ace_power"]["by_touch"] = touches > _touch_count_at_control \
-			and str(Bus.get_value("player.last_touch_channel", "")) == "ctl.ace.power"
+			and str(Bus.get_value("player.last_touch_channel", "")) == "ctl.ctlpwr.oams"
 	else:
 		_touch_count_at_control = int(Bus.get_value("player.touch_actuations", 0))
 

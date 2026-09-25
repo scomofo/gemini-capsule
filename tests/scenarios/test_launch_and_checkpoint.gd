@@ -115,7 +115,7 @@ func test_one_shot_events_do_not_duplicate_across_restore() -> void:
 func test_checkpoint_round_trip_and_deterministic_replay() -> void:
 	rt.sequencer.start("orbit_coast")
 	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	Bus.set_value("ctl.ace.mode", 2)
 	Bus.set_value("ctl.hand_controller.pitch", 0.3)
 	SimClock.advance(10.0)

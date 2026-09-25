@@ -197,7 +197,7 @@ func test_preconditions_block_until_valid_then_latch_across_phase_changes() -> v
 
 
 func test_unsupported_actions_remain_blocked_and_never_write_truth() -> void:
-	var guide := _guide([{"action": "set_channel", "target": "ctl.ace.power", "value": 1}])
+	var guide := _guide([{"action": "set_channel", "target": "ctl.ctlpwr.oams", "value": 1}])
 	var observed: Array[String] = []
 	var watch := func(channel: String, _value: Variant): observed.append(channel)
 	Bus.value_changed.connect(watch)
@@ -205,7 +205,7 @@ func test_unsupported_actions_remain_blocked_and_never_write_truth() -> void:
 	assert_eq(guide.status(), "blocked")
 	assert_true(guide.step_text().contains("test-only"))
 	assert_false(guide.acknowledge())
-	assert_false(Bus.has_channel("ctl.ace.power"))
+	assert_false(Bus.has_channel("ctl.ctlpwr.oams"))
 	guide.load_data({"steps": [{"action": "load_checkpoint", "path": "nonexistent"}]})
 	guide.tick(20.0)
 	assert_eq(guide.status(), "blocked")

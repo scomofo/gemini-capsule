@@ -100,7 +100,7 @@ func test_invalid_nested_values_leave_live_state_untouched() -> void:
 		[["systems", "historical_comms"], []],
 		[["systems", "event_timer", "seconds"], "bad"],
 		[["systems", "event_timer", "running"], 1],
-		[["bus"], {"ctl.ace.power": {}}], [["bus"], {"mission.phase": "bad"}],
+		[["bus"], {"ctl.ctlpwr.oams": {}}], [["bus"], {"mission.phase": "bad"}],
 		[["controls"], {"control": []}], [["controls"], {"control": {"script": "bad"}}],
 		[["controls"], {"control": {"position_index": 0.5}}],
 		[["controls"], {"control": {"guard_open": "false"}}],

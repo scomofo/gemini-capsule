@@ -43,9 +43,11 @@ ctl.comms.uhf.on,int,position,control,UHF transceiver binary VCC proxy
 ctl.att_ind.cmd,int,position,control,Command pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
 ctl.att_ind.plt,int,position,control,Pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
 ctl.elec.ac_power,int,position,control,AC POWER 1 IGS / 0 OFF / 2 ACME
-ctl.ace.power,int,position,control,ACE POWER switch
+ctl.ctlpwr.oams,int,position,control,CONTROL POWER OAMS 0 OFF / 1 ATT / 2 MANUVR & ATT
+ctl.ctlpwr.rcs_a,int,position,control,CONTROL POWER RCS A 0 OFF / 1 ACME / 2 DIRECT
+ctl.ctlpwr.rcs_b,int,position,control,CONTROL POWER RCS B 0 OFF / 1 ACME / 2 DIRECT
+ctl.prop.oams,int,position,control,PROPELLANT OAMS 0 OFF / 1 ON
 ctl.ace.mode,int,position,control,ATT CONTROL 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 HORIZ SCAN / 6 PLATFORM
-ctl.ace.source,int,position,control,ATT CONTROL SOURCE proxy 0 OAMS / 1 RCS
 ctl.prop.rcs_a,int,position,control,RCS ring A enabled proxy
 ctl.prop.rcs_b,int,position,control,RCS ring B enabled proxy
 ctl.hand_controller.pitch,float,-1..1,input,Attitude hand controller pitch deflection

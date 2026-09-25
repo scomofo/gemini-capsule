@@ -14,8 +14,8 @@
     },
     {
       "action": "set_control",
-      "target": "AcePower",
-      "value": "ON"
+      "target": "CtlPwrOams",
+      "value": "ATT"
     },
     {
       "action": "set_channel",

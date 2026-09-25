@@ -52,7 +52,7 @@ func test_prelaunch_power_up_through_sc4_adapter_controls() -> void:
 	for l in ["instr", "att_ind", "suit_fan"]:
 		assert_true(Bus.get_value("elec.load.%s.powered" % l), l)
 	assert_false(Bus.get_value("elec.load.ace.powered"))
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
 	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 2.0 + 3.0, 1e-6)
@@ -75,7 +75,7 @@ func test_adapter_stack_requires_section_power_control_and_its_stack_switch() ->
 
 func test_pulled_breaker_kills_its_load_only() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
 	_sw("ctl.elec.cb.ace", false)
@@ -103,7 +103,7 @@ func test_bus_ties_feed_oams_squib_buses_not_common_control() -> void:
 
 func test_voltage_sag_under_load_and_paralleling() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	for sw in ["ctl.ace.power", "ctl.elec.cabin_lights", "ctl.comp.on", "ctl.platform.mode", "ctl.comms.uhf.on"]:
+	for sw in ["ctl.ctlpwr.oams", "ctl.elec.cabin_lights", "ctl.comp.on", "ctl.platform.mode", "ctl.comms.uhf.on"]:
 		_sw(sw, 1)
 	_step()
 	var v1: float = Bus.get_value("elec.bus.main.volts")
@@ -131,7 +131,7 @@ func test_battery_depletion_drops_voltage_then_bus() -> void:
 func test_sc4_meter_selector_and_main_battery_test_position() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
 	_squibs_on()
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.meter_sel", 0)
 	_step()
 	assert_almost_eq(Bus.get_value("elec.meter.volts"), Bus.get_value("elec.bus.main.volts"), 1e-9)
@@ -168,11 +168,11 @@ func test_power_down() -> void:
 	for i in range(1, 5):
 		_sw("ctl.elec.main_batt_%d" % i, 1)
 	_squibs_on()
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.cabin_lights", 1)
 	_step()
 	assert_true(Bus.get_value("elec.cabin_lights.on"))
-	_sw("ctl.ace.power", 0)
+	_sw("ctl.ctlpwr.oams", 0)
 	_sw("ctl.elec.cabin_lights", 0)
 	_step()
 	assert_false(Bus.get_value("elec.load.ace.powered"))
@@ -213,7 +213,7 @@ func test_sc4_elec_01_source_inventory_and_topology() -> void:
 func test_sc4_elec_02_adapter_batteries_leave_with_equipment_section() -> void:
 	Bus.set_value("seq.config", "orbit")
 	_adapter_on()
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.bus.main.powered"))
 	assert_gt(Bus.get_value("elec.source.adapter_batt_1.amps"), 0.0)
@@ -235,7 +235,7 @@ func test_sc4_elec_02_adapter_batteries_leave_with_equipment_section() -> void:
 
 func test_sc4_elec_03_squib_and_main_loads_stay_isolated_without_bus_tie() -> void:
 	_squibs_on()
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.bus.common_control.powered"))
 	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
@@ -248,7 +248,7 @@ func test_sc4_elec_03_squib_and_main_loads_stay_isolated_without_bus_tie() -> vo
 func test_sc4_elec_05_adapter_capacity_brackets_reported_margin() -> void:
 	Bus.set_value("seq.config", "orbit")
 	_adapter_on()
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.comms.uhf.on", 1)
 	_step()
 	var essential: float = Bus.get_value("elec.bus.main.amps")
@@ -394,7 +394,7 @@ func test_test_load_is_independent_of_flight_loads_and_depletion_clears_readout(
 	_sw("ctl.elec.meter_sel", 4)
 	_elec.tick(0.0)
 	var amps: float = Bus.get_value("elec.test.amps")
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_elec.tick(0.0)
 	assert_almost_eq(float(Bus.get_value("elec.test.amps")), amps, 1e-9)
 	assert_true(Bus.get_value("elec.bus.main.powered"))
@@ -422,7 +422,7 @@ func test_invalid_test_load_is_flagged_and_does_not_drain_charge() -> void:
 
 func test_synthetic_overload_trips_only_its_branch_and_accounts_one_step() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.protection_enabled", true)
 	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
 	var charge: float = _elec.charge_ah["main_batt_1"]
@@ -437,7 +437,7 @@ func test_synthetic_overload_trips_only_its_branch_and_accounts_one_step() -> vo
 
 func test_overload_fault_requires_opt_in_protection_and_energized_branch() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_elec.tick(0.0)
 	var normal: float = Bus.get_value("elec.bus.main.volts")
 	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
@@ -445,10 +445,10 @@ func test_overload_fault_requires_opt_in_protection_and_energized_branch() -> vo
 	assert_true(_elec._closed("ctl.elec.cb.ace"), "no protection by default")
 	assert_lt(float(Bus.get_value("elec.bus.main.volts")), normal)
 	_sw("ctl.elec.protection_enabled", true)
-	_sw("ctl.ace.power", 0)
+	_sw("ctl.ctlpwr.oams", 0)
 	_elec.tick(0.02)
 	assert_true(_elec._closed("ctl.elec.cb.ace"), "switched-off branch does not trip")
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.main_batt_1", 0)
 	_elec.tick(0.02)
 	assert_true(_elec._closed("ctl.elec.cb.ace"), "unenergized branch does not trip")
@@ -459,7 +459,7 @@ func test_trip_moves_handle_and_persistent_fault_retrips_after_reset() -> void:
 	breaker.channel = "ctl.elec.cb.ace"
 	add_child_autofree(breaker)
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.protection_enabled", true)
 	_sw("ctl.elec.fault.ace.extra_amps", 10.0)
 	_elec.tick(0.02)
@@ -481,7 +481,7 @@ func test_trip_moves_handle_and_persistent_fault_retrips_after_reset() -> void:
 
 func test_threshold_boundary_and_unspecified_rating_remain_closed() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.protection_enabled", true)
 	_sw("ctl.elec.fault.ace.extra_amps", 3.5) # 4 + 3.5 = fixture rating
 	_elec.tick(0.02)
@@ -504,7 +504,7 @@ func test_unpowered_bus_reports_demand_but_no_delivered_current() -> void:
 
 func test_collapsed_bus_conserves_current_and_charge() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
 	_elec.config["sources"][0]["r_int_ohm"] = 1.0 # synthetic weak source
 	var charge: float = _elec.charge_ah["main_batt_1"]
@@ -524,7 +524,7 @@ func test_collapsed_bus_conserves_current_and_charge() -> void:
 
 func test_collapse_trip_uses_delivered_current_then_bus_recovers() -> void:
 	_sw("ctl.elec.main_batt_1", 1)
-	_sw("ctl.ace.power", 1)
+	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.protection_enabled", true)
 	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
 	_elec.config["sources"][0]["r_int_ohm"] = 1.0

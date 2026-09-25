@@ -88,7 +88,7 @@ func test_coarse_coast_at_1000x_and_fine_steps_when_thrusting() -> void:
 	var n0 := SimClock.step_count
 	SimClock.advance(60.0)
 	assert_eq(SimClock.step_count - n0, 60, "1 s coast steps")
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	Bus.set_value("ctl.ace.mode", 0)
 	Bus.set_value("ctl.hand_controller.pitch", 1.0)
 	SimClock.advance(2.0)
@@ -126,7 +126,7 @@ func _record(dt: float) -> void:
 
 func test_first_step_after_a_command_is_fine_at_1000x() -> void:
 	SimClock.rate = 1000.0
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	Bus.set_value("ctl.ace.mode", 0)
 	SimClock.advance(10.0)
 	assert_almost_eq(SimClock.step_dt(), 1.0, 1e-9, "coasting coarsely")

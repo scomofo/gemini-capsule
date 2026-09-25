@@ -27,7 +27,7 @@ func test_desktop_rig_records_s1_fail_and_scripted_ace_not_by_touch() -> void:
 	assert_eq(_rec.record["rig"], "desktop")
 	assert_eq(int(_rec.record["reference_space"]), 1, "LOCAL reference space configured")
 	# Scripted startup/clicks cannot satisfy a physical crossing check.
-	var scripted: ControlBase = _main._controls["AcePower"]
+	var scripted: ControlBase = _main._controls["CtlPwrOams"]
 	scripted.set_position_index(0)
 	scripted.set_position_index(1)
 	await get_tree().process_frame
@@ -39,7 +39,7 @@ func test_desktop_rig_records_s1_fail_and_scripted_ace_not_by_touch() -> void:
 
 
 func test_fingertip_crossing_counts_as_touch() -> void:
-	var control: ControlBase = _main._controls["AcePower"]
+	var control: ControlBase = _main._controls["CtlPwrOams"]
 	control.set_position_index(0)
 	assert_eq(int(Bus.get_value("player.touch_actuations", 0)), 0)
 	# A fingertip interactor moving up through the lever.
@@ -50,7 +50,7 @@ func test_fingertip_crossing_counts_as_touch() -> void:
 	finger.velocity = control.global_transform.basis * Vector3(0, 0.5, 0)
 	control._on_area_entered(finger)
 	assert_eq(int(Bus.get_value("player.touch_actuations", 0)), 1)
-	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.ace.power")
+	assert_eq(Bus.get_value("player.last_touch_channel"), "ctl.ctlpwr.oams")
 	assert_eq(control.position_index, 1)
 	assert_true(bool(_rec.record["ace_power"]["by_touch"]), "flip after a crossing is recorded as touch")
 

@@ -12,7 +12,7 @@ func before_each() -> void:
 	rt.sequencer.start("orbit_coast")
 	Bus.set_value("ctl.elec.main_batt_1", 1)
 	Bus.set_value("ctl.platform.mode", 2)
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	Bus.set_value("ctl.ace.mode", 6)
 	_sample(25.0)
 

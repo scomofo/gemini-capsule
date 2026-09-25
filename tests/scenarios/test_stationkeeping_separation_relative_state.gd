@@ -86,7 +86,7 @@ func _run_source_endpoint(stage_ii_delta_v_ft_s: float) -> Array[Dictionary]:
 	Bus.set_value("elec.load.ace.powered", true)
 	Bus.set_value("elec.load.platform.powered", true) # isolated powered-reference fixture
 	Bus.set_value("ctl.ace.mode", ACE.Mode.PLATFORM)
-	Bus.set_value("ctl.ace.source", 0)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	harness.bind(dyn, Gemini4StationkeepingProgram.TCA9_ASSUME_FAILED, ace)
 	assert_eq(harness.burn_windows.size(), 73)
 	SimClock.rate = 10.0

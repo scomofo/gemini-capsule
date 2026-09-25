@@ -111,7 +111,7 @@ func test_every_runtime_bus_channel_is_registered() -> void:
 	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
 	add_child_autofree(preload("res://src/systems/ace.gd").new())
 	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.ace.power", 1)
+	Bus.set_value("ctl.ctlpwr.oams", 1)
 	SimClock.advance(0.1)
 	var unknown := []
 	for c in Bus.channels():
@@ -137,7 +137,7 @@ func test_inventory_roles_and_completeness_report() -> void:
 	assert_eq(by_id["PlatformMode"], "historical", "the drawn seven-position PLATFORM selector")
 	for id in ["AttIndCmd", "CbUhf1", "CbUhf2", "AttIndPlt", "AcPower", "CbAce", "CbCabinLights", "CbSuitFan"]:
 		assert_eq(by_id[id], "historical", id + " at its drawn side-panel or overhead position")
-	for id in ["AceSource", "CbComputer"]:
+	for id in ["CbComputer"]:
 		assert_eq(by_id[id], "proxy", id + " traced to an SC-4 control it stands in for")
 	assert_eq(by_id["CbInstr"], "untraced", "no SC-4 control matches the INSTR load")
 	assert_eq(by_id["CbSequencer"], "untraced", "no SC-4 SEQ breaker; feeds have their own rows")

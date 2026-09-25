@@ -323,8 +323,8 @@
         "value": "WHT"
       },
       {
-        "control": "AcePower",
-        "value": "ON"
+        "control": "CtlPwrOams",
+        "value": "ATT"
       },
       {
         "control": "UhfSel",
