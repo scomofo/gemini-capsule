@@ -51,6 +51,15 @@ const RECOCK_CAPTION := Vector2(700, 1090)
 ## CTR LIGHT WHT/OFF/RED (SEDR 300 p. 3-20: the centre floodlight switch is
 ## in the overhead's forward row), third row first head; a live CSV toggle.
 const CTR_LIGHT_HEAD := Vector2i(2, 0)
+## Heads whose circuits are live CSV breakers (row, head) -> control id.
+## LIGHTS CABIN, SUIT FANS 1 and RCS SQUIB 1/2 carry exactly those legends;
+## O2 RATE CNTL (the O2 HI RATE feed) and ACME 1 CNTL (the ACME CNTL feed)
+## are matched by legend only. SUIT FANS 2 and ACME 2 CNTL stay passive.
+const LIVE_BREAKER_HEADS := {
+	Vector2i(2, 2): "CbCabinLights", Vector2i(2, 7): "CbSeqFeed16",
+	Vector2i(1, 9): "CbSuitFan",
+	Vector2i(3, 2): "CbSeqFeed19", Vector2i(3, 7): "CbSeqFeed17", Vector2i(3, 8): "CbSeqFeed18",
+}
 const LIVE_OAMS_ROW_TCAS := {
 	4: [9, 10, 11, 12, 13, 14, 15, 16],
 	5: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -89,6 +98,8 @@ func _build(panel: Node3D) -> void:
 				continue
 			if row == CTR_LIGHT_HEAD.x and head == CTR_LIGHT_HEAD.y:
 				continue
+			if LIVE_BREAKER_HEADS.has(Vector2i(row, head)):
+				continue
 			_round_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])))
 	# The upper left third-row device is shown with a rectangular guard.
 	# Retain that distinct silhouette, without selecting an ON/OFF pose.
@@ -113,7 +124,8 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("round_head_count", 47)
+	detail.set_meta("round_head_count", 41)
+	detail.set_meta("expected_live_breaker_count", LIVE_BREAKER_HEADS.size())
 	detail.set_meta("expected_live_toggle_count", 1)
 	detail.set_meta("expected_live_oams_breaker_count", 16)
 	detail.set_meta("guarded_device_count", 1)
@@ -149,6 +161,16 @@ static func ctr_light_position_mm() -> Vector2:
 	var p := _point(Vector2(ROW_X[CTR_LIGHT_HEAD.x][CTR_LIGHT_HEAD.y], ROW_Y[CTR_LIGHT_HEAD.x]))
 	p.y += DETAIL_Y_OFFSET
 	return p * 1000.0
+
+
+## Panel-local CSV locations of the live circuit breakers, millimetres.
+static func live_breaker_positions_mm() -> Dictionary:
+	var positions := {}
+	for head in LIVE_BREAKER_HEADS:
+		var p := _point(Vector2(ROW_X[head.x][head.y], ROW_Y[head.x]))
+		p.y += DETAIL_Y_OFFSET
+		positions[LIVE_BREAKER_HEADS[head]] = p * 1000.0
+	return positions
 
 
 ## Panel-local CSV locations, including the passive bank's installation fit.

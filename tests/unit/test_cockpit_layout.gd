@@ -135,10 +135,9 @@ func test_inventory_roles_and_completeness_report() -> void:
 	# Traced from SEDR 300 Fig. 3-5 sheets 3-4: identity and label found, but
 	# the runtime rows are generic stand-ins on estimated panels.
 	assert_eq(by_id["PlatformMode"], "historical", "the drawn seven-position PLATFORM selector")
-	for id in ["AttIndCmd", "CbUhf1", "CbUhf2", "AttIndPlt", "AcPower", "CbAce"]:
-		assert_eq(by_id[id], "historical", id + " at its drawn side-panel position")
-	for id in ["AceSource",
-			"CbCabinLights", "CbComputer", "CbSuitFan"]:
+	for id in ["AttIndCmd", "CbUhf1", "CbUhf2", "AttIndPlt", "AcPower", "CbAce", "CbCabinLights", "CbSuitFan"]:
+		assert_eq(by_id[id], "historical", id + " at its drawn side-panel or overhead position")
+	for id in ["AceSource", "CbComputer"]:
 		assert_eq(by_id[id], "proxy", id + " traced to an SC-4 control it stands in for")
 	assert_eq(by_id["CbInstr"], "untraced", "no SC-4 control matches the INSTR load")
 	assert_eq(by_id["CbSequencer"], "untraced", "no SC-4 SEQ breaker; feeds have their own rows")
