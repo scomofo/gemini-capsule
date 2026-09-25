@@ -113,13 +113,18 @@ func test_tca_numerals_are_printed_below_their_live_levers() -> void:
 				continue
 			var at: Vector2 = numerals[tca]
 			assert_lt(absf(at.x - control.position.x), 0.009, "TCA %d numeral stays under its own head" % tca)
-			assert_lt(at.y - control.position.y, -0.0085, "TCA %d numeral clears the hex nut" % tca)
+			# The nut's lower flat, plus half the 3.4 mm numeral.
+			var flat := CabinOverheadEquipment.NUT_RADIUS * sqrt(3.0) / 2.0
+			assert_lt(at.y - control.position.y, -(flat + 0.0017), "TCA %d numeral clears the hex nut" % tca)
 			assert_gt(at.y - 0.0017, caption_y, "TCA %d numeral stays above its row caption line" % tca)
 			var printed := 0
+			var highest := -INF
 			for point in ink:
 				if Vector2(point.x, point.y).distance_to(at) < 0.003:
 					printed += 1
+					highest = maxf(highest, point.y)
 			assert_gt(printed, 0, "TCA %d numeral is printed in the bank ink" % tca)
+			assert_lt(highest, control.position.y - flat, "TCA %d numeral ink stays below the nut's flat" % tca)
 			assert_eq(control.find_children("*", "Label3D", true, false).size(), 0, "TCA %d carries no floating label" % tca)
 			assert_null(mount.get_node_or_null(str(control.name) + "Label"), "TCA %d has no layout caption" % tca)
 

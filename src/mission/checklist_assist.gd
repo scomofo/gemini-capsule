@@ -369,11 +369,15 @@ func describe_step(st: Dictionary) -> String:
 	if not target.is_empty():
 		var row: Dictionary = _rows.get(target, {})
 		var label: String = row.get("label", _humanize(target))
+		# A lever switch/breaker is set ON (up) or OFF, as SEDR 300 words it;
+		# only a push-pull circuit_breaker is pulled and pushed.
+		var lever: bool = row.get("type", "") == "switch_breaker"
 		match action:
 			"set_control": return "%s — %s" % [label, _control_value(row, st.get("value"))]
 			"press_control": return "%s — PRESS" % label
-			"pull_control", "pull_breaker": return "%s — PULL" % label
-			"push_breaker": return "%s — PUSH" % label
+			"pull_control": return "%s — PULL" % label
+			"pull_breaker": return "%s — %s" % [label, "OFF" if lever else "PULL"]
+			"push_breaker": return "%s — %s" % [label, "ON" if lever else "PUSH"]
 	if st.has("expect") or action == "wait_until":
 		return ("Wait for " if action == "wait_until" else "Verify ") + _condition_text(st)
 	match action:

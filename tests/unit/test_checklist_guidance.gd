@@ -240,6 +240,15 @@ func test_readable_rows_preserve_control_labels_condition_units_and_enum_meaning
 	assert_eq(Bus.get_value("present.checklist.next_control"), "")
 
 
+func test_breaker_steps_read_on_off_for_levers_and_push_pull_for_push_pull_breakers() -> void:
+	var guide := _guide([])
+	assert_eq(guide.describe_step({"action": "push_breaker", "target": "CbSuitFan"}), "SUIT FAN 1 — ON")
+	assert_eq(guide.describe_step({"action": "pull_breaker", "target": "CbAce"}), "ACME INV — OFF")
+	guide._rows["CbPushPull"] = {"id": "CbPushPull", "type": "circuit_breaker", "label": "PUSH-PULL", "channel": "ctl.elec.cb.test"}
+	assert_eq(guide.describe_step({"action": "pull_breaker", "target": "CbPushPull"}), "PUSH-PULL — PULL")
+	assert_eq(guide.describe_step({"action": "push_breaker", "target": "CbPushPull"}), "PUSH-PULL — PUSH")
+
+
 func test_all_current_procedures_have_readable_action_and_condition_descriptions() -> void:
 	var guide := _guide([])
 	for file in DirAccess.get_files_at(PROCEDURES):

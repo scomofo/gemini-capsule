@@ -489,6 +489,8 @@ func _control_state(id: String) -> String:
 	if control == null:
 		return ""
 	if "closed" in control:
+		if _is_lever_breaker(control):
+			return "ON / CLOSED" if bool(control.get("closed")) else "OFF / OPEN"
 		return "PUSHED / CLOSED" if bool(control.get("closed")) else "PULLED / OPEN"
 	if "position_index" in control:
 		var index := int(control.get("position_index"))
@@ -506,6 +508,11 @@ func _control_state(id: String) -> String:
 	return ""
 
 
+## A lever switch/breaker (switch_breaker.gd) rather than a push-pull one.
+static func _is_lever_breaker(control: Node) -> bool:
+	return "closed" in control and "throw_deg" in control
+
+
 func _read_text(id: String) -> String:
 	var control: Node = controls.get(id)
 	if control == null:
@@ -514,7 +521,7 @@ func _read_text(id: String) -> String:
 	if "labels" in control:
 		text += "\nPositions: " + " / ".join(control.get("labels"))
 	elif "closed" in control:
-		text += "\nPush to close · Pull to open"
+		text += "\nLever up for ON · down for OFF" if _is_lever_breaker(control) else "\nPush to close · Pull to open"
 	elif control.has_method("pull"):
 		text += "\nPull and release"
 	elif control.has_method("press"):

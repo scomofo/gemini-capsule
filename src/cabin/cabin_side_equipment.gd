@@ -116,13 +116,15 @@ func _left_circuits() -> void:
 		_text(sw[0], Vector2(sw[1], float(sw[2]) - 0.022), 0.0034)
 
 
-## A drawn lever switch/breaker whose circuit is not modelled: hex bushing and
-## a lever standing in its up (closed) position. No collision, no binding.
+## A drawn lever switch/breaker whose circuit is not modelled: the shared
+## head (CabinOverheadEquipment's nut, dark field and lever, as on the live
+## switch_breaker) with the lever thrown up (closed). No collision, no binding.
 func _lever(pos: Vector2) -> void:
 	_passive_caps += 1
-	_cylinder(Vector3(pos.x, pos.y, 0.0030), 0.0075, 0.004, 1, 6)
-	_cylinder(Vector3(pos.x, pos.y + 0.004, 0.012), 0.0028, 0.016, 1, 10)
-	_cylinder(Vector3(pos.x, pos.y + 0.006, 0.0205), 0.0036, 0.003, 1, 10)
+	var up := Basis(Vector3.RIGHT, -deg_to_rad(CabinOverheadEquipment.LEVER_THROW_DEG))
+	_mesh(CabinOverheadEquipment.nut_mesh(), Transform3D(Basis.IDENTITY, Vector3(pos.x, pos.y, CabinOverheadEquipment.NUT_Z)), 1)
+	_mesh(CabinOverheadEquipment.field_mesh(), Transform3D(Basis.IDENTITY, Vector3(pos.x, pos.y, CabinOverheadEquipment.FIELD_Z)), 0)
+	_mesh(CabinOverheadEquipment.lever_mesh(), Transform3D(up, Vector3(pos.x, pos.y, CabinOverheadEquipment.LEVER_PIVOT_Z)), 1)
 
 
 ## Right switch/circuit breaker panel as drawn on SEDR 300 sheet 4 (S/C 4),
@@ -282,6 +284,13 @@ func _cylinder(pos: Vector3, radius: float, depth: float, material: int, segment
 		var vb := pos + Vector3(b.x, b.y, depth * 0.5)
 		_triangle(material, pos + Vector3(0, 0, depth * 0.5), vb, va)
 		_quad(material, va, vb, vb - Vector3(0, 0, depth), va - Vector3(0, 0, depth))
+
+
+## Bake a shared mesh's triangles into this bank's `material` surface.
+func _mesh(mesh: Mesh, xf: Transform3D, material: int) -> void:
+	var faces := mesh.get_faces()
+	for i in range(0, faces.size(), 3):
+		_triangle(material, xf * faces[i], xf * faces[i + 1], xf * faces[i + 2])
 
 
 func _line(a: Vector2, b: Vector2, width: float = 0.0007, z: float = 0.0013) -> void:

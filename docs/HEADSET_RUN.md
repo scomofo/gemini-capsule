@@ -46,7 +46,7 @@ respond immediately.
 | Fingertip (the small box at the controller tip) crossing a switch lever | Flip the switch; hover does nothing |
 | Trigger or grip on a rotary knob, twist the wrist | Step the selector one detent per ~20° of twist; regrip to go past a wrist's reach |
 | Grip the handle on your hatch overhead, pull it down ~3 cm and hold 1 s | Unlatch the hatch handle (push back up to relatch). The hatch itself does not open yet |
-| Fingertip on a breaker cap, squeeze the trigger, draw back ~1 cm | Pull (open) the breaker; a fingertip pushed in closes it. With hand tracking, pinch the cap with thumb and index instead |
+| Fingertip on a lever switch/breaker's tip, squeeze the trigger, move ~1 cm down or up the throw | Throw the lever OFF (down) or ON (up); it stays there when you let go. With hand tracking, pinch the lever with thumb and index instead |
 | Right thumbstick | Attitude hand controller pitch (forward = nose down) and yaw |
 | Left thumbstick X | Roll |
 | Turn the left palm toward your face | Wrist menu: recentre, eye height ±1 cm, vignette, horizon, authentic, highlight, rate, pause, checklist, phase jump (PHASE > then JUMP twice: pad, orbit, retro prep, entry) and QUIT (twice; writes the acceptance record). With hand tracking the menu rides the tracked palm; a fist does not open it. If the gesture does not trigger on your controller, note it on the acceptance record and use the Menu button |
@@ -83,8 +83,9 @@ Do these in order; the objective rows record themselves.
 6. **A3**: with ACE POWER ON and ATT CONTROL at RATE CMD, deflect the right
    stick forward briefly; confirm the FDAI pitches and the HUD rates respond.
 7. **A4**: use the left stick to roll; the player position must remain fixed.
-8. **A5/A6**: deliberately pull/push a left-side breaker and step ATT
-   CONTROL one detent and back. Return controls to the orbital configuration.
+8. **A5/A6**: pinch the overhead SUIT FANS 1 lever, throw it OFF (the
+   fan stops), release, then throw it back ON; step ATT CONTROL one detent
+   and back. Return controls to the orbital configuration.
 9. **C1–C5**: check the fixed cabin, vignette and optional horizon aid;
    above 10×, attitude input must lock. Return to 1× and coast for ten
    minutes. Record comfort, visible hitches and frame pacing individually.

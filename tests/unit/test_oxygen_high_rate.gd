@@ -99,7 +99,7 @@ func test_installed_hi_rate_uses_common_control_and_consumes_unpowered_press() -
 	assert_true(Bus.get_value("ecs.o2.high_rate_open"), "mechanical valve retains its setting without power")
 
 
-func test_early_high_rate_removes_real_fan_load_and_audio_without_pulling_its_breaker() -> void:
+func test_early_high_rate_removes_real_fan_load_and_audio_without_opening_its_breaker() -> void:
 	_main()
 	_common_control()
 	var audio: Node = add_child_autofree(AUDIO.new())
@@ -115,7 +115,7 @@ func test_early_high_rate_removes_real_fan_load_and_audio_without_pulling_its_br
 	assert_false(Bus.get_value("elec.load.suit_fan.powered"), "accepted early selection disconnects fan within the fixed step")
 	assert_almost_eq(main_amps - float(Bus.get_value("elec.bus.main.amps")), _fan_amps(), 1e-9)
 	assert_eq(float(Bus.get_value("audio.fan_gain")), 0.0)
-	assert_true(rt.controls["CbSuitFan"].closed, "equipment relay leaves the real breaker handle pushed in")
+	assert_true(rt.controls["CbSuitFan"].closed, "equipment relay leaves the real SUIT FAN 1 lever ON")
 	assert_true(Bus.get_value("ctl.elec.cb.suit_fan"))
 	assert_false(Bus.get_value("ecs.o2.disconnect_latched"), "early equipment-disconnect relay is non-latching")
 	assert_eq(Bus.get_value("seq.ind.o2_hi_rate"), 0, "early selection does not invent a green indication")

@@ -164,6 +164,7 @@ lettering; `main.gd` calls it and pushes any validation error to the log.
 | `rotary_switch` | positions, labels, detent_deg, start_angle_deg | integer position |
 | `pushbutton` | latching/momentary, lamp_channel | bool |
 | `circuit_breaker` | rated_amps; push closes, pull opens | bool closed |
+| `switch_breaker` | rated_amps, face_style; lever up closes (ON), down opens (OFF) | bool closed |
 | `hand_controller` | 3-axis attitude, detent, breakout force | Vector3 command (−1..1) |
 | `translation_controller` | 3-axis with pushbutton | Vector3 |
 | `thumbwheel` | range, resolution | float |

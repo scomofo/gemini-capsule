@@ -70,6 +70,40 @@ func test_rate_cmd_stick_response_is_measured() -> void:
 	assert_eq(int(_rec.record["origin_moves_outside_recenter"]), 0)
 
 
+func test_a5_records_a_pinch_throw_of_suit_fans_1_that_latches_and_moves_the_fan_load() -> void:
+	var lever: Node3D = _main._controls["CbSuitFan"]
+	assert_true(lever.closed)
+	for i in range(3):
+		SimClock.advance(0.02)
+		await get_tree().process_frame
+	assert_true(Bus.get_value("elec.load.suit_fan.powered"), "the fan runs in orbit")
+	var pinch := Grabber.new()
+	pinch.kind = "pinch"
+	pinch.side = "right"
+	_main.add_child(pinch)
+	autofree(pinch)
+	pinch.global_position = lever.grab_point()
+	pinch.update(true)
+	assert_eq(pinch.held, lever, "the pinch takes the SUIT FANS 1 lever")
+	# Down its own legend (the lever sits in an inverted row, rot_deg 180).
+	pinch.global_position = lever.grab_point() - lever.global_basis.y * 0.012
+	pinch.update(true)
+	assert_false(lever.closed, "thrown OFF")
+	for i in range(3):
+		SimClock.advance(0.02)
+		await get_tree().process_frame
+	assert_true(bool(_rec.record["suit_fan_throw"]["load_changed"]), "the fan load followed the throw")
+	assert_false(bool(_rec.record["suit_fan_throw"]["latched"]), "latching is judged on release")
+	pinch.update(false)
+	await get_tree().process_frame
+	var sf: Dictionary = _rec.record["suit_fan_throw"]
+	assert_eq(int(sf["throws"]), 1)
+	assert_true(bool(sf["latched"]), "the lever stayed OFF after release")
+	assert_eq(int(_rec.record["lever_throws"]), 1)
+	assert_string_contains(_rec.markdown(), "| A5 | Pinch the SUIT FANS 1 lever")
+	assert_string_contains(_rec.markdown(), "evidence: pass: 1 SUIT FANS 1 throws by pinch")
+
+
 func test_write_produces_json_and_markdown() -> void:
 	Bus.set_value("present.menu.visible", true)
 	assert_true(bool(_rec.record["menu_opened"]))
