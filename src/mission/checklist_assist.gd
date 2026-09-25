@@ -397,9 +397,14 @@ func _all_axes_zero(st: Dictionary) -> bool:
 
 func _control_value(row: Dictionary, value: Variant) -> String:
 	if value is String: return value
-	var labels: PackedStringArray = str(CockpitLayout.parse_params(row.get("params", "")).get("labels", "")).split("|")
+	var params := CockpitLayout.parse_params(row.get("params", ""))
+	var labels: PackedStringArray = str(params.get("labels", "")).split("|")
 	if value is int or value is float:
 		var idx := int(value)
+		# Controls with a values map publish values[position], not the index.
+		var values: PackedStringArray = str(params.get("values", "")).split("|", false)
+		if not values.is_empty():
+			idx = values.find(str(int(value)))
 		if idx >= 0 and idx < labels.size() and not labels[idx].is_empty(): return labels[idx]
 	return "ON" if value == true else ("OFF" if value == false else str(value))
 

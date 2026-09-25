@@ -356,15 +356,17 @@ func test_installed_breakers_and_sparse_restore_use_the_source_channels() -> voi
 		assert_eq(control.channel, FEEDS.definitions()[id]["breaker"])
 		assert_eq(control.rated_amps, 0.0, "rating remains unknown")
 		assert_true(FEEDS.powered(id), id)
-		control.actuate(1)
-		assert_false(FEEDS.powered(id), id + " cockpit pull interrupts its feed")
-		control.actuate(-1)
+		# Lever switch/breakers open downward; push-pull breakers open by pulling.
+		var opens := -1 if control.get_script().resource_path.ends_with("switch_breaker.gd") else 1
+		control.actuate(opens)
+		assert_false(FEEDS.powered(id), id + " cockpit breaker opening interrupts its feed")
+		control.actuate(-opens)
 		assert_true(FEEDS.powered(id))
 	var breaker: Node = installed.controls["CbSeqFeed1"]
-	breaker.actuate(1)
+	breaker.actuate(-1)
 	var saved := installed.snapshot()
 	saved.controls.erase("CbSeqFeed1")
-	breaker.actuate(-1)
+	breaker.actuate(1)
 	assert_true(installed.restore(saved), installed.last_checkpoint_error)
 	assert_false(breaker.closed)
 	assert_false(FEEDS.powered("boost_cutoff_1"))

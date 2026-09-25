@@ -90,8 +90,8 @@ func test_installed_lamp_test_bypasses_dim_and_dark_state_stays_dark() -> void:
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 0.0, "DIM does not energize a dark lamp")
 		assert_eq(_legend(light).modulate, CabinMaterials.lettering_colour())
-	lamp_test.actuate(-1)
-	assert_eq(Bus.get_value("ctl.seq.lights_test"), 0, "physical AMBER test selected")
+	lamp_test.actuate(1)
+	assert_eq(Bus.get_value("ctl.seq.lights_test"), 0, "physical AMBER test selected (lever up, as drawn)")
 	for light in lights:
 		assert_eq(light.state, 0, "test does not rewrite the sequence state")
 		assert_eq(_material(light).emission, light.amber_colour)
@@ -99,8 +99,8 @@ func test_installed_lamp_test_bypasses_dim_and_dark_state_stays_dark() -> void:
 	brightness.actuate(1)
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 3.0, "BRIGHT selection leaves test output unchanged")
-	lamp_test.actuate(1)
-	lamp_test.actuate(1)
+	lamp_test.actuate(-1)
+	lamp_test.actuate(-1)
 	assert_eq(Bus.get_value("ctl.seq.lights_test"), 2)
 	for light in lights:
 		assert_eq(_material(light).emission, light.green_colour)
@@ -108,7 +108,7 @@ func test_installed_lamp_test_bypasses_dim_and_dark_state_stays_dark() -> void:
 	brightness.actuate(-1)
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 3.0, "the green test also bypasses DIM")
-	lamp_test.actuate(-1)
+	lamp_test.actuate(1)
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 0.0, "OFF test restores the underlying dark condition")
 		assert_eq(_legend(light).modulate, CabinMaterials.lettering_colour())
@@ -160,7 +160,7 @@ func test_installed_main_battery_controls_gate_normal_and_test_light_without_era
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 0.0, "stored cues cannot illuminate an unpowered lens")
 		assert_eq(_legend(light).modulate, CabinMaterials.lettering_colour())
-	lamp_test.actuate(-1)
+	lamp_test.actuate(1)
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 0.0, "lamp testing cannot create power")
 	brightness.actuate(-1)
@@ -169,7 +169,7 @@ func test_installed_main_battery_controls_gate_normal_and_test_light_without_era
 	for light in lights:
 		assert_eq(_material(light).emission_energy_multiplier, 3.0, "the active test appears when physical battery power returns")
 		assert_eq(_material(light).emission, light.amber_colour)
-	lamp_test.actuate(1)
+	lamp_test.actuate(-1)
 	assert_eq(lights[0].state, 1)
 	assert_eq(lights[1].state, 2)
 	for light in lights:
@@ -229,7 +229,7 @@ func test_installed_sep_spcft_keeps_push_action_and_green_only_test_behavior() -
 	assert_eq(separation.test_power_channel, "elec.bus.main.powered")
 	Bus.set_value(separation.state_channel, 0)
 	brightness.actuate(-1)
-	lamp_test.actuate(-1)
+	lamp_test.actuate(1)
 	assert_eq(_material(separation).emission_energy_multiplier, 0.0)
 	watch_signals(separation)
 	separation.press()
@@ -241,8 +241,8 @@ func test_installed_sep_spcft_keeps_push_action_and_green_only_test_behavior() -
 	Bus.set_value(separation.state_channel, 2)
 	assert_eq(_material(separation).emission, separation.green_colour)
 	assert_eq(_material(separation).emission_energy_multiplier, 0.75, "AMBER test preserves an existing normal green")
-	lamp_test.actuate(1)
-	lamp_test.actuate(1)
+	lamp_test.actuate(-1)
+	lamp_test.actuate(-1)
 	assert_eq(_material(separation).emission_energy_multiplier, 3.0, "RED & GREEN test bypasses DIM")
 	installed["MainBatt1"].actuate(-1)
 	installed["_runtime"].systems["electrical"].tick(0.0)
@@ -250,7 +250,7 @@ func test_installed_sep_spcft_keeps_push_action_and_green_only_test_behavior() -
 	assert_eq(separation.state, 2, "supply loss preserves the separation state")
 	_power_main(installed)
 	assert_eq(_material(separation).emission_energy_multiplier, 3.0)
-	lamp_test.actuate(-1)
+	lamp_test.actuate(1)
 	assert_eq(_material(separation).emission_energy_multiplier, 0.75, "normal DIM resumes after testing")
 
 

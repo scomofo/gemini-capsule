@@ -77,18 +77,52 @@ func _build(cabin: Node3D) -> void:
 	cabin.add_child(detail)
 
 
+## Left switch/circuit breaker panel as drawn on SEDR 300 sheet 4 (S/C 4):
+## three rows of lever switch/breakers at their measured positions
+## (controls.csv, rows at y = 36.7, -33.3 and -105 mm). Live rows are cockpit
+## controls; the drawn switches whose circuits are not modelled get passive
+## levers and their printed legends here. The top band (y = 110 mm) holds the
+## provisional rows the drawing places elsewhere.
+const LEFT_PASSIVE := [
+	["COAX CNTL", -0.1998, 0.0238], ["UHF RELAY", -0.0908, 0.0238], ["TONE VOX", -0.0545, 0.0238],
+	["ADAPT", -0.0185, 0.0238], ["RE-ENTRY", 0.0177, 0.0238], ["ANT CNTL", 0.0530, 0.0238],
+	["HF", 0.0889, 0.0238], ["UHF", 0.1265, 0.0238], ["DIPLEX", 0.1613, 0.0238],
+	["ELECT TIMER", -0.2000, -0.0398], ["ELECT TIMER", -0.1632, -0.0398],
+	["ECS IND LTS", 0.0536, -0.0398], ["IND LT TEST", 0.0905, -0.0398],
+	["LDG", -0.1631, -0.1050],
+]
+## Printed group headings: caption, left x, right x, row y (m).
+const LEFT_GROUPS := [
+	["AUDIO & UHF T/R", -0.179, -0.112, 0.0238], ["HF XMTR RCVR", -0.035, 0.035, 0.0238],
+	["WHIP ANTENNAS", 0.073, 0.177, 0.0238],
+	["BOOST CUTOFF", -0.143, -0.074, -0.0398], ["RETRO", -0.070, -0.001, -0.0398],
+	["SEQ LIGHTS", 0.110, 0.180, -0.0398],
+	["ATT IND CNTL", -0.215, -0.146, -0.1050], ["BOOST-INSERT", -0.142, -0.073, -0.1050],
+	["RETRO SEQ", -0.069, -0.002, -0.1050], ["LANDING SEQ", 0.005, 0.074, -0.1050],
+	["SEQ LIGHTS", 0.084, 0.171, -0.1050],
+]
+
+
 func _left_circuits() -> void:
-	# Nine existing untraced caps at y=110 mm keep their actual identities.
-	# Do not relabel them as the source's AUDIO/WHIP ANTENNA circuits. Three
-	# existing lighting switches at y=30 mm likewise receive no passive copies.
-	_line(Vector2(-0.211, 0.071), Vector2(0.211, 0.071))
-	_line(Vector2(-0.211, -0.008), Vector2(0.211, -0.008))
-	_group("BOOST CUTOFF", -0.168, -0.047, 0.103, [-0.193, -0.143])
-	_group("RETRO", -0.010, -0.047, 0.103, [-0.035, 0.015])
-	_group("ECS", 0.148, -0.047, 0.103, [0.123, 0.173])
-	_group("BOOST-INSERT", -0.168, -0.113, 0.103, [-0.193, -0.143])
-	_group("RETRO", -0.010, -0.113, 0.103, [-0.035, 0.015])
-	_group("LANDING SEQ", 0.148, -0.113, 0.103, [0.123, 0.173])
+	for y in [0.060, -0.015, -0.0795]:
+		_line(Vector2(-0.211, y), Vector2(0.211, y))
+	for g in LEFT_GROUPS:
+		var y: float = g[3] + 0.019
+		_text(g[0], Vector2((float(g[1]) + float(g[2])) * 0.5, y), 0.0043)
+		_line(Vector2(g[1], y - 0.0045), Vector2(g[2], y - 0.0045))
+	for sw in LEFT_PASSIVE:
+		_lever(Vector2(sw[1], sw[2]))
+		# Legends print below, where CockpitLayout puts the live captions.
+		_text(sw[0], Vector2(sw[1], float(sw[2]) - 0.022), 0.0034)
+
+
+## A drawn lever switch/breaker whose circuit is not modelled: hex bushing and
+## a lever standing in its up (closed) position. No collision, no binding.
+func _lever(pos: Vector2) -> void:
+	_passive_caps += 1
+	_cylinder(Vector3(pos.x, pos.y, 0.0030), 0.0075, 0.004, 1, 6)
+	_cylinder(Vector3(pos.x, pos.y + 0.004, 0.012), 0.0028, 0.016, 1, 10)
+	_cylinder(Vector3(pos.x, pos.y + 0.006, 0.0205), 0.0036, 0.003, 1, 10)
 
 
 func _right_circuits() -> void:
@@ -111,14 +145,14 @@ func _right_circuits() -> void:
 
 
 func _left_live_strip() -> void:
-	# Framing and group captions only around the eight existing live controls.
-	_text("BOOST-INSERT", Vector2(-0.190, 0.062), 0.0041)
-	_text("RETRO", Vector2(-0.047, 0.062), 0.0048)
-	_text("LANDING", Vector2(0.095, 0.062), 0.0045)
-	_text("RETRO ROCKET SQUIBS", Vector2(0.0, -0.073), 0.0045)
-	_line(Vector2(-0.211, -0.004), Vector2(0.211, -0.004))
-	for x in [-0.142, 0.049]:
-		_line(Vector2(x, 0.014), Vector2(x, 0.065))
+	# The drawn bottom row: legends below the eight live arming switches.
+	_text("BOOST-INSERT", Vector2(-0.179, -0.045), 0.0041)
+	_text("RETRO", Vector2(-0.091, -0.045), 0.0048)
+	_text("LANDING", Vector2(-0.001, -0.045), 0.0045)
+	_text("RETRO ROCKET SQUIBS", Vector2(0.128, -0.045), 0.0045)
+	_line(Vector2(-0.211, -0.052), Vector2(0.211, -0.052))
+	for x in [-0.150, -0.031, 0.028]:
+		_line(Vector2(x, -0.052), Vector2(x, 0.040))
 
 
 func _right_live_strip() -> void:

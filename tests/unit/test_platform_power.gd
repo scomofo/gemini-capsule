@@ -71,14 +71,14 @@ func test_att_ind_breaker_freezes_ball_and_shows_flag_without_disabling_platform
 	var ball: MeshInstance3D = fdai.get_node("Ball")
 	var basis := ball.global_basis
 	assert_false(flag.shown)
-	Bus.set_value("ctl.elec.cb.att_ind", false)
+	Bus.set_value("ctl.att_ind.cmd", 0)
 	_sample(80.0)
 	assert_true(flag.shown)
 	assert_true(ball.global_basis.is_equal_approx(basis))
 	assert_true(Bus.get_value("guid.platform.valid"))
 	assert_true(Bus.get_value("ace.active"))
 	assert_gt(_total_duty(), 0.0)
-	Bus.set_value("ctl.elec.cb.att_ind", true)
+	Bus.set_value("ctl.att_ind.cmd", 1)
 	_sample(80.0)
 	assert_false(flag.shown)
 	assert_false(ball.global_basis.is_equal_approx(basis))
@@ -122,10 +122,10 @@ func test_power_loss_discards_pending_valve_commands_on_tick_and_restore() -> vo
 
 func test_held_sample_round_trips_into_existing_and_fresh_runtime() -> void:
 	var held: Quaternion = Bus.get_value("guid.indicator.attitude")
-	Bus.set_value("ctl.elec.cb.att_ind", false)
+	Bus.set_value("ctl.att_ind.cmd", 0)
 	_sample(60.0)
 	var saved: Dictionary = SimRuntime.from_json(SimRuntime.to_json(rt.snapshot()))
-	Bus.set_value("ctl.elec.cb.att_ind", true)
+	Bus.set_value("ctl.att_ind.cmd", 1)
 	_sample(100.0)
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
 	_assert_held(held)
@@ -137,7 +137,7 @@ func test_held_sample_round_trips_into_existing_and_fresh_runtime() -> void:
 	_assert_held(held)
 	_sample(120.0)
 	_assert_held(held)
-	Bus.set_value("ctl.elec.cb.att_ind", true)
+	Bus.set_value("ctl.att_ind.cmd", 1)
 	_sample(120.0)
 	_assert_held(Quaternion(Vector3.UP, deg_to_rad(120.0)))
 
@@ -192,7 +192,7 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	var fdai := rt.cabin.find_child("FDAI", true, false)
 	assert_eq(fdai.channel, "guid.indicator.attitude")
 	assert_false(flag.shown)
-	rt.controls.CbAttInd.closed = false
+	rt.controls.AttIndCmd.set_position_index(1)
 	_sample(70.0)
 	assert_true(flag.shown)
 	var held: Quaternion = Bus.get_value("guid.indicator.attitude")
@@ -201,11 +201,11 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	saved.erase("controls")
 	rt.controls.PlatformMode.set_position_index(0)
 	rt.controls.CbPlatform.closed = true
-	rt.controls.CbAttInd.closed = true
+	rt.controls.AttIndCmd.set_position_index(2)
 	_sample(100.0)
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
 	assert_eq(rt.controls.PlatformMode.position_index, 2, "SEF from the bus")
 	assert_false(rt.controls.CbPlatform.closed)
-	assert_false(rt.controls.CbAttInd.closed)
+	assert_eq(rt.controls.AttIndCmd.position_index, 1, "OFF restored from the bus")
 	assert_true(flag.shown)
 	_assert_held(held)

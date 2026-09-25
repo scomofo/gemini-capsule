@@ -29,7 +29,7 @@ func _ready() -> void:
 	assert(Bus.command_epoch == epoch and SimClock.get_seconds == get_s)
 	# Check the actual archived pass at 1x with the real radio power feed.
 	SimClock.get_seconds = 349219.0
-	Bus.set_value("elec.load.uhf.powered", true)
+	Bus.set_value("elec.load.uhf_1.powered", true)
 	main.get_node("Systems/HistoricalComms").publish_state()
 	audio.enabled = true
 	audio._sync_archive()

@@ -12,16 +12,22 @@
 ## RETRO ATT applies retro bias, so the needles null at retro attitude as the SEDR
 ## describes. S/C 4 carried no rendezvous radar and the computer's steering
 ## outputs are not modelled, so RDR and CMP give no attitude signal.
-## Needle full-scale values are [estimated].
+## Needle full-scale values are [estimated]. The command pilot's ATT IND
+## switch (left switch/CB panel, SEDR 300 sheet 4) powers the indicators
+## in either ON position; W/O FDI leaves the command needles centred. The
+## pilot's matching right-panel switch is not modelled yet.
 ##
 ## Reads:  ctl.fdi.{cmd,plt}.ref, ctl.fdi.{cmd,plt}.mode, guid.rate.*,
-##         guid.att.lvlh, guid.platform.target, elec.load.att_ind.powered
+##         guid.att.lvlh, guid.platform.target, elec.load.att_ind.powered,
+##         ctl.att_ind.cmd
 ## Writes: guid.fdi.{cmd,plt}.{roll,pitch,yaw} (-1..1, + is right/up),
 ##         guid.fdi.{cmd,plt}.valid
 extends Node
 
 enum Ref { RDR, PLAT, CMP }
 enum Mode { RATE, MIX, ATT }
+## ctl.att_ind.cmd values.
+enum AttInd { OFF, WITH_FDI, WITHOUT_FDI }
 
 const SIDES := ["cmd", "plt"]
 const AXES := ["roll", "pitch", "yaw"]
@@ -65,8 +71,9 @@ func tick(_dt: float) -> void:
 		var error := Vector3.ZERO
 		if ref == Ref.PLAT and platform_error is Vector3:
 			error = platform_error
-		var needles := needles_for(mode, rates, error) if powered else Vector3.ZERO
-		Bus.set_value("guid.fdi.%s.valid" % side, powered)
+		var on: bool = powered and (side != "cmd" or int(Bus.get_value("ctl.att_ind.cmd", AttInd.WITH_FDI)) == AttInd.WITH_FDI)
+		var needles := needles_for(mode, rates, error) if on else Vector3.ZERO
+		Bus.set_value("guid.fdi.%s.valid" % side, on)
 		for i in 3:
 			Bus.set_value("guid.fdi.%s.%s" % [side, AXES[i]], needles[i])
 
