@@ -194,6 +194,7 @@ func test_reentry_mode_holds_commanded_bank() -> void:
 	Bus.set_value("seq.config", "reentry")
 	Bus.set_value("elec.load.platform.powered", true) # isolated powered-reference fixture
 	Bus.set_value("ctl.ace.mode", ACE.Mode.REENTRY)
+	Bus.set_value("guid.bank_cmd_valid", true) # isolated fixture for guidance's stand-in law
 	Bus.set_value("guid.bank_cmd_deg", 60.0)
 	SimClock.advance(40.0)
 	var bank: float = Bus.get_value("guid.bank_deg")

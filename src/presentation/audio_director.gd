@@ -205,7 +205,7 @@ func _on_bus(channel: String, value: Variant) -> void:
 		var kind := "click"
 		if channel.begins_with("ctl.elec.cb."):
 			kind = "breaker"
-		elif channel.begins_with("ctl.ace.mode") or channel.ends_with("_sel") or channel.ends_with("bank_mode") or channel.ends_with("source"):
+		elif channel.begins_with("ctl.ace.mode") or channel.ends_with("_sel") or channel.ends_with("source"):
 			kind = "rotary"
 		elif value is bool:
 			if not value:

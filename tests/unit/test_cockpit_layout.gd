@@ -140,6 +140,8 @@ func test_inventory_roles_and_completeness_report() -> void:
 		assert_true(by_id[id] in ["historical", "dev"], id + " is neither a proxy nor untraced any more (%s)" % by_id[id])
 	for id in ["CbComputer", "CbInstr", "CbSequencer"]:
 		assert_false(by_id.has(id), id + " retired: no SC-4 breaker is drawn for it")
+	for id in ["BankMode", "BlackoutLamp"]:
+		assert_false(by_id.has(id), id + " retired: nothing is drawn at its LeftConsole spot")
 	assert_eq(by_id["CbEventTimer"], "historical", "CB8-14 on its drawn second-row switch")
 	assert_eq(by_id["AltitudeFt"], "historical")
 	assert_eq(by_id["OamsQty"], "historical")
@@ -157,6 +159,7 @@ func test_inventory_roles_and_completeness_report() -> void:
 	for sid in ["L_GET", "L_EVT_TIMER", "C_COMP_MODE", "C_START_COMP"]:
 		assert_true(rep["historical"].has(sid), sid + " is realised")
 	assert_eq(rep["historical"].size() + rep["proxy"].size() + rep["missing"].size(), rep["spec_total"])
+	assert_eq(rep["dev"], 0, "no development helper rows remain")
 
 
 func test_overhead_breakers_are_lever_switch_breakers() -> void:

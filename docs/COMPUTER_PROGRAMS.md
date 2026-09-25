@@ -131,7 +131,7 @@ not historical flight or headset acceptance.
 | PRE-LN | Original executor, diagnostics and memory checks; platform alignment and initialization |
 | ASC | Boost steering, navigation integration, cutoff calculation, full attitude-error outputs and abort branches; SC4 coefficients and validation |
 | CTCH-UP / RNDZ | Not flown on SC4 (SEDR 300 8-103/8-108); separate later-mission work, not missing Gemini IV programs |
-| RE-ENT | Flown-version prediction and bank guidance, initialization constants, failure chronology and reference cases; the existing development bank selector is unchanged |
+| RE-ENT | Flown-version prediction and bank guidance, initialization constants, failure chronology and reference cases; until then a stand-in law (not the historical one) commands full lift while the computer runs in RE-ENT with ATT CONTROL at RE-ENT, and the cockpit bank selector is retired (`ctl.guid.bank_mode` is a row-less dev override) |
 | OBC hardware / interface | Offline documented-instruction interpreter implemented; exact hardware ambiguities, physical MDIU/DCS/TRS interfaces, authentic displays and flight integration remain open |
 
 The next source gate is a verified SC4 program/constant/address set or a clearly

@@ -55,6 +55,13 @@ func _complete_retro_from_prep() -> void:
 
 
 func _fly_manual_landing() -> void:
+	# Computer on and started in RE-ENT: the stand-in bank law then commands
+	# full lift once ATT CONTROL is at RE-ENT (guidance.gd).
+	rt.controls["ComputerOn"].set_position_index(1)
+	rt.controls["CompMode"].set_position_index(4)
+	SimClock.advance(0.1)
+	_press("StartComp")
+	assert_true(Bus.get_value("guid.comp.running", false), "computer running in RE-ENT")
 	rt.controls["AttControl"].set_position_index(rt.controls["AttControl"].position_of_value(4)) # RE-ENT capability path
 	rt.controls["LandingArm"].set_position_index(1)
 	var drogue := false
