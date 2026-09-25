@@ -12,7 +12,7 @@ on dark instrument faces.
 
 | Region | New visible detail | Limits |
 |---|---|---|
-| Overhead | Seven hardware rows, 64 round heads and one distinct guarded device; two retaining rails with three tabs each; five tethered handles | Counts and orientation are read from the illustration, not a verified electrical schedule. Upper three legend rows are inverted relative to the lower four. The unknown fifth handle caption is omitted. |
+| Overhead | Seven hardware rows, 64 lever heads and one distinct guarded device; two retaining rails with three tabs each; five tethered handles | Counts and orientation are read from the illustration, not a verified electrical schedule. Upper three legend rows are inverted relative to the lower four. The unknown fifth handle caption is omitted. |
 | Left side bank | Twelve passive caps in unoccupied circuit rows, bordered groups, rails and screws; framing around existing arming/squib switches | The nine existing untraced breakers keep their original identities. They are not relabelled as the drawing's AUDIO/ANTENNA group. |
 | Right side bank | Twenty-three passive caps, source-supported group headings, retainers and fasteners | The live main-battery, squib-battery and bus-tie controls are retained without passive duplicates. FUEL CELL is a source panel label, not a newly implemented fuel-cell system. |
 | Water-management panel | Three valve-handle silhouettes, subdivided face and supported legends | Parked display geometry only; no plumbing or valve-state simulation. |

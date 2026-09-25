@@ -4,15 +4,18 @@
 ## at the sheet scale (SCALE, tools/measure_sedr_panels.py), so the bank is
 ## 0.261 m wide at its aft end, ~0.22 m at the handle end and 0.397 m long
 ## including the handle strip. Depths and hardware sizes remain fits.
-## Sixteen individually numbered OAMS heads are supplied by live CSV controls;
-## this helper retains their source group borders and the remaining hardware.
+## Every head is drawn as the same lever switch/breaker glyph as the side
+## panels (hex nut, dark field, white bat lever); SEDR 300 names the bank the
+## "overhead switch/circuit breaker panel". The sixteen OAMS TCA heads and the
+## seven identified breakers are live CSV controls; this helper draws the
+## remaining heads, the group borders, legends and TCA numerals.
 class_name CabinOverheadEquipment
 extends RefCounted
 
 const SOURCE := "SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24; overhead switch/circuit breaker panel"
 # Approximate centres in an upright crop of the native 4742 x 3300 sheet:
 # crop origin (2040, 450). These are diagram samples, not physical dimensions.
-# The third row has eight round heads and a separate guarded unit at x=165.
+# The third row has eight lever heads and a separate guarded unit at x=165.
 const ROW_X := [
 	[145, 218, 274, 327, 383, 442, 500, 558, 615, 675],
 	[147, 212, 266, 322, 377, 435, 492, 550, 608, 665],
@@ -65,8 +68,32 @@ const LIVE_OAMS_ROW_TCAS := {
 	4: [9, 10, 11, 12, 13, 14, 15, 16],
 	5: [1, 2, 3, 4, 5, 6, 7, 8],
 }
+## Lever hardware, shared by the passive heads and the live overhead
+## switch/breakers. Fits, not measurements: the 25-degree throw and 15 mm
+## pivot-to-tip length put the tip about 6.3 mm off the head centre, close
+## to the drawn 6.7 mm bat.
+const LEVER_PIVOT_Z := 0.008
+const LEVER_LENGTH := 0.015
+const LEVER_THROW_DEG := 25.0
+const LEVER_RADIUS := 0.0013
+const LEVER_TIP_RADIUS := 0.0022
+## Rows 0-2 print their legends upside down in this frame (see _point).
+const INVERTED_ROWS := 3
+## Passive heads drawn in another pose, relative to their own legend: 0 is
+## centred (ACME BIAS PWR SEC/OFF/PRI, seen end-on), -1 is down (the SEC/PRI
+## drivers and ACME LOGIC and the JETS selector, drawn at PRI or YAW-ROLL).
+## Every other head stands up, closed or ON: the sheet draws its levers at
+## the lower legend throughout, and T/M AC prints ON above and OFF below.
+const PASSIVE_POSE := {
+	Vector2i(3, 0): 0, Vector2i(3, 1): -1, Vector2i(4, 0): -1, Vector2i(5, 0): -1,
+	Vector2i(6, 0): -1, Vector2i(6, 1): -1, Vector2i(6, 2): -1,
+}
+## The TCA numerals print below their heads. The drawing's own +23 px would
+## sit on the model's larger hex nut, so they stand 36 px below the row line.
+const TCA_NUMERAL_DY := 36.0
 
 static var _ink_material: StandardMaterial3D
+static var _meshes := {}
 var _metal: SurfaceTool
 var _dark: SurfaceTool
 var _ink: SurfaceTool
@@ -101,7 +128,8 @@ func _build(panel: Node3D) -> void:
 				continue
 			if LIVE_BREAKER_HEADS.has(Vector2i(row, head)):
 				continue
-			_round_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])))
+			var lean: float = PASSIVE_POSE.get(Vector2i(row, head), 1) * legend_up(row)
+			_lever_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])), lean)
 	# The upper left third-row device is shown with a rectangular guard.
 	# Retain that distinct silhouette, without selecting an ON/OFF pose.
 	var guard := _point(Vector2(165, ROW_Y[2]))
@@ -112,6 +140,7 @@ func _build(panel: Node3D) -> void:
 	_draw_rails()
 	_draw_tethers()
 	_draw_legends()
+	_draw_tca_numerals()
 	var mesh := ArrayMesh.new()
 	for surface in [_metal, _dark, _ink]:
 		surface.index()
@@ -125,7 +154,9 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("round_head_count", 40)
+	detail.set_meta("passive_head_count", 40)
+	detail.set_meta("head_style", "lever")
+	detail.set_meta("tca_numeral_count", 16)
 	detail.set_meta("expected_live_breaker_count", LIVE_BREAKER_HEADS.size())
 	detail.set_meta("expected_live_toggle_count", 1)
 	detail.set_meta("expected_live_oams_breaker_count", 16)
@@ -142,6 +173,11 @@ func _build(panel: Node3D) -> void:
 ## three rows retain their 180-degree legend orientation within this frame.
 static func _point(p: Vector2) -> Vector2:
 	return Vector2((p.x - ORIGIN_X) * SCALE, extent().y / 2.0 - (p.y - TOP_Y) * SCALE)
+
+
+## Panel-local +y for a lever standing up relative to its row's legend.
+static func legend_up(row: int) -> float:
+	return -1.0 if row < INVERTED_ROWS else 1.0
 
 
 ## Length along the panel is the drawn border's; width is its aft edge.
@@ -184,6 +220,18 @@ static func oams_control_positions_mm() -> Dictionary:
 			var p := _point(Vector2(ROW_X[row][head + 1], ROW_Y[row]))
 			p.y += DETAIL_Y_OFFSET
 			positions[tcas[head]] = p * 1000.0
+	return positions
+
+
+## Panel-local centres of the printed TCA numerals, metres, keyed by TCA.
+static func tca_numeral_positions() -> Dictionary:
+	var positions := {}
+	for row in LIVE_OAMS_ROW_TCAS:
+		var tcas: Array = LIVE_OAMS_ROW_TCAS[row]
+		for head in tcas.size():
+			var p := _point(Vector2(ROW_X[row][head + 1], ROW_Y[row] + TCA_NUMERAL_DY))
+			p.y += DETAIL_Y_OFFSET
+			positions[tcas[head]] = p
 	return positions
 
 
@@ -244,8 +292,9 @@ func _draw_tethers() -> void:
 
 
 func _draw_legends() -> void:
-	# Only clearly readable major source groups are transcribed. No current
-	# ratings, tiny per-device legends, or implied operated states are added.
+	# Only clearly readable major source groups are transcribed here, plus
+	# the TCA numerals (_draw_tca_numerals), which identify live controls. No
+	# current ratings or other per-device legends are added.
 	for label in [["BEACONS", Vector2(307, 74)], ["COOLANT PUMPS", Vector2(585, 74)],
 			["XMTRS", Vector2(310, 198)], ["SUIT FANS", Vector2(639, 198)],
 			["LIGHTS", Vector2(352, 322)]]:
@@ -265,13 +314,67 @@ func _draw_legends() -> void:
 	_text("O2\nHI RATE\nRECOCK", _point(RECOCK_CAPTION), 0.0034)
 
 
-func _round_head(p: Vector2) -> void:
-	# A hexagonal retaining nut and round dark button give the supported
-	# breaker-head silhouette without claiming amperage or an open/closed state.
+func _draw_tca_numerals() -> void:
+	# Rows 4 and 5 are upright rows, so the numerals read upright too.
+	var positions := tca_numeral_positions()
+	for tca in positions:
+		var p: Vector2 = positions[tca]
+		_text(str(tca), Vector2(p.x, p.y - DETAIL_Y_OFFSET), 0.0034)
+
+
+## A hexagonal nut and dark field with the lever leaning `lean` along panel
+## y (+1 up, -1 down, 0 centred). No amperage or trip state is claimed.
+func _lever_head(p: Vector2, lean: float) -> void:
 	_cylinder(_metal, Vector3(p.x, p.y, 0.0035), 0.0090, 0.005, 6)
 	_cylinder(_dark, Vector3(p.x, p.y, 0.0075), 0.0065, 0.005, 12)
-	_cylinder(_metal, Vector3(p.x, p.y, 0.0099), 0.0047, 0.0008, 12)
-	_cylinder(_dark, Vector3(p.x, p.y, 0.0105), 0.0040, 0.0012, 12)
+	add_lever(_metal, Vector3(p.x, p.y, LEVER_PIVOT_Z), lean)
+
+
+## A bat lever from `pivot`: a thin shaft and a thicker, closed tip, thrown
+## LEVER_THROW_DEG toward panel +y times `lean` (0 stands straight out).
+static func add_lever(surface: SurfaceTool, pivot: Vector3, lean: float) -> void:
+	var theta := deg_to_rad(LEVER_THROW_DEG) * signf(lean)
+	var along := Vector3(0, sin(theta), cos(theta))
+	var tip := pivot + along * LEVER_LENGTH
+	var tip_start := tip - along * LEVER_TIP_RADIUS
+	var tip_end := tip + along * LEVER_TIP_RADIUS
+	_tube(surface, PackedVector3Array([pivot, tip_start]), LEVER_RADIUS)
+	_tube(surface, PackedVector3Array([tip_start, tip_end]), LEVER_TIP_RADIUS)
+	# Close both tip faces on _tube's own ring.
+	var u := along.cross(Vector3.BACK).normalized()
+	if u.length_squared() < 0.01:
+		u = along.cross(Vector3.UP).normalized()
+	var v := along.cross(u).normalized()
+	for i in 6:
+		var a := TAU * float(i) / 6.0
+		var b := TAU * float(i + 1) / 6.0
+		var va := (u * cos(a) + v * sin(a)) * LEVER_TIP_RADIUS
+		var vb := (u * cos(b) + v * sin(b)) * LEVER_TIP_RADIUS
+		_triangle(surface, tip_end, tip_end + vb, tip_end + va)
+		_triangle(surface, tip_start, tip_start + va, tip_start + vb)
+
+
+## The lever standing straight out from a pivot at the origin; the live
+## switch/breaker rotates its Lever node to throw it.
+static func lever_mesh() -> ArrayMesh:
+	if not _meshes.has("lever"):
+		var surface := _surface(CabinMaterials.get_material("hatch"))
+		add_lever(surface, Vector3.ZERO, 0.0)
+		surface.index()
+		_meshes["lever"] = surface.commit()
+	return _meshes["lever"]
+
+
+## A low-poly cylinder centred on the origin with this bank's polygon phase,
+## winding and material, for the live heads.
+static func cylinder_mesh(radius: float, depth: float, sides: int, material_name: String) -> ArrayMesh:
+	var key := "%s/%s/%s/%s" % [radius, depth, sides, material_name]
+	if not _meshes.has(key):
+		var surface := _surface(CabinMaterials.get_material(material_name))
+		_cylinder(surface, Vector3.ZERO, radius, depth, sides)
+		surface.index()
+		_meshes[key] = surface.commit()
+	return _meshes[key]
 
 
 static func _surface(material: Material) -> SurfaceTool:

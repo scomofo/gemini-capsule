@@ -3,6 +3,7 @@
 extends GutTest
 
 const CABIN := preload("res://scenes/cabin/cabin_blockout.tscn")
+const SWITCH_BREAKER := preload("res://scenes/controls/switch_breaker.gd")
 
 
 func before_each() -> void:
@@ -59,24 +60,25 @@ func test_source_numbered_controls_replace_the_sixteen_passive_heads() -> void:
 		var expected: Vector2 = positions[tca] / 1000.0
 		if breaker.get_parent() != cabin.panel_node("OverheadPanel") \
 				or not breaker.position.is_equal_approx(Vector3(expected.x, expected.y, 0)):
-			failures.append("TCA %d moved from its approved cap position" % tca)
-		if breaker.channel != _channel(tca) or breaker.face_style != "overhead" \
-				or breaker.rated_amps != 0.0 or not breaker.closed:
-			failures.append("TCA %d lost its channel/style/unknown-rating/default contract" % tca)
+			failures.append("TCA %d moved from its approved head position" % tca)
+		if breaker.get_script() != SWITCH_BREAKER or breaker.channel != _channel(tca) \
+				or breaker.face_style != "overhead" or breaker.rated_amps != 0.0 or not breaker.closed:
+			failures.append("TCA %d lost its lever/channel/style/unknown-rating/default contract" % tca)
 		var touch: CollisionShape3D = breaker.get_node("Touch/CollisionShape3D")
 		if touch.shape.size.x > 0.020 or touch.shape.size.y > 0.020:
-			failures.append("TCA %d touch target overlaps adjacent 24.45mm cap pitch" % tca)
-		var band: MeshInstance3D = breaker.get_node("Stem/PullBand")
-		if band.visible:
-			failures.append("TCA %d exposes pulled band while closed" % tca)
-		breaker.actuate(1)
-		if not band.visible or breaker.closed or bool(Bus.get_value(_channel(tca), true)):
-			failures.append("TCA %d pull does not open/show band" % tca)
+			failures.append("TCA %d touch target overlaps the adjacent 18.6 mm head pitch" % tca)
+		var lever: Node3D = breaker.get_node("Lever")
+		if lever.rotation.x >= 0.0:
+			failures.append("TCA %d lever is not up while closed" % tca)
 		breaker.actuate(-1)
-		if band.visible or not breaker.closed:
-			failures.append("TCA %d push does not close/hide band" % tca)
+		if lever.rotation.x <= 0.0 or breaker.closed or bool(Bus.get_value(_channel(tca), true)):
+			failures.append("TCA %d lever down does not open" % tca)
+		breaker.actuate(1)
+		if lever.rotation.x >= 0.0 or not breaker.closed:
+			failures.append("TCA %d lever up does not close" % tca)
 	var overhead: MeshInstance3D = cabin.panel_node("OverheadPanel").get_node("OverheadEquipment")
-	assert_eq(overhead.get_meta("round_head_count"), 40, "sixteen operative caps, seven breakers and CTR LIGHT replace, rather than duplicate, passive heads")
+	assert_eq(overhead.get_meta("passive_head_count"), 40, "sixteen operative levers, seven breakers and CTR LIGHT replace, rather than duplicate, passive heads")
+	assert_eq(overhead.get_meta("head_style"), "lever")
 	assert_eq(overhead.get_meta("expected_live_oams_breaker_count"), 16)
 	assert_eq(failures, [] as Array[String], "all sixteen installed OAMS controls: " + str(failures))
 
@@ -97,7 +99,7 @@ func test_each_installed_breaker_blocks_force_torque_fuel_and_indication() -> vo
 			Bus.set_value("prop.thruster.%s.cmd" % other, false)
 			Bus.set_value("prop.thruster.%s.duty" % other, 1.0)
 		dynamics.restore(initial)
-		breaker.actuate(-1)
+		breaker.set_closed(true)
 		Bus.set_value("prop.thruster.%s.cmd" % id, true)
 		var fuel := dynamics.prop_oams
 		dynamics.tick(0.02)
@@ -106,7 +108,7 @@ func test_each_installed_breaker_blocks_force_torque_fuel_and_indication() -> vo
 			failures.append("TCA %d does not fire closed" % tca)
 		# Open during active thrust. The request remains true, and a nonzero
 		# stored valve level must not bypass electrical isolation.
-		breaker.actuate(1)
+		breaker.set_closed(false)
 		fuel = dynamics.prop_oams
 		dynamics.tick(0.02)
 		if dynamics.last_force_body.length() > 0.000001 or dynamics.last_torque.length() > 0.000001 \
@@ -114,10 +116,10 @@ func test_each_installed_breaker_blocks_force_torque_fuel_and_indication() -> vo
 				or bool(Bus.get_value("prop.thruster.%s.on" % id, true)) \
 				or float(Bus.get_value("prop.thruster.%s.level" % id, 1.0)) != 0.0:
 			failures.append("TCA %d still produces an actuator effect open" % tca)
-		breaker.actuate(-1)
+		breaker.set_closed(true)
 		dynamics.tick(0.02)
 		if dynamics.last_force_body.length() < 1.0 or dynamics.prop_oams >= fuel:
-			failures.append("TCA %d does not recover when pushed closed" % tca)
+			failures.append("TCA %d does not recover when closed again" % tca)
 	assert_eq(failures, [] as Array[String], "every attitude and manoeuvre TCA is physically isolated: " + str(failures))
 
 
@@ -127,13 +129,13 @@ func test_both_seat_rays_select_each_breaker_without_a_neighbor_stealing_the_hit
 	var controls: Dictionary = built["controls"]
 	var space := cabin.get_world_3d().direct_space_state
 	var failures: Array[String] = []
-	# Check both closed and pulled banks. The area follows the moving cap;
-	# a stale volume would make an open neighbour steal the oblique ray.
-	for pulled in [false, true]:
+	# Check both closed and opened banks. The touch volume covers the lever
+	# tip in either throw; an open neighbour must not steal the oblique ray.
+	for opened in [false, true]:
 		for tca in range(1, 17):
 			var breaker := _breaker(controls, tca)
 			if breaker != null:
-				breaker.actuate(1 if pulled else -1)
+				breaker.set_closed(not opened)
 		await get_tree().physics_frame
 		await get_tree().process_frame
 		for tca in range(1, 17):
@@ -141,33 +143,42 @@ func test_both_seat_rays_select_each_breaker_without_a_neighbor_stealing_the_hit
 			if breaker == null:
 				failures.append("missing TCA %d" % tca)
 				continue
-			# Centre and both cap edges must select the intended control
-			# from either design eye, without excluding any neighbour.
+			# Centre and both edges of the lever tip must select the intended
+			# control from either design eye, without excluding any neighbour.
+			var lever: Node3D = breaker.get_node("Lever")
 			for side in [-1.0, 1.0]:
 				var eye: Vector3 = cabin.datum.eye_point_cmd
 				eye.x = absf(eye.x) * side
-				for cap_x in [-0.006, 0.0, 0.006]:
-					var target := breaker.to_global(Vector3(cap_x, 0, 0.016 if pulled else 0.010))
+				for tip_x in [-0.0018, 0.0, 0.0018]:
+					var target := lever.to_global(Vector3(tip_x, 0, CabinOverheadEquipment.LEVER_LENGTH))
 					var query := PhysicsRayQueryParameters3D.create(cabin.to_global(eye), target)
 					query.collide_with_areas = true
 					query.collide_with_bodies = false
 					var hit := space.intersect_ray(query)
 					if hit.is_empty() or hit["collider"] != breaker.get_node("Touch"):
-						failures.append("TCA %d pulled%s eye%s x%s hit %s" % [tca, pulled, side, cap_x,
+						failures.append("TCA %d opened%s eye%s x%s hit %s" % [tca, opened, side, tip_x,
 							"nothing" if hit.is_empty() else str(hit["collider"].get_parent().name)])
+	# The lever tip leans the passive heads' throw up (closed) or down (open)
+	# and stays within the hardware depth the clearance gates were run with.
+	var lean := CabinOverheadEquipment.LEVER_LENGTH * sin(deg_to_rad(CabinOverheadEquipment.LEVER_THROW_DEG))
 	for tca in range(1, 17):
 		var breaker := _breaker(controls, tca)
 		if breaker == null:
 			continue
-		breaker.actuate(-1)
-		var cap: MeshInstance3D = breaker.get_node("Stem/Mesh")
-		var closed_front := breaker.to_local(cap.to_global(cap.mesh.get_aabb().end)).z
-		breaker.actuate(1)
-		var open_front := breaker.to_local(cap.to_global(cap.mesh.get_aabb().end)).z
-		if absf(closed_front - 0.010) > 0.000001 or absf(open_front - closed_front - 0.006) > 0.000001:
-			failures.append("TCA %d cap did not retain its original depth and 6mm pull travel" % tca)
-		breaker.actuate(-1)
-	assert_eq(failures, [] as Array[String], "real nearest-hit selection and cap travel: " + str(failures))
+		var lever: Node3D = breaker.get_node("Lever")
+		for closed in [true, false]:
+			breaker.set_closed(closed)
+			var tip := breaker.to_local(lever.to_global(Vector3(0, 0, CabinOverheadEquipment.LEVER_LENGTH)))
+			if absf(tip.y - (lean if closed else -lean)) > 0.000001:
+				failures.append("TCA %d closed%s lever tip leans %.4f m" % [tca, closed, tip.y])
+			var mesh: MeshInstance3D = lever.get_node("Mesh")
+			var top := 0.0
+			for point in mesh.mesh.get_faces():
+				top = maxf(top, breaker.to_local(mesh.to_global(point)).z)
+			if top > 0.0245:
+				failures.append("TCA %d closed%s lever stands %.4f m proud" % [tca, closed, top])
+		breaker.set_closed(true)
+	assert_eq(failures, [] as Array[String], "real nearest-hit selection and lever throw: " + str(failures))
 
 
 func test_translation_pair_loses_only_the_opened_tca() -> void:
@@ -177,7 +188,7 @@ func test_translation_pair_loses_only_the_opened_tca() -> void:
 	assert_not_null(breaker)
 	if breaker == null:
 		return
-	breaker.actuate(1)
+	breaker.set_closed(false)
 	for tca in [9, 10]:
 		Bus.set_value("prop.thruster.oams_%d.cmd" % tca, true)
 	var fuel := dynamics.prop_oams
@@ -204,7 +215,7 @@ func test_ace_attitude_requests_cannot_bypass_open_breakers() -> void:
 		assert_not_null(breaker)
 		if breaker == null:
 			return
-		breaker.actuate(1)
+		breaker.set_closed(false)
 	Bus.set_value("ctl.hand_controller.pitch", 0.7)
 	var fuel := runtime.dynamics.prop_oams
 	SimClock.advance(0.04)
@@ -214,7 +225,7 @@ func test_ace_attitude_requests_cannot_bypass_open_breakers() -> void:
 	assert_eq(runtime.dynamics.prop_oams, fuel, "opened pair uses no propellant")
 	assert_almost_eq(runtime.dynamics.last_force_body.length(), 0.0, 0.000001)
 	assert_almost_eq(runtime.dynamics.last_torque.length(), 0.0, 0.000001)
-	_breaker(controls, 5).actuate(-1)
+	_breaker(controls, 5).set_closed(true)
 	SimClock.advance(0.04)
 	assert_true(Bus.get_value("prop.thruster.oams_5.on"))
 	assert_false(Bus.get_value("prop.thruster.oams_6.on"))
@@ -228,13 +239,13 @@ func test_open_breaker_state_and_isolation_survive_checkpoint_round_trip() -> vo
 	assert_not_null(breaker)
 	if breaker == null:
 		return
-	breaker.actuate(1)
+	breaker.set_closed(false)
 	var saved: Variant = SimRuntime.from_json(SimRuntime.to_json(runtime.snapshot()))
-	breaker.actuate(-1)
+	breaker.set_closed(true)
 	assert_true(runtime.restore(saved), runtime.last_checkpoint_error)
 	assert_false(breaker.closed, "restored physical handle is open")
 	assert_false(Bus.get_value(_channel(9)), "restored control bus is open")
-	assert_true(breaker.get_node("Stem/PullBand").visible)
+	assert_gt(breaker.get_node("Lever").rotation.x, 0.0, "restored lever is down")
 	# A direct request after restore still passes through the actuator gate.
 	Bus.set_value("prop.thruster.oams_9.cmd", true)
 	runtime.dynamics.level["oams_9"] = 0.8
@@ -274,13 +285,13 @@ func test_legacy_checkpoint_reconciles_missing_new_breaker_state() -> void:
 	var legacy := runtime.snapshot()
 	legacy["controls"].erase("CbOamsTca9")
 	legacy["bus"].erase(_channel(9))
-	breaker.actuate(1)
+	breaker.set_closed(false)
 	assert_true(runtime.restore(legacy), runtime.last_checkpoint_error)
 	assert_true(breaker.closed, "legacy omission restores the new breaker's default closed handle")
 	assert_true(bool(Bus.get_value(_channel(9), true)), "legacy omission agrees with closed actuator gate")
-	assert_false(breaker.get_node("Stem/PullBand").visible)
+	assert_lt(breaker.get_node("Lever").rotation.x, 0.0, "restored lever is up")
 	# Some headless/sparse saves have the command channel but no rendered
-	# control dictionary. Its saved state must still reach the physical cap.
+	# control dictionary. Its saved state must still reach the physical lever.
 	legacy["bus"][_channel(9)] = false
 	assert_true(runtime.restore(legacy), runtime.last_checkpoint_error)
 	assert_false(breaker.closed, "bus-only snapshot restores the matching open handle")

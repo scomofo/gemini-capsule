@@ -73,7 +73,7 @@ guard. All **23 focused Python checks** pass for datum parity, provenance,
 source restrictions, panel staging and preflight behavior.
 
 - Both unchanged design eyes have unobstructed rays to 93 overhead sample
-  points: all 64 round heads, four guard points, ten rail stations and 15
+  points: all 64 heads (lever tips since the lever pass), four guard points, ten rail stations and 15
   tether points. All 16 upper environmental toggle/lamp targets also clear
   the complete cabin structure with both hatch leaves closed.
 - Conservative volumes enclose the complete overhead plate/hardware and

@@ -157,7 +157,7 @@ func test_installed_handle_replaces_only_the_fifth_loop_and_retains_lower_cable_
 	assert_eq(passive.get_meta("tethered_handle_count"), 5)
 	assert_eq(passive.get_meta("passive_tethered_handle_count"), 4)
 	assert_eq(passive.get_meta("expected_live_pull_handle_count"), 1)
-	assert_eq(passive.get_meta("round_head_count"), 40)
+	assert_eq(passive.get_meta("passive_head_count"), 40)
 	assert_eq(passive.get_meta("expected_live_oams_breaker_count"), 16)
 	assert_null(panel.get_node_or_null("O2RecockLabel"), "batched source caption owns the wording without a duplicate label")
 	var old_loop_vertices := 0

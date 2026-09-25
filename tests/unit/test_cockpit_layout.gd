@@ -159,6 +159,23 @@ func test_inventory_roles_and_completeness_report() -> void:
 	assert_eq(rep["historical"].size() + rep["proxy"].size() + rep["missing"].size(), rep["spec_total"])
 
 
+func test_overhead_breakers_are_lever_switch_breakers() -> void:
+	# Sheet 4 draws every overhead head as a lever switch/breaker. Up relative
+	# to the head's own legend is closed, so the inverted rows 0-2 turn 180.
+	var layout := CockpitLayout.load_default()
+	assert_true(layout.validate(CabinDatum.new()), str(layout.errors))
+	var inverted := ["CbCabinLights", "CbSuitFan", "CbSuitFan2", "CbSeqFeed16"]
+	var overhead := 0
+	for r in layout.rows:
+		if r["panel"] != "OverheadPanel" or not r["id"].begins_with("Cb"):
+			continue
+		overhead += 1
+		assert_eq(r["type"], "switch_breaker", r["id"] + " is a lever switch/breaker")
+		assert_eq(CockpitLayout.parse_params(r["params"]).get("face_style"), "overhead", r["id"])
+		assert_eq(float(r["rot_deg"]), 180.0 if r["id"] in inverted else 0.0, r["id"] + " stands up toward its legend")
+	assert_eq(overhead, 23, "sixteen OAMS TCAs and seven identified breakers")
+
+
 func test_horiz_scan_detent_exists_but_is_not_implemented() -> void:
 	SimClock.reset()
 	var ace = load("res://src/systems/ace.gd").new()

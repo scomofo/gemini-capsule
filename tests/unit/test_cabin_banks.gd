@@ -43,10 +43,11 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	for child in mount.get_children():
 		if child is ControlBase:
 			control_count += 1
-	assert_eq(int(detail.get_meta("round_head_count", 0)), 40, "only the residual heads stay passive")
+	assert_eq(int(detail.get_meta("passive_head_count", 0)), 40, "only the residual heads stay passive")
 	assert_eq(live.size(), 16, "live controls occupy every individually numbered source TCA position")
+	assert_eq(detail.get_meta("head_style", ""), "lever", "every drawn head is a lever switch/breaker")
 	assert_eq(control_count, 25, "sixteen OAMS heads, seven circuit breakers, the CTR LIGHT switch and the fifth recock grip are the live hardware")
-	assert_eq(int(detail.get_meta("round_head_count", 0)) + live.size() + int(detail.get_meta("expected_live_toggle_count", 0))
+	assert_eq(int(detail.get_meta("passive_head_count", 0)) + live.size() + int(detail.get_meta("expected_live_toggle_count", 0))
 		+ int(detail.get_meta("expected_live_breaker_count", 0)), 64,
 		"all source heads remain represented")
 	var ctr := mount.get_node_or_null("CabinLights") as Node3D
@@ -89,25 +90,38 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	assert_lt(triangles, 20000, "overhead detail has a bounded geometry budget")
 
 
-func test_live_tca_numbers_fit_the_actual_dark_cap_faces() -> void:
+func test_tca_numerals_are_printed_below_their_live_levers() -> void:
 	var cabin := _new_cabin()
 	await get_tree().process_frame
+	var mount: Node3D = cabin.panel_node("OverheadPanel")
+	var detail := mount.get_node("OverheadEquipment") as MeshInstance3D
 	var live := _live_overhead_heads(cabin)
+	var numerals := CabinOverheadEquipment.tca_numeral_positions()
 	assert_eq(live.size(), 16)
-	for tca in live:
-		var number := live[tca].get_node_or_null("Stem/FaceNumber") as Label3D
-		assert_not_null(number, "TCA %d has an integral face number" % tca)
-		if number == null:
-			continue
-		assert_eq(number.text, str(tca), "face identity matches its source position")
-		assert_false(number.no_depth_test, "numbers respect neighboring geometry")
-		assert_eq(number.outline_size, 0)
-		var bounds := number.get_aabb()
-		assert_gt(bounds.size.x, 0.0, "measure generated glyphs, not a nominal font size")
-		assert_gt(bounds.size.y, 0.0)
-		for corner in 8:
-			var p := bounds.get_endpoint(corner)
-			assert_lt(Vector2(p.x, p.y).length(), 0.004, "TCA %d glyph corners fit its dark circle" % tca)
+	assert_eq(numerals.size(), 16)
+	assert_eq(int(detail.get_meta("tca_numeral_count", 0)), 16)
+	var ink := PackedVector3Array()
+	for point in detail.mesh.get_faces():
+		if absf(point.z - 0.0018) < 0.0002:
+			ink.append(point)
+	for row in CabinOverheadEquipment.LIVE_OAMS_ROW_TCAS:
+		var caption_y := CabinOverheadEquipment._point(Vector2(0, CabinOverheadEquipment.ROW_BOUNDS[row + 1] - 26.0)).y
+		for tca in CabinOverheadEquipment.LIVE_OAMS_ROW_TCAS[row]:
+			var control: Node3D = live.get(tca)
+			assert_not_null(control, "TCA %d is live" % tca)
+			if control == null:
+				continue
+			var at: Vector2 = numerals[tca]
+			assert_lt(absf(at.x - control.position.x), 0.009, "TCA %d numeral stays under its own head" % tca)
+			assert_lt(at.y - control.position.y, -0.0085, "TCA %d numeral clears the hex nut" % tca)
+			assert_gt(at.y - 0.0017, caption_y, "TCA %d numeral stays above its row caption line" % tca)
+			var printed := 0
+			for point in ink:
+				if Vector2(point.x, point.y).distance_to(at) < 0.003:
+					printed += 1
+			assert_gt(printed, 0, "TCA %d numeral is printed in the bank ink" % tca)
+			assert_eq(control.find_children("*", "Label3D", true, false).size(), 0, "TCA %d carries no floating label" % tca)
+			assert_null(mount.get_node_or_null(str(control.name) + "Label"), "TCA %d has no layout caption" % tca)
 
 
 func _new_cabin(angle: float = 0.0) -> Node3D:
@@ -163,11 +177,22 @@ func _segment_hits(obstacle: Dictionary, start: Vector3, end: Vector3) -> bool:
 
 func _overhead_samples() -> Dictionary:
 	var samples := {}
+	var length := CabinOverheadEquipment.LEVER_LENGTH
+	var throw := deg_to_rad(CabinOverheadEquipment.LEVER_THROW_DEG)
 	for row in CabinOverheadEquipment.ROW_X.size():
 		for column in CabinOverheadEquipment.ROW_X[row].size():
 			var p := CabinOverheadEquipment._point(Vector2(
 				CabinOverheadEquipment.ROW_X[row][column], CabinOverheadEquipment.ROW_Y[row]))
-			samples["row%d/head%d" % [row + 1, column + 1]] = Vector3(p.x, p.y, 0.012)
+			var id := "row%d/head%d" % [row + 1, column + 1]
+			if Vector2i(row, column) == CabinOverheadEquipment.CTR_LIGHT_HEAD:
+				samples[id] = Vector3(p.x, p.y, 0.012) # the live CTR LIGHT toggle
+				continue
+			# Each passive lever's tip, in its drawn pose.
+			var lean := float(CabinOverheadEquipment.PASSIVE_POSE.get(Vector2i(row, column), 1)) \
+				* CabinOverheadEquipment.legend_up(row)
+			var theta := throw * signf(lean)
+			samples[id] = Vector3(p.x, p.y + length * sin(theta),
+				CabinOverheadEquipment.LEVER_PIVOT_Z + length * cos(theta))
 	var guard := CabinOverheadEquipment._point(Vector2(165, 370))
 	samples["guard/device"] = Vector3(guard.x, guard.y, 0.015)
 	for side in [-1.0, 1.0]:
@@ -206,6 +231,11 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 		for index in tcas.size():
 			if live.has(tcas[index]):
 				sample_controls["row%d/head%d" % [row + 1, index + 2]] = live[tcas[index]]
+	for head in CabinOverheadEquipment.LIVE_BREAKER_HEADS:
+		var breaker: Node = cabin.panel_node("OverheadPanel").get_node_or_null(CabinOverheadEquipment.LIVE_BREAKER_HEADS[head])
+		assert_not_null(breaker, "visibility uses the live %s lever" % CabinOverheadEquipment.LIVE_BREAKER_HEADS[head])
+		if breaker != null:
+			sample_controls["row%d/head%d" % [head.x + 1, head.y + 1]] = breaker
 	for pulled in [false, true]:
 		recock.set_value(pulled)
 		var obstacles := _obstacles(cabin, [cabin.panel_mesh("OverheadPanel")])
@@ -218,7 +248,8 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 				var owner: Node = detail
 				if sample_controls.has(id):
 					owner = sample_controls[id]
-					target = (owner as Node3D).to_global(Vector3(0, 0, 0.012))
+					var lever := (owner as Node3D).get_node("Lever") as Node3D
+					target = lever.to_global(Vector3(0, 0, CabinOverheadEquipment.LEVER_LENGTH))
 				elif id == "tether4/loop":
 					owner = recock.get_node("Grip")
 					target = (owner as Node3D).to_global(Vector3(0, 0.009, 0.0015))

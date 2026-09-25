@@ -262,8 +262,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return # Standoff-mounted hardware wears the legend printed on its bank art.
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
-	if r["type"] == "breaker" and str(node.get("face_style")) == "overhead":
-		return # Numbered caps retain the dense source bank's group legends.
+	if r["type"] == "switch_breaker" and str(node.get("face_style")) == "overhead":
+		return # The bank's batched ink prints group legends and TCA numerals.
 	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator", "telelight_switch"]:
 		return
 	if r["type"] == "pushbutton" and bool(node.get("face_legend")):
