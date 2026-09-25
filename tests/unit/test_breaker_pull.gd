@@ -1,5 +1,6 @@
-## Breakers open only by a deliberate pull (VR_INTERACTION.md §3 pinch-and-
-## pull, VR_ACCEPTANCE A5), headless: a fingertip only pushes in; a pinch
+## The library push-pull breaker opens only by a deliberate pull
+## (VR_INTERACTION.md §3 pinch-and-pull, the breaker's own behaviour; A5 is
+## now a lever throw), headless: a fingertip only pushes in; a pinch
 ## on the cap (controller trigger at the fingertip, or a tracked thumb-index
 ## pinch) plus PULL_M of hand travel out of the panel opens it.
 extends GutTest

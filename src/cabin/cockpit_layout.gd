@@ -19,7 +19,6 @@ const TYPES := {
 	"rotary": {"scene": "res://scenes/controls/rotary_switch.tscn", "kind": "control"},
 	"pushbutton": {"scene": "res://scenes/controls/pushbutton.tscn", "kind": "control"},
 	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
-	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
 	"switch_breaker": {"scene": "res://scenes/controls/switch_breaker.tscn", "kind": "control"},
 	"pull_handle": {"scene": "res://scenes/controls/pull_handle.tscn", "kind": "control"},
 	"gate_lever": {"scene": "res://scenes/controls/gate_lever.tscn", "kind": "control"},
