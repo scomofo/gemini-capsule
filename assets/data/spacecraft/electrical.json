@@ -37,7 +37,7 @@
   "protection": {
     "_status": "synthetic",
     "_note": "Opt-in ctl.elec.protection_enabled. Instantaneous threshold on delivered branch current, evaluated each simulation step; NOT a historical thermal or magnetic curve. Ratings mirror the nine existing untraced controls.csv fixtures. Missing/zero ratings have no automatic protection. Source-traced logic breakers remain manual. Fault extra_amps inputs are bounded synthetic constant-current loads. At zero-voltage collapse, available source current is allocated in proportion to branch demand; this is not short-circuit physics.",
-    "ratings_amps": {"ace": 7.5, "instr": 5.0, "cabin_lights": 5.0, "computer": 10.0, "uhf_1": 5.0, "uhf_2": 5.0, "suit_fan": 5.0, "sequencer": 2.0}
+    "ratings_amps": {"ace": 7.5, "cabin_lights": 5.0, "uhf_1": 5.0, "uhf_2": 5.0, "suit_fan": 5.0}
   },
   "battery_test": {
     "_source": "FAM SEDR 300 Vol I Fig. 5-4 (S/C 3/4) and V 5-15..5-19: shared MAIN TEST resistor/shunt path, BT current and voltage indication, 0-20 A SC4 ammeter.",
@@ -68,14 +68,14 @@
   "loads": [
     {"id": "ace", "bus": "main", "breaker": "ctl.elec.cb.ace", "switch": "", "switch_any": {"ctl.ctlpwr.oams": [1, 2], "ctl.ctlpwr.rcs_a": [1], "ctl.ctlpwr.rcs_b": [1]}, "amps": 4.0, "_note": "The ACE runs when CONTROL POWER puts OAMS at ATT or MANUVR & ATT or an RCS ring at ACME (SEDR 300 sheet 3; estimated)."},
     {"id": "att_ind", "bus": "main", "breaker": "", "switch": "ctl.att_ind.cmd", "switch_default": 1, "amps": 1.5, "_note": "Left-panel ATT IND WITH FDI / OFF / W/O FDI switch (SEDR 300 sheet 4); either ON position powers the indicators."},
-    {"id": "instr", "bus": "main", "breaker": "ctl.elec.cb.instr", "switch": "", "amps": 2.0},
+    {"id": "instr", "bus": "main", "breaker": "", "switch": "", "amps": 2.0, "_note": "Instrument lighting and displays; no single SC-4 INSTR breaker is drawn, so the load follows the main bus."},
     {"id": "cabin_lights", "bus": "main", "breaker": "ctl.elec.cb.cabin_lights", "switch": "ctl.elec.cabin_lights", "amps": 1.0},
-    {"id": "computer", "bus": "main", "breaker": "ctl.elec.cb.computer", "switch": "ctl.comp.on", "amps": 6.0},
+    {"id": "computer", "bus": "main", "breaker": "", "switch": "ctl.comp.on", "amps": 6.0, "_note": "Switched by the pedestal COMPUTER ON / OFF switch; no computer breaker is drawn on sheets 3-4."},
     {"id": "platform", "bus": "main", "breaker": "", "switch": "ctl.platform.mode", "requires": {"ctl.elec.ac_power": 1}, "amps": 5.0, "_note": "Needs the right-panel AC POWER switch at IGS (SEDR 300 sheet 4). The ACME position is not modelled beyond removing IGS power."},
     {"id": "uhf_1", "bus": "main", "breaker": "ctl.elec.cb.uhf_1", "switch": "ctl.comms.uhf.on", "switch_value": 1, "amps": 2.5, "_note": "AUDIO & UHF T/R 1 feeds UHF NO.1 (SEDR 300 sheet 4; IX 9-11)."},
     {"id": "uhf_2", "bus": "main", "breaker": "ctl.elec.cb.uhf_2", "switch": "ctl.comms.uhf.on", "switch_value": 2, "amps": 2.5, "_note": "AUDIO & UHF T/R 2 feeds UHF NO.2."},
     {"id": "suit_fan", "bus": "main", "breaker": "ctl.elec.cb.suit_fan", "switch": "", "inhibit": "ecs.equipment_disconnect", "amps": 3.0},
-    {"id": "sequencer", "bus": "common_control", "breaker": "ctl.elec.cb.sequencer", "switch": "", "amps": 0.5}
+    {"id": "sequencer", "bus": "common_control", "breaker": "", "switch": "", "amps": 0.5, "_note": "Sequencer relay load; its drawn feeds are the individual sequence breakers (feeds), not one SEQ breaker."}
   ],
   "min_volts": 22.0,
   "undervolt_volts": 24.0,

@@ -132,15 +132,15 @@ func test_inventory_roles_and_completeness_report() -> void:
 	assert_eq(by_id["MainBatt1"], "historical", "OFF/ON/TEST main-battery control is source-backed")
 	assert_eq(by_id["Sect1Pwr"], "historical", "SC-4 adapter batteries use section/stack control topology")
 	assert_eq(by_id["SepOamsLine"], "historical", "sequence telelight/switch source-backed")
-	# Traced from SEDR 300 Fig. 3-5 sheets 3-4: identity and label found, but
-	# the runtime rows are generic stand-ins on estimated panels.
+	# Traced from SEDR 300 Fig. 3-5 sheets 3-4 to their drawn controls.
 	assert_eq(by_id["PlatformMode"], "historical", "the drawn seven-position PLATFORM selector")
 	for id in ["AttIndCmd", "CbUhf1", "CbUhf2", "AttIndPlt", "AcPower", "CbAce", "CbCabinLights", "CbSuitFan"]:
 		assert_eq(by_id[id], "historical", id + " at its drawn side-panel or overhead position")
-	for id in ["CbComputer"]:
-		assert_eq(by_id[id], "proxy", id + " traced to an SC-4 control it stands in for")
-	assert_eq(by_id["CbInstr"], "untraced", "no SC-4 control matches the INSTR load")
-	assert_eq(by_id["CbSequencer"], "untraced", "no SC-4 SEQ breaker; feeds have their own rows")
+	for id in by_id:
+		assert_true(by_id[id] in ["historical", "dev"], id + " is neither a proxy nor untraced any more (%s)" % by_id[id])
+	for id in ["CbComputer", "CbInstr", "CbSequencer"]:
+		assert_false(by_id.has(id), id + " retired: no SC-4 breaker is drawn for it")
+	assert_eq(by_id["CbEventTimer"], "historical", "CB8-14 on its drawn second-row switch")
 	assert_eq(by_id["AltitudeFt"], "historical")
 	assert_eq(by_id["OamsQty"], "historical")
 	var rep := layout.coverage()

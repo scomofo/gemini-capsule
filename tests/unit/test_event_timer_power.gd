@@ -106,10 +106,8 @@ func test_real_electrical_stage_drives_timer_from_main_bus_without_invented_inst
 	assert_false(Bus.get_value("elec.bus.main.powered"))
 	assert_eq(timer.seconds, 12.0)
 	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.elec.cb.instr", false)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("elec.bus.main.powered"))
-	assert_false(Bus.get_value("elec.load.instr.powered"))
 	assert_false(timer.running, "restoring supply consumes no new START edge")
 	Bus.set_value("ctl.timer.start", false)
 	SimClock.advance(0.02)
@@ -220,7 +218,6 @@ func test_cb8_14_isolates_timer_without_cutting_main_bus_or_using_instr() -> voi
 	var runtime := _runtime()
 	var timer: Node = runtime.systems["event_timer"]
 	Bus.set_value("ctl.elec.main_batt_1", 1)
-	Bus.set_value("ctl.elec.cb.instr", false)
 	Bus.set_value("ctl.timer.start", true)
 	SimClock.advance(0.1)
 	assert_true(timer.running)

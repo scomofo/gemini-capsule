@@ -187,7 +187,6 @@ toggle on an estimated panel, not the drawn control.
 | id | panel | type | label | positions / behavior | channel | src | conf |
 |---|---|---|---|---|---|---|---|
 | P_PLATFORM_MODE | Pedestal | rotary_switch | PLATFORM | drawn positions OFF, CAGE, SEF (left arc) and BEF, CAGE, FREE (right arc); RESET pushbutton, ACC / ATT lamps and ORB RATE legend beside it. BEF is the retro (blunt-end-forward) attitude | ctl.platform.on, ctl.guid.retro_align (proxies) | FAM III Fig. 3-5 sheet 3 p. 3-23; IV 4-53 (BEF = retro attitude); X 10-44 (platform mode select switch) | B |
-| P_COMPUTER_PWR | Pedestal | toggle_switch | COMPUTER | ON / OFF, beside the COMPUTER mode selector and COMP / RESET | ctl.elec.cb.computer (proxy) | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | P_CONTROL_POWER_OAMS | Pedestal | toggle_switch | CONTROL POWER OAMS | MANUVR & ATT / ATT / OFF | ctl.ctlpwr.oams: ATT powers the ACE on OAMS; MANUVR & ATT adds the translation jets (estimated). S/C 4 has no separate ACE POWER switch | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | P_PROPELLANT | Pedestal | toggle_switch[] | PROPELLANT OAMS, RCS A, RCS B | each ON / OFF | - | FAM III Fig. 3-5 sheet 3 p. 3-23 | B |
 | R_AC_POWER | right switch/CB panel | toggle_switch | AC POWER | IGS / OFF / ACME at its drawn position; the platform load needs IGS. What ACME alone powers is not modelled | ctl.elec.ac_power | FAM III Fig. 3-5 sheet 4 p. 3-24; 5-8 (DC-AC inverters) | C |
