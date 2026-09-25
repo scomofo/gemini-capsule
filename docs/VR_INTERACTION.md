@@ -184,7 +184,8 @@ inboard of the hatch centre, 7 cm below its face, within reach):
 
 - **Push in:** a fingertip crossing into the panel closes an open breaker,
   as before. Drawing the finger back out does nothing, so a brush across a
-  dense bank never opens one (VR_ACCEPTANCE A5).
+  dense bank never opens one. This is the library breaker's own rule; no
+  installed cockpit control uses it, and VR_ACCEPTANCE A5 is now a lever throw.
 - **Pull out:** pinch the cap and draw the hand 1 cm out of the panel. A
   tracked hand pinches with thumb and index. A controller pinches with the
   trigger while its fingertip is on the cap: each controller carries a

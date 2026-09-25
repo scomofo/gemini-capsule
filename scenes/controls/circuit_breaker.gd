@@ -3,7 +3,10 @@
 ## or wheel-down) closes, pull (wheel-up) opens, click toggles.
 ##
 ## In VR opening is a deliberate pull (VR_INTERACTION.md §3: pinch-and-pull,
-## VR_ACCEPTANCE A5), never a brush: a fingertip crossing only pushes in. To
+## this library breaker's own behaviour; VR_ACCEPTANCE A5 is now a lever
+## throw on the overhead SUIT FANS 1 switch/breaker), never a brush: a
+## fingertip crossing only pushes in. No installed cockpit control uses this
+## scene since the switch/breaker conversion. To
 ## pull, pinch the cap (tracked thumb and index, or a controller trigger at
 ## the fingertip) and draw the hand PULL_M out of the panel. Pinching and
 ## pushing PULL_M in closes it. One action per pinch.
