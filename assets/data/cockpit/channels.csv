@@ -41,6 +41,8 @@ ctl.comp.start,bool,-,control,START COMP pushbutton
 ctl.platform.mode,int,position,control,PLATFORM selector 0 OFF / 1 CAGE / 2 SEF / 3 ORB RATE / 4 BEF / 5 FREE
 ctl.comms.uhf.on,int,position,control,UHF transceiver binary VCC proxy
 ctl.att_ind.cmd,int,position,control,Command pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
+ctl.att_ind.plt,int,position,control,Pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
+ctl.elec.ac_power,int,position,control,AC POWER 1 IGS / 0 OFF / 2 ACME
 ctl.ace.power,int,position,control,ACE POWER switch
 ctl.ace.mode,int,position,control,ATT CONTROL 0 DIRECT / 1 PULSE / 2 RATE CMD / 3 RE-ENT RATE CMD / 4 RE-ENT / 5 HORIZ SCAN / 6 PLATFORM
 ctl.ace.source,int,position,control,ATT CONTROL SOURCE proxy 0 OAMS / 1 RCS

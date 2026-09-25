@@ -4,15 +4,15 @@
 # untraced = plausible helper without a spec row; dev = development-only.
 id,panel,type,label,x_mm,y_mm,rot_deg,channel,params,spec_id,source,confidence,spacecraft,status,role
 # --- S/C-4 electrical controls: right switch/CB panel (FAM V 5-7..5-18) ---
-MainBatt1,RightSwitchPanel,toggle,MAIN BATT 1,-190,-15,0,ctl.elec.main_batt_1,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt2,RightSwitchPanel,toggle,MAIN BATT 2,-135,-15,0,ctl.elec.main_batt_2,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt3,RightSwitchPanel,toggle,MAIN BATT 3,-80,-15,0,ctl.elec.main_batt_3,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-MainBatt4,RightSwitchPanel,toggle,MAIN BATT 4,-25,-15,0,ctl.elec.main_batt_4,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,FAM V 5-18,D,4,placeholder,historical
-SquibBatt1,RightSwitchPanel,toggle,SQUIB BATT 1,65,-15,0,ctl.elec.squib_batt_1,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,FAM V 5-10,D,4,placeholder,historical
-SquibBatt2,RightSwitchPanel,toggle,SQUIB BATT 2,120,-15,0,ctl.elec.squib_batt_2,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,FAM V 5-10,D,4,placeholder,historical
-SquibBatt3,RightSwitchPanel,toggle,SQUIB BATT 3,175,-15,0,ctl.elec.squib_batt_3,labels=OFF|ON,R_SQUIB_BATTERIES,FAM V 5-12,D,4,placeholder,historical
-BusTie1,RightSwitchPanel,toggle,BUS TIE 1,100,45,0,ctl.elec.bus_tie_1,labels=OFF|ON,R_BUS_TIES,FAM V 5-12,D,4,placeholder,historical
-BusTie2,RightSwitchPanel,toggle,BUS TIE 2,180,45,0,ctl.elec.bus_tie_2,labels=OFF|ON,R_BUS_TIES,FAM V 5-12,D,4,placeholder,historical
+MainBatt1,RightSwitchPanel,toggle,MAIN BATT 1,-200.0,0.0,0,ctl.elec.main_batt_1,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-18,D,4,placeholder,historical
+MainBatt2,RightSwitchPanel,toggle,MAIN BATT 2,-162.6,0.0,0,ctl.elec.main_batt_2,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-18,D,4,placeholder,historical
+MainBatt3,RightSwitchPanel,toggle,MAIN BATT 3,-120.1,0.0,0,ctl.elec.main_batt_3,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-18,D,4,placeholder,historical
+MainBatt4,RightSwitchPanel,toggle,MAIN BATT 4,-81.0,0.0,0,ctl.elec.main_batt_4,positions=3;labels=OFF|ON|TEST,R_MAIN_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-18,D,4,placeholder,historical
+SquibBatt1,RightSwitchPanel,toggle,SQUIB BATT 1,-21.3,0.0,0,ctl.elec.squib_batt_1,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-10,D,4,placeholder,historical
+SquibBatt2,RightSwitchPanel,toggle,SQUIB BATT 2,17.6,0.0,0,ctl.elec.squib_batt_2,positions=3;labels=UMB|OFF|ON,R_SQUIB_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-10,D,4,placeholder,historical
+SquibBatt3,RightSwitchPanel,toggle,SQUIB BATT 3,62.4,0.0,0,ctl.elec.squib_batt_3,labels=OFF|ON,R_SQUIB_BATTERIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-12,D,4,placeholder,historical
+BusTie1,RightCircuitBreakerPanel,toggle,BUS TIE 1,42.8,-105.0,0,ctl.elec.bus_tie_1,labels=OFF|ON,R_BUS_TIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-12,D,4,placeholder,historical
+BusTie2,RightCircuitBreakerPanel,toggle,BUS TIE 2,78.6,-105.0,0,ctl.elec.bus_tie_2,labels=OFF|ON,R_BUS_TIES,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); FAM V 5-12,D,4,placeholder,historical
 # Adapter-module batteries are operated through the fuel-cell-labelled section/stack controls on S/C 3/4.
 Sect1Pwr,RightInstrumentPanel,toggle,SECT 1 PWR,-172,-19,0,ctl.elec.sect1_pwr,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
 Sect1Cntl,RightInstrumentPanel,toggle,SECT 1 CNTL,-148,-19,0,ctl.elec.sect1_cntl,labels=OFF|ON,R_ADAPTER_POWER,FAM V 5-7,D,4,placeholder,historical
@@ -76,12 +76,13 @@ ArmAutoRetro,CentreInstrumentPanel,telelight_switch,ARM AUTO RETRO,-123,127,0,ct
 ManFireRetro,CentreInstrumentPanel,pushbutton,MAN FIRE RETRO,-123,101,0,ctl.seq.man_fire_retro,face_legend=true,C_MAN_FIRE_RETRO,FAM IV 4-56,D,4,placeholder,historical
 JettRetro,CentreInstrumentPanel,telelight_switch,JETT RETRO,-123,75,0,ctl.seq.jett_retro,state_channel=seq.ind.jett_retro;power_channel=elec.feed.seq_lights.powered;test_power_channel=elec.bus.main.powered,C_JETT_RETRO,FAM IV 4-56,D,4,placeholder,historical
 # --- left switch/CB panel sequence controls; breaker rows below remain structural fixture ---
-CbAce,LeftCircuitBreakerPanel,breaker,ACE,-200.0,110.0,0,ctl.elec.cb.ace,rated_amps=7.5,R_ACME_INV,FAM III 3-24 ACME INV; placement proxy; provisional row: not drawn on the left panel,D,4,placeholder,proxy
+CbAce,RightCircuitBreakerPanel,switch_breaker,ACME INV,-166.3,-42.3,0,ctl.elec.cb.ace,rated_amps=7.5,R_ACME_INV,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); ACME inverter power,D,4,placeholder,historical
 AttIndCmd,LeftCircuitBreakerPanel,toggle,ATT IND,199.0,-105.0,0,ctl.att_ind.cmd,positions=3;labels=W/O FDI|OFF|WITH FDI;values=2|0|1;initial_position=2,L_ATT_IND_PWR,SEDR 300 Fig. 3-5 sheet 4 left switch/CB panel (drawn position); WITH FDI / OFF / W/O FDI,D,4,placeholder,historical
+AttIndPlt,RightCircuitBreakerPanel,toggle,ATT IND,-198.4,-105.0,0,ctl.att_ind.plt,positions=3;labels=W/O FDI|OFF|WITH FDI;values=2|0|1;initial_position=2,L_ATT_IND_PWR,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); pilot WITH FDI / OFF / W/O FDI,D,4,placeholder,historical
 CbInstr,LeftCircuitBreakerPanel,breaker,INSTR,-163.6,110.0,0,ctl.elec.cb.instr,rated_amps=5,-,FAM III 3-24 searched: no SC-4 INSTR control; provisional row: not drawn on the left panel,D,4,placeholder,untraced
 CbCabinLights,LeftCircuitBreakerPanel,breaker,CABIN LTS,-127.3,110.0,0,ctl.elec.cb.cabin_lights,rated_amps=5,O_LIGHTS,FAM III 3-24 overhead LIGHTS CABIN; placement proxy; provisional row: not drawn on the left panel,D,4,placeholder,proxy
 CbComputer,LeftCircuitBreakerPanel,breaker,COMPUTER,-90.9,110.0,0,ctl.elec.cb.computer,rated_amps=10,P_COMPUTER_PWR,FAM III 3-23 COMPUTER ON/OFF; breaker proxy; provisional row: not drawn on the left panel,D,4,placeholder,proxy
-CbPlatform,LeftCircuitBreakerPanel,breaker,PLATFORM,-54.5,110.0,0,ctl.elec.cb.platform,rated_amps=10,R_AC_POWER,FAM III 3-24 AC POWER IGS/OFF/ACME; breaker proxy; provisional row: not drawn on the left panel,D,4,placeholder,proxy
+AcPower,RightCircuitBreakerPanel,toggle,AC POWER,-141.7,-105.0,0,ctl.elec.ac_power,positions=3;labels=ACME|OFF|IGS;values=2|0|1;initial_position=2,R_AC_POWER,SEDR 300 Fig. 3-5 sheet 4 right switch/CB panel (drawn position); IGS / OFF / ACME,D,4,placeholder,historical
 CbUhf1,LeftCircuitBreakerPanel,switch_breaker,AUDIO & UHF T/R 1,-163.9,23.8,0,ctl.elec.cb.uhf_1,rated_amps=5,L_AUDIO_UHF_TR,SEDR 300 Fig. 3-5 sheet 4 left switch/CB panel (drawn position); IX 9-11 (UHF NO.1),D,4,placeholder,historical
 CbUhf2,LeftCircuitBreakerPanel,switch_breaker,AUDIO & UHF T/R 2,-127.6,23.8,0,ctl.elec.cb.uhf_2,rated_amps=5,L_AUDIO_UHF_TR,SEDR 300 Fig. 3-5 sheet 4 left switch/CB panel (drawn position); IX 9-11 (UHF NO.2),D,4,placeholder,historical
 CbSuitFan,LeftCircuitBreakerPanel,breaker,SUIT FAN,-18.2,110.0,0,ctl.elec.cb.suit_fan,rated_amps=5,O_SUIT_FANS,FAM III 3-24 overhead SUIT FANS 1-2; placement proxy; provisional row: not drawn on the left panel,D,4,placeholder,proxy

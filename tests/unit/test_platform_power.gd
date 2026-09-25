@@ -83,8 +83,8 @@ func test_att_ind_breaker_freezes_ball_and_shows_flag_without_disabling_platform
 	assert_false(flag.shown)
 	assert_false(ball.global_basis.is_equal_approx(basis))
 
-func test_platform_breaker_and_main_bus_loss_invalidate_reference() -> void:
-	for channel in ["ctl.elec.cb.platform", "ctl.elec.main_batt_1"]:
+func test_ac_power_and_main_bus_loss_invalidate_reference() -> void:
+	for channel in ["ctl.elec.ac_power", "ctl.elec.main_batt_1"]:
 		Bus.set_value(channel, 0)
 		_sample(40.0)
 		assert_false(Bus.get_value("guid.platform.valid"), channel)
@@ -196,16 +196,16 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	_sample(70.0)
 	assert_true(flag.shown)
 	var held: Quaternion = Bus.get_value("guid.indicator.attitude")
-	rt.controls.CbPlatform.closed = false
+	rt.controls.AcPower.set_position_index(1)
 	var saved := rt.snapshot()
 	saved.erase("controls")
 	rt.controls.PlatformMode.set_position_index(0)
-	rt.controls.CbPlatform.closed = true
+	rt.controls.AcPower.set_position_index(2)
 	rt.controls.AttIndCmd.set_position_index(2)
 	_sample(100.0)
 	assert_true(rt.restore(saved), rt.last_checkpoint_error)
 	assert_eq(rt.controls.PlatformMode.position_index, 2, "SEF from the bus")
-	assert_false(rt.controls.CbPlatform.closed)
+	assert_eq(rt.controls.AcPower.position_index, 1, "AC POWER OFF restored from the bus")
 	assert_eq(rt.controls.AttIndCmd.position_index, 1, "OFF restored from the bus")
 	assert_true(flag.shown)
 	_assert_held(held)

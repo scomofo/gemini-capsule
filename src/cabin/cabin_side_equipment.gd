@@ -125,23 +125,40 @@ func _lever(pos: Vector2) -> void:
 	_cylinder(Vector3(pos.x, pos.y + 0.006, 0.0205), 0.0036, 0.003, 1, 10)
 
 
+## Right switch/circuit breaker panel as drawn on SEDR 300 sheet 4 (S/C 4),
+## the same way as the left: rows at y = 22.6, -42.3 and -105 mm. ACME INV,
+## AC POWER, ATT IND and BUSS TIE are live controls; the rest of the drawn
+## switches are passive levers with their legends.
+const RIGHT_PASSIVE := [
+	["BOOST INST", -0.1633, 0.0226], ["RETRO INST", -0.1301, 0.0226],
+	["LDG & REC INST", -0.0958, 0.0226], ["BIO MED INST", -0.0598, 0.0226],
+	["DCS PWR", -0.0240, 0.0226], ["REG", 0.0125, 0.0226], ["HTR", 0.0460, 0.0226],
+	["SCAN HTR", 0.0834, 0.0226], ["COOLANT INT", 0.1244, 0.0226], ["EXP PWR", 0.1623, 0.0226],
+	["EXP CNTL", 0.2000, 0.0226], ["RADAR PWR", -0.1999, -0.0423], ["A", -0.1317, -0.0423],
+	["B", -0.0971, -0.0423], ["PWR", -0.0623, -0.0423], ["CNTL", -0.0252, -0.0423],
+	["CNTL 1", 0.0071, -0.0423], ["CNTL 2", 0.0434, -0.0423], ["FC PANEL", 0.0802, -0.0423],
+	["ON / OFF", 0.1494, -0.0423], ["EXT / RET", 0.1937, -0.0423], ["1", -0.0768, -0.1050],
+	["2", -0.0401, -0.1050], ["ON / OFF", 0.0082, -0.1050], ["E-S SENSOR", 0.1948, -0.1050],
+]
+const RIGHT_GROUPS := [
+	["FC O2 & H2", -0.006, 0.064, 0.0226], ["RCS HTRS", -0.150, -0.079, -0.0423],
+	["TAPE RCDR", -0.081, -0.007, -0.0423], ["FUEL CELL", -0.011, 0.062, -0.0423],
+	["SPT-MAG BOOM", 0.130, 0.212, -0.0423], ["BIO MED RCDR", -0.095, -0.022, -0.1050],
+	["RCS HTR", -0.010, 0.026, -0.1050], ["BUSS TIE", 0.025, 0.096, -0.1050],
+]
+
+
 func _right_circuits() -> void:
-	# Source groups absent from the functional inventory. These caps carry
-	# neither individual circuit IDs nor ratings. In particular, no main,
-	# squib-battery or bus-tie switches are duplicated in this upper region.
-	_group("BOOST INST", -0.179, 0.105, 0.066, [-0.179])
-	_group("RETRO INST", -0.109, 0.105, 0.066, [-0.109])
-	_group("DCS PWR", -0.039, 0.105, 0.066, [-0.039])
-	_group("FC O2 & H2", 0.117, 0.105, 0.185, [0.058, 0.117, 0.176])
-	_group("RADAR", -0.179, 0.031, 0.066, [-0.179])
-	_group("RCS HTRS", -0.095, 0.031, 0.095, [-0.119, -0.071])
-	_group("TAPE RCDR", 0.016, 0.031, 0.108, [-0.012, 0.044])
-	_group("FUEL CELL", 0.150, 0.031, 0.116, [0.109, 0.150, 0.191])
-	_group("AC POWER", -0.159, -0.044, 0.105, [-0.186, -0.132])
-	_group("BIOMED RCDR", -0.024, -0.044, 0.135, [-0.062, 0.014])
-	_group("RCS HTRS", 0.145, -0.044, 0.130, [0.110, 0.180])
-	_group("SPT-MAG BOOM", -0.126, -0.114, 0.165, [-0.171, -0.081])
-	_group("E-S SENSOR", 0.144, -0.114, 0.130, [0.144])
+	for y in [0.058, -0.017, -0.080]:
+		_line(Vector2(-0.211, y), Vector2(0.211, y))
+	_line(Vector2(0.104, 0.058), Vector2(0.104, -0.080))
+	for g in RIGHT_GROUPS:
+		var y: float = g[3] + 0.019
+		_text(g[0], Vector2((float(g[1]) + float(g[2])) * 0.5, y), 0.0043)
+		_line(Vector2(g[1], y - 0.0045), Vector2(g[2], y - 0.0045))
+	for sw in RIGHT_PASSIVE:
+		_lever(Vector2(sw[1], sw[2]))
+		_text(sw[0], Vector2(sw[1], float(sw[2]) - 0.022), 0.0034)
 
 
 func _left_live_strip() -> void:
@@ -156,32 +173,11 @@ func _left_live_strip() -> void:
 
 
 func _right_live_strip() -> void:
-	# Preserve all four main-battery, three squib-battery and two bus-tie rows.
-	_text("MAIN BATTERIES", Vector2(-0.112, 0.009), 0.0047)
-	_text("SQUIB BATTERIES", Vector2(0.120, 0.009), 0.0047)
-	_text("BUS TIE", Vector2(0.140, 0.073), 0.0045)
-	_line(Vector2(0.018, -0.067), Vector2(0.018, 0.025))
-	_line(Vector2(0.047, 0.026), Vector2(0.211, 0.026))
-
-
-func _group(caption: String, x: float, y: float, width: float, caps: Array) -> void:
-	# A printed border, not another raised plate over the operative surface.
-	var lo := Vector2(x - width * 0.5, y - 0.020)
-	var hi := Vector2(x + width * 0.5, y + 0.032)
-	_rect(lo, hi)
-	_line(Vector2(lo.x, y + 0.015), Vector2(hi.x, y + 0.015))
-	_text(caption, Vector2(x, y + 0.024), 0.0043)
-	for cap_x in caps:
-		_cap(Vector2(float(cap_x), y))
-
-
-func _cap(pos: Vector2) -> void:
-	_passive_caps += 1
-	_cylinder(Vector3(pos.x, pos.y, 0.0038), 0.0080, 0.005, 1, 6)
-	_cylinder(Vector3(pos.x, pos.y, 0.010), 0.0053, 0.008, 0, 12)
-	_cylinder(Vector3(pos.x, pos.y, 0.0144), 0.0044, 0.001, 2, 12)
-	# Tiny central witness spot; deliberately no amperage or on/off marking.
-	_cylinder(Vector3(pos.x, pos.y, 0.0151), 0.0010, 0.0003, 3, 8)
+	# The drawn bottom row: MAIN BATTERIES and SQUIB BATTERIES legends.
+	_text("MAIN BATTERIES", Vector2(-0.140, -0.045), 0.0047)
+	_text("SQUIB BATTERIES", Vector2(0.020, -0.045), 0.0047)
+	_line(Vector2(-0.211, -0.052), Vector2(0.211, -0.052))
+	_line(Vector2(-0.051, -0.052), Vector2(-0.051, 0.040))
 
 
 func _retainers(height: float) -> void:

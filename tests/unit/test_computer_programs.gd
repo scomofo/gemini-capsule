@@ -80,11 +80,11 @@ func test_live_seco_delay_and_half_second_sample_hold() -> void:
 
 func test_platform_loss_blanks_and_reacquires_but_computer_loss_needs_start() -> void:
 	_start()
-	Bus.set_value("ctl.elec.cb.platform", false)
+	Bus.set_value("ctl.elec.ac_power", 0)
 	SimClock.advance(0.02)
 	assert_eq(Bus.get_value("guid.comp.status"), "PLATFORM_UNAVAILABLE")
 	assert_null(Bus.get_value("guid.comp.dv_perigee_mps"))
-	Bus.set_value("ctl.elec.cb.platform", true)
+	Bus.set_value("ctl.elec.ac_power", 1)
 	SimClock.advance(0.02)
 	assert_true(Bus.get_value("guid.comp.output_valid"))
 	Bus.set_value("ctl.elec.cb.computer", false)

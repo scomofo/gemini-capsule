@@ -4,11 +4,13 @@
     "ctl.ace.power": 1,
     "ctl.ace.source": 1,
     "ctl.att_ind.cmd": 1,
+    "ctl.att_ind.plt": 1,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
     "ctl.comp.start": false,
     "ctl.ecs.o2_recock": false,
+    "ctl.elec.ac_power": 1,
     "ctl.elec.bus_tie_1": 0,
     "ctl.elec.bus_tie_2": 0,
     "ctl.elec.cabin_lights": 0,
@@ -43,7 +45,6 @@
     "ctl.elec.cb.oams_tca_8": true,
     "ctl.elec.cb.oams_tca_9": true,
     "ctl.elec.cb.para_control": true,
-    "ctl.elec.cb.platform": true,
     "ctl.elec.cb.rcs_squib_1": true,
     "ctl.elec.cb.rcs_squib_2": true,
     "ctl.elec.cb.retro_auto": true,
@@ -136,7 +137,15 @@
     "ArmAutoRetro": {
       "value": false
     },
+    "AcPower": {
+      "guard_open": false,
+      "position_index": 2
+    },
     "AttIndCmd": {
+      "guard_open": false,
+      "position_index": 2
+    },
+    "AttIndPlt": {
       "guard_open": false,
       "position_index": 2
     },
@@ -223,9 +232,6 @@
       "closed": true
     },
     "CbOamsTca9": {
-      "closed": true
-    },
-    "CbPlatform": {
       "closed": true
     },
     "CbSeqFeed1": {
