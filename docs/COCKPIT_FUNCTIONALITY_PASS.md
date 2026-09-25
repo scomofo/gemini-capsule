@@ -15,7 +15,7 @@ isolation activation a prerequisite for re-entry thruster output.
 
 | Installed control | Action and observable result | Source and model boundary |
 |---|---|---|
-| Overhead TCA 1–16 breakers | Pulling a breaker inhibits that OAMS thruster's force, torque, propellant consumption and firing indication. Pushing it in restores availability to existing commands. ACE and direct timeline requests use the same actuator gate. | FAM III Fig. 3-5 sheet 4, p. 3-24 identifies individual heads; existing thruster data supplies TCA identities. Ideal circuit isolation; no thermal trip, amperage, coil current or complete feed-network model. |
+| Overhead TCA 1–16 breakers | Opening a breaker (lever down) inhibits that OAMS thruster's force, torque, propellant consumption and firing indication. Closing it (lever up) restores availability to existing commands. ACE and direct timeline requests use the same actuator gate. | FAM III Fig. 3-5 sheet 4, p. 3-24 identifies individual heads; existing thruster data supplies TCA identities. Ideal circuit isolation; no thermal trip, amperage, coil current or complete feed-network model. |
 | BOOST–INSERT and SEP SPCFT | ARM enables the separate BIA squib and common-control feeds. During normal insertion after SECO, pressing SEP SPCFT with a powered squib path commands booster separation; green follows the separation event with the sensor feed powered. Separation is no longer an automatic phase-entry event. | FAM IV 4-10–12, 4-45–47, 4-53. The procedure calls for about 20 seconds after SECO; this is not implemented as an electrical timer lock. The event is an idealized confirmation, not a simulated two-of-three, two-inch sensor mechanism. The subsequent [abort pass](ABORT_AND_SEQUENCE_FEEDS.md) adds the separate Z70 chain and manual post-cutoff separation. |
 | SEQ LIGHTS | DIM/BRIGHT changes illuminated telelight emission while preserving cue colours and printed legends. Loss of MAIN power darkens the lenses without clearing sequence state. | FAM IV 4-44–47. DIM emission is provisionally 25% of BRIGHT. Normal-feed CB6-1 is now mapped by the sequence-feed pass. |
 | SEQ LIGHTS TEST | Powered AMBER and RED & GREEN testing remains full bright regardless of DIM. SEP SPCFT is green-only: AMBER adds no light and does not extinguish a valid normal green. | FAM IV Fig. 4-4 and 4-44–47. Test has a separate feed contract, with the normal path now protected by CB6-1; the dedicated test breaker remains unmapped. |
@@ -23,17 +23,19 @@ isolation activation a prerequisite for re-entry thruster output.
 | O2 HI RATE / RECOCK | Opens high-rate routing and disconnects the modeled fan; mechanical RECOCK restores routing while its powered contact resets electrical latches. Green follows the post-TR−5 latch. | Follow-on pass: FAM IV Fig. 4-5; VI Fig. 6-8, 6-27–29 and 6-41–43. Nominal demand is modeled; reservoir/pressure physics remain unimplemented. |
 
 The 16 live overhead heads replace their passive counterparts at exactly the
-same provisional presentation coordinates. The other 48 round heads, guard,
+same provisional presentation coordinates. Later passes made seven more heads
+and CTR LIGHT live; the remaining 40 lever heads, guard,
 rails, group legends and four remaining tethered handles remain passive geometry.
-Numbered moving caps identify the new controls; no unsupported current rating
-is printed. Source identity does not promote their dimensional confidence:
+Moving levers with printed TCA numerals below them identify the new controls
+(they were round push-pull caps until sheet 4 was reread as lever
+switch/breakers); no unsupported current rating is printed. SEDR 300 never gives the ON direction for the overhead; "up relative to the head's own legend = closed/ON" is inferred from the T/M AC head (ON printed above, OFF below) and the side panels' "closed (up) position". Source identity does not promote their dimensional confidence:
 the CSV rows remain confidence D / placeholder.
 
 ## Using the controls
 
 On desktop, aim at a control and left-click to operate it. The wheel selects
-a direction; for a breaker, wheel-up pulls it open and wheel-down pushes it
-closed. The white stem band shows an open overhead breaker. Hover text retains
+a direction; for an overhead lever switch/breaker, wheel-up puts the lever up
+(closed) and wheel-down puts it down (open), relative to its own legend. Hover text retains
 the full TCA identity. Fingertip crossing is supported by the existing XR input
 path, but this pass has not been validated on headset hardware. Controls lock
 above 10× time acceleration.
