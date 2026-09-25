@@ -4,13 +4,15 @@
 ## copy of the acceptance tables to user://vr_acceptance/. Objective rows
 ## (runtime detected, session up, recenter on the eye point, reference
 ## space, clean stop, fingertip actuation of ACE POWER, RATE CMD response
-## to the sticks, grabbing the console hand controller, origin drift, frame
-## pacing) carry measured evidence; the
+## to the sticks, a pinch-and-throw of the SUIT FANS 1 lever breaker,
+## grabbing the console hand controller, origin drift, frame pacing) carry
+## measured evidence; the
 ## subjective rows are left for the tester. Presentation only: reads the
 ## bus and the rig, never writes a ctl.* channel.
 ##
 ## Reads:  player.*, ctl.ctlpwr.oams, ctl.ace.mode,
-##         ctl.hand_controller.*, guid.rate.*, perf.*, elec.load.ace.powered
+##         ctl.hand_controller.*, guid.rate.*, perf.*, elec.load.ace.powered,
+##         ctl.elec.cb.suit_fan, elec.load.suit_fan.powered
 ## Writes: player.touch_actuations is written by ControlBase; this node
 ##         writes nothing to the bus.
 class_name VrAcceptanceRecorder
@@ -20,13 +22,17 @@ const OUT_DIR := "user://vr_acceptance"
 ## Frames slower than this fraction over the headset frame budget count as dropped.
 const DROP_FACTOR := 1.5
 const RATE_CMD_MODE := 2
+## A5 target: the overhead SUIT FANS 1 lever switch/breaker (CbSuitFan) and
+## the suit fan load it feeds.
+const A5_CHANNEL := "ctl.elec.cb.suit_fan"
+const A5_LOAD := "elec.load.suit_fan.powered"
 
 var rig: Node3D
 var xr_interface: XRInterface
 var out_dir: String = OUT_DIR
 
 var record := {
-	"format_version": 7,
+	"format_version": 8,
 	"started_utc": "",
 	"godot": Engine.get_version_info().get("string", ""),
 	"rig": "",
@@ -41,7 +47,8 @@ var record := {
 		"max_roll_stick": 0.0, "max_roll_rate_deg_s": 0.0},
 	"grab": {"count": 0, "max_held_deflection": 0.0},
 	"haptics": {"touch": 0, "grab": 0, "detent": 0},
-	"breaker_pulls": 0,
+	"lever_throws": 0,
+	"suit_fan_throw": {"throws": 0, "latched": false, "load_changed": false},
 	"rotary_twist_steps": 0,
 	"frames": {"count": 0, "dropped": 0, "worst_ms": 0.0, "budget_ms": 0.0},
 	"clean_stop": false,
@@ -60,7 +67,15 @@ var _written := false
 ## counter restarts with each new flight).
 var _grab_base := 0
 var _haptic_base: Dictionary = {}
-var _pull_base := 0
+var _throw_base := 0
+## A5: the SUIT FANS 1 position the latest pinch threw it to (the latch is
+## checked when the hand lets go) and the fan load just before that throw
+## (watched until the load follows, since the load updates on a later tick).
+var _a5_pending := false
+var _a5_load_watch := false
+var _a5_thrown_to := false
+var _a5_load_before := false
+var _a5_load_last := false
 var _twist_base := 0
 
 
@@ -95,7 +110,7 @@ func adopt(state: Dictionary) -> void:
 	_written = bool(state["written"])
 	_grab_base = int(record["grab"]["count"])
 	_haptic_base = (record["haptics"] as Dictionary).duplicate()
-	_pull_base = int(record.get("breaker_pulls", 0))
+	_throw_base = int(record.get("lever_throws", 0))
 	_twist_base = int(record.get("rotary_twist_steps", 0))
 	record["flights"] = int(record.get("flights", 1)) + 1
 
@@ -166,8 +181,7 @@ func _process(delta: float) -> void:
 		rc["max_roll_stick"] = maxf(rc["max_roll_stick"], absf(float(Bus.get_value("ctl.hand_controller.roll", 0.0))))
 		rc["max_pitch_rate_deg_s"] = maxf(rc["max_pitch_rate_deg_s"], absf(float(Bus.get_value("guid.rate.pitch", 0.0))))
 		rc["max_roll_rate_deg_s"] = maxf(rc["max_roll_rate_deg_s"], absf(float(Bus.get_value("guid.rate.roll", 0.0))))
-	# A5: breakers opened by a deliberate pinch-and-pull.
-	record["breaker_pulls"] = _pull_base + int(Bus.get_value("player.breaker_pulls", 0))
+	_record_lever_throws()
 	# A6: rotary detents stepped by a grab-and-twist.
 	record["rotary_twist_steps"] = _twist_base + int(Bus.get_value("player.rotary_twist_steps", 0))
 	# A9: controller haptic pulses by kind (Haptics).
@@ -197,6 +211,33 @@ func _process(delta: float) -> void:
 	fr["worst_ms"] = maxf(fr["worst_ms"], ms)
 	if ms > budget_ms * DROP_FACTOR:
 		fr["dropped"] = int(fr["dropped"]) + 1
+
+
+## A5 evidence: lever switch/breakers thrown by a pinch, and for SUIT FANS 1
+## whether the lever stayed where it was thrown once the hand let go and
+## whether the suit fan load changed with it.
+func _record_lever_throws() -> void:
+	var throws := _throw_base + int(Bus.get_value("player.breaker_throws", 0))
+	var load_now := bool(Bus.get_value(A5_LOAD, false))
+	if throws > int(record["lever_throws"]):
+		record["lever_throws"] = throws
+		if str(Bus.get_value("player.last_throw_channel", "")) == A5_CHANNEL:
+			record["suit_fan_throw"]["throws"] = int(record["suit_fan_throw"]["throws"]) + 1
+			_a5_pending = true
+			_a5_load_watch = true
+			_a5_thrown_to = bool(Bus.get_value(A5_CHANNEL, false))
+			_a5_load_before = _a5_load_last
+	var sf: Dictionary = record["suit_fan_throw"]
+	if _a5_load_watch and load_now != _a5_load_before and load_now == _a5_thrown_to:
+		sf["load_changed"] = true
+		_a5_load_watch = false
+	if _a5_pending:
+		var held := bool(Bus.get_value("player.grab.left_pinch", false)) or bool(Bus.get_value("player.grab.right_pinch", false))
+		if not held:
+			if bool(Bus.get_value(A5_CHANNEL, false)) == _a5_thrown_to:
+				sf["latched"] = true
+			_a5_pending = false
+	_a5_load_last = load_now
 
 
 func _on_session_stopping() -> void:
@@ -285,8 +326,10 @@ func markdown() -> String:
 		_yn(float(rc["selected_at_s"]) >= 0.0 and float(rc["max_pitch_stick"]) > 0.5 and float(rc["max_pitch_rate_deg_s"]) > 0.5), rc["selected_at_s"], rc["max_pitch_stick"], rc["max_pitch_rate_deg_s"]])
 	lines.append("| A4 | Left stick rolls, no player translation | | %s: max roll stick %.2f, max roll rate %.2f deg/s, origin moves outside recenter %d |" % [
 		_yn(float(rc["max_roll_stick"]) > 0.5 and float(rc["max_roll_rate_deg_s"]) > 0.5 and int(r["origin_moves_outside_recenter"]) == 0), rc["max_roll_stick"], rc["max_roll_rate_deg_s"], r["origin_moves_outside_recenter"]])
-	lines.append("| A5 | Circuit breaker pull is deliberate (pinch the cap, draw back 1 cm); a brush never opens one | | %s: %d breakers opened by pinch-and-pull; a fingertip crossing can only push in, so no brush opened one |" % [
-		_yn(int(record["breaker_pulls"]) > 0), int(record["breaker_pulls"])])
+	var sf: Dictionary = record["suit_fan_throw"]
+	lines.append("| A5 | Pinch the SUIT FANS 1 lever switch/breaker (overhead) and throw it to the other position; it latches on release and the suit fan load follows | | %s: %d SUIT FANS 1 throws by pinch (%d lever throws in all), latched after release: %s, fan load changed: %s |" % [
+		_yn(int(sf["throws"]) > 0 and bool(sf["latched"]) and bool(sf["load_changed"])), int(sf["throws"]), int(record["lever_throws"]),
+		"yes" if sf["latched"] else "no", "yes" if sf["load_changed"] else "no"])
 	lines.append("| A6 | Rotary steps by detent under a grab-and-twist, not by twist noise | | %s: %d detent steps by twist; holding still or small wobble must not step (tester) |" % [
 		_yn(int(record["rotary_twist_steps"]) > 0), int(record["rotary_twist_steps"])])
 	var gr: Dictionary = record["grab"]

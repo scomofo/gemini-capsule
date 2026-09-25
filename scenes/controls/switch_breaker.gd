@@ -6,11 +6,32 @@
 ## CircuitBreaker, so loads, feeds, protection and checkpoints treat both
 ## alike. The trip-free mechanism and trip indication are not modelled.
 ##
-## face_style "overhead" gives the smaller head of the overhead
-## switch/circuit breaker panel, sharing CabinOverheadEquipment's lever and
-## nut geometry. Up relative to the head's own legend is closed there too
+## Every face shares the drawn head's hex nut, dark field and lever
+## (CabinOverheadEquipment.NUT_RADIUS, LEVER_LENGTH and so on): sheet 4 draws
+## the side-panel and overhead levers with one glyph. face_style "overhead"
+## takes the overhead bank's finish and fits the touch volume to its tighter
+## head pitch; up relative to the head's own legend is closed there too
 ## (inverted overhead rows are placed at rot_deg 180).
+##
+## In VR the lever can also be pinched and thrown (VR_ACCEPTANCE A5): pinch
+## the lever (tracked thumb and index, or a controller trigger at the
+## fingertip) and move the hand THROW_M along the throw, up to close or down
+## to open. The lever latches in its new position and the pinch acts once.
+##
+## Writes (pinch throw): the channel, player.breaker_throws,
+## player.last_throw_channel
 extends ControlBase
+
+## Hand travel along the throw (local y) that throws the pinched lever, metres.
+const THROW_M := 0.01
+## Only a pinch takes a lever (grabber.gd grab_kinds).
+var grab_kinds := ["pinch"]
+## Reach around the lever tip within which a pinch takes hold, metres: half
+## the side panels' ~36 mm pitch, or of the overhead's 18.6 mm pitch.
+var grab_radius := 0.018
+var grabbed_by: Node = null
+var _grab_y := 0.0
+var _acted := false
 
 @export var rated_amps: float = 5.0
 @export var initial_closed: bool = true
@@ -25,8 +46,8 @@ var closed: bool = true:
 
 func _ready() -> void:
 	super()
-	if face_style == "overhead":
-		_build_overhead_face()
+	add_to_group(Grabber.GROUP)
+	_build_face()
 	set_closed(bool(Bus.get_value(channel, initial_closed)))
 	if channel != "":
 		Bus.subscribe(channel, _on_circuit_changed)
@@ -44,30 +65,75 @@ func set_closed(value: bool) -> void:
 		Bus.set_value(channel, closed)
 
 
-## Swap the side-panel head for the overhead bank's low-poly nut, dark field
-## and lever, and fit the touch volume to its 18.6 mm head pitch.
-func _build_overhead_face() -> void:
+## Fit the shared low-poly nut, dark field and lever. The standard face
+## keeps the scene's metal finish and its 30 x 60 x 50 mm touch volume, a
+## comfortable fingertip target at the side panels' ~36 mm pitch; the
+## overhead face takes the bank's finish and a touch volume inside its
+## 18.6 mm head pitch.
+func _build_face() -> void:
 	var bushing: MeshInstance3D = $Bushing
-	bushing.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, 0.0035))
-	bushing.mesh = CabinOverheadEquipment.cylinder_mesh(0.0090, 0.005, 6, "hatch")
-	bushing.material_override = null
+	bushing.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, CabinOverheadEquipment.NUT_Z))
+	bushing.mesh = CabinOverheadEquipment.nut_mesh()
 	var field := MeshInstance3D.new()
 	field.name = "Field"
-	field.position.z = 0.0075
-	field.mesh = CabinOverheadEquipment.cylinder_mesh(0.0065, 0.005, 12, "bezel")
+	field.position.z = CabinOverheadEquipment.FIELD_Z
+	field.mesh = CabinOverheadEquipment.field_mesh()
 	add_child(field)
 	_lever.position.z = CabinOverheadEquipment.LEVER_PIVOT_Z
 	var mesh: MeshInstance3D = $Lever/Mesh
 	mesh.transform = Transform3D.IDENTITY
 	mesh.mesh = CabinOverheadEquipment.lever_mesh()
-	mesh.material_override = null
 	throw_deg = CabinOverheadEquipment.LEVER_THROW_DEG
+	if face_style != "overhead":
+		return
+	bushing.material_override = null
+	mesh.material_override = null
+	grab_radius = 0.009
 	# Covers the tip in both throws without reaching the next head.
 	var touch: Area3D = $Touch
 	touch.position.z = 0.013
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(0.018, 0.020, 0.022)
 	($Touch/CollisionShape3D as CollisionShape3D).shape = shape
+
+
+# --- grabbable contract (grabber.gd), pinch only ---
+
+func grab_point() -> Vector3:
+	return _lever.to_global(Vector3(0, 0, CabinOverheadEquipment.LEVER_LENGTH)) if _lever else global_position
+
+
+func can_grab() -> bool:
+	return is_inside_tree() and _interaction_allowed()
+
+
+func grab_begin(grabber: Node) -> bool:
+	if grabbed_by != null or not can_grab():
+		return false
+	grabbed_by = grabber
+	_grab_y = to_local(grabber.global_position).y
+	_acted = false
+	return true
+
+
+func grab_update(hand: Transform3D) -> void:
+	if grabbed_by == null or _acted:
+		return
+	var dy := to_local(hand.origin).y - _grab_y
+	if (dy >= THROW_M and not closed) or (dy <= -THROW_M and closed):
+		_acted = true
+		set_closed(not closed)
+		Bus.set_value("player.breaker_throws", int(Bus.get_value("player.breaker_throws", 0)) + 1)
+		Bus.set_value("player.last_throw_channel", channel)
+		Haptics.pulse(grabbed_by, &"detent")
+
+
+func grab_end() -> void:
+	grabbed_by = null
+
+
+func _exit_tree() -> void:
+	grabbed_by = null
 
 
 ## Up closes, down opens, a click toggles.

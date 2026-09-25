@@ -85,6 +85,7 @@ tracking or a smaller play space.
 | Rotary switch | Grab and twist wrist; angle maps to detents with a snap and click. | Click to step CW, secondary click CCW. |
 | Pushbutton | Push through the button face; haptic pulse + click audio. | Click. |
 | Circuit breaker | Push to close; pinch-and-pull to open. | Click toggles. |
+| Lever switch/breaker | Finger through the lever as a toggle, or pinch the lever and throw it up (ON) or down (OFF). | Click toggles. |
 | Attitude hand controller | Grab; controller orientation relative to the grab pose maps to pitch/yaw/roll with the documented ±10°-ish deflection and a breakout detent. Uses the right hand by default, matching the real mounting on the pedestal between crew. | Thumbstick + grip roll on the controller. |
 | Manoeuvre controller (T-handle) | Grab with the left hand; translation of the hand from the grab point maps to ±X/Y/Z with detents. | Thumbstick with modifier. |
 | Hatch handle, D-ring | Two-stage grab with confirmation for the D-ring (it is a one-way, mission-ending action: hold 1 s). | Not available far-field (deliberate). |
@@ -198,6 +199,22 @@ inboard of the hatch centre, 7 cm below its face, within reach):
 - **Bus:** `player.breaker_pulls`, `player.last_pull_channel`,
   `player.grab.<side>_pinch`.
 - **Tests:** `tests/unit/test_breaker_pull.gd`.
+
+### Throwing a lever switch/breaker
+
+`scenes/controls/switch_breaker.gd` (every installed S/C 4 breaker):
+
+- **Pinch and throw:** pinch the lever tip and move the hand 1 cm along the
+  throw, up (relative to the legend) to close / ON, down to open / OFF. The
+  lever latches there with a detent pulse; each pinch throws once
+  (VR_ACCEPTANCE A5).
+- A lever takes only a pinch. It reaches 18 mm around the tip on the side
+  panels and 9 mm on the overhead (half the head pitch); the nearest wins.
+- A fingertip crossing still flips it like a toggle; far-field and desktop
+  are unchanged (click toggles, the wheel throws up or down).
+- **Bus:** `player.breaker_throws`, `player.last_throw_channel`,
+  `player.grab.<side>_pinch`.
+- **Tests:** `tests/unit/test_lever_breaker_throw.gd`.
 
 ### Twisting a rotary
 

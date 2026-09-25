@@ -39,7 +39,7 @@ Godot build: **4.4.1 standard** (same pin as CI and README).
 | A2 | Same lever works with a controller tip if hand tracking is off | | |
 | A3 | ACE POWER on + ATT CONTROL to RATE CMD + right thumbstick pitches the FDAI | | |
 | A4 | Left thumbstick rolls. No accidental translation of the player | | |
-| A5 | Circuit breaker pull is a deliberate pull, not a brush: pinch the cap (tracked thumb and index, or the trigger with the controller tip on the cap) and draw the hand back about 1 cm; it opens with a detent pulse. Sweep a fingertip across and back out of a closed bank: nothing opens. A fingertip pushed in still closes an open breaker | | |
+| A5 | Lever switch/breaker pinch-and-throw on SUIT FANS 1 (overhead, `CbSuitFan`): pinch the lever tip (tracked thumb and index, or the trigger with the controller tip on the lever) and move the hand about 1 cm down its throw; it goes OFF with a detent pulse and the suit fan stops. Release: the lever stays OFF. Pinch again and throw it up: it latches ON and the fan runs again. Each pinch throws once | | |
 | A6 | Rotary selector steps by detent, not by continuous twist noise: pinch or grip the knob (trigger or grip at the knob; tracked pinch or fist) and twist the wrist. Each detent clicks with a pulse after about two thirds of a detent's twist; holding the hand still or wobbling it must never step; the knob stops at its ends | | |
 | A7 | Squeeze the grip (or close a tracked fist) on the console attitude hand controller: the stick follows the hand, grip forward pitches nose down, grip right rolls right, a clockwise twist yaws right, and letting go springs it back to centre; the thumbsticks do nothing while it is held | | |
 | A8 | Grab the maneuver T-handle with the left hand (grip or tracked fist): pushing forward, aft, left, right, up and down fires that translation (`maneuver.firing`), a small wander fires nothing, and letting go stops every jet | | |
@@ -80,7 +80,11 @@ evidence. Format 5 adds A9 and the JSON `haptics` evidence (pulses sent per
 kind: touch, grab, detent, summed across flights); whether they are felt is
 the tester's. Format 6 adds `breaker_pulls` (breakers opened by
 pinch-and-pull) as A5 evidence. Format 7 adds `rotary_twist_steps` (detents
-stepped by a grab-and-twist) as A6 evidence. Recenter entries retain
+stepped by a grab-and-twist) as A6 evidence. Format 8 rewrites A5 for the
+lever switch/breakers (no installed control is a push-pull breaker any
+more): `breaker_pulls` gives way to `lever_throws` (levers thrown by a
+pinch) and `suit_fan_throw` (SUIT FANS 1 throws, whether the lever stayed
+put after release, and whether `elec.load.suit_fan.powered` changed with it). Recenter entries retain
 raw `head_offset_m` and separately report `target_height_m` and `residual_m`;
 S3 uses the residual from the requested calibrated eye, not distance from zero.
 

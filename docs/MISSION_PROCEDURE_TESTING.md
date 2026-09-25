@@ -120,7 +120,7 @@ Supported action classes should include:
 | `set_control` | Move a stable cockpit control ID to a position/value |
 | `press_control` | Press/release a momentary control |
 | `pull_control` | Pull/hold/release a momentary mechanical handle, such as O2 HI RATE RECOCK |
-| `pull_breaker` / `push_breaker` | Mechanical breaker operation |
+| `pull_breaker` / `push_breaker` | Open / close a breaker. The checklist reads OFF / ON for a lever `switch_breaker` (every S/C 4 breaker) and PULL / PUSH for a push-pull `circuit_breaker` |
 | `set_hand_controller` | Apply normalized attitude command for a duration |
 | `set_translation_controller` | Apply translation command |
 | `advance_time` | Run fixed-step simulation for a duration/rate |

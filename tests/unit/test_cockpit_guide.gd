@@ -3,6 +3,8 @@ extends GutTest
 const GUIDE := preload("res://src/presentation/cockpit_guide.gd")
 const ASSIST := preload("res://src/mission/checklist_assist.gd")
 const TOGGLE := preload("res://scenes/controls/toggle_switch.tscn")
+const SWITCH_BREAKER := preload("res://scenes/controls/switch_breaker.tscn")
+const CIRCUIT_BREAKER := preload("res://scenes/controls/circuit_breaker.tscn")
 const NOTE_PATH := "user://guide_test_note.json"
 const ACTION_PATH := "user://guide_test_action.json"
 
@@ -132,6 +134,28 @@ func test_reader_only_describes_a_guard_when_the_control_has_one() -> void:
 	guarded.actuate(1)
 	guide.refresh()
 	assert_string_contains(guide._reader.text, "Guard: OPEN", "reader follows actual guard actuation")
+
+
+func test_reader_words_lever_breakers_on_off_and_push_pull_breakers_pushed_pulled() -> void:
+	_build()
+	var lever: ControlBase = SWITCH_BREAKER.instantiate()
+	lever.label = "LEVER TEST"
+	viewport.add_child(lever)
+	guide.controls["LeverFixture"] = lever
+	guide.read_control("LeverFixture")
+	assert_string_contains(guide._reader.text, "Current: ON / CLOSED")
+	assert_string_contains(guide._reader.text, "Lever up for ON · down for OFF")
+	assert_false(guide._reader.text.contains("Pull"), "a lever is not pulled")
+	lever.actuate(-1)
+	guide.refresh()
+	assert_string_contains(guide._reader.text, "Current: OFF / OPEN")
+	var push_pull: ControlBase = CIRCUIT_BREAKER.instantiate()
+	push_pull.label = "PUSH-PULL TEST"
+	viewport.add_child(push_pull)
+	guide.controls["PushPullFixture"] = push_pull
+	guide.read_control("PushPullFixture")
+	assert_string_contains(guide._reader.text, "Current: PUSHED / CLOSED")
+	assert_string_contains(guide._reader.text, "Push to close · Pull to open")
 
 
 func test_selector_restart_and_rows_follow_actual_model_progress() -> void:

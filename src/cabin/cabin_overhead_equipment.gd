@@ -68,10 +68,23 @@ const LIVE_OAMS_ROW_TCAS := {
 	4: [9, 10, 11, 12, 13, 14, 15, 16],
 	5: [1, 2, 3, 4, 5, 6, 7, 8],
 }
-## Lever hardware, shared by the passive heads and the live overhead
-## switch/breakers. Fits, not measurements: the 25-degree throw and 15 mm
-## pivot-to-tip length put the tip about 6.3 mm off the head centre, close
-## to the drawn 6.7 mm bat.
+## Lever switch/breaker hardware, shared by every drawn lever head: the
+## passive and live overhead heads, and the passive and live side-panel
+## levers (CabinSideEquipment, switch_breaker.gd). Sheet 4 draws one glyph
+## for all of them, 101-102 px across corners and 88-89 px across flats
+## (outer edge, ~4 px line) at 600 dpi on the overhead and both side panels
+## alike; at the sheet scale (SCALE / 2 = 0.163 mm per 600 dpi px) the line
+## centres give a nut ~15.8 mm across corners and ~13.7 mm across flats.
+## Depths and the dark field (sized in proportion to the nut) are fits.
+const NUT_RADIUS := 0.0079
+const NUT_DEPTH := 0.005
+const NUT_Z := 0.0035
+const FIELD_RADIUS := 0.0057
+const FIELD_DEPTH := 0.005
+const FIELD_Z := 0.0075
+## Fits, not measurements: the 25-degree throw and 15 mm pivot-to-tip
+## length put the tip about 6.3 mm off the head centre, close to the drawn
+## 6.7 mm bat. The front view cannot give the lever's standing height.
 const LEVER_PIVOT_Z := 0.008
 const LEVER_LENGTH := 0.015
 const LEVER_THROW_DEG := 25.0
@@ -88,9 +101,12 @@ const PASSIVE_POSE := {
 	Vector2i(3, 0): 0, Vector2i(3, 1): -1, Vector2i(4, 0): -1, Vector2i(5, 0): -1,
 	Vector2i(6, 0): -1, Vector2i(6, 1): -1, Vector2i(6, 2): -1,
 }
-## The TCA numerals print below their heads. The drawing's own +23 px would
-## sit on the model's larger hex nut, so they stand 36 px below the row line.
-const TCA_NUMERAL_DY := 36.0
+## The TCA numerals print below their heads: the drawing puts each numeral
+## centre 35 px (11.4 mm) below its own head centre (34.5-37 px on the nine
+## heads whose outline separates cleanly from the neighbouring ink). The model's heads sit on ROW_Y, so the numerals do too. (Against
+## ROW_Y itself the drawn offset runs +22 to +39 px along a row, because the
+## sheet is slightly skewed.)
+const TCA_NUMERAL_DY := 35.0
 
 static var _ink_material: StandardMaterial3D
 static var _meshes := {}
@@ -325,8 +341,8 @@ func _draw_tca_numerals() -> void:
 ## A hexagonal nut and dark field with the lever leaning `lean` along panel
 ## y (+1 up, -1 down, 0 centred). No amperage or trip state is claimed.
 func _lever_head(p: Vector2, lean: float) -> void:
-	_cylinder(_metal, Vector3(p.x, p.y, 0.0035), 0.0090, 0.005, 6)
-	_cylinder(_dark, Vector3(p.x, p.y, 0.0075), 0.0065, 0.005, 12)
+	_cylinder(_metal, Vector3(p.x, p.y, NUT_Z), NUT_RADIUS, NUT_DEPTH, 6)
+	_cylinder(_dark, Vector3(p.x, p.y, FIELD_Z), FIELD_RADIUS, FIELD_DEPTH, 12)
 	add_lever(_metal, Vector3(p.x, p.y, LEVER_PIVOT_Z), lean)
 
 
@@ -363,6 +379,16 @@ static func lever_mesh() -> ArrayMesh:
 		surface.index()
 		_meshes["lever"] = surface.commit()
 	return _meshes["lever"]
+
+
+## The hex nut and dark field centred on the origin, for the live heads
+## and the side banks.
+static func nut_mesh() -> ArrayMesh:
+	return cylinder_mesh(NUT_RADIUS, NUT_DEPTH, 6, "hatch")
+
+
+static func field_mesh() -> ArrayMesh:
+	return cylinder_mesh(FIELD_RADIUS, FIELD_DEPTH, 12, "bezel")
 
 
 ## A low-poly cylinder centred on the origin with this bank's polygon phase,

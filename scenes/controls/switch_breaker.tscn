@@ -1,16 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="uid://cgemini0swbreaker"]
+[gd_scene load_steps=4 format=3 uid="uid://cgemini0swbreaker"]
 
 [ext_resource type="Script" path="res://scenes/controls/switch_breaker.gd" id="1_sw"]
-
-[sub_resource type="CylinderMesh" id="bushing"]
-top_radius = 0.008
-bottom_radius = 0.008
-height = 0.006
-
-[sub_resource type="CylinderMesh" id="lever_mesh"]
-top_radius = 0.004
-bottom_radius = 0.003
-height = 0.03
 
 [sub_resource type="StandardMaterial3D" id="metal"]
 albedo_color = Color(0.75, 0.75, 0.78, 1)
@@ -24,16 +14,13 @@ size = Vector3(0.03, 0.06, 0.05)
 script = ExtResource("1_sw")
 
 [node name="Bushing" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.003)
-mesh = SubResource("bushing")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.0035)
 material_override = SubResource("metal")
 
 [node name="Lever" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.006)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
 
 [node name="Mesh" type="MeshInstance3D" parent="Lever"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.015)
-mesh = SubResource("lever_mesh")
 material_override = SubResource("metal")
 
 [node name="Touch" type="Area3D" parent="."]
