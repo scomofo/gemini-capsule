@@ -20,7 +20,8 @@
 ## referenced, guidance holds FREE until the crew next moves the selector.
 ##
 ## Reads:  ctl.platform.mode, seq.retro_bias_selected, guid.att.lvlh,
-##         dyn.r_eci_m, dyn.v_eci_mps, ctl.guid.bank_mode,
+##         dyn.r_eci_m, dyn.v_eci_mps, ctl.guid.bank_mode (row-less test/dev
+##         override of the stand-in bank law; no cockpit control), ctl.ace.mode,
 ##         mission.event_get.retro_1 (retrofire selects FREE),
 ##         ctl.comp.mode (COMPUTER MODE detent), ctl.comp.start (START COMP),
 ##         elec.load.computer/platform/att_ind.powered
@@ -28,9 +29,8 @@
 ##         guid.platform.auto_free (retrofire FREE latched),
 ##         guid.indicator.attitude (held Quaternion), guid.indicator.valid,
 ##         guid.retro_att_ok (bool),
-##         guid.att_error_deg, guid.bank_cmd_deg (RE-ENT mode bank command:
-##         0 LIFT UP, 1 HALF LIFT (bank 60), 2 LIFT DOWN; a stand-in for the
-##         onboard re-entry guidance, which is out of scope for v1.0),
+##         guid.att_error_deg, guid.bank_cmd_deg and guid.bank_cmd_valid (the
+##         stand-in RE-ENT bank command; see STAND-IN BANK LAW below),
 ##         guid.comp.mode (selected detent label), guid.comp.running (START
 ##         COMP latched while the computer is powered), guid.comp.mode_implemented
 ##         (whole modes remain incomplete). ASC now runs its orbit-adjust
@@ -39,6 +39,18 @@ extends Node
 
 ## Physical COMPUTER MODE detents in spec order (C_COMP_MODE).
 const COMP_MODES := ["PRE-LN", "ASC", "CTCH-UP", "RNDZ", "RE-ENT"]
+const COMP_RE_ENT := 4
+## ATT CONTROL RE-ENT (ctl.ace.mode, ACE.Mode.REENTRY).
+const ATT_RE_ENT := 4
+## STAND-IN BANK LAW, not the historical onboard re-entry guidance (that is
+## in the missing Section VIII; PHYSICS.md 3.4). SEDR 300 IV (re-entry
+## sequence) has the computer compute and command roll once COMPUTER MODE is
+## RE-ENT, the computer is running and ATT CONTROL is at RE-ENT. In that state
+## this law commands full lift (bank 0). ctl.guid.bank_mode, a test/dev
+## channel with no cockpit control, overrides it: 0 LIFT UP, 1 HALF (60),
+## 2 LIFT DOWN (180). In any other state there is no command
+## (guid.bank_cmd_valid false) and the ACE's RE-ENT mode only damps roll.
+const STAND_IN_BANK_DEG := [0.0, 60.0, 180.0]
 ## PLATFORM selector values (ctl.platform.mode); both CAGE detents give 1.
 enum Platform { OFF, CAGE, SEF, ORB_RATE, BEF, FREE }
 const ORBIT_ADJUST := preload("res://src/systems/orbit_adjust_program.gd")
@@ -275,6 +287,13 @@ func _publish_computer() -> void:
 	Bus.set_value("guid.comp.output_valid", valid)
 
 
+## The stand-in bank law's gate: computer powered and running in RE-ENT, and
+## ATT CONTROL at RE-ENT.
+func bank_command_valid() -> bool:
+	return comp_running and bool(Bus.get_value("elec.load.computer.powered", false)) \
+		and _computer_mode() == COMP_RE_ENT and int(Bus.get_value("ctl.ace.mode", -1)) == ATT_RE_ENT
+
+
 func _platform_available() -> bool:
 	return bool(Bus.get_value("elec.load.platform.powered", false)) and _platform_mode() != Platform.CAGE \
 		and Bus.get_value("guid.att.lvlh") is Quaternion
@@ -306,8 +325,10 @@ func publish_state() -> void:
 	else:
 		Bus.set_value("guid.att_error_deg", null)
 		Bus.set_value("guid.retro_att_ok", false)
+	var bank_valid := bank_command_valid()
 	var bank_mode := int(Bus.get_value("ctl.guid.bank_mode", 0))
-	Bus.set_value("guid.bank_cmd_deg", [0.0, 60.0, 180.0][clampi(bank_mode, 0, 2)])
+	Bus.set_value("guid.bank_cmd_valid", bank_valid)
+	Bus.set_value("guid.bank_cmd_deg", STAND_IN_BANK_DEG[clampi(bank_mode, 0, 2)] if bank_valid else 0.0)
 	_publish_computer()
 
 func snapshot() -> Dictionary:

@@ -60,7 +60,7 @@ ctl.maneuver.y,float,-1..1,input,Maneuver T-handle right (+) / left (-) translat
 ctl.maneuver.z,float,-1..1,input,Maneuver T-handle down (+) / up (-) translation command (on/off past 0.5)
 ctl.hatch.handle,int,-,input,Command pilot hatch actuator handle: 0 latched / 1 unlatched (handle only; the leaf does not open yet)
 maneuver.firing,string,-,maneuver_control,Translation directions the crew is firing (e.g. x+;z-)
-ctl.guid.bank_mode,int,position,control,RE-ENT BANK dev control 0 LIFT UP / 1 HALF / 2 LIFT DOWN
+ctl.guid.bank_mode,int,position,control,Test/dev override of the stand-in RE-ENT bank law with no cockpit control: 0 LIFT UP / 1 HALF (bank 60) / 2 LIFT DOWN (bank 180)
 # --- source-backed sequence panel / arm controls (FAM IV) ---
 ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED & GREEN
 ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
@@ -204,7 +204,8 @@ guid.comp.perigee_alt_m,float,m,guidance,Computed osculating perigee altitude; n
 guid.comp.apogee_alt_m,float,m,guidance,Computed osculating apogee altitude; null when invalid
 dyn.r_eci_m,array,m,dynamics,Ideal computer navigation position; three double-precision ECI components
 dyn.v_eci_mps,array,m/s,dynamics,Ideal computer navigation velocity; three double-precision ECI components
-guid.bank_cmd_deg,float,deg,guidance,Commanded bank angle for dev RE-ENT mode
+guid.bank_cmd_deg,float,deg,guidance,Stand-in RE-ENT bank command (not the historical onboard law); meaningful only while guid.bank_cmd_valid
+guid.bank_cmd_valid,bool,-,guidance,Computer running in RE-ENT with ATT CONTROL at RE-ENT: the ACE steers roll to guid.bank_cmd_deg
 guid.bank_deg,float,deg,dynamics,Aerodynamic bank
 guid.bank_roll_sign,float,-,dynamics,Sign from body roll rate to bank
 guid.roll_deg,float,deg,dynamics,Roll angle relative to LVLH
@@ -268,7 +269,7 @@ dyn.landed,bool,-,dynamics,Splashdown reached
 aero.q_dyn_pa,float,Pa,dynamics,Dynamic pressure
 aero.heating_proxy,float,-,dynamics,sqrt(rho) v^3 heating proxy
 aero.rho,float,kg/m3,dynamics,Atmospheric density
-aero.blackout,bool,-,dynamics,Communications blackout
+aero.blackout,bool,-,dynamics,Communications blackout (no cockpit indicator: SEDR 300 treats blackout as a comms phenomenon only)
 aero.alpha_deg,float,deg,dynamics,Angle of attack
 aero.lift_to_drag,float,-,dynamics,Instantaneous lift/drag
 aero.plasma,float,-,dynamics,Plasma glow intensity

@@ -119,6 +119,8 @@ func snapshot() -> Dictionary:
 func _bus_commands() -> Dictionary:
 	var out := {}
 	for c in Bus.channels():
+		# ctl.* includes ctl.guid.bank_mode, a row-less test/dev channel with
+		# no cockpit control (guidance.gd STAND-IN BANK LAW).
 		if c.begins_with("ctl.") or c == "guid.bank_cmd_deg":
 			out[c] = Bus.get_value(c)
 	return out

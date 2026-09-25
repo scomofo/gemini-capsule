@@ -81,7 +81,6 @@
     "ctl.fdi.cmd.ref": 1,
     "ctl.fdi.plt.mode": 0,
     "ctl.fdi.plt.ref": 1,
-    "ctl.guid.bank_mode": 0,
     "ctl.hand_controller.pitch": 0.0,
     "ctl.hand_controller.roll": 0.0,
     "ctl.hand_controller.yaw": 0.0,
@@ -157,9 +156,6 @@
     "AttIndPlt": {
       "guard_open": false,
       "position_index": 2
-    },
-    "BankMode": {
-      "position_index": 0
     },
     "BoostInsertArm": {
       "guard_open": false,

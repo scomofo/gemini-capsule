@@ -66,7 +66,8 @@ pixel-to-metre scale is asserted.
 
 The nine untraced breaker rows retain their existing relative arrangement.
 `BankMode`, `BlackoutLamp` and the generic `AbortHandle` proxy retain their
-existing console positions. The figure does not justify turning these
+existing console positions (`BankMode` and `BlackoutLamp` were retired on
+2026-09-25). The figure does not justify turning these
 helpers into newly sourced geometry.
 
 The `OverheadPanel`, `RightCircuitBreakerPanel` and `WaterManagementPanel`

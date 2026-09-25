@@ -13,7 +13,9 @@
 ##         re-entry modes), otherwise the rings at ACME. A ring at DIRECT is
 ##         fired straight from the hand controller, bypassing the ACE and its
 ##         mode. The switch semantics are [estimated]: Section VIII is missing.
-##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg
+##         guid.rate.pitch|yaw|roll (deg/s), guid.roll_deg, guid.bank_cmd_deg,
+##         guid.bank_cmd_valid (the guidance stand-in bank law; without it RE-ENT
+##         only damps roll, as when the computer is off)
 ##         elec.load.ace.powered
 ## Writes: prop.thruster.<id>.cmd (bool), prop.thruster.<id>.duty (valve-open
 ##         fraction of the coming step, 0..1), ace.active (bool), ace.systems,
@@ -175,9 +177,10 @@ func tick(dt: float) -> void:
 				Mode.PLATFORM:
 					fire = _rate_command(axis, platform_cmd[idx], rate, rate_deadband_deg_s)
 				Mode.REENTRY:
-					# Automatic bank to the guidance command; pitch and yaw rate-damped.
+					# Automatic bank to the guidance command when the computer
+					# gives one; otherwise roll is rate-damped like pitch and yaw.
 					var cmd_rate := 0.0
-					if axis == "roll":
+					if axis == "roll" and bool(Bus.get_value("guid.bank_cmd_valid", false)):
 						var bank_cmd := float(Bus.get_value("guid.bank_cmd_deg", 0.0))
 						var bank := float(Bus.get_value("guid.bank_deg", 0.0))
 						var err := fposmod(bank_cmd - bank + 180.0, 360.0) - 180.0

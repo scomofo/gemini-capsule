@@ -35,6 +35,28 @@ func _squibs_on() -> void:
 	Bus.set_value("ctl.elec.squib_batt_3", 1)
 
 
+func test_re_ent_without_the_computer_gives_no_bank_command() -> void:
+	rt.sequencer.start("orbit_coast")
+	for i in range(1, 5):
+		Bus.set_value("ctl.elec.main_batt_%d" % i, 1)
+	Bus.set_value("ctl.ace.mode", 4)
+	SimClock.advance(0.1)
+	assert_false(Bus.get_value("guid.bank_cmd_valid", true), "computer off: no RE-ENT bank command")
+	Bus.set_value("ctl.comp.on", 1)
+	Bus.set_value("ctl.comp.mode", 4)
+	SimClock.advance(0.1)
+	assert_false(Bus.get_value("guid.bank_cmd_valid", true), "powered but not started")
+	_pulse("ctl.comp.start")
+	assert_true(Bus.get_value("guid.bank_cmd_valid", false))
+	assert_eq(float(Bus.get_value("guid.bank_cmd_deg")), 0.0, "stand-in law defaults to full lift")
+	Bus.set_value("ctl.guid.bank_mode", 2)
+	SimClock.advance(0.1)
+	assert_eq(float(Bus.get_value("guid.bank_cmd_deg")), 180.0, "dev override: lift down")
+	Bus.set_value("ctl.ace.mode", 3)
+	SimClock.advance(0.1)
+	assert_false(Bus.get_value("guid.bank_cmd_valid", true), "RE-ENT RATE CMD takes no computer bank command")
+
+
 func test_atmosphere_table() -> void:
 	var atm := Atmosphere.load_default()
 	assert_almost_eq(atm.density(0.0), 1.225, 0.01)
@@ -92,6 +114,13 @@ func _fly_to_entry(bank_mode: int) -> void:
 	for i in range(1, 5):
 		Bus.set_value("ctl.seq.retro_squib_%d" % i, 0)
 	Bus.set_value("ctl.seq.landing_arm", 1)
+	# The stand-in bank law needs the computer running in RE-ENT (and ATT
+	# CONTROL at RE-ENT, below); ctl.guid.bank_mode is its row-less dev override.
+	Bus.set_value("ctl.comp.on", 1)
+	Bus.set_value("ctl.comp.mode", 4)   # RE-ENT
+	SimClock.advance(0.1)
+	_pulse("ctl.comp.start")
+	assert_true(Bus.get_value("guid.comp.running", false), "computer running in RE-ENT")
 	Bus.set_value("ctl.guid.bank_mode", bank_mode)
 	t0 = SimClock.get_seconds
 	while Bus.get_value("mission.phase") != "reentry" and SimClock.get_seconds - t0 < 2000.0:
@@ -99,6 +128,8 @@ func _fly_to_entry(bank_mode: int) -> void:
 	assert_eq(Bus.get_value("mission.phase"), "reentry")
 	Bus.set_value("ctl.platform.mode", 2)
 	Bus.set_value("ctl.ace.mode", 4)   # RE-ENT capability path
+	SimClock.advance(0.1)
+	assert_true(Bus.get_value("guid.bank_cmd_valid", false), "stand-in bank law active")
 
 
 ## Test harness acts as the crew at the source-established altitude regions;
@@ -224,7 +255,7 @@ func _fly_zero_lift_rolling() -> Dictionary:
 	t0 = SimClock.get_seconds
 	while absf(float(Bus.get_value("guid.rate.roll", 0.0))) > 1.0 and SimClock.get_seconds - t0 < 120.0:
 		SimClock.advance(1.0)
-	Bus.set_value("ctl.guid.bank_mode", 0)
+	Bus.set_value("ctl.guid.bank_mode", 0)   # row-less dev override: full lift
 	Bus.set_value("ctl.platform.mode", 2)
 	Bus.set_value("ctl.ace.mode", 4)
 	var rep := _descend()
