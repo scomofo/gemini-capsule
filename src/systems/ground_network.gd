@@ -6,7 +6,7 @@
 ## comms.station / comms.in_coverage / comms.capcom.* channels only.
 ##
 ## Reads:  dyn.pos_ecef, aero.blackout,
-##         mission.event_get.*, elec.load.uhf.powered
+##         mission.event_get.*, elec.load.uhf_{1,2}.powered
 ## Writes: comms.station (id or ""), comms.in_coverage, comms.capcom.text,
 ##         comms.capcom.get_s, comms.calls_delivered
 extends Node
@@ -68,7 +68,7 @@ func tick(_dt: float) -> void:
 	var t := SimClock.get_seconds
 	var station := station_in_view()
 	var blackout := bool(Bus.get_value("aero.blackout", false))
-	var radio := bool(Bus.get_value("elec.load.uhf.powered", true))
+	var radio := bool(Bus.get_value("elec.load.uhf_1.powered", true)) or bool(Bus.get_value("elec.load.uhf_2.powered", false))
 	var can_hear := station != "" and not blackout and radio
 	Bus.set_value("comms.station", station)
 	Bus.set_value("comms.in_coverage", station != "")

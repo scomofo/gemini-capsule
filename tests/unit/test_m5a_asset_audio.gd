@@ -329,14 +329,14 @@ func test_archive_preview_plays_real_speech_without_changing_flight_or_radio() -
 	add_child_autofree(director)
 	SimClock.manual = true
 	SimClock.get_seconds = -10.0
-	Bus.set_value("elec.load.uhf.powered", false)
+	Bus.set_value("elec.load.uhf_1.powered", false)
 	var epoch := Bus.command_epoch
 	director.toggle_archive_preview()
 	assert_true(director._preview.playing)
 	assert_true(Bus.get_value("audio.archive.preview", false))
 	assert_eq(SimClock.get_seconds, -10.0)
 	assert_eq(Bus.command_epoch, epoch)
-	assert_false(Bus.get_value("elec.load.uhf.powered"))
+	assert_false(Bus.get_value("elec.load.uhf_1.powered"))
 	assert_eq(director._preview.pitch_scale, 1.0)
 	director.toggle_archive_preview()
 	assert_false(director._preview.playing)

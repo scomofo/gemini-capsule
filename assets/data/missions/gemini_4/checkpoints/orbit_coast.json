@@ -3,6 +3,7 @@
     "ctl.ace.mode": 0,
     "ctl.ace.power": 1,
     "ctl.ace.source": 0,
+    "ctl.att_ind.cmd": 1,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
@@ -13,7 +14,6 @@
     "ctl.elec.cabin_lights": 0,
     "ctl.elec.cb.ace": true,
     "ctl.elec.cb.acme_control": true,
-    "ctl.elec.cb.att_ind": true,
     "ctl.elec.cb.att_ind_retro": true,
     "ctl.elec.cb.boost_cutoff_1": true,
     "ctl.elec.cb.boost_cutoff_2": true,
@@ -55,7 +55,8 @@
     "ctl.elec.cb.sequencer": true,
     "ctl.elec.cb.suit_fan": true,
     "ctl.elec.cb.tr5": true,
-    "ctl.elec.cb.uhf": true,
+    "ctl.elec.cb.uhf_1": true,
+    "ctl.elec.cb.uhf_2": true,
     "ctl.elec.main_batt_1": 1,
     "ctl.elec.main_batt_2": 1,
     "ctl.elec.main_batt_3": 1,
@@ -132,6 +133,10 @@
     "ArmAutoRetro": {
       "value": false
     },
+    "AttIndCmd": {
+      "guard_open": false,
+      "position_index": 2
+    },
     "AttControl": {
       "position_index": 2
     },
@@ -155,9 +160,6 @@
       "position_index": 1
     },
     "CbAce": {
-      "closed": true
-    },
-    "CbAttInd": {
       "closed": true
     },
     "CbCabinLights": {
@@ -286,7 +288,10 @@
     "CbSuitFan": {
       "closed": true
     },
-    "CbUhf": {
+    "CbUhf1": {
+      "closed": true
+    },
+    "CbUhf2": {
       "closed": true
     },
     "CompMode": {

@@ -57,6 +57,16 @@ static func _on(channel: String, default: bool = false) -> bool:
 	return bool(v) if v is bool else int(v) != 0
 
 
+## A load's switch is on when it is non-zero, or, with "switch_value", when
+## it selects that value (one UHF set per AUDIO & UHF T/R breaker).
+## "switch_default" stands in for an unpublished switch (headless runs).
+static func _load_switch_on(l: Dictionary) -> bool:
+	var fallback := int(l.get("switch_default", 0))
+	if l.has("switch_value"):
+		return int(Bus.get_value(str(l["switch"]), fallback)) == int(l["switch_value"])
+	return _on(l["switch"], fallback != 0)
+
+
 static func _closed(channel: String) -> bool:
 	return _on(channel, true)
 
@@ -155,7 +165,7 @@ func tick(dt: float) -> void:
 	var load_connected := {}
 	var load_amps := {}
 	for l in config["loads"]:
-		var connected := _closed(l["breaker"]) and _on(l["switch"])
+		var connected := _closed(l["breaker"]) and _load_switch_on(l)
 		var inhibit := str(l.get("inhibit", ""))
 		if inhibit != "" and bool(Bus.get_value(inhibit, false)):
 			connected = false

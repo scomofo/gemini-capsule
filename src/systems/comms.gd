@@ -6,7 +6,7 @@
 ## remain independent inputs; source audio can be ingested later without
 ## changing this scheduling contract.
 ##
-## Reads:  elec.load.uhf.powered
+## Reads:  elec.load.uhf_{1,2}.powered
 ## Writes: comms.pass.in_window, comms.cue.active, comms.cue.id,
 ##         comms.cue.offset_s, comms.cue.asset_ready, comms.cue.asset_path,
 ##         comms.cue.source_ref, comms.cue.source_file,
@@ -199,7 +199,7 @@ func tick(_dt: float) -> void:
 
 
 func _radio_powered() -> bool:
-	return bool(Bus.get_value("elec.load.uhf.powered", false))
+	return bool(Bus.get_value("elec.load.uhf_1.powered", false)) or bool(Bus.get_value("elec.load.uhf_2.powered", false))
 
 
 func _empty_state() -> Dictionary:

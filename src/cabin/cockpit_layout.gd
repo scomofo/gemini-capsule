@@ -20,6 +20,7 @@ const TYPES := {
 	"pushbutton": {"scene": "res://scenes/controls/pushbutton.tscn", "kind": "control"},
 	"telelight_switch": {"scene": "res://scenes/controls/telelight_switch.tscn", "kind": "control"},
 	"breaker": {"scene": "res://scenes/controls/circuit_breaker.tscn", "kind": "control"},
+	"switch_breaker": {"scene": "res://scenes/controls/switch_breaker.tscn", "kind": "control"},
 	"pull_handle": {"scene": "res://scenes/controls/pull_handle.tscn", "kind": "control"},
 	"gate_lever": {"scene": "res://scenes/controls/gate_lever.tscn", "kind": "control"},
 	"lamp": {"scene": "res://scenes/instruments/lamp.tscn", "kind": "display"},
@@ -292,6 +293,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 
 func _caption_width(row: Dictionary) -> float:
 	var width := 0.054
+	if row.get("panel", "") == "LeftCircuitBreakerPanel":
+		return 0.034 # Drawn switch pitch is about 36 mm.
 	match row["type"]:
 		"gauge": width = 0.066
 		"fdai": width = 0.100

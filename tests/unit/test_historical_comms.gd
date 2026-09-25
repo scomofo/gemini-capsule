@@ -178,7 +178,7 @@ func test_outside_pass_clears_provenance_state() -> void:
 func test_tick_publishes_pass_and_line_metadata_to_bus() -> void:
 	var comms := _scheduler()
 	SimClock.get_seconds = START_GET + 42.0
-	Bus.set_value("elec.load.uhf.powered", true)
+	Bus.set_value("elec.load.uhf_1.powered", true)
 	comms.tick(SimClock.FIXED_DT)
 	assert_true(Bus.get_value("comms.pass.in_window"))
 	assert_true(Bus.get_value("comms.cue.active"))
@@ -227,7 +227,7 @@ func test_runtime_carries_historical_comms_and_checkpoint_restores_it() -> void:
 	assert_true(Bus.has_channel("recovery.cd_s"))
 	SimClock.advance(0.02)
 	assert_almost_eq(float(Bus.get_value("comms.cue.offset_s")), 30.12, 0.05)
-	Bus.set_value("ctl.elec.cb.uhf", false)
+	Bus.set_value("ctl.elec.cb.uhf_1", false)
 	SimClock.advance(0.1)
 	assert_true(Bus.get_value("comms.pass.in_window"))
 	assert_false(Bus.get_value("comms.cue.active"))
