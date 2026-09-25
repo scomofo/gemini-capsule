@@ -284,3 +284,15 @@ func test_disabled_guide_clears_presentation_and_discards_unobserved_presses() -
 	Bus.set_value("ctl.seq.rcs_activate", true)
 	SimClock.advance(0.02)
 	assert_true(guide.progress()["done"])
+
+
+func test_set_control_on_a_value_mapped_control_completes_on_its_published_value() -> void:
+	# SEQ LIGHTS TEST lists RED & GREEN | OFF | AMBER bottom to top but
+	# publishes 2 | 1 | 0: AMBER is position 2 and value 0.
+	var guide := _guide([{"action": "set_control", "target": "SeqLightsTest", "value": "AMBER"}])
+	Bus.set_value("ctl.seq.lights_test", 2)
+	SimClock.advance(0.1)
+	assert_eq(guide.step, 0, "position 2's index is not AMBER's value")
+	Bus.set_value("ctl.seq.lights_test", 0)
+	SimClock.advance(0.1)
+	assert_true(guide.progress()["done"], "AMBER publishes 0")

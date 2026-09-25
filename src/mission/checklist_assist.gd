@@ -289,9 +289,15 @@ func _satisfied(st: Dictionary) -> bool:
 			var value: Variant = Bus.get_value(row["channel"])
 			var wanted: Variant = st.get("value")
 			if wanted is String:
-				var labels: String = CockpitLayout.parse_params(row["params"]).get("labels", "")
+				var params := CockpitLayout.parse_params(row["params"])
+				var labels: String = params.get("labels", "")
 				var idx: int = labels.split("|").find(wanted) if labels != "" else -1
-				return idx >= 0 and value != null and int(value) == idx
+				if idx < 0 or value == null:
+					return false
+				# Controls with a values map publish values[position], not the index.
+				var values: PackedStringArray = str(params.get("values", "")).split("|", false)
+				var expected := int(values[idx]) if idx < values.size() else idx
+				return int(value) == expected
 			return value == wanted
 		"press_control", "pull_control":
 			# hold_s is the automation runner's hold. Real pointer clicks use a
