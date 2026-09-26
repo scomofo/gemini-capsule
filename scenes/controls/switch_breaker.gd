@@ -8,10 +8,12 @@
 ##
 ## Every face shares the drawn head's hex nut, dark field and lever
 ## (CabinOverheadEquipment.NUT_RADIUS, LEVER_LENGTH and so on): sheet 4 draws
-## the side-panel and overhead levers with one glyph. face_style "overhead"
-## takes the overhead bank's finish and fits the touch volume to its tighter
-## head pitch; up relative to the head's own legend is closed there too
-## (inverted overhead rows are placed at rot_deg 180).
+## the side-panel and overhead levers with one glyph, at one scale. The
+## standard (side-panel) face fits its touch volume and pinch reach inside
+## the side panels' ~24 mm lever pitch; face_style "overhead" takes the
+## overhead bank's finish and fits them to its tighter 18.6 mm head pitch.
+## Up relative to the head's own legend is closed on both (inverted overhead
+## rows are placed at rot_deg 180).
 ##
 ## In VR the lever can also be pinched and thrown (VR_ACCEPTANCE A5): pinch
 ## the lever (tracked thumb and index, or a controller trigger at the
@@ -26,9 +28,10 @@ extends ControlBase
 const THROW_M := 0.01
 ## Only a pinch takes a lever (grabber.gd grab_kinds).
 var grab_kinds := ["pinch"]
-## Reach around the lever tip within which a pinch takes hold, metres: half
-## the side panels' ~36 mm pitch, or of the overhead's 18.6 mm pitch.
-var grab_radius := 0.018
+## Reach around the lever tip within which a pinch takes hold, metres: under
+## half the side panels' ~24 mm pitch (their closest live levers are 23.4 mm
+## apart), or half the overhead's 18.6 mm pitch.
+var grab_radius := 0.011
 var grabbed_by: Node = null
 var _grab_y := 0.0
 var _acted := false
@@ -66,10 +69,12 @@ func set_closed(value: bool) -> void:
 
 
 ## Fit the shared low-poly nut, dark field and lever. The standard face
-## keeps the scene's metal finish and its 30 x 60 x 50 mm touch volume, a
-## comfortable fingertip target at the side panels' ~36 mm pitch; the
-## overhead face takes the bank's finish and a touch volume inside its
-## 18.6 mm head pitch.
+## keeps the scene's metal finish and a 21 x 26 x 28 mm touch volume: the
+## overhead face's box scaled from its 18.6 mm pitch to the side panels'
+## ~24 mm, narrow enough that neighbouring levers' volumes do not meet
+## (closest live pitch 23.4 mm) and tall enough to cover the tip in both throws
+## (CB rows are ~42 mm apart). The overhead face takes the bank's finish and
+## a touch volume inside its 18.6 mm head pitch.
 func _build_face() -> void:
 	var bushing: MeshInstance3D = $Bushing
 	bushing.transform = Transform3D(Basis.IDENTITY, Vector3(0, 0, CabinOverheadEquipment.NUT_Z))

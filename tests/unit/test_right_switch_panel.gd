@@ -60,3 +60,10 @@ func test_drawn_rows_and_passive_levers() -> void:
 	assert_eq(float(by_id["AcPower"]["y_mm"]), float(by_id["AttIndPlt"]["y_mm"]), "AC POWER beside ATT IND")
 	assert_lt(float(by_id["MainBatt1"]["x_mm"]), float(by_id["SquibBatt1"]["x_mm"]), "MAIN BATTERIES then SQUIB BATTERIES")
 	assert_eq(CabinSideEquipment.RIGHT_PASSIVE.size(), 25, "drawn switches with unmodelled circuits")
+	# Sheet scale (2026-09-26): MAIN and SQUIB BATTERIES ~25-30 mm apart, as
+	# drawn and as S65-18695 shows them; ACME INV on the second CB row ~42 mm
+	# above the third.
+	assert_almost_eq(float(by_id["MainBatt2"]["x_mm"]) - float(by_id["MainBatt1"]["x_mm"]), 24.8, 1.0)
+	assert_almost_eq(float(by_id["SquibBatt2"]["x_mm"]) - float(by_id["SquibBatt1"]["x_mm"]), 25.8, 1.0)
+	assert_almost_eq(float(by_id["CbAce"]["y_mm"]) - float(by_id["AcPower"]["y_mm"]), 41.5, 1.0)
+	assert_eq(float(by_id["MainBatt1"]["y_mm"]), 0.0, "the switch plate row keeps its y")

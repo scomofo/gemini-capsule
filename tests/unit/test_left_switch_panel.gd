@@ -87,6 +87,14 @@ func test_drawn_rows_and_passive_levers_fill_the_panel() -> void:
 	assert_eq(float(by_id["AttIndCmd"]["y_mm"]), float(by_id["CbSeqFeed3"]["y_mm"]))
 	for id in ["CbSeqFeed1", "CbSeqFeed13", "CbUhf1"]:
 		assert_eq(by_id[id]["type"], "switch_breaker", id + " is a lever switch/breaker")
+	# Sheet scale (2026-09-26): ~24 mm lever pitch and ~42 mm between CB
+	# rows, as drawn; the third row and the arming row keep their datum.
+	assert_almost_eq(float(by_id["CbSeqFeed2"]["x_mm"]) - float(by_id["CbSeqFeed1"]["x_mm"]), 24.5, 1.5, "lever pitch at the sheet scale")
+	assert_almost_eq(float(by_id["CbUhf1"]["y_mm"]) - float(by_id["CbSeqFeed1"]["y_mm"]), 42.1, 1.0, "CB row spacing from the sheet")
+	assert_almost_eq(float(by_id["CbSeqFeed1"]["y_mm"]) - float(by_id["CbSeqFeed3"]["y_mm"]), 43.2, 1.0, "CB row spacing from the sheet")
+	assert_eq(float(by_id["CbSeqFeed3"]["y_mm"]), -105.0, "the third row stays at the fit datum")
+	assert_almost_eq(float(by_id["RetroSquib4"]["x_mm"]) - float(by_id["BoostInsertArm"]["x_mm"]), 250.6, 1.0, "arming row re-spaced along the row")
+	assert_eq(float(by_id["RetroSquib4"]["y_mm"]), 0.0, "the switch plate row keeps its y")
 	var detail: MeshInstance3D = cabin.get_node("SideEquipment")
 	assert_eq(CabinSideEquipment.LEFT_PASSIVE.size(), 13, "drawn switches with unmodelled circuits (the second ELECT TIMER is the live CB8-14)")
 	assert_gt(int(detail.get_meta("passive_circuit_caps", 0)), 14)
