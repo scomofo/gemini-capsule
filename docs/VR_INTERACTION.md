@@ -209,8 +209,9 @@ inboard of the hatch centre, 7 cm below its face, within reach):
   throw, up (relative to the legend) to close / ON, down to open / OFF. The
   lever latches there with a detent pulse; each pinch throws once
   (VR_ACCEPTANCE A5).
-- A lever takes only a pinch. It reaches 18 mm around the tip on the side
-  panels and 9 mm on the overhead (half the head pitch); the nearest wins.
+- A lever takes only a pinch. It reaches 11 mm around the tip on the side
+  panels (under half their ~24 mm pitch at the sheet scale) and 9 mm on the
+  overhead (half the head pitch); the nearest wins.
 - A fingertip crossing still flips it like a toggle; far-field and desktop
   are unchanged (click toggles, the wheel throws up or down).
 - **Bus:** `player.breaker_throws`, `player.last_throw_channel`,

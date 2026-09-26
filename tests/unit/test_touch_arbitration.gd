@@ -60,3 +60,39 @@ func test_each_wing_control_wins_a_tip_at_its_own_touch_centre() -> void:
 				failures.append("%s/%s" % [panel_name, control.name])
 			tip.free()
 	assert_eq(failures, [] as Array[String], "wing controls lose their own centre to a neighbour")
+
+
+func test_side_panel_controls_win_their_own_centre_and_levers_do_not_share_volumes() -> void:
+	# The side panels are at the sheet scale (~24 mm lever pitch): each
+	# control still wins a tip at its own touch centre, and neighbouring
+	# lever switch/breakers' touch boxes and pinch reaches do not meet.
+	var cabin: Node3D = CABIN.instantiate()
+	cabin.datum = CabinDatum.new()
+	add_child_autofree(cabin)
+	CockpitLayout.load_default().build(cabin)
+	var failures: Array[String] = []
+	var levers := 0
+	for panel_name in CabinSideEquipment.SIDE_PANELS:
+		var children: Array[Node] = cabin.panel_node(panel_name).get_children()
+		for child in children:
+			var control := child as ControlBase
+			if control == null or control._touch == null:
+				continue
+			var tip := _tip_at(control._touch.global_position)
+			if control._neighbour_is_nearer(tip):
+				failures.append("%s/%s loses its centre" % [panel_name, control.name])
+			tip.free()
+			if control.get("face_style") != "standard":
+				continue
+			levers += 1
+			var box: Vector3 = (control.get_node("Touch/CollisionShape3D").shape as BoxShape3D).size
+			for other in children:
+				if other == control or other.get("face_style") != "standard":
+					continue
+				var d: Vector3 = (other as Node3D).position - control.position
+				if absf(d.x) < box.x and absf(d.y) < box.y:
+					failures.append("%s and %s touch volumes overlap" % [control.name, other.name])
+				if Vector2(d.x, d.y).length() < 2.0 * float(control.get("grab_radius")):
+					failures.append("%s and %s pinch reaches overlap" % [control.name, other.name])
+	assert_eq(levers, 19, "the side panels' live lever switch/breakers (18 left, ACME INV right) are checked")
+	assert_eq(failures, [] as Array[String], "side-panel touch arbitration at the sheet scale")

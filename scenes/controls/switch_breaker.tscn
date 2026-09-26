@@ -8,7 +8,7 @@ metallic = 0.9
 roughness = 0.35
 
 [sub_resource type="BoxShape3D" id="touch_shape"]
-size = Vector3(0.03, 0.06, 0.05)
+size = Vector3(0.021, 0.026, 0.028)
 
 [node name="SwitchBreaker" type="Node3D"]
 script = ExtResource("1_sw")
@@ -24,7 +24,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)
 material_override = SubResource("metal")
 
 [node name="Touch" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.014)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Touch"]
 shape = SubResource("touch_shape")

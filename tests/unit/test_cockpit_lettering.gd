@@ -71,3 +71,49 @@ func test_manual_retro_legend_is_on_its_cap_as_drawn() -> void:
 	var bezel: MeshInstance3D = panel.get_node("ManFireRetro/Bezel")
 	var bezel_bottom := panel.to_local(bezel.to_global(bezel.mesh.get_aabb().position)).y
 	assert_gt(bezel_bottom - next_cap_top, 0.002, "button clears the JETT RETRO cap")
+
+func test_side_panel_lettering_does_not_overlap_at_the_sheet_scale() -> void:
+	# Sheet 4 at the sheet scale puts the side levers ~24 mm apart and the CB
+	# rows ~42 mm apart. Live captions, passive legends and group headings
+	# must not overlap one another or sit on a lever head.
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var layout := CockpitLayout.load_default()
+	layout.build(cabin)
+	var detail: MeshInstance3D = cabin.get_node("SideEquipment")
+	var printed: Dictionary = detail.get_meta("text_rects", {})
+	var failures: Array[String] = []
+	var checked := 0
+	for panel_name in CabinSideEquipment.SIDE_PANELS:
+		var panel: Node3D = cabin.panel_node(panel_name)
+		var boxes: Array = []
+		for item in printed.get(panel_name, []):
+			boxes.append([str(item["text"]).replace("\n", " "), item["rect"]])
+		var heads: Array = []
+		for child in panel.get_children():
+			if child is Label3D:
+				var label := child as Label3D
+				var lines := label.text.split("\n")
+				var width := 0.0
+				for line in lines:
+					width = maxf(width, label.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, label.font_size).x * label.pixel_size)
+				var height := lines.size() * label.font.get_height(label.font_size) * label.pixel_size
+				boxes.append([label.text.replace("\n", " "), Rect2(label.position.x - width * 0.5, label.position.y - height, width, height)])
+			elif child is ControlBase:
+				heads.append([str(child.name), Vector2(child.position.x, child.position.y)])
+		var list: Array = CabinSideEquipment.LEFT_PASSIVE if panel_name == "LeftCircuitBreakerPanel" \
+			else CabinSideEquipment.RIGHT_PASSIVE if panel_name == "RightCircuitBreakerPanel" else []
+		for sw in list:
+			heads.append([str(sw[0]), Vector2(sw[1], sw[2])])
+		# A tenth of a millimetre of glyph-box contact is not an overlap.
+		for i in boxes.size():
+			var a: Rect2 = (boxes[i][1] as Rect2).grow(-0.0001)
+			checked += 1
+			for j in range(i + 1, boxes.size()):
+				if a.intersects((boxes[j][1] as Rect2).grow(-0.0001)):
+					failures.append("%s: '%s' overlaps '%s'" % [panel_name, boxes[i][0], boxes[j][0]])
+			for head in heads:
+				var r := CabinOverheadEquipment.NUT_RADIUS
+				if a.intersects(Rect2(head[1] - Vector2(r, r), Vector2(r, r) * 2.0)):
+					failures.append("%s: '%s' sits on the %s head" % [panel_name, boxes[i][0], head[0]])
+	assert_gt(checked, 100, "side-panel lettering is inspected")
+	assert_eq(failures, [] as Array[String], "side-panel lettering at the sheet scale")

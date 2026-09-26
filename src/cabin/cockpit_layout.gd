@@ -42,6 +42,15 @@ var channels: Dictionary = {}
 var spec_ids: Dictionary = {}
 var errors: PackedStringArray = []
 var letter_height: float = 0.006
+## Side switch/circuit breaker panels: captions at the sheet's lettering
+## size, like the passive legends (CabinSideEquipment.LEGEND_HEIGHT), so
+## they fit the ~24 mm lever pitch at the sheet scale.
+const SIDE_LETTER_HEIGHT := 0.004
+## A lever switch/breaker caption's top below the head centre: clear of the
+## 7.9 mm nut (CabinSideEquipment.LEGEND_DY).
+const SWITCH_BREAKER_CAPTION_BELOW := 0.0105
+## Widest caption on a side switch plate, where the pitch is ~25-40 mm.
+const SIDE_STRIP_CAPTION_WIDTH := 0.030
 
 
 static func load_default() -> CockpitLayout:
@@ -269,9 +278,10 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return
 	if r["type"] == "pushbutton" and bool(node.get("face_legend")):
 		return # Legend is printed on the cap.
+	var side: bool = CabinSideEquipment.SIDE_PANELS.has(r["panel"])
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
-	l.pixel_size = letter_height / 64.0
+	l.pixel_size = (SIDE_LETTER_HEIGHT if side else letter_height) / 64.0
 	l.font_size = 64
 	l.font = ThemeDB.fallback_font
 	var width := _caption_width(r)
@@ -298,6 +308,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		below = 0.012 # 10 mm bezel half-height plus a 2 mm print gap.
 	if r["type"] == "fdai":
 		below = 0.06
+	if r["type"] == "switch_breaker" and side:
+		below = SWITCH_BREAKER_CAPTION_BELOW
 	# Captions clear both the panel and the thin equipment-group subplates.
 	l.position = node.position + Vector3(0.0, -below, 0.006)
 	panel.add_child(l)
@@ -305,8 +317,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 
 func _caption_width(row: Dictionary) -> float:
 	var width := 0.054
-	if row.get("panel", "") == "LeftCircuitBreakerPanel":
-		return 0.034 # Drawn switch pitch is about 36 mm.
+	if CabinSideEquipment.SIDE_PANELS.has(row.get("panel", "")):
+		return _side_caption_width(row)
 	match row["type"]:
 		"gauge": width = 0.066
 		"fdai": width = 0.100
@@ -323,6 +335,20 @@ func _caption_width(row: Dictionary) -> float:
 		if distance > 0.02:
 			width = minf(width, distance - 0.006)
 	return maxf(width, 0.028)
+
+
+## Side panels (sheet scale, ~24 mm lever pitch): the caption keeps inside
+## the gap to its nearest neighbour in the row, live or passive, the same
+## rule the passive legends follow (CabinSideEquipment.legend_width).
+func _side_caption_width(row: Dictionary) -> float:
+	var x := float(row["x_mm"]) / 1000.0
+	var y := float(row["y_mm"]) / 1000.0
+	var neighbours := CabinSideEquipment.passive_row_x(row["panel"], y)
+	for other in rows:
+		if other["panel"] == row["panel"] and other["id"] != row["id"] and absf(float(other["y_mm"]) - float(row["y_mm"])) < 5.0:
+			neighbours.append(float(other["x_mm"]) / 1000.0)
+	var max_width := CabinSideEquipment.LEGEND_MAX_WIDTH if "CircuitBreaker" in str(row["panel"]) else SIDE_STRIP_CAPTION_WIDTH
+	return CabinSideEquipment.legend_width(x, neighbours, max_width)
 
 
 static func _wrap_caption(text: String, width_px: float, font: Font, font_size: int) -> String:
