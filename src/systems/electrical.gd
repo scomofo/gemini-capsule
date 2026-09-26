@@ -270,6 +270,16 @@ func tick(dt: float) -> void:
 		Bus.set_value("elec.load.%s.demand_amps" % l["id"], load_amps[l["id"]])
 		Bus.set_value("elec.load.%s.amps" % l["id"], branch_amps[l["id"]])
 	Bus.set_value("elec.cabin_lights.on", Bus.get_value("elec.load.cabin_lights.powered", false))
+	# Regulated converter outputs (SEDR 300 X 10-61): the selected converter's
+	# load is powered. The selector picks one converter; OFF picks none.
+	for conv in config.get("converters", []):
+		var selected := 0
+		for i in conv["loads"].size():
+			var id: String = conv["loads"][i]
+			if load_connected[id] and float(bus_volts.get(_load_bus(id), 0.0)) >= min_v:
+				selected = int(conv["positions"][i])
+		Bus.set_value("elec.%s.powered" % conv["id"], selected != 0)
+		Bus.set_value("elec.%s.converter" % conv["id"], selected)
 	preload("res://src/systems/sequence_feeds.gd").publish()
 	_publish_meter(bus_volts, bus_amps, source_amps)
 
@@ -349,6 +359,13 @@ func _open_circuit(s: Dictionary) -> float:
 		return float(s["volts_oc"])
 	var frac: float = charge_ah[s["id"]] / float(s["capacity_ah"])
 	return float(s["volts_oc"]) * clampf(frac / 0.2, 0.6, 1.0)
+
+
+func _load_bus(id: String) -> String:
+	for l in config["loads"]:
+		if l["id"] == id:
+			return l["bus"]
+	return ""
 
 
 func load_ids() -> Array:
