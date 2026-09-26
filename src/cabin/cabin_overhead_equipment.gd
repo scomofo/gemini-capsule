@@ -6,16 +6,18 @@
 ## including the handle strip. Depths and hardware sizes remain fits.
 ## Every head is drawn as the same lever switch/breaker glyph as the side
 ## panels (hex nut, dark field, white bat lever); SEDR 300 names the bank the
-## "overhead switch/circuit breaker panel". The sixteen OAMS TCA heads and the
-## seven identified breakers are live CSV controls; this helper draws the
-## remaining heads, the group borders, legends and TCA numerals.
+## "overhead switch/circuit breaker panel". The sixteen OAMS TCA heads, the
+## eight identified breakers and the DC-DC CONV bar-knob selector are live
+## CSV controls; this helper draws the remaining heads, the group borders,
+## legends and TCA numerals.
 class_name CabinOverheadEquipment
 extends RefCounted
 
 const SOURCE := "SEDR300_VOL1_FIG3-5_SHEET4_SC4_P3-24; overhead switch/circuit breaker panel"
 # Approximate centres in an upright crop of the native 4742 x 3300 sheet:
 # crop origin (2040, 450). These are diagram samples, not physical dimensions.
-# The third row has eight lever heads and a separate guarded unit at x=165.
+# The third row has eight lever heads and, left of them, the DC-DC CONV
+# bar-knob selector (DCDC_CONV_AT).
 const ROW_X := [
 	[145, 218, 274, 327, 383, 442, 500, 558, 615, 675],
 	[147, 212, 266, 322, 377, 435, 492, 550, 608, 665],
@@ -55,15 +57,22 @@ const RECOCK_CAPTION := Vector2(700, 1090)
 ## in the overhead's forward row), third row first head; a live CSV toggle.
 const CTR_LIGHT_HEAD := Vector2i(2, 0)
 ## Heads whose circuits are live CSV breakers (row, head) -> control id.
-## LIGHTS CABIN, SUIT FANS 1 and RCS SQUIB 1/2 carry exactly those legends;
+## DC-DC CONV, LIGHTS CABIN, SUIT FANS 1 and RCS SQUIB 1/2 carry exactly
+## those legends;
 ## O2 RATE CNTL (the O2 HI RATE feed) and ACME 1 CNTL (the ACME CNTL feed)
 ## are matched by legend only. SUIT FANS 2 feeds fan 2 (SUIT FAN NO. 1 & 2).
 ## ACME 2 CNTL stays passive.
 const LIVE_BREAKER_HEADS := {
-	Vector2i(2, 2): "CbCabinLights", Vector2i(2, 7): "CbSeqFeed16",
+	Vector2i(0, 0): "CbDcdcConv", Vector2i(2, 2): "CbCabinLights", Vector2i(2, 7): "CbSeqFeed16",
 	Vector2i(1, 9): "CbSuitFan", Vector2i(1, 8): "CbSuitFan2",
 	Vector2i(3, 2): "CbSeqFeed19", Vector2i(3, 7): "CbSeqFeed17", Vector2i(3, 8): "CbSeqFeed18",
 }
+## The DC-DC CONV SEC / OFF / PRI selector, a black bar knob with side lugs
+## (sheet 4; the same bar-knob rotary style as COMPUTER and ATT CONTROL on
+## sheet 3), is the live `DcdcConv` rotary; its breaker is row 0 head 0.
+## Crop pixels: the knob centre measured at 600 dpi (4421, 1616 -> 170.5),
+## on the third row's ROW_Y like CTR LIGHT beside it.
+const DCDC_CONV_AT := Vector2(170, 370)
 const LIVE_OAMS_ROW_TCAS := {
 	4: [9, 10, 11, 12, 13, 14, 15, 16],
 	5: [1, 2, 3, 4, 5, 6, 7, 8],
@@ -146,13 +155,7 @@ func _build(panel: Node3D) -> void:
 				continue
 			var lean: float = PASSIVE_POSE.get(Vector2i(row, head), 1) * legend_up(row)
 			_lever_head(_point(Vector2(ROW_X[row][head], ROW_Y[row])), lean)
-	# The upper left third-row device is shown with a rectangular guard.
-	# Retain that distinct silhouette, without selecting an ON/OFF pose.
-	var guard := _point(Vector2(165, ROW_Y[2]))
-	_box(_dark, Vector3(guard.x, guard.y, 0.008), Vector3(0.015, 0.021, 0.012))
-	for side in [-1.0, 1.0]:
-		_box(_metal, Vector3(guard.x + side * 0.008, guard.y, 0.015), Vector3(0.002, 0.023, 0.003))
-	_box(_metal, Vector3(guard.x, guard.y + 0.011, 0.015), Vector3(0.018, 0.002, 0.003))
+	# The DC-DC CONV bar knob (DCDC_CONV_AT) is the live DcdcConv rotary.
 	_draw_rails()
 	_draw_tethers()
 	_draw_legends()
@@ -170,13 +173,14 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("passive_head_count", 40)
+	detail.set_meta("passive_head_count", 39)
 	detail.set_meta("head_style", "lever")
 	detail.set_meta("tca_numeral_count", 16)
 	detail.set_meta("expected_live_breaker_count", LIVE_BREAKER_HEADS.size())
 	detail.set_meta("expected_live_toggle_count", 1)
 	detail.set_meta("expected_live_oams_breaker_count", 16)
-	detail.set_meta("guarded_device_count", 1)
+	detail.set_meta("guarded_device_count", 0)
+	detail.set_meta("expected_live_rotary_count", 1)
 	detail.set_meta("retaining_rail_count", 2)
 	detail.set_meta("tethered_handle_count", 5)
 	detail.set_meta("passive_tethered_handle_count", 4)
@@ -212,6 +216,13 @@ static func outline() -> PackedVector2Array:
 ## Panel-local CSV location of the live CTR LIGHT switch, millimetres.
 static func ctr_light_position_mm() -> Vector2:
 	var p := _point(Vector2(ROW_X[CTR_LIGHT_HEAD.x][CTR_LIGHT_HEAD.y], ROW_Y[CTR_LIGHT_HEAD.x]))
+	p.y += DETAIL_Y_OFFSET
+	return p * 1000.0
+
+
+## Panel-local CSV location of the live DC-DC CONV selector, millimetres.
+static func dcdc_conv_position_mm() -> Vector2:
+	var p := _point(DCDC_CONV_AT)
 	p.y += DETAIL_Y_OFFSET
 	return p * 1000.0
 
@@ -261,7 +272,7 @@ func _draw_grouping(row: int) -> void:
 	_line(_ink, _point(Vector2(left, caption_y)), _point(Vector2(right, caption_y)), 0.00065, 0.0012)
 	var centres: Array = ROW_X[row].duplicate()
 	if row == 2:
-		centres.push_front(165)
+		centres.push_front(DCDC_CONV_AT.x)
 	for i in centres.size() - 1:
 		var x: float = (float(centres[i]) + float(centres[i + 1])) * 0.5
 		var from_y := caption_y if row < 3 else top
@@ -315,6 +326,11 @@ func _draw_legends() -> void:
 			["XMTRS", Vector2(310, 198)], ["SUIT FANS", Vector2(639, 198)],
 			["LIGHTS", Vector2(352, 322)]]:
 		_text(str(label[0]), _point(label[1]), 0.0038, PI)
+	# The DC-DC CONV selector's legend and detents, inverted like its row.
+	# Offsets from the knob are read off sheet 4 at 600 dpi.
+	_text("DC-DC\nCONV", _point(Vector2(DCDC_CONV_AT.x, 322)), 0.0028, PI)
+	for label in [["PRI", Vector2(-39, 23)], ["OFF", Vector2(-3, 39)], ["SEC", Vector2(34, 24)]]:
+		_text(str(label[0]), _point(DCDC_CONV_AT + label[1]), 0.0026, PI)
 	for label in [["ACME", Vector2(340, 538)], ["OAMS CNTL", Vector2(489, 538)],
 			["RCS SQUIB", Vector2(626, 538)], ["MANEUVER THRUSTERS", Vector2(427, 662)],
 			["ATTITUDE THRUSTERS", Vector2(423, 789)], ["ACME LOGIC", Vector2(194, 928)],

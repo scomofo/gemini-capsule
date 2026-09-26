@@ -36,6 +36,17 @@ var _grab_index := 0
 ## position index. Lets a selector keep its drawn detent order while its
 ## channel keeps the values its consumers and checkpoints already use.
 @export var values: PackedInt32Array = []
+## "round" keeps the scene's round knob and pointer. "bar" builds a black bar
+## knob with side lugs, its long axis the pointer (the overhead DC-DC CONV,
+## SEDR 300 Fig. 3-5 sheet 4); a white index marks the pointing end.
+@export var knob_style: String = "round"
+
+## Bar knob body, lug span and index, metres. The drawn bar at 600 dpi is
+## ~72 x 122 px and the lugs span ~95 px (0.163 mm per px); the height
+## off the panel is a fit.
+const BAR_SIZE := Vector3(0.0118, 0.020, 0.012)
+const BAR_LUGS := Vector3(0.0155, 0.004, 0.006)
+const BAR_INDEX := Vector3(0.003, 0.005, 0.001)
 
 var position_index: int = 0:
 	set = set_position_index
@@ -46,7 +57,29 @@ var position_index: int = 0:
 func _ready() -> void:
 	super()
 	add_to_group(Grabber.GROUP)
+	if knob_style == "bar":
+		_build_bar_knob()
 	set_position_index(initial_position)
+
+
+func _build_bar_knob() -> void:
+	var knob_mat: Material = (_knob.get_node("Mesh") as MeshInstance3D).material_override
+	var index_mat: Material = (_knob.get_node("Pointer") as MeshInstance3D).material_override
+	for old in ["Mesh", "Pointer"]:
+		var node := _knob.get_node(old)
+		_knob.remove_child(node)
+		node.free()
+	for part in [["Bar", BAR_SIZE, Vector3(0, 0, BAR_SIZE.z * 0.5), knob_mat],
+			["Lugs", BAR_LUGS, Vector3(0, 0, BAR_LUGS.z * 0.5), knob_mat],
+			["Pointer", BAR_INDEX, Vector3(0, BAR_SIZE.y * 0.5 - BAR_INDEX.y, BAR_SIZE.z + BAR_INDEX.z * 0.5), index_mat]]:
+		var mi := MeshInstance3D.new()
+		mi.name = part[0]
+		var box := BoxMesh.new()
+		box.size = part[1]
+		mi.mesh = box
+		mi.position = part[2]
+		mi.material_override = part[3]
+		_knob.add_child(mi)
 
 
 func set_position_index(i: int) -> void:

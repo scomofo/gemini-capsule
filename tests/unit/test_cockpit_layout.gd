@@ -183,7 +183,7 @@ func test_overhead_breakers_are_lever_switch_breakers() -> void:
 	# to the head's own legend is closed, so the inverted rows 0-2 turn 180.
 	var layout := CockpitLayout.load_default()
 	assert_true(layout.validate(CabinDatum.new()), str(layout.errors))
-	var inverted := ["CbCabinLights", "CbSuitFan", "CbSuitFan2", "CbSeqFeed16"]
+	var inverted := ["CbDcdcConv", "CbCabinLights", "CbSuitFan", "CbSuitFan2", "CbSeqFeed16"]
 	var overhead := 0
 	for r in layout.rows:
 		if r["panel"] != "OverheadPanel" or not r["id"].begins_with("Cb"):
@@ -192,7 +192,7 @@ func test_overhead_breakers_are_lever_switch_breakers() -> void:
 		assert_eq(r["type"], "switch_breaker", r["id"] + " is a lever switch/breaker")
 		assert_eq(CockpitLayout.parse_params(r["params"]).get("face_style"), "overhead", r["id"])
 		assert_eq(float(r["rot_deg"]), 180.0 if r["id"] in inverted else 0.0, r["id"] + " stands up toward its legend")
-	assert_eq(overhead, 23, "sixteen OAMS TCAs and seven identified breakers")
+	assert_eq(overhead, 24, "sixteen OAMS TCAs and eight identified breakers")
 
 
 func test_horiz_scan_detent_exists_but_is_not_implemented() -> void:

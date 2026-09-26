@@ -45,6 +45,8 @@ ctl.ecs.suit_fan,int,position,control,SUIT FAN 1 NO. 1 / 0 OFF / 2 NO. 1 & 2
 ctl.att_ind.cmd,int,position,control,Command pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
 ctl.att_ind.plt,int,position,control,Pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FDI
 ctl.elec.ac_power,int,position,control,AC POWER 1 IGS / 0 OFF / 2 ACME
+ctl.elec.dcdc_conv,int,position,control,DC-DC CONV 1 PRI / 0 OFF / 2 SEC (overhead bar-knob selector; armed by the DC-DC CONV breaker)
+ctl.elec.cb.dcdc_conv,bool,-,control,DC-DC CONV breaker closed: converter input power and arms the DC-DC CONV switch
 ctl.ctlpwr.oams,int,position,control,CONTROL POWER OAMS 0 OFF / 1 ATT / 2 MANUVR & ATT
 ctl.ctlpwr.rcs_a,int,position,control,CONTROL POWER RCS A 0 OFF / 1 ACME / 2 DIRECT
 ctl.ctlpwr.rcs_b,int,position,control,CONTROL POWER RCS B 0 OFF / 1 ACME / 2 DIRECT
@@ -166,6 +168,8 @@ elec.source.*.charge,float,fraction,electrical,Battery charge remaining
 elec.adapter.interface_connected,bool,-,electrical,Adapter power interface continuity independent of crew source switches
 elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
+elec.dcdc.powered,bool,-,electrical,DC-DC converter regulated output present (+5 / +24 / -24 VDC to the instrumentation system); no modelled consumer yet
+elec.dcdc.converter,int,-,electrical,DC-DC converter supplying the output 0 none / 1 PRI / 2 SEC
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
 elec.meter.amps,float,A,electrical,Selected ammeter reading
 # Prior electrical slices: declared outputs consumed by the shared runtime.

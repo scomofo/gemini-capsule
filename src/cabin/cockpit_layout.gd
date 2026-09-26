@@ -263,6 +263,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return # Vertical instruments carry their caption on the face.
 	if r["type"] == "switch_breaker" and str(node.get("face_style")) == "overhead":
 		return # The bank's batched ink prints group legends and TCA numerals.
+	if r["panel"] == "OverheadPanel" and r["type"] == "rotary":
+		return # DC-DC CONV and its detents are printed in the bank's inverted ink.
 	if r["label"] == "" or r["type"] in ["lamp", "flag", "telelight_indicator", "telelight_switch"]:
 		return
 	if r["type"] == "pushbutton" and bool(node.get("face_legend")):

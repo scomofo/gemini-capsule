@@ -43,10 +43,15 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	for child in mount.get_children():
 		if child is ControlBase:
 			control_count += 1
-	assert_eq(int(detail.get_meta("passive_head_count", 0)), 40, "only the residual heads stay passive")
+	assert_eq(int(detail.get_meta("passive_head_count", 0)), 39, "only the residual heads stay passive")
 	assert_eq(live.size(), 16, "live controls occupy every individually numbered source TCA position")
 	assert_eq(detail.get_meta("head_style", ""), "lever", "every drawn head is a lever switch/breaker")
-	assert_eq(control_count, 25, "sixteen OAMS heads, seven circuit breakers, the CTR LIGHT switch and the fifth recock grip are the live hardware")
+	assert_eq(control_count, 27, "sixteen OAMS heads, eight circuit breakers, the CTR LIGHT switch, the DC-DC CONV selector and the fifth recock grip are the live hardware")
+	assert_eq(int(detail.get_meta("guarded_device_count", -1)), 0, "the DC-DC CONV bar knob is not a guarded device")
+	assert_eq(int(detail.get_meta("expected_live_rotary_count", 0)), 1)
+	var dcdc := mount.get_node_or_null("DcdcConv") as Node3D
+	var dcdc_at := CabinOverheadEquipment.dcdc_conv_position_mm() / 1000.0
+	assert_true(dcdc != null and Vector2(dcdc.position.x, dcdc.position.y).distance_to(dcdc_at) < 0.0005, "DC-DC CONV takes its drawn knob")
 	assert_eq(int(detail.get_meta("passive_head_count", 0)) + live.size() + int(detail.get_meta("expected_live_toggle_count", 0))
 		+ int(detail.get_meta("expected_live_breaker_count", 0)), 64,
 		"all source heads remain represented")
@@ -54,7 +59,7 @@ func test_overhead_hardware_fits_the_datum_and_remains_passive() -> void:
 	var ctr_at := CabinOverheadEquipment.ctr_light_position_mm() / 1000.0
 	assert_true(ctr != null and ctr.position.is_equal_approx(Vector3(ctr_at.x, ctr_at.y, 0)), "CTR LIGHT takes its drawn head")
 	var breakers := CabinOverheadEquipment.live_breaker_positions_mm()
-	assert_eq(breakers.size(), 7)
+	assert_eq(breakers.size(), 8)
 	for id in breakers:
 		var breaker := mount.get_node_or_null(id) as Node3D
 		var at: Vector2 = breakers[id] / 1000.0
@@ -198,15 +203,16 @@ func _overhead_samples() -> Dictionary:
 			var theta := throw * signf(lean)
 			samples[id] = Vector3(p.x, p.y + length * sin(theta),
 				CabinOverheadEquipment.LEVER_PIVOT_Z + length * cos(theta))
-	var guard := CabinOverheadEquipment._point(Vector2(165, 370))
-	samples["guard/device"] = Vector3(guard.x, guard.y, 0.015)
+	# The live DC-DC CONV bar knob: its top face centre and both bar ends.
+	var dcdc := CabinOverheadEquipment._point(CabinOverheadEquipment.DCDC_CONV_AT)
+	samples["dcdc/knob"] = Vector3(dcdc.x, dcdc.y, 0.012)
 	for side in [-1.0, 1.0]:
-		samples["guard/side%s" % side] = Vector3(guard.x + side * 0.008, guard.y, 0.017)
+		samples["dcdc/end%s" % side] = Vector3(dcdc.x, dcdc.y + side * 0.009, 0.012)
 		var rail_x := CabinOverheadEquipment._point(Vector2(52 if side < 0 else 735, 0)).x
 		for station in [218, 258, 475, 715, 765]:
 			var y := CabinOverheadEquipment._point(Vector2(0, station)).y
 			samples["rail%s/station%d" % [side, station]] = Vector3(rail_x, y, 0.021)
-	samples["guard/top"] = Vector3(guard.x, guard.y + 0.011, 0.017)
+	samples["dcdc/lug"] = Vector3(dcdc.x + 0.0075, dcdc.y, 0.006)
 	var starts := [84, 206, 374, 558, 678]
 	var ends := [132, 253, 369, 489, 612]
 	for i in 5:
@@ -227,7 +233,7 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 	if recock == null:
 		return
 	var samples := _overhead_samples()
-	assert_eq(samples.size(), 93, "all 64 heads, 4 guard points, 10 rail stations and 15 tether points are checked")
+	assert_eq(samples.size(), 93, "all 64 heads, 4 DC-DC CONV knob points, 10 rail stations and 15 tether points are checked")
 	var live := _live_overhead_heads(cabin)
 	assert_eq(live.size(), 16, "visibility uses real live replacement controls")
 	var sample_controls := {}
@@ -241,6 +247,8 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 		assert_not_null(breaker, "visibility uses the live %s lever" % CabinOverheadEquipment.LIVE_BREAKER_HEADS[head])
 		if breaker != null:
 			sample_controls["row%d/head%d" % [head.x + 1, head.y + 1]] = breaker
+	var dcdc_knob := cabin.panel_node("OverheadPanel").get_node_or_null("DcdcConv") as Node3D
+	assert_not_null(dcdc_knob, "visibility uses the live DC-DC CONV knob")
 	for pulled in [false, true]:
 		recock.set_value(pulled)
 		var obstacles := _obstacles(cabin, [cabin.panel_mesh("OverheadPanel")])
@@ -255,6 +263,12 @@ func test_both_seated_eyes_see_the_complete_overhead_bank_with_leaves_closed() -
 					owner = sample_controls[id]
 					var lever := (owner as Node3D).get_node("Lever") as Node3D
 					target = lever.to_global(Vector3(0, 0, CabinOverheadEquipment.LEVER_LENGTH))
+				elif id.begins_with("dcdc/") and dcdc_knob != null:
+					# Sample the knob in its current pose, in its own frame.
+					owner = dcdc_knob
+					var dcdc_centre := CabinOverheadEquipment._point(CabinOverheadEquipment.DCDC_CONV_AT)
+					var offset: Vector3 = samples[id] - Vector3(dcdc_centre.x, dcdc_centre.y, 0)
+					target = dcdc_knob.get_node("Knob").to_global(offset)
 				elif id == "tether4/loop":
 					owner = recock.get_node("Grip")
 					target = (owner as Node3D).to_global(Vector3(0, 0.009, 0.0015))

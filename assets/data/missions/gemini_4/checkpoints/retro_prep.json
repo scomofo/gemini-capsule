@@ -25,6 +25,7 @@
     "ctl.elec.cb.boost_insert_1": true,
     "ctl.elec.cb.boost_insert_2": true,
     "ctl.elec.cb.cabin_lights": true,
+    "ctl.elec.cb.dcdc_conv": true,
     "ctl.elec.cb.event_timer": true,
     "ctl.elec.cb.landing_seq_1": true,
     "ctl.elec.cb.landing_seq_2": true,
@@ -59,6 +60,7 @@
     "ctl.elec.cb.tr5": true,
     "ctl.elec.cb.uhf_1": true,
     "ctl.elec.cb.uhf_2": true,
+    "ctl.elec.dcdc_conv": 1,
     "ctl.elec.main_batt_1": 1,
     "ctl.elec.main_batt_2": 1,
     "ctl.elec.main_batt_3": 1,
@@ -180,6 +182,9 @@
       "closed": true
     },
     "CbCabinLights": {
+      "closed": true
+    },
+    "CbDcdcConv": {
       "closed": true
     },
     "CbEventTimer": {
@@ -319,6 +324,9 @@
     },
     "CtlPwrRcsB": {
       "guard_open": false,
+      "position_index": 2
+    },
+    "DcdcConv": {
       "position_index": 2
     },
     "EmergDrogue": {
