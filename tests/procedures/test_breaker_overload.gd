@@ -15,7 +15,7 @@ func test_overload_procedure_and_installed_rating_consistency() -> void:
 			if control.get("channel") == load.breaker:
 				assert_almost_eq(float(control.get("rated_amps")), float(ratings[load.id]), 1e-9, load.id)
 				matched += 1
-	assert_eq(matched, 9, "ACME INV, LIGHTS CABIN, LIGHTS ATT IND, AUDIO & UHF T/R 1-2, SUIT FANS 1-2 and DC-DC CONV (both converters; no automatic protection); PLATFORM, COMPUTER, INSTR and SEQ have no breaker")
+	assert_eq(matched, 10, "ACME INV, LIGHTS CABIN, LIGHTS ATT IND, AUDIO & UHF T/R 1-2, SUIT FANS 1-2, CABIN FAN and DC-DC CONV (both converters; no automatic protection); PLATFORM, COMPUTER, INSTR and SEQ have no breaker")
 	var runner := ProcedureRunner.new(rt)
 	assert_true(runner.run(ProcedureRunner.load_json("res://assets/data/missions/gemini_4/procedures/breaker_overload.json")), str(runner.failures))
 	assert_true(rt.controls.CbAce.closed)

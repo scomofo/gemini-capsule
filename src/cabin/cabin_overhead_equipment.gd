@@ -7,7 +7,7 @@
 ## Every head is drawn as the same lever switch/breaker glyph as the side
 ## panels (hex nut, dark field, white bat lever); SEDR 300 names the bank the
 ## "overhead switch/circuit breaker panel". The sixteen OAMS TCA heads, the
-## ten identified breakers and the DC-DC CONV bar-knob selector are live
+## eleven identified breakers and the DC-DC CONV bar-knob selector are live
 ## CSV controls; this helper draws the remaining heads, the group borders,
 ## legends and TCA numerals.
 class_name CabinOverheadEquipment
@@ -64,11 +64,12 @@ const CTR_LIGHT_HEAD := Vector2i(2, 0)
 ## Owner decisions (2026-09-26): LIGHTS ATT IND gates the attitude-indicator
 ## lighting load split out of instrument lighting, and OAMS CNTL PROP arms
 ## the PROPELLANT OAMS switch (inferred from the legend; Section VIII is
-## missing). ACME 2 CNTL stays passive.
+## missing). ACME 2 CNTL stays passive. CABIN FAN runs the cabin fan load
+## (behind the O2 HI RATE equipment disconnect, like the suit fans).
 const LIVE_BREAKER_HEADS := {
 	Vector2i(0, 0): "CbDcdcConv", Vector2i(2, 2): "CbCabinLights", Vector2i(2, 7): "CbSeqFeed16",
 	Vector2i(2, 1): "CbAttIndLights",
-	Vector2i(1, 9): "CbSuitFan", Vector2i(1, 8): "CbSuitFan2",
+	Vector2i(1, 9): "CbSuitFan", Vector2i(1, 8): "CbSuitFan2", Vector2i(1, 7): "CbCabinFan",
 	Vector2i(3, 2): "CbSeqFeed19", Vector2i(3, 7): "CbSeqFeed17", Vector2i(3, 8): "CbSeqFeed18",
 	Vector2i(3, 4): "CbOamsCntlProp",
 }
@@ -178,7 +179,7 @@ func _build(panel: Node3D) -> void:
 	detail.set_meta("status", "visual_only")
 	detail.set_meta("visual_only", true)
 	detail.set_meta("placement_basis", "sheet 4 drawing at the sheet scale (0.3263 mm/px)")
-	detail.set_meta("passive_head_count", 37)
+	detail.set_meta("passive_head_count", 36)
 	detail.set_meta("head_style", "lever")
 	detail.set_meta("tca_numeral_count", 16)
 	detail.set_meta("expected_live_breaker_count", LIVE_BREAKER_HEADS.size())

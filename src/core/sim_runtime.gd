@@ -188,10 +188,10 @@ func restore(value: Variant) -> bool:
 			continue
 		var breaker: Node = controls[id]
 		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
-	# CB8-14 and the overhead LIGHTS ATT IND / OAMS CNTL PROP breakers
-	# restore from the bus, or their closed default when a sparse save
-	# predates them.
-	for id in ["CbEventTimer", "CbAttIndLights", "CbOamsCntlProp"]:
+	# CB8-14 and the overhead LIGHTS ATT IND / OAMS CNTL PROP / CABIN FAN
+	# breakers restore from the bus, or their closed default when a sparse
+	# save predates them.
+	for id in ["CbEventTimer", "CbAttIndLights", "CbOamsCntlProp", "CbCabinFan"]:
 		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("closed"):
 			continue
 		var breaker: Node = controls[id]

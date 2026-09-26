@@ -5,7 +5,8 @@
 ##
 ## Reads:  ctl.* changes, prop.thruster.*.on, retro.thrust_n, dyn.accel_g,
 ##         aero.q_dyn_pa, mission.event.*, comms.capcom.text,
-##         comms.cue.*, recovery.*, dyn.landed, elec.load.suit_fan.powered, elec.load.suit_fan_2.powered
+##         comms.cue.*, recovery.*, dyn.landed, elec.load.suit_fan.powered, elec.load.suit_fan_2.powered,
+##         elec.load.cabin_fan.powered
 ## Writes: audio.events, audio.last, audio.rumble_gain, audio.fan_gain,
 ##         audio.breath_gain
 extends Node
@@ -335,9 +336,10 @@ func _process(_delta: float) -> void:
 		gain = maxf(gain, clampf(q / 20000.0, 0.0, 1.0))
 	_rumble_gain = gain
 	Bus.set_value("audio.rumble_gain", gain)
-	# Suit-fan hum whenever that load is on the bus (the cabin's sound in
+	# Fan hum whenever a suit fan or the cabin fan runs (the cabin's sound in
 	# orbit); breathing effort above BREATH_G in launch and entry.
-	var fan_on := bool(Bus.get_value("elec.load.suit_fan.powered", false)) or bool(Bus.get_value("elec.load.suit_fan_2.powered", false))
+	var fan_on := bool(Bus.get_value("elec.load.suit_fan.powered", false)) or bool(Bus.get_value("elec.load.suit_fan_2.powered", false)) \
+		or bool(Bus.get_value("elec.load.cabin_fan.powered", false))
 	var fan_gain := 0.35 if fan_on else 0.0
 	var breath_gain := clampf((g - BREATH_G) / 3.0, 0.0, 1.0) if phase in ["launch", "entry", "reentry"] else 0.0
 	Bus.set_value("audio.fan_gain", fan_gain)

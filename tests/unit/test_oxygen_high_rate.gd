@@ -48,11 +48,16 @@ func _tr5() -> void:
 	SimClock.advance(0.02)
 
 
+## Suit fan 1 plus the cabin fan: K7-7 removes power from the cabin fan
+## power supply and both suit fan power supplies (fan 2 is off at NO. 1).
 func _fan_amps() -> float:
+	var amps := 0.0
+	var found := 0
 	for load_row in rt.systems["electrical"].config["loads"]:
-		if load_row["id"] == "suit_fan":
-			return float(load_row["amps"])
-	return -1.0
+		if load_row["id"] in ["suit_fan", "cabin_fan"]:
+			amps += float(load_row["amps"])
+			found += 1
+	return amps if found == 2 else -1.0
 
 
 func _lamp() -> StandardMaterial3D:
@@ -113,6 +118,7 @@ func test_early_high_rate_removes_real_fan_load_and_audio_without_opening_its_br
 	SimClock.advance(0.02)
 	audio._process(0.0)
 	assert_false(Bus.get_value("elec.load.suit_fan.powered"), "accepted early selection disconnects fan within the fixed step")
+	assert_false(Bus.get_value("elec.load.cabin_fan.powered"), "and the cabin fan")
 	assert_almost_eq(main_amps - float(Bus.get_value("elec.bus.main.amps")), _fan_amps(), 1e-9)
 	assert_eq(float(Bus.get_value("audio.fan_gain")), 0.0)
 	assert_true(rt.controls["CbSuitFan"].closed, "equipment relay leaves the real SUIT FAN 1 lever ON")
