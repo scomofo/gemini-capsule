@@ -66,4 +66,9 @@ func test_drawn_rows_and_passive_levers() -> void:
 	assert_almost_eq(float(by_id["MainBatt2"]["x_mm"]) - float(by_id["MainBatt1"]["x_mm"]), 24.8, 1.0)
 	assert_almost_eq(float(by_id["SquibBatt2"]["x_mm"]) - float(by_id["SquibBatt1"]["x_mm"]), 25.8, 1.0)
 	assert_almost_eq(float(by_id["CbAce"]["y_mm"]) - float(by_id["AcPower"]["y_mm"]), 41.5, 1.0)
-	assert_eq(float(by_id["MainBatt1"]["y_mm"]), 0.0, "the switch plate row keeps its y")
+	# Plate re-fit: the battery row is on the same plate, 41.3 mm below the
+	# third CB row, as drawn and as S65-18695 shows it.
+	assert_almost_eq(float(by_id["AcPower"]["y_mm"]) - float(by_id["MainBatt1"]["y_mm"]), 41.3, 1.0, "battery row below the CB rows as drawn")
+	for id in ["MainBatt1", "MainBatt2", "MainBatt3", "MainBatt4", "SquibBatt1", "SquibBatt2", "SquibBatt3"]:
+		assert_eq(by_id[id]["panel"], "RightCircuitBreakerPanel", id + ": on the one drawn plate")
+		assert_almost_eq(float(by_id[id]["y_mm"]), CabinSideEquipment.RIGHT_BATTERY_Y * 1000.0, 1e-6, id + ": on the drawn battery row")

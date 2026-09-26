@@ -26,7 +26,7 @@ func test_bad_rows_are_each_reported() -> void:
 	assert_false(layout.validate(CabinDatum.new()))
 	var joined := "\n".join(layout.errors)
 	for expected in ["duplicate id", "unknown panel 'NoSuchPanel'", "unknown type 'lever'",
-			"channel 'ctl.nope.missing' not in channels.csv", "outside LeftSwitchPanel",
+			"channel 'ctl.nope.missing' not in channels.csv", "outside LeftCircuitBreakerPanel",
 			"has no property 'no_such_prop'", "confidence must be", "spec_id 'NOT_A_SPEC_ID' not found",
 			"status must be", "spacecraft applicability is required"]:
 		assert_true(joined.contains(expected), "expected error: " + expected)
@@ -77,7 +77,7 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_almost_eq(made["AttControl"].knob_angle_deg(), -135.0, 1e-4, "HORIZ SCAN at lower left")
 	made["AttControl"].set_position_index(made["AttControl"].labels.find("DIRECT"))
 	assert_eq(made["AttControl"].get_parent().name, "Pedestal", "FAM IV 4-22 places ATT CONTROL on pedestal")
-	assert_eq(made["MainBatt1"].get_parent().name, "RightSwitchPanel", "FAM V 5-7 places MAIN BATTERIES with right switch/CB controls")
+	assert_eq(made["MainBatt1"].get_parent().name, "RightCircuitBreakerPanel", "FAM V 5-7 places MAIN BATTERIES with right switch/CB controls, on the one drawn plate")
 	assert_eq(made["SepOamsLine"].get_parent().name, "CentreInstrumentPanel", "Sequence Panel is on left side of Center Panel")
 	assert_eq(made["SepOamsLine"].state_channel, "seq.ind.sep_oams")
 	assert_eq(made["MainBatt1"].labels, PackedStringArray(["TEST", "OFF", "ON"]))
@@ -96,7 +96,7 @@ func test_build_round_trips_row_to_node_to_bus() -> void:
 	assert_eq(Bus.get_value("ctl.elec.amp_sel"), 4, "BT is meter position 4")
 	made["AttControl"].actuate(1)
 	assert_eq(Bus.get_value("ctl.ace.mode"), 1)
-	assert_not_null(cabin.panel_node("RightSwitchPanel").get_node_or_null("MainBatt1Label"))
+	assert_not_null(cabin.panel_node("RightCircuitBreakerPanel").get_node_or_null("MainBatt1Label"))
 	assert_null(cabin.panel_node("CentreInstrumentPanel").get_node_or_null("BtryPwrLabel"), "display-only telelight carries face legend, no external Label3D")
 
 

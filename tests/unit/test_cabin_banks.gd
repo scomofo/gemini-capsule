@@ -12,7 +12,7 @@ func test_side_hardware_fits_its_installed_faces_without_new_input_targets() -> 
 	assert_eq(detail.find_children("*", "CollisionObject3D", true, false).size(), 0)
 	var accepted := []
 	for p in cabin.datum.panels:
-		if p["name"] in ["LeftCircuitBreakerPanel", "RightCircuitBreakerPanel", "LeftSwitchPanel", "RightSwitchPanel", "WaterManagementPanel"]:
+		if p["name"] in ["LeftCircuitBreakerPanel", "RightCircuitBreakerPanel", "WaterManagementPanel"]:
 			accepted.append(p)
 	var escaped := PackedVector3Array()
 	var points := detail.mesh.get_faces()

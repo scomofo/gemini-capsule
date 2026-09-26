@@ -88,13 +88,52 @@ func test_drawn_rows_and_passive_levers_fill_the_panel() -> void:
 	for id in ["CbSeqFeed1", "CbSeqFeed13", "CbUhf1"]:
 		assert_eq(by_id[id]["type"], "switch_breaker", id + " is a lever switch/breaker")
 	# Sheet scale (2026-09-26): ~24 mm lever pitch and ~42 mm between CB
-	# rows, as drawn; the third row and the arming row keep their datum.
+	# rows, as drawn. Plate re-fit: the arming row is on the same plate,
+	# 37.6 mm below the third CB row as drawn, and the drawn frame is centred
+	# on the plate.
 	assert_almost_eq(float(by_id["CbSeqFeed2"]["x_mm"]) - float(by_id["CbSeqFeed1"]["x_mm"]), 24.5, 1.5, "lever pitch at the sheet scale")
 	assert_almost_eq(float(by_id["CbUhf1"]["y_mm"]) - float(by_id["CbSeqFeed1"]["y_mm"]), 42.1, 1.0, "CB row spacing from the sheet")
 	assert_almost_eq(float(by_id["CbSeqFeed1"]["y_mm"]) - float(by_id["CbSeqFeed3"]["y_mm"]), 43.2, 1.0, "CB row spacing from the sheet")
-	assert_eq(float(by_id["CbSeqFeed3"]["y_mm"]), -105.0, "the third row stays at the fit datum")
+	assert_eq(float(by_id["CbSeqFeed3"]["y_mm"]), -44.5, "the third row, 60.5 mm above the drawn frame's centre line")
 	assert_almost_eq(float(by_id["RetroSquib4"]["x_mm"]) - float(by_id["BoostInsertArm"]["x_mm"]), 250.6, 1.0, "arming row re-spaced along the row")
-	assert_eq(float(by_id["RetroSquib4"]["y_mm"]), 0.0, "the switch plate row keeps its y")
+	assert_almost_eq(float(by_id["CbSeqFeed3"]["y_mm"]) - float(by_id["RetroSquib4"]["y_mm"]), 37.6, 1.0, "arming row below the CB rows as drawn")
+	for id in ["BoostInsertArm", "RetroPowerArm", "RetroJettArm", "LandingArm", "RetroSquib1", "RetroSquib2", "RetroSquib3", "RetroSquib4"]:
+		assert_eq(by_id[id]["panel"], "LeftCircuitBreakerPanel", id + ": on the one drawn plate")
+		assert_almost_eq(float(by_id[id]["y_mm"]), CabinSideEquipment.LEFT_ARMING_Y * 1000.0, 1e-6, id + ": on the drawn arming row")
 	var detail: MeshInstance3D = cabin.get_node("SideEquipment")
 	assert_eq(CabinSideEquipment.LEFT_PASSIVE.size(), 13, "drawn switches with unmodelled circuits (the second ELECT TIMER is the live CB8-14)")
 	assert_gt(int(detail.get_meta("passive_circuit_caps", 0)), 14)
+
+
+func test_side_plates_are_the_drawn_frame_seated_on_their_sills() -> void:
+	# Plate re-fit (2026-09-26): sheet 4 draws each side switch/CB panel as
+	# one frame, 332 x 222-192 mm (left) and 331 x 220-195 mm (right) at the
+	# sheet scale, with the arming/battery row inside it.
+	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
+	var names := []
+	for p in cabin.datum.panels:
+		names.append(p["name"])
+	assert_false(names.has("LeftSwitchPanel"), "no separate left switch plate")
+	assert_false(names.has("RightSwitchPanel"), "no separate right switch plate")
+	for p in cabin.datum.panels:
+		if not (p["name"] in CabinSideEquipment.SIDE_PANELS):
+			continue
+		var outline := CabinPanelStructure.outline(p)
+		assert_almost_eq(outline[0].distance_to(outline[1]), 0.331, 0.002, p["name"] + ": drawn length")
+		var xf := CabinDatum.panel_transform(p)
+		# The tall end is aft (+Z), on both walls.
+		var ends := [outline[1].distance_to(outline[2]), outline[3].distance_to(outline[0])]
+		var end_z := [(xf * Vector3(outline[1].x, 0, 0)).z, (xf * Vector3(outline[0].x, 0, 0)).z]
+		var aft := 0 if end_z[0] > end_z[1] else 1
+		assert_almost_eq(float(ends[aft]), 0.221, 0.002, p["name"] + ": drawn aft end")
+		assert_almost_eq(float(ends[1 - aft]), 0.194, 0.002, p["name"] + ": drawn forward end")
+		var size: Vector2 = p["size"]
+		assert_almost_eq(size.x, 0.331, 0.001, p["name"] + ": datum size")
+		assert_almost_eq(size.y, 0.221, 0.001, p["name"] + ": datum size")
+		# Seated: the sill behind the plate surrounds its whole outline.
+		var sill := cabin.get_node("PanelStructure/SideBankSill" + ("L" if p["name"].begins_with("Left") else "R")) as MeshInstance3D
+		assert_not_null(sill, p["name"] + ": sill present")
+		var sill_outline := CabinPanelStructure.side_sill_outline(p)
+		for v in outline:
+			assert_true(Geometry2D.is_point_in_polygon(v * 0.999, sill_outline), p["name"] + ": plate corner on its sill")
+		assert_almost_eq(sill.transform.origin.distance_to(xf.origin), 0.0, 1e-6, p["name"] + ": sill in the plate frame")

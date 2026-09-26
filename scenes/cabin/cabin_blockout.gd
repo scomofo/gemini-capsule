@@ -259,6 +259,10 @@ func _build_panels() -> void:
 				var mesh := panel_mesh(p["name"])
 				mesh.mesh = CabinPanelStructure.plate_mesh(p)
 				mesh.global_transform = global_transform * CabinDatum.panel_transform(p)
+			# The scaffold still carries plates the datum has since merged
+			# (the side switch plates are now part of the side CB plates).
+			# Drop them rather than leave stale plates in the cabin.
+			_remove_undeclared_plates(get_node("Panels"))
 		_create_panel_mounts()
 		return
 	var panels := Node3D.new()
@@ -296,6 +300,16 @@ func _try_instance_panels_glb() -> bool:
 		inst.queue_free()
 		return false
 	return true
+
+
+func _remove_undeclared_plates(root: Node) -> void:
+	var declared := {}
+	for p in datum.panels:
+		declared[p["name"]] = true
+	for mesh in root.find_children("*", "MeshInstance3D", true, false):
+		if not declared.has(str(mesh.name)):
+			mesh.get_parent().remove_child(mesh)
+			mesh.queue_free()
 
 
 func _bind_panel_materials(root: Node) -> void:

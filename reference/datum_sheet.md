@@ -302,9 +302,7 @@ at the sides. Neither source provides a new metric installation survey.
 | Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
 | Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
-| Left lower side-bank strip | (−0.70, −0.075, 0.05) | 0° / +90° / 0° | 0.48 × 0.16 | [estimated] |
-| Right lower side-bank strip | (+0.70, −0.075, 0.05) | 0° / −90° / 0° | 0.48 × 0.16 | [estimated] |
-| Left / right upper CB bank | (±0.70, 0.16, 0.05) | 0° / ±90° / 0° | 0.48 × 0.30 | [estimated] |
+| Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.70, 0.100, 0.05) | 0° / ±90° / 0° | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.116 × 0.116 | extent: sheet 4; position [estimated] |
 | Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.261 × 0.404, drawn border | extent: sheet 4; position [estimated] |
 
@@ -338,7 +336,21 @@ centre-panel width they are scaled from.
 | Overhead switch/CB bank | 0.261 → 0.217 × 0.295, plus a ~0.10 pull-handle strip | 0.36 × 0.34 | yes: the whole sheet 4 drawing at the sheet scale, 0.261 × 0.404 including the handle strip, outline from the drawn border (`CabinOverheadEquipment.outline()`) |
 | Command pilot wing | 0.374 wide at the bottom, 0.439 at the ABORT housing; 0.341 inboard, 0.204 outboard | ~0.38 / 0.52 wide; 0.50 inboard, ~0.30–0.36 outboard | yes: drawn border, drawn items at their sheet positions (below) |
 | Second astronaut's wing | 0.367 wide at the bottom; 0.343 inboard, 0.183 outboard (drawn at ~11.4°) | mirror of the command wing | yes: its own drawn border and positions |
-| Left switch/CB panel | drawn in perspective: edges 0.364 / 0.324 × 0.201 / 0.235 | 0.48 × (0.16 + 0.30) | no metric extent |
+| Left switch/CB panel | re-read 2026-09-26: 0.332 along the rows × 0.222 aft, 0.192 forward (drawn rotated, not in perspective; the first reading, 0.364 / 0.324 × 0.201 / 0.235, missed the frame corners) | 0.48 × (0.16 + 0.30), two plates | yes (2026-09-26): one plate, 0.331 × 0.221 → 0.194 (`CabinPanelStructure.side_outline()`), arming row on it 37.6 mm below the CB rows |
+| Right switch/CB panel | 0.331 × 0.220 aft, 0.195 forward | 0.48 × (0.16 + 0.30), two plates | yes (2026-09-26): the left outline mirrored, battery row on it 41.3 mm below the CB rows |
+
+**Side switch/CB panels, 2026-09-26.** Each side panel's drawn frame was
+re-read at 600 dpi and carried into the plate frame through the lever centres
+(fit scale 0.3266 / 0.3275 mm per px against 0.3263; residual 0.1 mm). Sheet
+4 draws the arming (left) and battery (right) row inside the same frame, and
+S65-18695 shows MAIN and SQUIB BATTERIES on the same face as ATT IND and AC
+POWER, so `LeftSwitchPanel` / `RightSwitchPanel` merged into the CB plates.
+The plate keeps the old CB plate's controls where they were (the frame centre
+sits at (2.6, −60.5) mm left and (0.9, −61.0) mm right in the old CB frame;
+datum centre y 0.160 → 0.100 m, controls move ≤ 2.6 mm in the cabin). A
+sidewall sill (`SideBankSillL/R`) 20 mm proud of the outline replaces the
+0.49 × 0.52 m `SideBankBacking` box. See `docs/SC4_SOURCE_CHECKLIST.md`,
+"Side panel plate re-fit".
 
 **Wings, 2026-09-24.** Sheet 3 draws each wing rotated on the page (command
 wing ~15°, second astronaut's ~11.4°). `CabinPanelStructure` reads each in a

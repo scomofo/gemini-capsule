@@ -4,6 +4,8 @@ Mirrors CabinDatum.panels + panel_transform in src/cabin/cabin_datum.gd.
 Godot composition is Ry(toe) * Rx(tilt) * Rz(roll). Do not swap it.
 The table includes provisional NASM/FAM photo-fit layout changes (2026-09-15)
 and the 2026-09-24 centre panel extent (register D5, SEDR sheet 3 aspect).
+The 2026-09-26 side-plate re-fit merged LeftSwitchPanel / RightSwitchPanel
+into the side circuit-breaker plates (ten plates).
 Runtime silhouettes are authored in CabinPanelStructure, not these scaffold boxes.
 
 Frame map used by the Blender scaffold:
@@ -43,16 +45,6 @@ PANELS: list[Panel] = [
         "thickness": THICKNESS,
     },
     {
-        "name": "LeftSwitchPanel",
-        "centre_godot": (-0.7000, -0.0750, 0.0500),
-        "size": (0.48, 0.16),
-        "tilt_deg": 0.0,
-        "toe_deg": 90.0,
-        "roll_deg": 0.0,
-        "reachable": True,
-        "thickness": THICKNESS,
-    },
-    {
         "name": "CentreInstrumentPanel",
         "centre_godot": ( 0.0000,  0.0254, -0.7176),
         "size": (0.295, 1.10),
@@ -60,16 +52,6 @@ PANELS: list[Panel] = [
         "toe_deg": 0.0,
         "roll_deg": 0.0,
         "reachable": True,
-        "thickness": THICKNESS,
-    },
-    {
-        "name": "RightSwitchPanel",
-        "centre_godot": (0.7000, -0.0750, 0.0500),
-        "size": (0.48, 0.16),
-        "tilt_deg": 0.0,
-        "toe_deg": -90.0,
-        "roll_deg": 0.0,
-        "reachable": False,
         "thickness": THICKNESS,
     },
     {
@@ -125,8 +107,10 @@ PANELS: list[Panel] = [
     },
     {
         "name": "LeftCircuitBreakerPanel",
-        "centre_godot": (-0.7000, 0.1600, 0.0500),
-        "size": (0.48, 0.30),
+        # One plate with the arming/battery row: sheet 4's drawn frame
+        # (plate re-fit, 2026-09-26). The side switch plates are merged in.
+        "centre_godot": (-0.7000, 0.1000, 0.0500),
+        "size": (0.331, 0.221),
         "tilt_deg": 0.0,
         "toe_deg": 90.0,
         "roll_deg": 0.0,
@@ -135,8 +119,10 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightCircuitBreakerPanel",
-        "centre_godot": (0.7000, 0.1600, 0.0500),
-        "size": (0.48, 0.30),
+        # One plate with the arming/battery row: sheet 4's drawn frame
+        # (plate re-fit, 2026-09-26). The side switch plates are merged in.
+        "centre_godot": (0.7000, 0.1000, 0.0500),
+        "size": (0.331, 0.221),
         "tilt_deg": 0.0,
         "toe_deg": -90.0,
         "roll_deg": 0.0,

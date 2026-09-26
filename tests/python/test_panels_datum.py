@@ -21,10 +21,13 @@ DATUM = ROOT / "src/cabin/cabin_datum.gd"
 
 
 class PanelsDatumTests(unittest.TestCase):
-    def test_twelve_named_plates(self) -> None:
+    def test_ten_named_plates(self) -> None:
+        # The side switch plates are part of the side CB plates (sheet 4).
         names = [p["name"] for p in PANELS]
-        self.assertEqual(len(names), 12)
-        self.assertEqual(len(set(names)), 12)
+        self.assertEqual(len(names), 10)
+        self.assertEqual(len(set(names)), 10)
+        self.assertNotIn("LeftSwitchPanel", names)
+        self.assertNotIn("RightSwitchPanel", names)
         self.assertIn("CentreInstrumentPanel", names)
         self.assertIn("Pedestal", names)
 
@@ -45,7 +48,7 @@ class PanelsDatumTests(unittest.TestCase):
             toe = float(match.group(5))
             roll = float(match.group(6) or 0)
             rows[name] = (centre, size, tilt, toe, roll)
-        self.assertGreaterEqual(len(rows), 12)
+        self.assertGreaterEqual(len(rows), 10)
         for panel in PANELS:
             self.assertIn(panel["name"], rows)
             centre, size, tilt, toe, roll = rows[panel["name"]]
