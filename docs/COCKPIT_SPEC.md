@@ -21,11 +21,14 @@ qualitative topology. Section IV p. 4-41 further states that the **Sequence
 Panel is on the left side of the Center Panel**. Metric panel planes are not
 established by these figures.
 
-Runtime panel scene names remain `LeftInstrumentPanel`, `LeftSwitchPanel`,
-`CentreInstrumentPanel`, `RightSwitchPanel`, `RightInstrumentPanel`,
+Runtime panel scene names remain `LeftInstrumentPanel`,
+`CentreInstrumentPanel`, `RightInstrumentPanel`,
 `OverheadPanel`, `Pedestal`, `LeftConsole`, `RightConsole`,
 `LeftCircuitBreakerPanel`, `RightCircuitBreakerPanel`, and
-`WaterManagementPanel`.
+`WaterManagementPanel`. `LeftSwitchPanel` and `RightSwitchPanel` merged into
+the side circuit-breaker plates on 2026-09-26: sheet 4 draws each side
+switch/circuit breaker panel, arming or battery row included, as one plate
+(`SC4_SOURCE_CHECKLIST.md`, "Side panel plate re-fit").
 
 ## Command-pilot instruments
 

@@ -46,7 +46,8 @@ func _ready() -> void:
 	#
 	# Which panel a control sits on is read from controls.csv rather than
 	# written here. These switches used to be on LeftSwitchPanel together;
-	# the source-backed layout put the batteries on RightSwitchPanel and
+	# the source-backed layout put the batteries on the right switch plate
+	# (since merged into RightCircuitBreakerPanel, as sheet 4 draws it) and
 	# AttControl on the Pedestal, and this tool went on asking the old panel
 	# for them until it crashed on a null node. A screenshot tool that
 	# duplicates the panel layout will break every time the layout is

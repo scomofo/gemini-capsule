@@ -72,6 +72,24 @@ const PILOT_WING_BORDER := [Vector2(270, 1405), Vector2(1395, 1405), Vector2(140
 	Vector2(1350, 730), Vector2(1135, 645), Vector2(1125, 555), Vector2(725, 500),
 	Vector2(560, 400), Vector2(430, 355), Vector2(60, 355)]
 
+# Side switch/circuit breaker panels (SEDR 300 Fig. 3-5 sheet 4). Each is one
+# plate whose drawn frame, read at 600 dpi and fitted to the plate frame
+# through the lever centres (0.3266 / 0.3275 mm per 300 dpi px against the
+# 0.3263 sheet scale), is 332 x 222-192 mm (left) and 331 x 220-195 mm
+# (right). The model uses their mean for both, mirrored: bottom edge along
+# the rows, square ends, and a top edge that drops SIDE_TAPER from the aft
+# end to the forward end. The bottom edge is parallel to the rows and the
+# rows themselves do not converge, so the taper is drawn, not perspective.
+const SIDE_LENGTH := 0.331
+const SIDE_AFT_HEIGHT := 0.221
+const SIDE_TAPER := 0.027
+# The sidewall sill the side plate is seated on: SIDE_SILL_MARGIN proud of
+# the plate outline, from SIDE_SILL_FRONT to SIDE_SILL_BACK behind the face
+# (was one 0.49 x 0.52 m box behind the old CB and switch plates).
+const SIDE_SILL_MARGIN := 0.020
+const SIDE_SILL_FRONT := -0.005
+const SIDE_SILL_BACK := -0.050
+
 
 ## Command pilot wing (LeftInstrumentPanel): sheet 3 frame pixel -> local m.
 static func command_wing_point(px: Vector2) -> Vector2:
@@ -91,6 +109,16 @@ static func _wing_outline(border: Array, pilot: bool) -> PackedVector2Array:
 	if Geometry2D.is_polygon_clockwise(points):
 		points.reverse()
 	return points
+
+
+## Side switch/CB plate outline. Plate +x is forward on the left wall
+## (toe +90) and aft on the right wall (toe -90); the tall end is aft.
+static func side_outline(aft_sign: float) -> PackedVector2Array:
+	var hx := SIDE_LENGTH / 2.0
+	var hy := SIDE_AFT_HEIGHT / 2.0
+	return PackedVector2Array([Vector2(-hx, -hy), Vector2(hx, -hy),
+		Vector2(hx, hy - (SIDE_TAPER if aft_sign < 0.0 else 0.0)),
+		Vector2(-hx, hy - (SIDE_TAPER if aft_sign > 0.0 else 0.0))])
 
 
 ## Map a point authored on the original 0.30 x 0.34 m pedestal onto a
@@ -123,6 +151,10 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 				Vector2(-top_w, CENTRE_HEADER_TOP), Vector2(-w, CENTRE_SHOULDER)])
 		"OverheadPanel":
 			return CabinOverheadEquipment.outline()
+		"LeftCircuitBreakerPanel":
+			return side_outline(-1.0)
+		"RightCircuitBreakerPanel":
+			return side_outline(1.0)
 		"Pedestal":
 			var bottom := PEDESTAL_BOTTOM_WIDTH / 2.0
 			return PackedVector2Array([Vector2(-bottom, -half.y),
@@ -155,7 +187,7 @@ static func plate_mesh(p: Dictionary) -> ArrayMesh:
 	return _prism_mesh(outline(p))
 
 
-static func _prism_mesh(poly: PackedVector2Array) -> ArrayMesh:
+static func _prism_mesh(poly: PackedVector2Array, front: float = 0.0, back: float = -DEPTH) -> ArrayMesh:
 	var indices := Geometry2D.triangulate_polygon(poly)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -163,13 +195,13 @@ static func _prism_mesh(poly: PackedVector2Array) -> ArrayMesh:
 		var a := poly[indices[i]]
 		var b := poly[indices[i + 1]]
 		var c := poly[indices[i + 2]]
-		_triangle(st, Vector3(a.x, a.y, 0), Vector3(c.x, c.y, 0), Vector3(b.x, b.y, 0))
-		_triangle(st, Vector3(a.x, a.y, -DEPTH), Vector3(b.x, b.y, -DEPTH), Vector3(c.x, c.y, -DEPTH))
+		_triangle(st, Vector3(a.x, a.y, front), Vector3(c.x, c.y, front), Vector3(b.x, b.y, front))
+		_triangle(st, Vector3(a.x, a.y, back), Vector3(b.x, b.y, back), Vector3(c.x, c.y, back))
 	for i in range(poly.size()):
 		var a := poly[i]
 		var b := poly[(i + 1) % poly.size()]
-		_quad(st, Vector3(a.x, a.y, 0), Vector3(b.x, b.y, 0),
-			Vector3(b.x, b.y, -DEPTH), Vector3(a.x, a.y, -DEPTH))
+		_quad(st, Vector3(a.x, a.y, front), Vector3(b.x, b.y, front),
+			Vector3(b.x, b.y, back), Vector3(a.x, a.y, back))
 	st.index()
 	return st.commit()
 
@@ -352,6 +384,24 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 		# wing without putting a false flat bulkhead across the crew's leg space.
 		_box(root, "FootWellFloor" + suffix, Vector3(0.43, 0.035, 0.48), Vector3(side * 0.39, -0.51, -0.59), dark)
 		_box(root, "FootWellOuter" + suffix, Vector3(0.045, 0.22, 0.48), Vector3(side * 0.63, -0.385, -0.59), hatch)
-		# The two named switch/CB regions are adjoining subdivisions of ONE
-		# side bank (FAM sheet 4), not disconnected plates under the centre.
-		_box(root, "SideBankBacking" + suffix, Vector3(0.045, 0.49, 0.52), Vector3(side * 0.7275, 0.065, 0.05), hatch)
+	# Sheet 4 and S65-18695 draw each side switch/CB panel, arming or battery
+	# row included, as ONE plate. It is seated on a sidewall sill that follows
+	# its outline, SIDE_SILL_MARGIN proud of it all round.
+	for name in ["LeftCircuitBreakerPanel", "RightCircuitBreakerPanel"]:
+		var p: Dictionary = by_name.get(name, {})
+		if p.is_empty():
+			continue
+		var suffix := "L" if name.begins_with("Left") else "R"
+		_mesh(root, "SideBankSill" + suffix, _prism_mesh(side_sill_outline(p), SIDE_SILL_FRONT, SIDE_SILL_BACK),
+			CabinDatum.panel_transform(p), hatch)
+
+
+## The sill behind a side plate: its outline grown by SIDE_SILL_MARGIN,
+## keeping straight edges and square corners.
+static func side_sill_outline(p: Dictionary) -> PackedVector2Array:
+	var grown := Geometry2D.offset_polygon(outline(p), SIDE_SILL_MARGIN, Geometry2D.JOIN_MITER)
+	var sill: PackedVector2Array = grown[0] if not grown.is_empty() else outline(p)
+	# _prism_mesh winds its faces for a counter-clockwise outline.
+	if Geometry2D.is_polygon_clockwise(sill):
+		sill.reverse()
+	return sill

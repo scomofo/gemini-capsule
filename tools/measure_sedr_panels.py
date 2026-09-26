@@ -12,8 +12,8 @@ it is 0.295 m, giving 0.3263 mm/px. Two checks back that up:
 Corners below were read at 4x zoom and are recorded so the numbers can be
 re-derived (--overlay draws them on the sheets). Sheets 3 and 4 are flat
 front views except the two side switch/circuit-breaker panels, which sheet 4
-draws in perspective; their four edge lengths are reported but are not a
-metric extent.
+draws rotated on the page; their four edge lengths are reported (the frame is
+a tapered outline, so there is no single height).
 
 Usage: python3 tools/measure_sedr_panels.py [--overlay OUT_DIR]
 """
@@ -48,8 +48,17 @@ PANELS = {
                            "note": "seven switch/breaker rows; drawn upside down; the pull-handle strip below is excluded"},
     "water_management": {"sheet": 4, "corners": [(3446, 637), (3803, 637), (3803, 990), (3446, 990)],
                          "note": "bounding box including the EMER/LEAK tabs"},
-    "left_switch_cb": {"sheet": 4, "corners": [(849, 1800), (1950, 1620), (1980, 2340), (990, 2400)],
-                       "perspective": True, "note": "drawn in perspective; edge lengths only"},
+    # Outer frame corners (the rounded corners' tangent intersections), re-read
+    # at 600 dpi on 2026-09-26; the earlier reading, (849, 1800), (1950, 1620),
+    # (1980, 2340), (990, 2400), missed them by 20-150 px. The panels are drawn
+    # rotated (rows at -14.2 deg left, +17.0 deg right), not in perspective:
+    # the rows stay parallel at an even pitch, the bottom edge runs along them
+    # and the ends are square to them. The top edge slopes, so the frame is a
+    # tapered (taller aft) outline; CabinPanelStructure.side_outline().
+    "left_switch_cb": {"sheet": 4, "corners": [(838.5, 1782), (1845, 1623), (2000, 2193.5), (1012.5, 2437.5)],
+                       "rotated": True, "note": "outer frame incl. the arming row; drawn rotated, top edge tapers"},
+    "right_switch_cb": {"sheet": 4, "corners": [(2961, 1665.5), (3945, 1887.5), (3740, 2529), (2772.5, 2230.5)],
+                        "rotated": True, "note": "outer frame incl. the battery row; drawn rotated, top edge tapers"},
 }
 
 # The command pilot's wing is drawn rotated ~15 deg on the page; it is read
@@ -92,10 +101,8 @@ def measure():
         row = {"sheet": p["sheet"], "note": p["note"],
                "top_m": _m(_dist(tl, tr)), "bottom_m": _m(_dist(bl, br)),
                "left_m": _m(_dist(tl, bl)), "right_m": _m(_dist(tr, br))}
-        if not p.get("perspective"):
+        if not p.get("rotated"):
             row["height_m"] = _m((bl[1] + br[1]) / 2 - (tl[1] + tr[1]) / 2)
-        else:
-            row["metric"] = False
         panels[name] = row
     w = WING_ROTATED_READING
     panels["command_pilot_wing"] = {

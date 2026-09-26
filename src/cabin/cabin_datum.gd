@@ -114,12 +114,10 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 @export var panels: Array[Dictionary] = [
 	# Wings moved 32.5 mm inboard (from +/-0.4050) to meet the 0.295 m centre panel.
 	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
-	{"name": "LeftSwitchPanel",      "centre": Vector3(-0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": 90.0, "reachable": true},
 	# Width 0.295 m (register D5); the shaped face is CabinPanelStructure's
 	# outline (0.295 x 0.473 m, top under the hatch header). size.y stays the
 	# control-placement bound, not the face height.
 	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
-	{"name": "RightSwitchPanel",     "centre": Vector3(0.7000, -0.0750, 0.0500), "size": Vector2(0.48, 0.16), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	# Sheet 4 extent at the sheet scale (CabinOverheadEquipment.outline()); was 0.36 x 0.34.
@@ -131,8 +129,15 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	{"name": "Pedestal",             "centre": Vector3( 0.0000, -0.0197, -0.6254), "size": Vector2(0.294, 0.218), "tilt_deg": -52.0,"toe_deg": 0.0,   "reachable": true},
 	{"name": "LeftConsole",          "centre": Vector3(-0.56, -0.30, -0.05),"size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": 55.0,  "reachable": true},
 	{"name": "RightConsole",         "centre": Vector3(0.56, -0.30, -0.05), "size": Vector2(0.36, 0.18), "tilt_deg": -30.0,"toe_deg": -55.0, "reachable": false},
-	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1600, 0.0500), "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
-	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1600, 0.0500),  "size": Vector2(0.48, 0.30), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	# Side switch/circuit breaker panels: one plate each, the drawn frame on
+	# SEDR 300 Fig. 3-5 sheet 4 at the sheet scale (0.331 m long, 0.221 m at
+	# the aft end tapering to 0.194 m forward; CabinPanelStructure.side_outline()).
+	# The arming/battery row is on the same plate, 38-41 mm below the last CB
+	# row, as drawn and as S65-18695 shows it. The plate carries its controls
+	# where the separate 0.48 x 0.30 m CB plate had them (within 3 mm); was
+	# CB plate 0.48 x 0.30 m at y 0.160 plus a 0.48 x 0.16 m switch plate.
+	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1000, 0.0500), "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
+	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1000, 0.0500),  "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
 	# 0.116 m square on sheet 4 (tools/measure_sedr_panels.py); was 0.25 m.
 	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.116, 0.116), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]

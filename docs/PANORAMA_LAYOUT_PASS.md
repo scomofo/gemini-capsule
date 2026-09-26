@@ -9,6 +9,11 @@ The later [seat finish pass](SC4_SEAT_FINISH_PASS.md) develops the padding,
 harnesses and small hardware while retaining the seat installation. It also
 replaces the obstructed seats-and-sills inspection camera.
 
+The 2026-09-26 side-plate re-fit (`SC4_SOURCE_CHECKLIST.md`, "Side panel
+plate re-fit") merges the left/right switch plates below into the side CB
+plates, one plate per side at sheet 4's drawn frame, and replaces the side
+bank backing box with a sill that follows that outline.
+
 The later [cockpit functionality pass](COCKPIT_FUNCTIONALITY_PASS.md) replaces
 16 passive overhead heads with live OAMS breakers and adds SEP SPCFT. Its
 106-entry inventory, including the subsequent mechanical O2 RECOCK control,

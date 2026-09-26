@@ -16,15 +16,24 @@ const WATER_TEXT_SCALE := 0.75
 ## 400 mm span, 0.493 mm per 300 dpi px or 1.51 times the sheet scale
 ## (0.3263 mm/px) that the overhead uses; the nut glyph and photo S65-18695
 ## confirm one scale for the whole sheet. Every side-panel position (the CSV
-## controls, the passive levers, legends, headings, group rules and end
-## rails) is that fit re-spaced by SIDE_SCALE about the panel's fit centre:
-## x about the plate centre line, and on the CB plates y about the third CB
-## row (y = CB_FIT_Y, the fit's datum), which puts the CB rows ~42 mm apart
-## as drawn. The switch-panel rows keep their y: the separate LeftSwitchPanel
-## and RightSwitchPanel plates keep their datum gap until the plates, still
-## the estimated 0.48 m, are re-fitted to the drawn outline.
+## controls, the passive levers, legends, headings and group rules) is that
+## fit re-spaced by SIDE_SCALE about the panel's fit centre, which puts the
+## CB rows ~42 mm apart as drawn.
+##
+## Plate re-fit (2026-09-26): each side panel is ONE plate, the drawn frame
+## at the sheet scale (CabinPanelStructure.side_outline()). Sheet 4 draws the
+## arming (left) and battery (right) row inside the same frame as the CB
+## rows, and S65-18695 shows MAIN and SQUIB BATTERIES on the same face as
+## ATT IND and AC POWER, so the separate LeftSwitchPanel / RightSwitchPanel
+## plates are gone. Fitting the drawn frame through the lever centres puts
+## the frame centre at (2.6, -60.5) mm (left) and (0.9, -61.0) mm (right) in
+## the old CB plate frame; every position below moved by that as a rigid
+## set. The arming/battery row sits where the sheet draws it, 37.6 mm (left)
+## and 41.3 mm (right) below the third CB row, not ~130 mm on a second plate.
 const SIDE_SCALE := 0.662
-const CB_FIT_Y := -0.105
+## The arming (left) and battery (right) rows (m), from the sheet.
+const LEFT_ARMING_Y := -0.0821
+const RIGHT_BATTERY_Y := -0.0853
 ## Lettering at the sheet's size. Sheet 4 prints the per-lever legends ~2.9
 ## mm and the group headings ~4.2 mm tall (capitals); the fallback font's
 ## capitals are ~0.7 of the size given here, so the legends (4 mm, like the
@@ -41,7 +50,7 @@ const HEADING_RULE_DY := 0.0096
 ## LEGEND_GAP, and never wider than the lever pitch allows.
 const LEGEND_MAX_WIDTH := 0.020
 const LEGEND_GAP := 0.004
-const SIDE_PANELS := ["LeftCircuitBreakerPanel", "RightCircuitBreakerPanel", "LeftSwitchPanel", "RightSwitchPanel"]
+const SIDE_PANELS := ["LeftCircuitBreakerPanel", "RightCircuitBreakerPanel"]
 
 static var _materials: Array[Material] = []
 var _surfaces: Array[SurfaceTool] = []
@@ -90,13 +99,15 @@ func _build(cabin: Node3D) -> void:
 			continue
 		_xf = cabin.global_transform.affine_inverse() * panel.global_transform
 		_panel_name = name
-		var is_upper: bool = "CircuitBreaker" in name
-		_retainers(0.30 if is_upper else 0.16, is_upper)
 		match name:
-			"LeftCircuitBreakerPanel": _left_circuits()
-			"RightCircuitBreakerPanel": _right_circuits()
-			"LeftSwitchPanel": _left_live_strip()
-			"RightSwitchPanel": _right_live_strip()
+			"LeftCircuitBreakerPanel":
+				_frame(LEFT_FRAME)
+				_left_circuits()
+				_left_arming_row()
+			"RightCircuitBreakerPanel":
+				_frame(RIGHT_FRAME)
+				_right_circuits()
+				_right_battery_row()
 	var water: Node3D = cabin.panel_node("WaterManagementPanel")
 	if water != null:
 		_xf = cabin.global_transform.affine_inverse() * water.global_transform
@@ -158,34 +169,35 @@ static func legend_width(x: float, neighbours: Array, max_width: float = LEGEND_
 
 ## Left switch/circuit breaker panel as drawn on SEDR 300 sheet 4 (S/C 4):
 ## three rows of lever switch/breakers at their measured positions at the
-## sheet scale (controls.csv, rows at y = -19.7, -61.8 and -105 mm, ~24 mm
-## pitch). Live rows are cockpit controls; the drawn switches whose circuits
+## sheet scale (controls.csv, rows at y = 40.8, -1.3 and -44.5 mm, ~24 mm
+## pitch, and the arming row at LEFT_ARMING_Y). Live rows are cockpit controls; the drawn switches whose circuits
 ## are not modelled get passive levers and their printed legends here.
 const LEFT_PASSIVE := [
-	["COAX CNTL", -0.1323, -0.0197], ["UHF RELAY", -0.0601, -0.0197], ["TONE VOX", -0.0361, -0.0197],
-	["ADAPT", -0.0122, -0.0197], ["RE-ENTRY", 0.0117, -0.0197], ["ANT CNTL", 0.0351, -0.0197],
-	["HF", 0.0589, -0.0197], ["UHF", 0.0837, -0.0197], ["DIPLEX", 0.1068, -0.0197],
-	["ELECT TIMER", -0.1324, -0.0618],
-	["ECS IND LTS", 0.0355, -0.0618], ["IND LT TEST", 0.0599, -0.0618],
-	["LDG", -0.1080, -0.1050],
+	["COAX CNTL", -0.1349, 0.0408], ["UHF RELAY", -0.0627, 0.0408], ["TONE VOX", -0.0387, 0.0408],
+	["ADAPT", -0.0148, 0.0408], ["RE-ENTRY", 0.0091, 0.0408], ["ANT CNTL", 0.0325, 0.0408],
+	["HF", 0.0563, 0.0408], ["UHF", 0.0811, 0.0408], ["DIPLEX", 0.1042, 0.0408],
+	["ELECT TIMER", -0.1350, -0.0013],
+	["ECS IND LTS", 0.0329, -0.0013], ["IND LT TEST", 0.0573, -0.0013],
+	["LDG", -0.1106, -0.0445],
 ]
 ## Printed group headings: caption, left x, right x, row y (m).
 const LEFT_GROUPS := [
-	["AUDIO & UHF T/R", -0.1185, -0.0741, -0.0197], ["HF XMTR RCVR", -0.0232, 0.0232, -0.0197],
-	["WHIP ANTENNAS", 0.0483, 0.1172, -0.0197],
-	["BOOST CUTOFF", -0.0947, -0.0490, -0.0618], ["RETRO", -0.0463, -0.0007, -0.0618],
-	["SEQ LIGHTS", 0.0728, 0.1192, -0.0618],
-	["ATT IND CNTL", -0.1423, -0.0967, -0.1050], ["BOOST-INSERT", -0.0940, -0.0483, -0.1050],
-	["RETRO SEQ", -0.0457, -0.0013, -0.1050], ["LANDING SEQ", 0.0033, 0.0490, -0.1050],
-	["SEQ LIGHTS", 0.0556, 0.1132, -0.1050],
+	["AUDIO & UHF T/R", -0.1211, -0.0767, 0.0408], ["HF XMTR RCVR", -0.0258, 0.0206, 0.0408],
+	["WHIP ANTENNAS", 0.0457, 0.1146, 0.0408],
+	["BOOST CUTOFF", -0.0973, -0.0516, -0.0013], ["RETRO", -0.0489, -0.0033, -0.0013],
+	["SEQ LIGHTS", 0.0702, 0.1166, -0.0013],
+	["ATT IND CNTL", -0.1449, -0.0993, -0.0445], ["BOOST-INSERT", -0.0966, -0.0509, -0.0445],
+	["RETRO SEQ", -0.0483, -0.0039, -0.0445], ["LANDING SEQ", 0.0007, 0.0464, -0.0445],
+	["SEQ LIGHTS", 0.0530, 0.1106, -0.0445],
 ]
 
 
 func _left_circuits() -> void:
 	# Row rules between the drawn rows (the 400 mm fit's y = 0.060, -0.015
-	# and -0.0795 m and x = +/-0.211 m, re-spaced by SIDE_SCALE).
-	for y in [0.0042, -0.0454, -0.0881]:
-		_line(Vector2(-0.1397, y), Vector2(0.1397, y))
+	# and -0.0795 m and x = +/-0.211 m, re-spaced by SIDE_SCALE and moved
+	# with the plate re-fit).
+	for y in [0.0647, 0.0151, -0.0276]:
+		_line(Vector2(-0.1423, y), Vector2(0.1371, y))
 	_groups(LEFT_GROUPS)
 	_passive_levers(LEFT_PASSIVE)
 
@@ -223,83 +235,113 @@ func _lever(pos: Vector2) -> void:
 
 
 ## Right switch/circuit breaker panel as drawn on SEDR 300 sheet 4 (S/C 4),
-## the same way as the left: rows at y = -20.5, -63.5 and -105 mm. ACME INV,
+## the same way as the left: rows at y = 40.5, -2.5 and -44.0 mm and the
+## batteries at RIGHT_BATTERY_Y. ACME INV,
 ## AC POWER, ATT IND and BUSS TIE are live controls; the rest of the drawn
 ## switches are passive levers with their legends.
 const RIGHT_PASSIVE := [
-	["BOOST INST", -0.1081, -0.0205], ["RETRO INST", -0.0861, -0.0205],
-	["LDG & REC INST", -0.0634, -0.0205], ["BIO MED INST", -0.0396, -0.0205],
-	["DCS PWR", -0.0159, -0.0205], ["REG", 0.0083, -0.0205], ["HTR", 0.0305, -0.0205],
-	["SCAN HTR", 0.0552, -0.0205], ["COOLANT INT", 0.0824, -0.0205], ["EXP PWR", 0.1074, -0.0205],
-	["EXP CNTL", 0.1324, -0.0205], ["RADAR PWR", -0.1323, -0.0635], ["A", -0.0872, -0.0635],
-	["B", -0.0643, -0.0635], ["PWR", -0.0412, -0.0635], ["CNTL", -0.0167, -0.0635],
-	["CNTL 1", 0.0047, -0.0635], ["CNTL 2", 0.0287, -0.0635], ["FC PANEL", 0.0531, -0.0635],
-	["ON / OFF", 0.0989, -0.0635], ["EXT / RET", 0.1282, -0.0635], ["1", -0.0508, -0.1050],
-	["2", -0.0265, -0.1050], ["ON / OFF", 0.0054, -0.1050], ["E-S SENSOR", 0.1290, -0.1050],
+	["BOOST INST", -0.1090, 0.0405], ["RETRO INST", -0.0870, 0.0405],
+	["LDG & REC INST", -0.0643, 0.0405], ["BIO MED INST", -0.0405, 0.0405],
+	["DCS PWR", -0.0168, 0.0405], ["REG", 0.0074, 0.0405], ["HTR", 0.0296, 0.0405],
+	["SCAN HTR", 0.0543, 0.0405], ["COOLANT INT", 0.0815, 0.0405], ["EXP PWR", 0.1065, 0.0405],
+	["EXP CNTL", 0.1315, 0.0405], ["RADAR PWR", -0.1332, -0.0025], ["A", -0.0881, -0.0025],
+	["B", -0.0652, -0.0025], ["PWR", -0.0421, -0.0025], ["CNTL", -0.0176, -0.0025],
+	["CNTL 1", 0.0038, -0.0025], ["CNTL 2", 0.0278, -0.0025], ["FC PANEL", 0.0522, -0.0025],
+	["ON / OFF", 0.0980, -0.0025], ["EXT / RET", 0.1273, -0.0025], ["1", -0.0517, -0.0440],
+	["2", -0.0274, -0.0440], ["ON / OFF", 0.0045, -0.0440], ["E-S SENSOR", 0.1281, -0.0440],
 ]
 const RIGHT_GROUPS := [
-	["FC O2 & H2", -0.0040, 0.0424, -0.0205], ["RCS HTRS", -0.0993, -0.0523, -0.0635],
-	["TAPE RCDR", -0.0536, -0.0046, -0.0635], ["FUEL CELL", -0.0073, 0.0410, -0.0635],
-	["SPT-MAG BOOM", 0.0861, 0.1403, -0.0635], ["BIO MED RCDR", -0.0629, -0.0146, -0.1050],
-	["RCS HTR", -0.0066, 0.0172, -0.1050], ["BUSS TIE", 0.0166, 0.0636, -0.1050],
+	["FC O2 & H2", -0.0049, 0.0415, 0.0405], ["RCS HTRS", -0.1002, -0.0532, -0.0025],
+	["TAPE RCDR", -0.0545, -0.0055, -0.0025], ["FUEL CELL", -0.0082, 0.0401, -0.0025],
+	["SPT-MAG BOOM", 0.0852, 0.1394, -0.0025], ["BIO MED RCDR", -0.0638, -0.0155, -0.0440],
+	["RCS HTR", -0.0075, 0.0163, -0.0440], ["BUSS TIE", 0.0157, 0.0627, -0.0440],
 ]
 
 
 func _right_circuits() -> void:
 	# Row rules and the divider before the COOLANT / EXP / SPT-MAG block
-	# (the fit's y = 0.058, -0.017, -0.080 and x = 0.104 m, re-spaced).
-	for y in [0.0029, -0.0467, -0.0885]:
-		_line(Vector2(-0.1397, y), Vector2(0.1397, y))
-	_line(Vector2(0.0688, 0.0029), Vector2(0.0688, -0.0885))
+	# (the fit's y = 0.058, -0.017, -0.080 and x = 0.104 m, re-spaced and
+	# moved with the plate re-fit).
+	for y in [0.0639, 0.0143, -0.0275]:
+		_line(Vector2(-0.1406, y), Vector2(0.1388, y))
+	_line(Vector2(0.0679, 0.0639), Vector2(0.0679, -0.0275))
 	_groups(RIGHT_GROUPS)
 	_passive_levers(RIGHT_PASSIVE)
 
 
-# The switch-panel strips re-space along the row only (x by SIDE_SCALE);
-# their rows keep their y on the separate plate.
-func _left_live_strip() -> void:
-	# The drawn bottom row: legends below the eight live arming switches.
-	_text("BOOST-INSERT", Vector2(-0.1185, -0.045), 0.0041)
-	_text("RETRO", Vector2(-0.0602, -0.045), 0.0048)
-	_text("LANDING", Vector2(-0.0007, -0.045), 0.0045)
-	_text("RETRO ROCKET SQUIBS", Vector2(0.0847, -0.045), 0.0045)
-	_line(Vector2(-0.1397, -0.052), Vector2(0.1397, -0.052))
-	for x in [-0.0993, -0.0205, 0.0185]:
-		_line(Vector2(x, -0.052), Vector2(x, 0.040))
+## The drawn arming row: a rule closes the third CB row's box above it, the
+## drawn dividers part BOOST-INSERT | RETRO PWR, JETT | LANDING | RETRO
+## ROCKET SQUIBS, and the group legends print on one line under the live
+## captions, inside the drawn frame's bottom edge.
+const LEFT_ARMING_RULE_Y := -0.0710
+const LEFT_ARMING_DIVIDERS := [-0.1019, -0.0231, 0.0159]
+const LEFT_ARMING_LEGEND_Y := -0.1079
+const LEFT_ARMING_LEGENDS := [["BOOST-INSERT", -0.1211], ["RETRO", -0.0628], ["LANDING", -0.0033],
+	["RETRO ROCKET SQUIBS", 0.0821]]
 
 
-func _right_live_strip() -> void:
-	# The drawn bottom row: MAIN BATTERIES and SQUIB BATTERIES legends.
-	_text("MAIN BATTERIES", Vector2(-0.0927, -0.045), 0.0047)
-	_text("SQUIB BATTERIES", Vector2(0.0132, -0.045), 0.0047)
-	_line(Vector2(-0.1397, -0.052), Vector2(0.1397, -0.052))
-	_line(Vector2(-0.0338, -0.052), Vector2(-0.0338, 0.040))
+func _left_arming_row() -> void:
+	_line(Vector2(-0.1423, LEFT_ARMING_RULE_Y), Vector2(0.1371, LEFT_ARMING_RULE_Y))
+	for x in LEFT_ARMING_DIVIDERS:
+		_line(Vector2(x, LEFT_ARMING_RULE_Y), Vector2(x, -0.1060))
+	for legend in LEFT_ARMING_LEGENDS:
+		_text(legend[0], Vector2(legend[1], LEFT_ARMING_LEGEND_Y), 0.0041)
 
 
-## The fit's y on a CB plate re-spaced about the third row; switch plates
-## keep their y.
-static func _fit_y(y: float, cb_plate: bool) -> float:
-	return CB_FIT_Y + (y - CB_FIT_Y) * SIDE_SCALE if cb_plate else y
+## The drawn battery row: MAIN BATTERIES and SQUIB BATTERIES head their
+## groups above the toggles, as drawn, under a rule that closes the third
+## CB row's box; a divider parts the two groups.
+const RIGHT_BATTERY_RULE_Y := -0.0670
+const RIGHT_BATTERY_GROUPS := [
+	["MAIN BATTERIES", -0.1425, -0.0400, RIGHT_BATTERY_Y], ["SQUIB BATTERIES", -0.0275, 0.0550, RIGHT_BATTERY_Y],
+]
 
 
-func _retainers(height: float, cb_plate: bool) -> void:
-	# End rails/latch straps frame the controls: the fit's rails (x = 0.225 m,
-	# the plate height less 21 mm) re-spaced with them by SIDE_SCALE. The
-	# plate-edge fasteners below stay on the edges of the unchanged plates.
-	var top := _fit_y(height * 0.5 - 0.0105, cb_plate)
-	var bottom := _fit_y(-height * 0.5 + 0.0105, cb_plate)
-	for side in [-1.0, 1.0]:
-		_box(Vector3(side * 0.225 * SIDE_SCALE, (top + bottom) * 0.5, 0.0045), Vector3(0.006, top - bottom, 0.009), 1)
-		for fit_y in [-height * 0.5 + 0.014, 0.0, height * 0.5 - 0.014]:
-			var y := _fit_y(fit_y, cb_plate)
-			_box(Vector3(side * 0.224 * SIDE_SCALE, y, 0.0105), Vector3(0.014, 0.006, 0.004), 1)
-			_screw(Vector2(side * 0.228 * SIDE_SCALE, y), 0.013)
-	# Lower-strip group captions occupy the middle edge band; keep fasteners
-	# in its corners instead of stamping screws through the printed legends.
-	var screw_columns := [-0.140, 0.0, 0.140] if height > 0.20 else [-0.205, 0.205]
-	for x in screw_columns:
-		for y in [-height * 0.5 + 0.007, height * 0.5 - 0.007]:
-			_screw(Vector2(x, y), 0.002)
+func _right_battery_row() -> void:
+	_line(Vector2(-0.1406, RIGHT_BATTERY_RULE_Y), Vector2(0.0600, RIGHT_BATTERY_RULE_Y))
+	_line(Vector2(-0.0347, RIGHT_BATTERY_RULE_Y), Vector2(-0.0347, -0.1060))
+	_groups(RIGHT_BATTERY_GROUPS)
+
+
+## Frame hardware as drawn on sheet 4, in plate metres (the drawing
+## resampled onto the plate through the lever-centre fit): the end rails
+## with their latch straps, the fasteners along the top edge, on the rails
+## and in the bottom corners.
+##   rails: [x, top y, bottom y, [strap y ...], [screw y ...]]
+##   screws: [Vector2 ...] on the flange
+const LEFT_FRAME := {
+	"rails": [
+		[-0.1575, 0.0660, -0.0600, [0.0490, 0.0050, -0.0425], [0.0310, -0.0260]],
+		[0.1545, 0.0560, -0.0590, [0.0480, 0.0030, -0.0450], [0.0155, -0.0195]],
+	],
+	"screws": [Vector2(-0.1540, 0.1000), Vector2(-0.1130, 0.0975), Vector2(-0.0375, 0.0920),
+		Vector2(0.0385, 0.0860), Vector2(0.1150, 0.0805), Vector2(0.1435, 0.0775),
+		Vector2(-0.1540, -0.1000), Vector2(0.1540, -0.1000)],
+}
+const RIGHT_FRAME := {
+	"rails": [
+		# The right panel's rails run the full depth; their lower ends carry
+		# the bottom fasteners.
+		[-0.1515, 0.0720, -0.1000, [0.0475, 0.0050, -0.0425, -0.0850], [0.0190, -0.0160, -0.0960]],
+		[0.1510, 0.0800, -0.0990, [0.0500, 0.0050, -0.0430], [0.0290, -0.0300, -0.0950]],
+	],
+	"screws": [Vector2(-0.1425, 0.0775), Vector2(-0.1150, 0.0810), Vector2(-0.0355, 0.0865),
+		Vector2(0.0410, 0.0920), Vector2(0.1185, 0.0990), Vector2(0.1435, 0.1000)],
+}
+
+
+func _frame(frame: Dictionary) -> void:
+	for rail in frame["rails"]:
+		var x := float(rail[0])
+		var top := float(rail[1])
+		var bottom := float(rail[2])
+		_box(Vector3(x, (top + bottom) * 0.5, 0.0045), Vector3(0.006, top - bottom, 0.009), 1)
+		for y in rail[3]:
+			_box(Vector3(x, float(y), 0.0105), Vector3(0.014, 0.006, 0.004), 1)
+		for y in rail[4]:
+			_screw(Vector2(x, float(y)), 0.0098)
+	for at: Vector2 in frame["screws"]:
+		_screw(at, 0.002)
 
 
 func _water() -> void:

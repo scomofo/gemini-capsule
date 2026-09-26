@@ -35,10 +35,10 @@ func test_instrument_power_preserves_panel_ink_contrast() -> void:
 	var dark_plate := StandardMaterial3D.new()
 	dark_plate.albedo_color = Color(0.06, 0.06, 0.06)
 	cabin.panel_mesh("LeftInstrumentPanel").material_override = light_plate
-	cabin.panel_mesh("RightSwitchPanel").material_override = dark_plate
+	cabin.panel_mesh("RightCircuitBreakerPanel").material_override = dark_plate
 	CockpitLayout.load_default().build(cabin)
 	var printed: Label3D = cabin.panel_node("LeftInstrumentPanel").get_node("GetClockLabel")
-	var fallback: Label3D = cabin.panel_node("RightSwitchPanel").get_node("MainBatt1Label")
+	var fallback: Label3D = cabin.panel_node("RightCircuitBreakerPanel").get_node("MainBatt1Label")
 	assert_lt(printed.modulate.get_luminance(), 0.04)
 	assert_gt(fallback.modulate.get_luminance(), 0.8)
 	var initial := printed.modulate

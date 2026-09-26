@@ -49,8 +49,13 @@ const SIDE_LETTER_HEIGHT := 0.004
 ## A lever switch/breaker caption's top below the head centre: clear of the
 ## 7.9 mm nut (CabinSideEquipment.LEGEND_DY).
 const SWITCH_BREAKER_CAPTION_BELOW := 0.0105
-## Widest caption on a side switch plate, where the pitch is ~25-40 mm.
-const SIDE_STRIP_CAPTION_WIDTH := 0.030
+## Widest caption under a side-panel toggle, where the pitch is ~25-40 mm.
+const SIDE_TOGGLE_CAPTION_WIDTH := 0.030
+## A side-panel toggle caption's top below the toggle centre: 5 mm clear of
+## its 8 mm base, where sheet 4 prints the toggles' SAFE / OFF / TEST
+## legends. The drawn frame leaves ~25 mm under the arming and battery rows
+## and ~38 mm between the third CB row and them (the plate re-fit).
+const SIDE_TOGGLE_CAPTION_BELOW := 0.013
 
 
 static func load_default() -> CockpitLayout:
@@ -310,6 +315,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		below = 0.06
 	if r["type"] == "switch_breaker" and side:
 		below = SWITCH_BREAKER_CAPTION_BELOW
+	if r["type"] == "toggle" and side:
+		below = SIDE_TOGGLE_CAPTION_BELOW
 	# Captions clear both the panel and the thin equipment-group subplates.
 	l.position = node.position + Vector3(0.0, -below, 0.006)
 	panel.add_child(l)
@@ -347,7 +354,8 @@ func _side_caption_width(row: Dictionary) -> float:
 	for other in rows:
 		if other["panel"] == row["panel"] and other["id"] != row["id"] and absf(float(other["y_mm"]) - float(row["y_mm"])) < 5.0:
 			neighbours.append(float(other["x_mm"]) / 1000.0)
-	var max_width := CabinSideEquipment.LEGEND_MAX_WIDTH if "CircuitBreaker" in str(row["panel"]) else SIDE_STRIP_CAPTION_WIDTH
+	# Lever legends keep to the lever pitch; toggles sit wider apart.
+	var max_width := SIDE_TOGGLE_CAPTION_WIDTH if row["type"] == "toggle" else CabinSideEquipment.LEGEND_MAX_WIDTH
 	return CabinSideEquipment.legend_width(x, neighbours, max_width)
 
 
