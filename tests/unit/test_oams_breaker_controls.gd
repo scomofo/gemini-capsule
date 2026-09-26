@@ -77,7 +77,7 @@ func test_source_numbered_controls_replace_the_sixteen_passive_heads() -> void:
 		if lever.rotation.x >= 0.0 or not breaker.closed:
 			failures.append("TCA %d lever up does not close" % tca)
 	var overhead: MeshInstance3D = cabin.panel_node("OverheadPanel").get_node("OverheadEquipment")
-	assert_eq(overhead.get_meta("passive_head_count"), 39, "sixteen operative levers, eight breakers, CTR LIGHT and the DC-DC CONV selector replace, rather than duplicate, passive heads")
+	assert_eq(overhead.get_meta("passive_head_count"), 37, "sixteen operative levers, ten breakers, CTR LIGHT and the DC-DC CONV selector replace, rather than duplicate, passive heads")
 	assert_eq(overhead.get_meta("head_style"), "lever")
 	assert_eq(overhead.get_meta("expected_live_oams_breaker_count"), 16)
 	assert_eq(failures, [] as Array[String], "all sixteen installed OAMS controls: " + str(failures))

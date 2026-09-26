@@ -188,8 +188,14 @@ func restore(value: Variant) -> bool:
 			continue
 		var breaker: Node = controls[id]
 		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
-	if controls.has("CbEventTimer") and not d.get("controls", {}).get("CbEventTimer", {}).has("closed"):
-		controls["CbEventTimer"].set("closed", bool(Bus.get_value("ctl.elec.cb.event_timer", true)))
+	# CB8-14 and the overhead LIGHTS ATT IND / OAMS CNTL PROP breakers
+	# restore from the bus, or their closed default when a sparse save
+	# predates them.
+	for id in ["CbEventTimer", "CbAttIndLights", "CbOamsCntlProp"]:
+		if not controls.has(id) or d.get("controls", {}).get(id, {}).has("closed"):
+			continue
+		var breaker: Node = controls[id]
+		breaker.set("closed", bool(Bus.get_value(breaker.get("channel"), breaker.get("initial_closed"))))
 	# Sparse checkpoints still carry the platform/indicator switches on the bus.
 	# Value-mapped selectors restore from their published values.
 	for id in ["AttIndCmd", "AttIndPlt", "AcPower", "SuitFanSel", "DcdcConv", "MainBatt1", "MainBatt2", "MainBatt3", "MainBatt4"]:

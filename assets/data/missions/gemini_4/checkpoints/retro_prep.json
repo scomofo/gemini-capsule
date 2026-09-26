@@ -19,6 +19,7 @@
     "ctl.elec.cabin_lights": 0,
     "ctl.elec.cb.ace": true,
     "ctl.elec.cb.acme_control": true,
+    "ctl.elec.cb.att_ind_lights": true,
     "ctl.elec.cb.att_ind_retro": true,
     "ctl.elec.cb.boost_cutoff_1": true,
     "ctl.elec.cb.boost_cutoff_2": true,
@@ -30,6 +31,7 @@
     "ctl.elec.cb.landing_seq_1": true,
     "ctl.elec.cb.landing_seq_2": true,
     "ctl.elec.cb.o2_hi_rate": true,
+    "ctl.elec.cb.oams_cntl_prop": true,
     "ctl.elec.cb.oams_tca_1": true,
     "ctl.elec.cb.oams_tca_10": true,
     "ctl.elec.cb.oams_tca_11": true,
@@ -181,6 +183,9 @@
     "CbAce": {
       "closed": true
     },
+    "CbAttIndLights": {
+      "closed": true
+    },
     "CbCabinLights": {
       "closed": true
     },
@@ -188,6 +193,9 @@
       "closed": true
     },
     "CbEventTimer": {
+      "closed": true
+    },
+    "CbOamsCntlProp": {
       "closed": true
     },
     "CbOamsTca1": {

@@ -47,6 +47,8 @@ ctl.att_ind.plt,int,position,control,Pilot ATT IND 1 WITH FDI / 0 OFF / 2 W/O FD
 ctl.elec.ac_power,int,position,control,AC POWER 1 IGS / 0 OFF / 2 ACME
 ctl.elec.dcdc_conv,int,position,control,DC-DC CONV 1 PRI / 0 OFF / 2 SEC (overhead bar-knob selector; armed by the DC-DC CONV breaker)
 ctl.elec.cb.dcdc_conv,bool,-,control,DC-DC CONV breaker closed: converter input power and arms the DC-DC CONV switch
+ctl.elec.cb.att_ind_lights,bool,-,control,LIGHTS ATT IND breaker closed: feeds the attitude-indicator lighting load (att_ind_light) split out of instrument lighting
+ctl.elec.cb.oams_cntl_prop,bool,-,control,OAMS CNTL PROP breaker closed: arms the PROPELLANT OAMS switch (inferred from the legend; SEDR 300 Section VIII is not available)
 ctl.ctlpwr.oams,int,position,control,CONTROL POWER OAMS 0 OFF / 1 ATT / 2 MANUVR & ATT
 ctl.ctlpwr.rcs_a,int,position,control,CONTROL POWER RCS A 0 OFF / 1 ACME / 2 DIRECT
 ctl.ctlpwr.rcs_b,int,position,control,CONTROL POWER RCS B 0 OFF / 1 ACME / 2 DIRECT
@@ -167,6 +169,7 @@ elec.source.*.amps,float,A,electrical,Battery current
 elec.source.*.charge,float,fraction,electrical,Battery charge remaining
 elec.adapter.interface_connected,bool,-,electrical,Adapter power interface continuity independent of crew source switches
 elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
+elec.load.att_ind_light.powered,bool,-,electrical,Attitude-indicator lighting powered (LIGHTS ATT IND); no per-instrument lighting is rendered yet so nothing consumes it
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
 elec.dcdc.powered,bool,-,electrical,DC-DC converter regulated output present (+5 / +24 / -24 VDC to the instrumentation system); no modelled consumer yet
 elec.dcdc.converter,int,-,electrical,DC-DC converter supplying the output 0 none / 1 PRI / 2 SEC
