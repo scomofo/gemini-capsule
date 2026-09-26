@@ -353,6 +353,31 @@ pad-to-splashdown test.
 - verify one-shot motor sequence/timing;
 - validate resulting trajectory against PHYSICS.md target 3.
 
+### Scenario D2 — ORB RATE arc and retrofire FREE
+
+`tests/scenarios/test_orb_rate_retro_free.gd` (about 10 s headless):
+
+- **Start and align.** Start at `orbit_coast` with the platform powered, then
+  align at SEF with the ACE flying PLATFORM.
+- **ORB RATE arc.** Select ORB RATE and coast a 20-minute arc at 1000x. The
+  arc asserts that `guid.platform.target` pitch equals the residual between
+  the 246.4 deg/hr preset and the local vertical's actual turn, computed from
+  the flown state vectors, not hard-coded. Roll and yaw stay near zero.
+- **Mid-orbit checkpoint.** Checkpoint mid-arc through `save_checkpoint` /
+  `load_checkpoint` into a fresh runtime. The ORB RATE anchor and epoch
+  survive, and the target is continuous to within the one-step guidance lag.
+- **Retrofire.** Fly on through retro preparation (RCS activation, retro
+  arming, adapter separation) to MAN FIRE RETRO. The first motor latches
+  `guid.platform.auto_free` over the ORB RATE selection, and the reference is
+  held inertially through the burn.
+- **Mid-burn checkpoint.** A mid-burn checkpoint keeps the latch and the free
+  reference.
+- **Selector moved.** After the burn, moving the selector clears the latch,
+  and the latch does not re-arm.
+
+The burn is flown in the ORB RATE (small-end-forward) attitude, so the
+scenario checks platform logic, not the retro trajectory (Scenario D).
+
 ### Scenario E — entry through splashdown
 
 - restore at entry interface;
