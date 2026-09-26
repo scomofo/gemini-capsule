@@ -131,6 +131,10 @@ func _do(step: Dictionary, where: String) -> void:
 				failures.append("%s: %s cannot be set" % [where, step["target"]])
 		"press_control", "pull_control":
 			var c := _control(step["target"])
+			# A guarded pushbutton registers a press only with its cover up:
+			# lift it first, as the crew would (it stays up afterwards).
+			if "guarded" in c and "guard_open" in c and bool(c.get("guarded")) and not bool(c.get("guard_open")):
+				c.set("guard_open", true)
 			c.call("pull" if step["action"] == "pull_control" else "press")
 			# Use the control's own interaction API; no direct command-channel
 			# writes or electrical gating belong in this mechanical action.

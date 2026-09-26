@@ -66,6 +66,9 @@ ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED
 ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
 ctl.seq.boost_insert_arm,int,position,control,BOOST-INSERT 0 SAFE / 1 ARM
 ctl.seq.sep_spcft,bool,-,control,SEP SPCFT green-only telelight/switch press
+ctl.seq.jett_fairing,bool,-,control,JETT FAIRING guarded pushbutton; channel only (no nose fairing or scanner cover is modelled)
+ctl.guid.sec_guidance,int,position,control,SEC GUIDANCE guarded switch 0 centre / 1 RGS (momentary) / 2 IGS; stand-in: nothing models secondary guidance
+ctl.oams.reg_pulse_squib,int,position,control,OAMS REG 0 SQUIB / 1 PULSE; starts at SQUIB as flown (NASM); function unsourced: drawn and inert (nothing consumes it)
 ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
 ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
 ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM

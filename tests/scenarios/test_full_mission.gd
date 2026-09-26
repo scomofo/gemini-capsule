@@ -36,6 +36,8 @@ func _run(proc_file: String) -> void:
 
 
 func _press(id: String) -> void:
+	if "guarded" in rt.controls[id] and rt.controls[id].guarded:
+		rt.controls[id].guard_open = true   # lift the hinged cover first
 	rt.controls[id].press()
 	SimClock.advance(0.25)
 	rt.controls[id].release()

@@ -175,7 +175,7 @@ func test_control_types_survive_file_round_trip() -> void:
 	checkpoint["controls"]["toggle_switch"]["position_index"] = 99
 	_assert_rejected_without_mutation(checkpoint, "detent out of range")
 	checkpoint = rt.snapshot()
-	checkpoint["controls"]["pushbutton"]["guard_open"] = false
+	checkpoint["controls"]["rotary_switch"]["guard_open"] = false
 	_assert_rejected_without_mutation(checkpoint, "property missing from control")
 
 

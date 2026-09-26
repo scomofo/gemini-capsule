@@ -4,7 +4,10 @@
 ##
 ## Variants (COCKPIT_SPEC / VR_INTERACTION §3):
 ##  - guarded: a hinged guard covers the lever; the first push lifts the
-##    guard, pushing down at position 0 with the guard open closes it.
+##    guard, pushing down at [member guard_close_position] (0 unless set)
+##    with the guard open closes it.
+##  - channel_guard: a fixed black slotted channel either side of the lever
+##    (not hinged; passive geometry only).
 ##  - lever_lock: the lever must be pulled out first; the first actuation
 ##    unlocks for [member unlock_window_s], the second moves it.
 ##  - momentary positions spring back to [member rest_position] on release.
@@ -15,6 +18,11 @@ extends ControlBase
 @export var throw_deg: float = 25.0
 @export var initial_position: int = 0
 @export var guarded: bool = false
+## Position the lever sits at under the closed guard. Pushing down there
+## with the guard open closes it. A switch whose rest is the centre of a
+## momentary position (SEC GUIDANCE) closes over the centre.
+@export var guard_close_position: int = 0
+@export var channel_guard: bool = false
 @export var lever_lock: bool = false
 @export var unlock_window_s: float = 1.5
 ## Value published for each position (see RotarySwitch.values). Empty
@@ -38,7 +46,30 @@ func _ready() -> void:
 	super()
 	if _guard:
 		_guard.visible = guarded
+	if channel_guard:
+		_build_channel_guard()
 	set_position_index(initial_position)
+
+
+## Two black side walls and a top bridge around the lever's throw.
+func _build_channel_guard() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.03, 0.03, 0.03)
+	mat.roughness = 0.6
+	var root := Node3D.new()
+	root.name = "ChannelGuard"
+	add_child(root)
+	for part in [["Left", Vector3(-0.0085, 0.001, 0.009), Vector3(0.003, 0.036, 0.018)],
+			["Right", Vector3(0.0085, 0.001, 0.009), Vector3(0.003, 0.036, 0.018)],
+			["Bridge", Vector3(0.0, 0.0205, 0.009), Vector3(0.020, 0.003, 0.018)]]:
+		var mi := MeshInstance3D.new()
+		mi.name = part[0]
+		var box := BoxMesh.new()
+		box.size = part[2]
+		mi.mesh = box
+		mi.position = part[1]
+		mi.material_override = mat
+		root.add_child(mi)
 
 
 func set_position_index(i: int) -> void:
@@ -71,7 +102,7 @@ func actuate(dir: int) -> void:
 			if dir >= 0:
 				guard_open = true
 			return
-		if dir < 0 and position_index == 0:
+		if dir < 0 and position_index == guard_close_position:
 			guard_open = false
 			return
 	if lever_lock and not is_unlocked():

@@ -41,6 +41,31 @@ func test_guarded_toggle_needs_guard_lifted_first() -> void:
 	assert_almost_eq(sw.get_node("Guard").rotation.x, 0.0, 1e-6)
 
 
+func test_guard_closes_over_a_momentary_switch_centre() -> void:
+	var sw := _add(TOGGLE, {"channel": "g", "positions": 3, "labels": PackedStringArray(["RGS", "-", "IGS"]),
+		"values": PackedInt32Array([1, 0, 2]), "initial_position": 1, "momentary_positions": PackedInt32Array([0]),
+		"rest_position": 1, "guarded": true, "guard_close_position": 1})
+	assert_eq(Bus.get_value("g"), 0)
+	sw.actuate(1)
+	assert_true(sw.guard_open)
+	sw.actuate(1)
+	assert_eq(Bus.get_value("g"), 2, "IGS")
+	sw.actuate(0)
+	assert_eq(Bus.get_value("g"), 1, "cycling on from IGS reaches momentary RGS")
+	sw.release()
+	assert_eq(Bus.get_value("g"), 0, "RGS springs back to the centre")
+	sw.actuate(-1)
+	assert_false(sw.guard_open, "pushing down at the centre closes the guard")
+
+
+func test_channel_guard_is_fixed_geometry() -> void:
+	var sw := _add(TOGGLE, {"channel": "c", "channel_guard": true})
+	assert_not_null(sw.get_node_or_null("ChannelGuard/Left"))
+	assert_not_null(sw.get_node_or_null("ChannelGuard/Bridge"))
+	sw.actuate(1)
+	assert_eq(Bus.get_value("c"), 1, "the channel guard does not block the lever")
+
+
 func test_lever_lock_needs_pull_then_move() -> void:
 	var sw := _add(TOGGLE, {"channel": "t", "lever_lock": true})
 	sw.actuate(1)
@@ -108,6 +133,40 @@ func test_momentary_pushbutton() -> void:
 	assert_false(Bus.get_value("b"))
 	assert_eq(b._touch_direction(Vector3(0, 0, -1)), -1, "pushing into the panel presses")
 	assert_eq(b._touch_direction(Vector3(0, 1, 0)), 0, "brushing across does nothing")
+
+
+func test_guarded_pushbutton_needs_its_cover_lifted_first() -> void:
+	var b := _add(PUSHBUTTON, {"channel": "b", "guarded": true})
+	assert_false(b.guard_open)
+	b.press()
+	assert_false(Bus.get_value("b"), "no press through the closed cover")
+	b.release()
+	b.actuate(-1)
+	assert_true(b.guard_open, "the first actuation lifts the cover")
+	assert_false(Bus.get_value("b"), "lifting the cover presses nothing")
+	b.release()
+	assert_gt(b.get_node("Guard/Hinge").rotation.x, 1.0, "cover swung up about its hinge")
+	b.actuate(0)
+	assert_true(Bus.get_value("b"), "a press registers with the cover up")
+	b.release()
+	assert_false(Bus.get_value("b"))
+	assert_true(b.guard_open, "the cover stays up after a press")
+	b.actuate(1)
+	assert_false(b.guard_open, "wheel-up / a sideways flick closes it")
+	assert_almost_eq(b.get_node("Guard/Hinge").rotation.x, 0.0, 1e-6)
+	assert_eq(b._touch_direction(Vector3(0, 1, 0)), 1, "a crossing along the face flips the cover")
+	assert_eq(b._touch_direction(Vector3(0, 0, -1)), -1)
+
+
+func test_pushbutton_cover_hinge_sides() -> void:
+	var left := _add(PUSHBUTTON, {"channel": "l", "guarded": true, "guard_hinge": "left"})
+	var top := _add(PUSHBUTTON, {"channel": "t", "guarded": true, "guard_hinge": "top"})
+	var plain := _add(PUSHBUTTON, {"channel": "p"})
+	var hinge_l: Vector3 = left.get_node("Guard/Hinge").global_position - left.global_position
+	var hinge_t: Vector3 = top.get_node("Guard/Hinge").global_position - top.global_position
+	assert_lt(hinge_l.x, -0.01, "hinged on the left")
+	assert_gt(hinge_t.y, 0.009, "hinged above")
+	assert_null(plain.get_node_or_null("Guard"), "no cover unless guarded")
 
 
 func test_latching_pushbutton_and_lamp() -> void:

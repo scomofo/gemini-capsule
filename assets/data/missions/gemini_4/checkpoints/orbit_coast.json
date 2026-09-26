@@ -81,9 +81,11 @@
     "ctl.fdi.cmd.ref": 1,
     "ctl.fdi.plt.mode": 0,
     "ctl.fdi.plt.ref": 1,
+    "ctl.guid.sec_guidance": 0,
     "ctl.ivi.down": 0,
     "ctl.ivi.fwd": 0,
     "ctl.ivi.right": 0,
+    "ctl.oams.reg_pulse_squib": 0,
     "ctl.platform.mode": 2,
     "ctl.platform.reset": false,
     "ctl.prop.oams": 1,
@@ -95,6 +97,7 @@
     "ctl.seq.emerg_drogue": false,
     "ctl.seq.hi_alt_drogue": false,
     "ctl.seq.ind_retro_att": false,
+    "ctl.seq.jett_fairing": false,
     "ctl.seq.jett_retro": false,
     "ctl.seq.landing_arm": 0,
     "ctl.seq.landing_att": false,
@@ -316,6 +319,7 @@
       "position_index": 1
     },
     "EmergDrogue": {
+      "guard_open": false,
       "value": false
     },
     "FdiModeCmd": {
@@ -331,6 +335,7 @@
       "position_index": 1
     },
     "HiAltDrogue": {
+      "guard_open": false,
       "value": false
     },
     "IndRetroAtt": {
@@ -348,6 +353,10 @@
       "guard_open": false,
       "position_index": 1
     },
+    "JettFairing": {
+      "guard_open": false,
+      "value": false
+    },
     "JettRetro": {
       "value": false
     },
@@ -356,6 +365,7 @@
       "position_index": 0
     },
     "LandingAtt": {
+      "guard_open": false,
       "value": false
     },
     "MainBatt1": {
@@ -375,6 +385,7 @@
       "position_index": 1
     },
     "ManFireRetro": {
+      "guard_open": false,
       "value": false
     },
     "MeterSel": {
@@ -390,16 +401,23 @@
       "guard_open": false,
       "position_index": 1
     },
+    "OamsReg": {
+      "guard_open": false,
+      "position_index": 0
+    },
     "Para": {
+      "guard_open": false,
       "value": false
     },
     "ParaJett": {
+      "guard_open": false,
       "value": false
     },
     "PlatformMode": {
       "position_index": 2
     },
     "PlatformReset": {
+      "guard_open": false,
       "value": false
     },
     "RcsActivate": {
@@ -436,6 +454,10 @@
     "RetroSquib4": {
       "guard_open": false,
       "position_index": 0
+    },
+    "SecGuidance": {
+      "guard_open": false,
+      "position_index": 1
     },
     "Sect1Cntl": {
       "guard_open": false,
@@ -510,6 +532,7 @@
       "position_index": 1
     },
     "StartComp": {
+      "guard_open": false,
       "value": false
     },
     "SuitFanSel": {
@@ -521,6 +544,7 @@
       "position_index": 0
     },
     "TimerReset": {
+      "guard_open": false,
       "value": false
     },
     "TimerSetMin": {
@@ -530,9 +554,11 @@
       "position_index": 0
     },
     "TimerStart": {
+      "guard_open": false,
       "value": false
     },
     "TimerStop": {
+      "guard_open": false,
       "value": false
     },
     "UhfSel": {
