@@ -25,6 +25,7 @@
     "ctl.elec.cb.boost_cutoff_2": true,
     "ctl.elec.cb.boost_insert_1": true,
     "ctl.elec.cb.boost_insert_2": true,
+    "ctl.elec.cb.cabin_fan": true,
     "ctl.elec.cb.cabin_lights": true,
     "ctl.elec.cb.dcdc_conv": true,
     "ctl.elec.cb.event_timer": true,
@@ -181,6 +182,9 @@
       "closed": true
     },
     "CbAttIndLights": {
+      "closed": true
+    },
+    "CbCabinFan": {
       "closed": true
     },
     "CbCabinLights": {
@@ -656,15 +660,15 @@
     },
     "electrical": {
       "charge_ah": {
-        "adapter_batt_1": 399.766821901423,
-        "adapter_batt_2": 399.766821901423,
-        "adapter_batt_3": 399.766821901423,
-        "adapter_batt_4": 399.766821901423,
-        "adapter_batt_5": 399.766821901423,
-        "adapter_batt_6": 399.766821901423,
-        "main_batt_1": 44.8601089743941,
-        "main_batt_2": 44.8601089743941,
-        "main_batt_3": 44.8601089743941,
+        "adapter_batt_1": 399.747400000293,
+        "adapter_batt_2": 399.747400000293,
+        "adapter_batt_3": 399.747400000293,
+        "adapter_batt_4": 399.747400000293,
+        "adapter_batt_5": 399.747400000293,
+        "adapter_batt_6": 399.747400000293,
+        "main_batt_1": 44.8484583333283,
+        "main_batt_2": 44.8484583333283,
+        "main_batt_3": 44.8484583333283,
         "main_batt_4": 45.0,
         "squib_batt_1": 14.9831574074033,
         "squib_batt_2": 14.9831574074033,

@@ -35,9 +35,9 @@ new save schema or thermal state is introduced. Trip cause/history is not saved.
 
 ## Ratings and limits
 
-`electrical.json` holds seven non-zero ratings, one per rated breaker control
+`electrical.json` holds eight non-zero ratings, one per rated breaker control
 (ACME INV, LIGHTS CABIN, LIGHTS ATT IND, AUDIO & UHF T/R 1 and 2, SUIT FANS 1
-and 2), and zero ratings (no automatic protection) for the two DC-DC
+and 2, CABIN FAN, rated 5 A like the suit fans), and zero ratings (no automatic protection) for the two DC-DC
 converters. The integration test checks that these agree. They are **not promoted to historical
 ratings**. The INSTR, COMPUTER, SEQ and PLATFORM stand-in breakers were
 retired once sheets 3-4 showed no such breakers. Missing, zero or invalid ratings receive

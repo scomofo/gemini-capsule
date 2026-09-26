@@ -4,6 +4,10 @@
 extends GutTest
 
 const ELECTRICAL := preload("res://src/systems/electrical.gd")
+## Main-bus current with no crew action: ATT IND 1.5, instrument lighting 1.6
+## plus attitude-indicator lighting 0.4, suit fan 1 3.0 and the cabin fan
+## 1.5 A (all estimated). The common-control sequencer adds 0.5 A.
+const BASE_MAIN_AMPS := 8.0
 
 var _elec: Node
 
@@ -49,14 +53,15 @@ func test_prelaunch_power_up_through_sc4_adapter_controls() -> void:
 	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
 	assert_true(Bus.get_value("elec.bus.oams_squib_2.powered"))
 	assert_true(Bus.get_value("elec.load.sequencer.powered"))
-	for l in ["instr", "att_ind_light", "att_ind", "suit_fan"]:
+	for l in ["instr", "att_ind_light", "att_ind", "suit_fan", "cabin_fan"]:
 		assert_true(Bus.get_value("elec.load.%s.powered" % l), l)
 	assert_false(Bus.get_value("elec.load.ace.powered"))
 	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
-	# Instrument lighting is 1.6 A plus the 0.4 A attitude-indicator lighting.
-	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 1.6 + 0.4 + 3.0, 1e-6)
+	# Instrument lighting is 1.6 A plus the 0.4 A attitude-indicator lighting;
+	# the cabin fan (1.5 A) runs with the suit fan (3.0 A).
+	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 1.6 + 0.4 + 3.0 + 1.5, 1e-6)
 
 
 func test_adapter_stack_requires_section_power_control_and_its_stack_switch() -> void:
@@ -110,7 +115,7 @@ func test_voltage_sag_under_load_and_paralleling() -> void:
 	var v1: float = Bus.get_value("elec.bus.main.volts")
 	var src: Dictionary = _elec.config["sources"][0]
 	assert_eq(src["id"], "main_batt_1")
-	assert_almost_eq(v1, float(src["volts_oc"]) - 25.0 * float(src["r_int_ohm"]), 1e-6)
+	assert_almost_eq(v1, float(src["volts_oc"]) - (25.0 + 1.5) * float(src["r_int_ohm"]), 1e-6, "25 A plus the 1.5 A cabin fan")
 	assert_false(Bus.get_value("elec.bus.main.undervolt"))
 	_sw("ctl.elec.main_batt_2", 1)
 	_sw("ctl.elec.main_batt_3", 1)
@@ -312,7 +317,7 @@ func test_adapter_diodes_block_reverse_current_and_conserve_network_current() ->
 	for i in range(2, 7):
 		total += float(Bus.get_value("elec.source.adapter_batt_%d.amps" % i))
 	assert_almost_eq(total, float(Bus.get_value("elec.bus.main.amps")), 1e-9)
-	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 29.3 - 6.5 * 0.03 / 5.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 29.3 - BASE_MAIN_AMPS * 0.03 / 5.0, 1e-9)
 
 
 func test_squib_common_control_diodes_isolate_weak_battery() -> void:
@@ -432,8 +437,8 @@ func test_synthetic_overload_trips_only_its_branch_and_accounts_one_step() -> vo
 	assert_false(Bus.get_value("elec.load.ace.powered"))
 	assert_true(Bus.get_value("elec.load.instr.powered"))
 	assert_eq(Bus.get_value("elec.load.ace.demand_amps"), 0.0)
-	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 20.5 * 0.02 / 3600.0, 1e-9)
-	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 6.5, 1e-9)
+	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - (BASE_MAIN_AMPS + 14.0) * 0.02 / 3600.0, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), BASE_MAIN_AMPS, 1e-9)
 
 
 func test_overload_fault_requires_opt_in_protection_and_energized_branch() -> void:
@@ -498,7 +503,7 @@ func test_unpowered_bus_reports_demand_but_no_delivered_current() -> void:
 	_elec.tick(0.0)
 	assert_eq(Bus.get_value("elec.bus.main.amps"), 0.0)
 	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
-	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 6.5, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), BASE_MAIN_AMPS, 1e-9)
 	assert_eq(Bus.get_value("elec.load.instr.amps"), 0.0)
 	assert_almost_eq(float(Bus.get_value("elec.load.instr.demand_amps")), 1.6, 1e-9)
 	assert_almost_eq(float(Bus.get_value("elec.load.att_ind_light.demand_amps")), 0.4, 1e-9)
@@ -513,14 +518,14 @@ func test_collapsed_bus_conserves_current_and_charge() -> void:
 	_elec.tick(0.02)
 	assert_eq(Bus.get_value("elec.bus.main.volts"), 0.0)
 	assert_almost_eq(float(Bus.get_value("elec.bus.main.amps")), 29.3, 1e-9)
-	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 110.5, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 104.0 + BASE_MAIN_AMPS, 1e-9)
 	var total := 0.0
 	for load in _elec.config["loads"]:
 		if load["bus"] == "main":
 			total += float(Bus.get_value("elec.load.%s.amps" % load["id"]))
 	assert_almost_eq(total, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
 	assert_almost_eq(float(_elec.charge_ah["main_batt_1"]), charge - 29.3 * 0.02 / 3600.0, 1e-9)
-	assert_almost_eq(float(Bus.get_value("elec.load.ace.amps")), 104.0 * 29.3 / 110.5, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.load.ace.amps")), 104.0 * 29.3 / (104.0 + BASE_MAIN_AMPS), 1e-9)
 	assert_false(Bus.get_value("elec.load.ace.powered"), "current at collapse does not imply operating voltage")
 
 
@@ -529,12 +534,14 @@ func test_collapse_trip_uses_delivered_current_then_bus_recovers() -> void:
 	_sw("ctl.ctlpwr.oams", 1)
 	_sw("ctl.elec.protection_enabled", true)
 	_sw("ctl.elec.fault.ace.extra_amps", 100.0)
-	_elec.config["sources"][0]["r_int_ohm"] = 1.0
+	# 0.8 ohm: weak enough to collapse under the fault, strong enough that the
+	# 8 A base load recovers above the 22 V minimum once ACE trips.
+	_elec.config["sources"][0]["r_int_ohm"] = 0.8
 	_elec.tick(0.02)
 	assert_false(Bus.get_value("ctl.elec.cb.ace"))
 	assert_eq(Bus.get_value("elec.load.ace.amps"), 0.0)
 	assert_true(Bus.get_value("elec.load.instr.powered"))
-	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 22.8, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.bus.main.volts")), 29.3 - BASE_MAIN_AMPS * 0.8, 1e-9)
 	# Demand alone cannot trip a branch whose source supplies less than rating.
 	_sw("ctl.elec.cb.ace", true)
 	_elec.config["sources"][0]["r_int_ohm"] = 10.0
@@ -552,7 +559,7 @@ func test_tied_buses_count_delivered_current_once() -> void:
 	for bus in ["main", "oams_squib_1", "oams_squib_2"]:
 		indicated += float(Bus.get_value("elec.bus.%s.amps" % bus))
 	assert_almost_eq(indicated, float(Bus.get_value("elec.source.main_batt_1.amps")), 1e-9)
-	assert_almost_eq(indicated, 6.5, 1e-9)
+	assert_almost_eq(indicated, BASE_MAIN_AMPS, 1e-9)
 
 
 func _squib_test_load(amps: float) -> void:
@@ -601,9 +608,9 @@ func test_bus_ties_do_not_duplicate_shared_source_conductance() -> void:
 	_elec.tick(0.0)
 	assert_true(Bus.get_value("elec.network.valid"))
 	for bus in _elec.config["buses"]:
-		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - 7.0 * 0.04, 1e-9)
+		assert_almost_eq(float(Bus.get_value("elec.bus.%s.volts" % bus)), 29.3 - (BASE_MAIN_AMPS + 0.5) * 0.04, 1e-9)
 	for id in ["squib_batt_1", "squib_batt_2"]:
-		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), 3.5, 1e-9)
+		assert_almost_eq(float(Bus.get_value("elec.source.%s.amps" % id)), (BASE_MAIN_AMPS + 0.5) / 2.0, 1e-9)
 
 
 func test_shared_source_collapse_conserves_total_available_current() -> void:
@@ -628,7 +635,7 @@ func test_empty_squib_keeps_selected_terminal_path_without_supplying_or_absorbin
 		_elec.tick(0.0)
 		assert_true(Bus.get_value("elec.network.valid"))
 		assert_eq(Bus.get_value("elec.bus.common_control.powered"), mask != 0)
-		assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), 7.0 if mask != 0 else 6.5, 1e-8)
+		assert_almost_eq(float(Bus.get_value("elec.source.main_batt_1.amps")), BASE_MAIN_AMPS + 0.5 if mask != 0 else BASE_MAIN_AMPS, 1e-8)
 		for number in [1, 2]:
 			assert_eq(Bus.get_value("elec.source.squib_batt_%d.amps" % number), 0.0)
 			assert_eq(_elec.charge_ah["squib_batt_%d" % number], 0.0)
