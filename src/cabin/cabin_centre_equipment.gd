@@ -14,6 +14,7 @@ const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 var _surfaces: Array[SurfaceTool] = []
 var _ink: SurfaceTool
 var _placement_offset := Vector3.ZERO
+var _x_scale := 1.0
 
 
 static func build(cabin: Node3D) -> void:
@@ -29,7 +30,9 @@ func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, ink := 
 			surface.set_uv(Vector2((v.x + 0.18) / 0.36, (0.55 - v.y) / 0.78))
 		# Evaluate ink UVs in the original source plane before moving the
 		# complete bank, so its labels remain registered to their hardware.
-		surface.add_vertex(v + _placement_offset)
+		var p := v + _placement_offset
+		p.x *= _x_scale
+		surface.add_vertex(p)
 
 
 func _quad(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ink := false) -> void:
@@ -216,6 +219,11 @@ func _build(panel: Node3D) -> void:
 	for x in [-0.157,0.157]:
 		for y in [0.437,0.509]:
 			_screw(x,y,0.005)
+	# The operational face narrowed to the sourced 0.295 m datum (SEDR 300).
+	# The confidence-D lower equipment was modelled 0.34 m wide; scale its x
+	# to the actual silhouette instead of overhanging the right edge. The
+	# upper bank keeps its own projecting-header geometry above.
+	_x_scale = 0.87
 	_placement_offset = Vector3.ZERO
 	for x in [-0.088,-0.015,0.058]:
 		_case(Vector2(x,0.348),Vector2(0.058,0.118))

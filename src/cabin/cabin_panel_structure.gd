@@ -31,9 +31,15 @@ static func outline(p: Dictionary) -> PackedVector2Array:
 				points.reverse()
 			return points
 		"CentreInstrumentPanel":
-			return PackedVector2Array([Vector2(-0.18, -0.23), Vector2(0.18, -0.23),
+			# Operational face uses the sourced 0.295 m width (SEDR 300 photo
+			# measurement). The formed ECS header above keeps its as-built
+			# width (pinned by test_centre_header_clearance); the 3 mm
+			# transition band flares between the two assemblies.
+			return PackedVector2Array([Vector2(-0.1475, -0.23), Vector2(0.1475, -0.23),
+				Vector2(0.1475, CENTRE_HEADER_START), Vector2(0.18, CENTRE_HEADER_FACE),
 				Vector2(0.18, 0.486), Vector2(0.17, CENTRE_HEADER_TOP),
-				Vector2(-0.17, CENTRE_HEADER_TOP), Vector2(-0.18, 0.486)])
+				Vector2(-0.17, CENTRE_HEADER_TOP), Vector2(-0.18, 0.486),
+				Vector2(-0.18, CENTRE_HEADER_FACE), Vector2(-0.1475, CENTRE_HEADER_START)])
 		"Pedestal":
 			return PackedVector2Array([Vector2(-half.x * 0.8, -half.y),
 				Vector2(half.x * 0.8, -half.y), Vector2(half.x, half.y), Vector2(-half.x, half.y)])
@@ -89,7 +95,15 @@ static func _centre_front_z(y: float) -> float:
 
 
 static func _centre_half_width(y: float) -> float:
-	return lerpf(0.18, 0.17, clampf((y - 0.486) / (CENTRE_HEADER_TOP - 0.486), 0.0, 1.0))
+	# Sourced operational face half-width (SEDR 300: 0.295 m). The formed ECS
+	# header above CENTRE_HEADER_FACE keeps its as-built width so the header
+	# clearance regression keeps verifying the real support geometry.
+	if y <= CENTRE_HEADER_START:
+		return 0.1475
+	if y >= CENTRE_HEADER_FACE:
+		return lerpf(0.18, 0.17, clampf((y - 0.486) / (CENTRE_HEADER_TOP - 0.486), 0.0, 1.0))
+	return lerpf(0.1475, 0.18,
+		(y - CENTRE_HEADER_START) / (CENTRE_HEADER_FACE - CENTRE_HEADER_START))
 
 
 static func _centre_back_z(y: float) -> float:
@@ -227,7 +241,7 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 	_bridge(root, "TowerToOverhead", centre * Vector3(0, CENTRE_HEADER_TOP, CENTRE_HEADER_STANDOFF),
 		overhead * Vector3(0, -0.17, 0.0), _centre_half_width(CENTRE_HEADER_TOP), 0.18, metal)
 	_bridge(root, "TowerToPedestal", centre * Vector3(0, -0.23, -0.002),
-		pedestal * Vector3(0, 0.17, -0.002), 0.18, 0.15, metal)
+		pedestal * Vector3(0, 0.17, -0.002), 0.1475, 0.105, metal)
 	# Spine between the two hatch apertures, visible above and behind the tower.
 	_box(root, "HatchCentreSpine", Vector3(0.11, 0.07, 0.85), Vector3(0, 0.70, 0.20), hatch)
 	# Narrow central console and side walls descend from the pedestal between

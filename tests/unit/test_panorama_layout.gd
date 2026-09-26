@@ -25,7 +25,8 @@ const RECLINED_SEAT_OCCLUSION := {
 	"ComputerOn": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
 	"AceSource": ["CommandPilotSeat/Back", "PilotSeat/InstalledStructure"],
 	"RcsRingA": ["PilotSeat/InstalledStructure"],
-	"RcsRingB": ["PilotSeat/Back", "PilotSeat/InstalledStructure"],
+	"RcsRingB": ["PilotSeat/InstalledStructure"],
+	"PlatformOn": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
 	"AttControl": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
 	"RetroAttAlign": ["CommandPilotSeat/InstalledStructure"],
 	"CompMode": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
@@ -41,14 +42,11 @@ const RECLINED_SEAT_OCCLUSION := {
 	"ParaJett": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
 	"AbortHandle": ["CommandPilotSeat/Back", "CommandPilotSeat/InstalledStructure"],
 }
-# The research batch narrowed the pedestal to the sourced 0.21 m width
-# (SEDR 300) while these six controls keep their confidence-D placeholder
-# positions, so their centres fall outside the shaped trapezoid plate and no
-# plate face sits under their attachments. They remain rendered at those
-# positions. Track the placement debt here with exact identities instead of
-# exempting it; moving them onto the plate updates this set.
-const PEDESTAL_PLACEMENT_DEBT := ["ComputerOn", "PlatformOn", "AceSource",
-	"RcsRingB", "HiAltDrogue", "ParaJett"]
+# Placement debt resolved 2026-09-26: the six controls were re-laid onto the
+# sourced 0.21 m pedestal trapezoid (two columns of three, confidence D), so
+# they now take the on-plate assertions below. The set stays as the update
+# point if a control ever drifts off the shaped plate again.
+const PEDESTAL_PLACEMENT_DEBT := []
 
 
 func before_each() -> void:
