@@ -49,6 +49,7 @@ func _land(runtime: SimRuntime) -> void:
 
 
 func _press(runtime: SimRuntime, id: String = "ParaJett") -> void:
+	runtime.controls[id].guard_open = true   # lift the hinged cover first
 	runtime.controls[id].press()
 	SimClock.advance(0.06)
 	runtime.controls[id].release()
@@ -93,6 +94,7 @@ func test_installed_para_jett_releases_canopy_and_bridles_without_undoing_splash
 
 func test_airborne_press_is_rejected_and_held_button_does_not_fire_on_landing() -> void:
 	var runtime := await _under_main()
+	runtime.controls["ParaJett"].guard_open = true
 	runtime.controls["ParaJett"].press()
 	SimClock.advance(0.06)
 	assert_false(Bus.get_value("seq.cmd.para_jett", false))
@@ -159,6 +161,7 @@ func test_release_survives_power_loss_and_checkpoint_round_trip() -> void:
 func test_checkpoint_between_acceptance_and_mission_event_keeps_release() -> void:
 	var runtime := await _under_main()
 	_land(runtime)
+	runtime.controls["ParaJett"].guard_open = true
 	runtime.controls["ParaJett"].press()
 	runtime.systems["sequence_control"].tick(0.0)
 	assert_true(Bus.get_value("seq.cmd.para_jett", false))
@@ -228,6 +231,7 @@ func test_emergency_branch_takes_priority_over_simultaneous_normal_command() -> 
 	var runtime := await _runtime("reentry")
 	_power_landing(runtime)
 	SimClock.advance(0.04)
+	runtime.controls["HiAltDrogue"].guard_open = true
 	runtime.controls["HiAltDrogue"].press()
 	runtime.controls["EmergDrogue"].press()
 	SimClock.advance(0.06)
@@ -317,3 +321,19 @@ func test_out_of_phase_emergency_press_is_not_queued_for_later_reentry() -> void
 	_press(runtime, "EmergDrogue")
 	assert_true(Bus.get_value("mission.event.emergency_drogue", false))
 	assert_eq(Bus.get_value("mission.phase"), "emergency_main_descent")
+
+
+func test_landing_covers_must_be_lifted_before_a_press_registers() -> void:
+	var runtime := await _under_main()
+	for id in ["HiAltDrogue", "Para", "LandingAtt", "ParaJett"]:
+		var button: Node = runtime.controls[id]
+		assert_true(button.guarded, id + " carries the hinged cover of sheet 3 / S65-18695")
+		assert_false(button.guard_open, id + " cover starts closed")
+		button.actuate(-1)
+		assert_true(button.guard_open, id + ": the first push lifts the cover")
+		assert_false(Bus.get_value(button.channel, false), id + ": lifting the cover presses nothing")
+		button.release()
+		button.guard_open = false
+		button.press()
+		assert_false(Bus.get_value(button.channel, false), id + ": no press through a closed cover")
+		button.release()

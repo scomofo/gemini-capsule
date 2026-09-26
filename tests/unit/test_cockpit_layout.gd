@@ -160,6 +160,22 @@ func test_inventory_roles_and_completeness_report() -> void:
 		assert_true(rep["historical"].has(sid), sid + " is realised")
 	assert_eq(rep["historical"].size() + rep["proxy"].size() + rep["missing"].size(), rep["spec_total"])
 	assert_eq(rep["dev"], 0, "no development helper rows remain")
+	for sid in ["C_JETT_FAIRING", "L_SEC_GUIDANCE", "C_OAMS_REG"]:
+		assert_true(rep["historical"].has(sid), sid + " is drawn")
+
+
+func test_hinged_covers_and_drawn_guarded_controls() -> void:
+	var layout := CockpitLayout.load_default()
+	var by_id := {}
+	for r in layout.rows:
+		by_id[r["id"]] = r
+	for id in ["HiAltDrogue", "Para", "LandingAtt", "ParaJett", "ManFireRetro", "JettFairing"]:
+		assert_eq(CockpitLayout.parse_params(by_id[id]["params"]).get("guarded"), "true", id + " has a hinged cover")
+	assert_eq(CockpitLayout.parse_params(by_id["SecGuidance"]["params"]).get("guarded"), "true")
+	assert_eq(CockpitLayout.parse_params(by_id["OamsReg"]["params"]).get("channel_guard"), "true")
+	for id in ["SecGuidance", "JettFairing", "OamsReg"]:
+		assert_true(by_id[id]["source"].contains("channel only") or by_id[id]["source"].contains("inert"),
+			id + " says plainly that nothing acts on it")
 
 
 func test_overhead_breakers_are_lever_switch_breakers() -> void:

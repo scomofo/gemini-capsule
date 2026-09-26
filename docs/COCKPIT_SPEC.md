@@ -62,7 +62,8 @@ amber is a cue and green is confirmation only where the source says so.
 | C_SEP_ELEC | telelight_switch | SEP ELECT | TR−30 amber; press fires upper wire guillotines; green | ctl.seq.sep_elec / seq.ind.sep_elec | FAM IV 4-55 | B |
 | C_SEP_ADAPT | telelight_switch | SEP ADAPT | TR−30 amber; press fires adapter separation pyros; green after 2-of-3 separation sensing | ctl.seq.sep_adapt / seq.ind.sep_adapt | FAM IV 4-55 | B |
 | C_ARM_AUTO_RETRO | telelight_switch | ARM AUTO RETRO | TR−30 amber; press arms electronic-timer retrofire path; green | ctl.seq.arm_auto_retro / seq.ind.arm_auto_retro | FAM IV 4-55..4-56 | B |
-| C_MAN_FIRE_RETRO | pushbutton | MAN FIRE RETRO | redundant manual start of retro sequence when retro buses/rocket squibs are armed | ctl.seq.man_fire_retro | FAM IV 4-56 | B |
+| C_MAN_FIRE_RETRO | pushbutton | MAN FIRE RETRO | redundant manual start of retro sequence when retro buses/rocket squibs are armed; hinged cover (hinge left) drawn on sheet 3, no photo confirms it (medium confidence) | ctl.seq.man_fire_retro | FAM IV 4-56; Fig. 3-5 sheet 3 | B |
+| C_JETT_FAIRING | pushbutton | JETT FAIRING | guarded (hinged cover, hinge left) at the top of the sequence strip; IV 4-12: fires the nose fairing and scanner cover jettison relays. Publishes its channel only: no nose fairing or scanner cover is modelled | ctl.seq.jett_fairing | FAM IV 4-12; Fig. 3-5 sheet 3; photo S65-18695 | B |
 | C_JETT_RETRO | telelight_switch | JETT RETRO | amber after 45-s timer; press severs/jettisons retro section and scanner heads and removes retro-bias indications | ctl.seq.jett_retro / seq.ind.jett_retro | FAM IV 4-56 | B |
 
 SEDR 300 p. 4-41 says the sequence system has two pushbuttons, eight
@@ -132,10 +133,10 @@ not expose one invented cockpit toggle per adapter battery.
 
 | id | panel | type | label | behavior | channel | src | conf |
 |---|---|---|---|---|---|---|---|
-| P_HI_ALT_DROGUE | Pedestal | pushbutton | HI ALT DROGUE | fires drogue relays/mortar and cabin-air-inlet relays | ctl.seq.hi_alt_drogue | FAM IV 4-58 | B |
-| P_PARA | Pedestal | pushbutton | PARA | disconnects drogue; starts 2.5-s delay before R&R/main-deploy pyros | ctl.seq.para | FAM IV 4-58 | B |
-| P_LDG_ATT | Pedestal | pushbutton | LDG ATT | fires single-point release to establish two-point suspension; extends descent/recovery antennas | ctl.seq.landing_att | FAM IV 4-58 | B |
-| P_PARA_JETT | Pedestal | pushbutton | PARA JETT | fires main-chute jettison and recovery-release pyros | ctl.seq.para_jett | FAM IV 4-59 | B |
+| P_HI_ALT_DROGUE | Pedestal | pushbutton | HI ALT DROGUE | fires drogue relays/mortar and cabin-air-inlet relays; hinged cover, hinge below (sheet 3, photo S65-18695) | ctl.seq.hi_alt_drogue | FAM IV 4-58 | B |
+| P_PARA | Pedestal | pushbutton | PARA | disconnects drogue; starts 2.5-s delay before R&R/main-deploy pyros; hinged cover, hinge below (sheet 3, photo S65-18695) | ctl.seq.para | FAM IV 4-58 | B |
+| P_LDG_ATT | Pedestal | pushbutton | LDG ATT | fires single-point release to establish two-point suspension; extends descent/recovery antennas; hinged cover, hinge below (sheet 3, photo S65-18695) | ctl.seq.landing_att | FAM IV 4-58 | B |
+| P_PARA_JETT | Pedestal | pushbutton | PARA JETT | fires main-chute jettison and recovery-release pyros; hinged cover, hinge above (sheet 3, photo S65-18695) | ctl.seq.para_jett | FAM IV 4-59 | B |
 | L_EMERG_DROGUE | command-pilot panel | pushbutton | EMERG 10.6K DROGUE | backup used if drogue fails; deploys pilot chute | ctl.seq.emerg_drogue | FAM IV 4-59 | B |
 
 There is no source-backed normal `CHUTE AUTO` cockpit mode in these S/C-4
@@ -147,6 +148,7 @@ parachute commands.
 | id | type | label | behavior | channel | src | conf |
 |---|---|---|---|---|---|---|
 | L_EJECT_D_RING | d_ring | EJECTION D-RING | one on each seat; initiates Mode I seat ejection below the applicable altitude | seq.eject.* | FAM IV 4-52; SEAT | B |
+| L_SEC_GUIDANCE | toggle_switch | SEC GUIDANCE | guarded RGS / IGS switch on the abort handle plate: selects secondary (IGS) guidance; primary (RGS) is reselected by momentarily placing it at RGS. Stand-in: publishes its channel only, since secondary guidance is not modelled | ctl.guid.sec_guidance | SEDR 300 III RGS-IGS Guidance Switch; IV CB3-8 BOOST CUTOFF 1; Fig. 3-5 sheet 4 | B |
 | L_ABORT_CONTROL | abort_handle | ABORT CONTROL HANDLE | NORMAL / SHUTDOWN / ABORT; SHUTDOWN commands LV engine cutoff, ABORT separates at adapter/retro interface and fires retros for applicable abort modes | ctl.seq.abort_handle | FAM IV 4-52 | B |
 
 The D-rings and Abort Control Handle are not the same control.
@@ -194,6 +196,7 @@ toggle on an estimated panel, not the drawn control.
 | L_ATT_IND_PWR | left switch/CB panel | toggle_switch | ATT IND | WITH FDI / OFF / W/O FDI at its drawn position: either ON position powers the attitude indicators, W/O FDI centres the command flight director needles (interpretation of the legend). The matching right-panel switch (`AttIndPlt`, `ctl.att_ind.plt`) does the same for the pilot's needles | ctl.att_ind.cmd | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
 | L_AUDIO_UHF_TR | left switch/CB panel | switch_breaker[] | AUDIO & UHF T/R 1, 2 | lever switch/breakers at their drawn positions; T/R 1 feeds UHF NO.1 and T/R 2 feeds NO.2 | ctl.elec.cb.uhf_1, ctl.elec.cb.uhf_2 | FAM III Fig. 3-5 sheet 4 p. 3-24; IX 9-8..9-11 | B |
 | O_SUIT_FANS | overhead switch/CB panel | switch_breaker[] | SUIT FANS 1, 2 | feed the suit fans selected by the centre panel SUIT FAN switch; both live at their drawn heads | ctl.elec.cb.suit_fan, ctl.elec.cb.suit_fan_2 | FAM III Fig. 3-5 sheets 3-4; VI 6-30..6-31 | B |
+| C_OAMS_REG | CentreInstrumentPanel | toggle_switch | OAMS REG | PULSE / SQUIB, tagged OAM REG, inside a fixed black slotted channel guard. Starts at SQUIB, as the flown S/C 4 shows it (NASM panorama); the drawing shows PULSE. Kept at the centre art position (32.8, 235.3); the direct sheet-3 conversion is (58.5, 228.2), ~26 mm outboard (open follow-up). Function unsourced: drawn and inert, nothing consumes the channel | ctl.oams.reg_pulse_squib | Fig. 3-5 sheet 3; NASM panorama | B |
 | C_SUIT_FAN | centre panel upper bank | toggle_switch | SUIT FAN | NO. 1 / OFF / NO. 1 & 2 (sheet 3 prints NO. 1 / OFF / NO. 2): NO. 1 runs fan 1, NO. 1 & 2 runs both; O2 HI RATE equipment disconnect removes power from both | ctl.ecs.suit_fan | SEDR 300 III SUIT FAN SWITCH; IV 4-15; Fig. 3-5 sheet 3 | B |
 | O_LIGHTS | overhead switch/CB panel | switch_breaker[] | LIGHTS CABIN, ATT IND; CTR LIGHT | CABIN and ATT IND breakers; CTR LIGHT WHT / OFF / RED. LIGHTS CABIN is live at its drawn head; ATT IND lighting is passive | ctl.elec.cb.cabin_lights | FAM III Fig. 3-5 sheet 4 p. 3-24 | B |
 

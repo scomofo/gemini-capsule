@@ -83,7 +83,7 @@ tracking or a smaller play space.
 |---|---|---|
 | Toggle switch | Push finger/hand through the lever; direction of travel selects position. Momentary switches spring back on release. Guarded switches require the guard to be flipped up first (separate interactable). Lever-lock switches require a pull then move. | Click cycles or, with drag, selects direction. |
 | Rotary switch | Grab and twist wrist; angle maps to detents with a snap and click. | Click to step CW, secondary click CCW. |
-| Pushbutton | Push through the button face; haptic pulse + click audio. | Click. |
+| Pushbutton | Push through the button face; haptic pulse + click audio. A guarded button (hinged flip cover) takes its first push to lift the cover and presses only with it up; a finger drawn across the face flips the cover shut. | Click lifts the cover, then presses; wheel-up closes the cover. |
 | Circuit breaker | Push to close; pinch-and-pull to open. | Click toggles. |
 | Lever switch/breaker | Finger through the lever as a toggle, or pinch the lever and throw it up (ON) or down (OFF). | Click toggles. |
 | Attitude hand controller | Grab; controller orientation relative to the grab pose maps to pitch/yaw/roll with the documented ±10°-ish deflection and a breakout detent. Uses the right hand by default, matching the real mounting on the pedestal between crew. | Thumbstick + grip roll on the controller. |

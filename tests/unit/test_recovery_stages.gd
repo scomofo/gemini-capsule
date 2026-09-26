@@ -30,6 +30,7 @@ func _runtime(phase: String) -> SimRuntime:
 
 
 func _press(rt: SimRuntime, id: String) -> void:
+	rt.controls[id].guard_open = true   # lift the hinged cover first
 	rt.controls[id].press()
 	SimClock.advance(0.04)
 	rt.controls[id].release()

@@ -374,7 +374,9 @@ func describe_step(st: Dictionary) -> String:
 		var lever: bool = row.get("type", "") == "switch_breaker"
 		match action:
 			"set_control": return "%s — %s" % [label, _control_value(row, st.get("value"))]
-			"press_control": return "%s — PRESS" % label
+			"press_control":
+				var covered: bool = str(CockpitLayout.parse_params(str(row.get("params", ""))).get("guarded", "")).to_lower() in ["1", "true", "yes", "on"]
+				return "%s — %s" % [label, "LIFT COVER, PRESS" if covered else "PRESS"]
 			"pull_control": return "%s — PULL" % label
 			"pull_breaker": return "%s — %s" % [label, "OFF" if lever else "PULL"]
 			"push_breaker": return "%s — %s" % [label, "ON" if lever else "PUSH"]

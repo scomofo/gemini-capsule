@@ -1,6 +1,7 @@
 ## SC-4 Fig.3-5 sheet3 / NASM cube-face equipment silhouettes.
 ## Passive equipment only: no collision, bus bindings, or invented readings.
-## OamsQty and UhfSel are live data-driven controls placed over this art.
+## OamsQty, UhfSel, SuitFanSel and OamsReg are live data-driven controls
+## placed over this art.
 class_name CabinCentreEquipment
 extends RefCounted
 
@@ -272,8 +273,8 @@ func _build(panel: Node3D) -> void:
 	# Right-hand PROP opening is occupied by live OamsQty's vertical face.
 	for x in [-0.089,-0.049,-0.009]:
 		_toggle(x,0.099)
-	_box(Vector3(0.040,0.096,0.006),Vector3(0.018,0.044,0.012),1)
-	_toggle(0.040,0.096)
+	# OAMS REG PULSE/SQUIB (x=0.040) is the live OamsReg control, whose
+	# toggle draws its own fixed channel guard.
 	_knob(0.128,0.083,0.015)
 	_decal(Vector2(0.02,0.097),Vector2(0.28,0.052),0.002)
 	# Twin AUDIO strips, each with its MODE selector (UHF/INT/HF/HF DT).
