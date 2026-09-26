@@ -49,13 +49,14 @@ func test_prelaunch_power_up_through_sc4_adapter_controls() -> void:
 	assert_true(Bus.get_value("elec.bus.oams_squib_1.powered"))
 	assert_true(Bus.get_value("elec.bus.oams_squib_2.powered"))
 	assert_true(Bus.get_value("elec.load.sequencer.powered"))
-	for l in ["instr", "att_ind", "suit_fan"]:
+	for l in ["instr", "att_ind_light", "att_ind", "suit_fan"]:
 		assert_true(Bus.get_value("elec.load.%s.powered" % l), l)
 	assert_false(Bus.get_value("elec.load.ace.powered"))
 	_sw("ctl.ctlpwr.oams", 1)
 	_step()
 	assert_true(Bus.get_value("elec.load.ace.powered"))
-	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 2.0 + 3.0, 1e-6)
+	# Instrument lighting is 1.6 A plus the 0.4 A attitude-indicator lighting.
+	assert_almost_eq(Bus.get_value("elec.bus.main.amps"), 4.0 + 1.5 + 1.6 + 0.4 + 3.0, 1e-6)
 
 
 func test_adapter_stack_requires_section_power_control_and_its_stack_switch() -> void:
@@ -499,7 +500,8 @@ func test_unpowered_bus_reports_demand_but_no_delivered_current() -> void:
 	assert_eq(Bus.get_value("elec.meter.amps"), 0.0)
 	assert_almost_eq(float(Bus.get_value("elec.bus.main.demand_amps")), 6.5, 1e-9)
 	assert_eq(Bus.get_value("elec.load.instr.amps"), 0.0)
-	assert_eq(Bus.get_value("elec.load.instr.demand_amps"), 2.0)
+	assert_almost_eq(float(Bus.get_value("elec.load.instr.demand_amps")), 1.6, 1e-9)
+	assert_almost_eq(float(Bus.get_value("elec.load.att_ind_light.demand_amps")), 0.4, 1e-9)
 
 
 func test_collapsed_bus_conserves_current_and_charge() -> void:

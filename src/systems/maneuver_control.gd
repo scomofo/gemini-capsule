@@ -12,12 +12,13 @@
 ## adapter is connected, and each TCA behind its own overhead breaker.
 ##
 ## The translation jets need CONTROL POWER OAMS at MANUVR & ATT and the OAMS
-## PROPELLANT switch ON (SEDR 300 Fig. 3-5 sheet 3; [estimated]). An
+## PROPELLANT switch ON, armed by the overhead OAMS CNTL PROP breaker
+## (SEDR 300 Fig. 3-5 sheets 3-4; [estimated], oams_propellant.gd). An
 ## unpublished switch does not gate. Above 10x time acceleration crew input
 ## is locked and nothing fires.
 ## Stateless: nothing to checkpoint. The command channels are ctl.* inputs.
 ##
-## Reads:  ctl.ctlpwr.oams, ctl.prop.oams, ctl.maneuver.x|y|z (-1..1; body frame: +x forward (nose),
+## Reads:  ctl.ctlpwr.oams, ctl.prop.oams, ctl.elec.cb.oams_cntl_prop, ctl.maneuver.x|y|z (-1..1; body frame: +x forward (nose),
 ##         +y right (starboard), +z down (crew-down))
 ## Writes: prop.thruster.<id>.cmd|duty for the commanded translation TCAs,
 ##         maneuver.firing ("x+;z-" style list, "" when none)
@@ -25,6 +26,7 @@ extends Node
 
 ## A command at or past this magnitude closes that axis's switch.
 const DETENT := 0.5
+const OAMS_PROPELLANT := preload("res://src/systems/oams_propellant.gd")
 
 var table: ThrusterTable
 
@@ -44,7 +46,7 @@ func commanded_groups() -> Array[String]:
 	var out: Array[String] = []
 	if SimClock.controls_locked():
 		return out
-	if int(Bus.get_value("ctl.ctlpwr.oams", 2)) != 2 or int(Bus.get_value("ctl.prop.oams", 1)) != 1:
+	if int(Bus.get_value("ctl.ctlpwr.oams", 2)) != 2 or not OAMS_PROPELLANT.on():
 		return out
 	for axis in ["x", "y", "z"]:
 		var v := float(Bus.get_value("ctl.maneuver." + axis, 0.0))

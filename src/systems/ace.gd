@@ -8,7 +8,9 @@
 ##         ctl.ctlpwr.oams (0 OFF / 1 ATT / 2 MANUVR & ATT),
 ##         ctl.ctlpwr.rcs_a|b (0 OFF / 1 ACME / 2 DIRECT), the pedestal CONTROL
 ##         POWER switches (SEDR 300 Fig. 3-5 sheet 3), and the PROPELLANT
-##         switches ctl.prop.oams, ctl.prop.rcs_a, ctl.prop.rcs_b (0/1).
+##         switches ctl.prop.oams, ctl.prop.rcs_a, ctl.prop.rcs_b (0/1);
+##         PROPELLANT OAMS is armed by ctl.elec.cb.oams_cntl_prop
+##         (oams_propellant.gd).
 ##         The ACE flies OAMS while OAMS control power is on (outside the
 ##         re-entry modes), otherwise the rings at ACME. A ring at DIRECT is
 ##         fired straight from the hand controller, bypassing the ACE and its
@@ -25,6 +27,7 @@ extends Node
 
 const ADAPTER_INTERFACE := preload("res://src/systems/adapter_interface.gd")
 const RCS_ISOLATION := preload("res://src/systems/rcs_isolation.gd")
+const OAMS_PROPELLANT := preload("res://src/systems/oams_propellant.gd")
 
 ## Physical ATT CONTROL detents in spec order (C_ATT_MODE). HORIZ SCAN is a
 ## flown detent with no control law here: the ACE publishes
@@ -81,7 +84,7 @@ func active_systems(mode: int) -> Array:
 	var reentry := mode == Mode.REENTRY_RATE_CMD or mode == Mode.REENTRY
 	# An unpublished OAMS switch (headless systems without a cockpit) is ATT.
 	if not reentry and int(Bus.get_value("ctl.ctlpwr.oams", OamsPower.ATT)) != OamsPower.OFF:
-		var oams_ok := ADAPTER_INTERFACE.connected() and int(Bus.get_value("ctl.prop.oams", 1)) == 1
+		var oams_ok := ADAPTER_INTERFACE.connected() and OAMS_PROPELLANT.on()
 		return ["OAMS"] if oams_ok else []
 	return rings_at(RcsPower.ACME)
 
