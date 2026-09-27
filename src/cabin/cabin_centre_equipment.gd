@@ -41,6 +41,8 @@ const AUDIO_BOTTOM_MM := 36.6
 # Left and right edge of each strip (drawn dividers at -36.5 and 6.7 mm).
 const AUDIO_STRIPS_MM := [Vector2(-93.4, -36.5), Vector2(-36.5, 6.7), Vector2(6.7, 61.9)]
 const AUDIO_MODE_KNOBS_MM := [Vector2(-63.8, 169.9), Vector2(30.5, 171.3)]
+# The drawn MODE knob disc: 97 px across at 600 dpi, 15.8 mm, on sheet 3.
+const AUDIO_MODE_KNOB_RADIUS := 0.0079
 # Thumbwheel pairs: NO. 1 UHF / INT / HF, NO. 2 UHF / INT / HF, then the
 # centre strip's UHF and HF squelch wheels.
 const AUDIO_WHEELS_MM := [Vector2(-63.4, 132.6), Vector2(-63.4, 110.0), Vector2(-62.3, 87.7),
@@ -379,7 +381,7 @@ func _build(panel: Node3D) -> void:
 		_decal(c,size-Vector2(0.001,0.001),0.0045)
 	for knob: Vector2 in AUDIO_MODE_KNOBS_MM:
 		var k := _src(knob)
-		_knob(k.x,k.y)
+		_knob(k.x,k.y,AUDIO_MODE_KNOB_RADIUS)
 	for wheels: Vector2 in AUDIO_WHEELS_MM:
 		_wheel_pair(wheels)
 	for toggle: Vector2 in AUDIO_TOGGLES_MM:
