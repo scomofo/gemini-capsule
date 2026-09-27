@@ -259,9 +259,9 @@ func _build_panels() -> void:
 				var mesh := panel_mesh(p["name"])
 				mesh.mesh = CabinPanelStructure.plate_mesh(p)
 				mesh.global_transform = global_transform * CabinDatum.panel_transform(p)
-			# The scaffold still carries plates the datum has since merged
-			# (the side switch plates are now part of the side CB plates).
-			# Drop them rather than leave stale plates in the cabin.
+			# A scaffold built from an older datum can carry plates the datum
+			# has since merged (the side switch plates, until the 2026-09-27
+			# regeneration). Drop them rather than leave stale plates in the cabin.
 			_remove_undeclared_plates(get_node("Panels"))
 		_create_panel_mounts()
 		return

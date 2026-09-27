@@ -100,6 +100,11 @@ count predated later inventory work.
   - The side plates moved to (±0.63, 0.060, −0.4564): z with the wings, and y to where Fig. 3-1 draws the plate against the corrected wing and the centre panel alike. The full +0.135 wing delta would have put the plate 0.1 m above that.
   - Inspection cameras in `tools/screenshot.gd` and the synthetic placement fixture (a reference plane 100 mm aft of the current wing) follow.
   - Gates re-run: reach, vessel and OML, sightlines, touch arbitration, triangle clash.
+- [x] GEO_PANELS scaffold regenerated (2026-09-27). `art/panels.blend` and `assets/models/panels.glb` were rebuilt from `tools/blender/panels_datum.py`, using `build_panels.py` then `export_m5a_glb.py --asset-id GEO_PANELS` (Blender 4.2.3).
+  - They now hold the ten datum plates at the current poses: the instrument wing correction and roll, the 2026-09-24 centre panel, pedestal and overhead, and the side plates at (±0.63, 0.060, −0.4564), toe ±69.5°.
+  - The two separate switch plates merged in the plate re-fit are gone. The asset had been the 2026-09-11 owner-plane scaffold.
+  - Every imported plate box matches the datum plane to 1e-7 m.
+  - The runtime still swaps in the native profiles, so the cabin looks the same.
 - [ ] Amp ratings and buses for all of the above: not on the sheets; still needed from Section V or a breaker schedule
 
 To promote a proxy to `historical`, the runtime control has to become the drawn

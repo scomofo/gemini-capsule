@@ -64,7 +64,7 @@
     "new headset readability, suited reach or Quest performance acceptance"
   ],
   "known_deviations": [
-    "Legacy panels.glb / art/panels.blend remain rectangular scaffolds; normal runtime native profiles replace their shapes and poses",
+    "panels.glb / art/panels.blend are rectangular scaffolds regenerated from tools/blender/panels_datum.py on 2026-09-27 (ten plates at the current datum poses); normal runtime native profiles replace their shapes",
     "No dimensioned installation or cutout survey",
     "Incomplete instrument inventory and generic instrument prefabs",
     "The 16 individually identified overhead OAMS TCA heads and rightmost O2 RECOCK ring are live controls; remaining added equipment is passive unless listed in controls.csv. The right FDAI is parked and ADDRESS/MESSAGE readouts are blank",

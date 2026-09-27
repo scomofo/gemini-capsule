@@ -13,8 +13,11 @@ and confidence tags in `reference/datum_sheet.md`. The new panel contours
 are native geometry in `src/cabin/cabin_panel_structure.gd`. Retained owner
 dimensions remain owner working values; changed panel poses and contour
 vertices are provisional estimates. The Blender datum table mirrors the
-current installation, but the delivered `art/panels.blend` and
-`assets/models/panels.glb` remain earlier rectangular scaffolds.
+current installation. The delivered `art/panels.blend` and
+`assets/models/panels.glb` are rectangular scaffolds built from that table
+(regenerated 2026-09-27: ten plates at the current datum poses, wing roll
+included), and the runtime still replaces their shapes with the native
+profiles.
 
 The detailed source use, equipment limits and validation are recorded in:
 
