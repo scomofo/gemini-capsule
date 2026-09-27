@@ -96,3 +96,39 @@ func test_side_panel_controls_win_their_own_centre_and_levers_do_not_share_volum
 					failures.append("%s and %s pinch reaches overlap" % [control.name, other.name])
 	assert_eq(levers, 19, "the side panels' live lever switch/breakers (18 left, ACME INV right) are checked")
 	assert_eq(failures, [] as Array[String], "side-panel touch arbitration at the sheet scale")
+
+
+func test_beacon_tm_tape_bank_toggles_win_their_centres_without_shared_volumes() -> void:
+	# The nine drawn BEACON / TM / TAPE toggles sit ~24 mm apart in a row and
+	# ~47 mm between rows (sheet 3); their compact touch boxes must not meet.
+	var cabin: Node3D = CABIN.instantiate()
+	cabin.datum = CabinDatum.new()
+	add_child_autofree(cabin)
+	var built := CockpitLayout.load_default().build(cabin)
+	var ids := ["BeaconResc", "BeaconCAdpt", "BeaconCRnty", "TmCalib", "TmStby", "TmMode",
+		"TapePlybk", "AntSel", "HfAnt"]
+	var failures: Array[String] = []
+	for id in ids:
+		var control: ControlBase = built[id]
+		var tip := _tip_at(control._touch.global_position)
+		if control._neighbour_is_nearer(tip):
+			failures.append("%s loses its centre" % id)
+		tip.free()
+		var box := _touch_box(control)
+		for child in cabin.panel_node("CentreInstrumentPanel").get_children():
+			var other := child as ControlBase
+			if other == null or other == control or other._touch == null:
+				continue
+			var other_box := _touch_box(other)
+			var d: Vector3 = other._touch.global_position - control._touch.global_position
+			if absf(d.x) < (box.x + other_box.x) / 2.0 and absf(d.y) < (box.y + other_box.y) / 2.0:
+				failures.append("%s and %s touch volumes overlap" % [id, other.name])
+	assert_eq(failures, [] as Array[String], "bank touch arbitration at the sheet pitch")
+
+
+func _touch_box(control: ControlBase) -> Vector3:
+	for child in control._touch.get_children():
+		var shape := child as CollisionShape3D
+		if shape != null and shape.shape is BoxShape3D:
+			return (shape.shape as BoxShape3D).size
+	return Vector3.ZERO

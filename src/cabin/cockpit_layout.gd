@@ -35,7 +35,9 @@ const TYPES := {
 ## Placement parameters CockpitLayout consumes itself rather than setting on
 ## the control: z_mm stands a control off the panel plane (e.g. on the
 ## centre panel's projecting upper bank).
-const LAYOUT_PARAMS := ["z_mm"]
+## z_mm: standoff; art_legend: the equipment ink letters the control, so
+## no panel caption is added.
+const LAYOUT_PARAMS := ["z_mm", "art_legend"]
 
 var rows: Array[Dictionary] = []
 var channels: Dictionary = {}
@@ -273,6 +275,8 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return # Cable handles retain their source-positioned bank captions.
 	if parse_params(r["params"]).has("z_mm"):
 		return # Standoff-mounted hardware wears the legend printed on its bank art.
+	if parse_params(r["params"]).get("art_legend", "") == "true":
+		return # The bank's ink prints its heading and position legends.
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
 	if r["type"] == "switch_breaker" and str(node.get("face_style")) == "overhead":

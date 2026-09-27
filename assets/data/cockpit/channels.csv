@@ -74,6 +74,15 @@ ctl.seq.sep_spcft,bool,-,control,SEP SPCFT green-only telelight/switch press
 ctl.seq.jett_fairing,bool,-,control,JETT FAIRING guarded pushbutton; channel only (no nose fairing or scanner cover is modelled)
 ctl.guid.sec_guidance,int,position,control,SEC GUIDANCE guarded switch 0 centre / 1 RGS (momentary) / 2 IGS; stand-in: nothing models secondary guidance
 ctl.oams.reg_pulse_squib,int,position,control,OAMS REG 0 SQUIB / 1 PULSE; starts at SQUIB as flown (NASM); function unsourced: drawn and inert (nothing consumes it)
+ctl.comms.beacon.resc,int,position,control,RESC beacon 0 W/O LT / 1 OFF / 2 ON; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.comms.beacon.c_adpt,int,position,control,C-ADPT beacon 0 CMD / 1 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.comms.beacon.c_rnty,int,position,control,C RNTY beacon 0 CMD / 1 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.tm.calib,int,position,control,TM CALIB 0 NO 2 / 1 NO 1; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.tm.stby,int,position,control,STBY TM 0 D/T / 1 OFF / 2 R/T; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.tm.mode,int,position,control,T/M 0 R/T & D/T / 1 CMD / 2 R/T & AC; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.tm.tape_plybk,int,position,control,TAPE PLYBK 0 RESET / 1 CMD / 2 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.comms.ant_sel,int,position,control,ANT SEL 0 ADPT / 1 RNTY; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.comms.hf_ant,int,position,control,HF ANT 0 RET / 1 OFF / 2 EXT; flown S/C 4 legends; drawn and inert (nothing consumes it)
 ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
 ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
 ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM
