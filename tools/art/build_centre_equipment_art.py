@@ -152,9 +152,12 @@ face_line(-36.5, 73.7, 6.7, 73.7)
 for knob_x, knob_y, mode_x, mode_y, row_x, rows, bottom_x, title in [
         (-63.8, 169.9, -50.7, 149.6, -44.0, [132.6, 110.0, 87.7], -61.8, 'NO. 1 AUDIO'),
         (30.5, 171.3, 19.6, 151.0, 10.3, [134.6, 112.4, 89.9], 32.0, 'NO. 2 AUDIO')]:
-    # The mode legend sits above the modelled 11 mm knob, which is larger
-    # than the drawn one; the drawing splits it around the pointer.
-    face_text(knob_x, knob_y+13.5, 'INT   UHF   HF', 2.6)
+    # Mode legends around the 7.9 mm knob, as drawn on sheet 3 (offsets
+    # from the knob centre, mm), in the flown S/C 4 wording (NASM panorama):
+    # RCD / UHF / INT / HF / HF DF; sheet 3 omits RCD and prints HF DT.
+    for dx, dy, words in [(-14.6, -0.7, 'RCD'), (-14.4, 6.1, 'UHF'), (-9.5, 11.6, 'INT'),
+                          (7.3, 11.6, 'HF'), (12.2, 6.8, 'HF'), (12.2, 3.8, 'DF')]:
+        face_text(knob_x+dx, knob_y+dy, words, 2.3)
     face_text(mode_x, mode_y, 'MODE', 3.4)
     face_text(bottom_x, 41.5, title, 3.2)
     for y, words in zip(rows, ['UHF', 'INT', 'HF']):
@@ -166,7 +169,19 @@ for x, y in [(-64.0,143.2),(-63.5,120.9),(-63.1,98.7),(-62.7,76.2),
     face_slot(x, y)
 face_text(-15.3, 191.9, 'UHF', 2.9)
 face_text(-15.3, 133.4, 'HF', 2.9)
-face_text(-14.5, 67.5, 'PTT  VOX', 2.6)
+# Toggle position legends where sheet 3 prints them (mm from each toggle):
+# UHF OFF / NO.1 / NO 2 (thrown sideways), HF OFF / ADPT / RNTY, KEYING
+# PTT / VOX / CONT INT over PTT.
+for (x, y), up, left, right in [((-15.4, 145.5), 'OFF', 'NO.1', 'NO 2'),
+                                ((-14.2, 91.0), 'OFF', 'ADPT', 'RNTY'),
+                                ((-13.1, 57.0), 'PTT', 'VOX', '')]:
+    face_text(x, y+9.5, up, 2.2)
+    face_text(x-15.5, y, left, 2.2)
+    if right:
+        face_text(x+14.3, y, right, 2.2)
+for dy, words in [(5.2, 'CONT'), (1.1, 'INT'), (-3.0, 'PTT')]:
+    face_text(-13.1+11.8, 57.0+dy, words, 2.0)
+face_line(-13.1+8.4, 57.0-1.0, -13.1+15.2, 57.0-1.0)
 face_text(-14.5, 41.8, 'KEYING', 2.9)
 # BEACON / TM / TAPE bank, re-registered to sheet 3 (2026-09-27) with the
 # same face-mm numbers as TELEMETRY_* in cabin_centre_equipment.gd and the
