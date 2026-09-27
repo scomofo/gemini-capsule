@@ -142,9 +142,12 @@ only as far as those two model rows do.
 **Panels against the OML.** `tests/unit/test_cabin_station_grid.gd` gates
 every panel face against the OML. All faces are inside it. The closest
 corners are:
-- the wings' lower outboard corners, 1.5–3 cm inside;
-- the side circuit-breaker panels' corners, 3.4–4 cm inside (after the
-  2026-09-27 move forward; see "Side panel position" below);
+- the wings' outboard corners, 2.5–4 cm inside (the lower outboard corners
+  were 1.5–3 cm inside before the 2026-09-27 wing correction; see
+  "Instrument wing height" below);
+- the side circuit-breaker panels' corners, 4.0–5.9 cm inside (3.4–4 cm
+  after the 2026-09-27 move forward, before the wing correction; see
+  "Side panel position" below);
 - both of those are within the registration uncertainty, so these panels
   sit against the skin;
 - the other panels have 7 cm or more.
@@ -299,11 +302,11 @@ at the sides. Neither source provides a new metric installation survey.
 
 | Current working region | Centre (m) | Tilt / toe / roll | Extent (m) | Confidence |
 |---|---|---|---|---|
-| Left instrument wing | (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
-| Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
+| Left instrument wing | (−0.3725, 0.1696, −0.6472); was (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); fore/aft [estimated] |
+| Right instrument wing | (+0.3725, 0.1696, −0.6472); was (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); fore/aft [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
 | Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
-| Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.63, 0.020, −0.495); was (±0.70, 0.100, 0.05) | 0° / ±69.5° / 0° (was ±90°) | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position: Fig. 3-1 / 3-7 and S/C 4 photos relative to the modelled wings (2026-09-27), still [estimated] |
+| Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.63, 0.060, −0.4564); was (±0.63, 0.020, −0.495), and before that (±0.70, 0.100, 0.05) | 0° / ±69.5° / 0° (was ±90°) | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position: Fig. 3-1 / 3-7 and S/C 4 photos relative to the modelled wings (2026-09-27), moved with the wing correction (2026-09-27), still [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.116 × 0.116 | extent: sheet 4; position [estimated] |
 | Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.261 × 0.404, drawn border | extent: sheet 4; position [estimated] |
 
@@ -387,6 +390,63 @@ corners are 3.4–4.0 cm inside the OML. Positions are relative to the wings,
 which are themselves `[estimated]`. Fig. 3-1 does not agree with the
 modelled wing roll, so the height carries that spread. See
 `docs/SC4_SOURCE_CHECKLIST.md`, "Side panel position".
+
+That height spread was the wing error below. After the wing correction the
+plates moved to (±0.63, 0.060, −0.4564).
+
+**Instrument wing height, 2026-09-27.** Both wings moved up 0.140 m along
+their own face, from (∓0.3725, 0.0350, −0.6858) to (∓0.3725, 0.1696,
+−0.6472), ±0.02 m. Tilt 16°, roll ±15° and the outline are unchanged.
+
+- **The error.** The wing outline is anchored at its inboard-bottom corner
+  (wing-local ±0.164, −0.20). That corner met the bottom of the old
+  0.726 m centre face. The 2026-09-24 centre-panel pass cut the face to
+  0.473 m under the hatch header, which raised its bottom edge. The wings
+  moved inboard but not up, which left the corner 0.156 m (along the face)
+  below the centre panel's bottom edge.
+- **SEDR 300 Fig. 3-5 sheet 3 (p. 3-23).** The model's own wing frames,
+  mapped back to the page, put both anchors at page y 1950. The centre
+  panel's bottom edge is at y 1932 and the corner, read directly, at
+  y ≈ 1970. So the corner is 6–12 mm below the edge. The model already takes
+  the wing outlines, the drawn control positions and the page rotation (roll)
+  from this sheet.
+- **SEDR 300 Fig. 3-1 (p. 3-2).** Read at 1.372 mm/px against the centre
+  panel, the inboard-bottom corners are 0.025 m below its bottom edge and the
+  outboard-bottom corners 0.093–0.10 m below. The model had 0.158 and 0.250.
+  The figure's widths agree with the model to 1.5 cm.
+- **NASM panorama (flown S/C 4).** Linear fits of centre-panel and right-wing
+  features against sheet 3 agree with the sheet's placement to about ±0.02 m
+  next to the joint: the 1A–2C row is level with the foot of the PROP gauge,
+  and the DC AMPS / VOLTS dials with the TM toggles. With the old offset, the
+  1A row would sit at the TM toggles.
+- **Not measurable for this:** the NASM stills (the owner's hatch views 9 and
+  17, and 02293 / 02298 / 02299), the fisheye SI2006-6407, and the S65
+  seat-view overlays. The fisheye is qualitatively consistent.
+
+Result: the corner is now 16 mm below the centre panel's bottom edge, between
+sheet 3 and Fig. 3-1.
+
+- **Fore/aft.** No source measures it. The move is along the face, so the
+  wing keeps its modelled 2.8 cm stand-off in front of the centre panel
+  plane. A pure vertical move would have put the left wing's outboard vertex
+  against the vessel wall.
+- **Roll.** Fig. 3-1 draws both wing bottoms at about 11°, and sheet 3 draws
+  the second astronaut's wing at 11.4°. Both are left at ±15°, which is within
+  the height uncertainty (about 0.02 m at the right outboard corner) and is an
+  owner decision.
+
+The side plates moved with the wings:
+
+- **z.** Both plates moved +0.0386 m, so the forward end stays 5 cm aft of
+  the wing's outermost point.
+- **y.** Fig. 3-1 now reads 0.03–0.10 m, whether registered against the
+  centre panel or against the corrected wing's outboard edge. The plates
+  are at 0.060 ±0.03 m.
+- **Not the full wing delta.** The plate height had come mostly from the
+  centre-panel registrations. Adding the wings' full +0.135 m would have put
+  the plate 0.1 m above where Fig. 3-1 draws it.
+
+See `docs/SC4_SOURCE_CHECKLIST.md`, "Instrument wing height".
 
 **Wings, 2026-09-24.** Sheet 3 draws each wing rotated on the page (command
 wing ~15°, second astronaut's ~11.4°). `CabinPanelStructure` reads each in a

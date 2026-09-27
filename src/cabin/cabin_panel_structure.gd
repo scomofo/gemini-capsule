@@ -54,9 +54,11 @@ const PEDESTAL_LOWER_GAP := 0.008
 # drawn rotated on the page; it is read in a frame rotated back by
 # COMMAND_WING_ROTATION / PILOT_WING_ROTATION (crops (300, 800, 1750, 2450)
 # and (2550, 800, 4000, 2450), PIL rotate with expand). Frame pixels convert
-# at the sheet scale, anchored at each wing's inboard-bottom corner, which
-# stays where the earlier photo-fit wing met the centre panel: +/-0.164 m,
-# -0.20 m in wing-local coordinates (inboard is +X on the left wing).
+# at the sheet scale, anchored at each wing's inboard-bottom corner:
+# +/-0.164 m, -0.20 m in wing-local coordinates (inboard is +X on the left
+# wing). The datum wing centre puts that corner 16 mm below the centre
+# panel's bottom edge, as sheet 3 and Fig. 3-1 draw it (2026-09-27; it was
+# 0.156 m below, left over from the taller pre-2026-09-24 centre face).
 const SHEET_SCALE := 0.295 / 904.0
 const COMMAND_WING_ROTATION := -15.0
 const PILOT_WING_ROTATION := 11.4
