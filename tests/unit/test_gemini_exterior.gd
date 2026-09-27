@@ -175,3 +175,41 @@ func test_each_section_builds_and_carries_its_material() -> void:
 		assert_not_null(mi.mesh, "%s: mesh" % child.name)
 		assert_not_null(mi.material_override, "%s: material" % child.name)
 	root.free()
+
+
+func test_rendered_sections_map_the_corrugation_fore_and_aft() -> void:
+	# The Rene 41 map's ridges run along +V. On the flown S/C 4 the cone's
+	# beads run fore and aft (NASM photos), so every vertex on one meridian
+	# must share its U, and V must grow along the body.
+	var mesh := GeminiExterior.build_section_mesh(GeminiExterior.REENTRY_MODULE, 173.97, 103.44, 32)
+	assert_not_null(mesh)
+	var arrays: Array = mesh.surface_get_arrays(0)
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	assert_eq(uvs.size(), verts.size(), "every vertex has a UV")
+	assert_eq(normals.size(), verts.size(), "every vertex has a normal")
+	assert_false((arrays[Mesh.ARRAY_TANGENT] as PackedFloat32Array).is_empty(), "tangents for the normal map")
+	var u_of_angle := {}
+	var fore_v := INF
+	var aft_v := -INF
+	for i in verts.size():
+		var v := verts[i]
+		var r := Vector2(v.y, v.z).length()
+		if r < 0.1 or absf(normals[i].x) > 0.99:
+			continue # cap vertices
+		var angle := snappedf(fposmod(atan2(v.z, v.y), TAU), 1e-4)
+		if angle > TAU - 1e-3:
+			continue # the duplicated seam column carries U = TAU x radius
+		if u_of_angle.has(angle):
+			assert_almost_eq(uvs[i].x, float(u_of_angle[angle]), 1e-6, "U constant along a meridian")
+		else:
+			u_of_angle[angle] = uvs[i].x
+		# Outward: the normal points away from the axis.
+		assert_gt(normals[i].dot(Vector3(0.0, v.y, v.z)), 0.0, "normal points outward")
+		if is_equal_approx(v.x, GeminiFrame.station_in_to_body_x_m(173.97)):
+			fore_v = minf(fore_v, uvs[i].y)
+		if is_equal_approx(v.x, GeminiFrame.station_in_to_body_x_m(103.44)):
+			aft_v = maxf(aft_v, uvs[i].y)
+	assert_eq(u_of_angle.size(), 32, "one U per meridian")
+	assert_gt(aft_v, fore_v, "V runs fore to aft along the body")

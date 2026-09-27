@@ -11,7 +11,11 @@
 ## This is the envelope only: no hatches, windows, thruster ports, shingle
 ## relief or retro faces. It exists so there is something dimensionally
 ## honest on screen before the Blender assemblies land, and so the drawing
-## can be checked in the engine rather than only in a test.
+## can be checked in the engine rather than only in a test. The rendered
+## section meshes (build_node) carry normals, tangents and UVs so the
+## delivered material maps land the right way round: U runs around the
+## body and V along it, so the Rene 41 corrugation ridges (which run along
+## +V in the map) run fore and aft, as the flown S/C 4 shingles' beads do.
 ##
 ## Meshes are built in the simulator body frame (+X nose, +Y starboard,
 ## +Z crew-down), in metres, with the body origin at the legacy structural
@@ -215,7 +219,80 @@ static func build_section_mesh(assembly: String, from_in: float, to_in: float,
 			kept.append(Vector2(station_to_body_x_m(station), diameter * Units.INCH_IN_M * 0.5))
 	if kept.size() < 2:
 		return null
-	return _revolve_profile(kept, segments)
+	return _revolve_textured(kept, segments)
+
+
+## Metres of material map per UV unit; the delivered maps tile 1 m square.
+const UV_TILE_M := 1.0
+
+
+## A revolved section for rendering: every profile band gets its own ring
+## pair (flat along the profile, smooth around it), a seam column
+## duplicated at 360 degrees, analytic outward normals and tangents.
+## U = angle x the section's mean radius, so a line of constant U is a
+## meridian and map ridges along V follow the body's generatrix; V is the
+## slant distance along the profile from the section's forward end. Open
+## ends are capped with a flat fan, as in _revolve_profile().
+static func _revolve_textured(profile: Array[Vector2], segments: int) -> ArrayMesh:
+	var mean_r := 0.0
+	for p in profile:
+		mean_r += p.y
+	mean_r /= float(profile.size())
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 0
+	var slant := 0.0
+	for band in profile.size() - 1:
+		var a := profile[band]
+		var b := profile[band + 1]
+		var length := a.distance_to(b)
+		if length <= 0.0:
+			continue
+		# Outward meridian normal of the band: (dr, -dx) / length.
+		var n := Vector2(b.y - a.y, -(b.x - a.x)) / length
+		var base := count
+		for ring in [a, b]:
+			var v: float = (slant + (0.0 if ring == a else length)) / UV_TILE_M
+			for step in segments + 1:
+				var theta := TAU * float(step) / float(segments)
+				st.set_normal(Vector3(n.x, n.y * cos(theta), n.y * sin(theta)).normalized())
+				st.set_uv(Vector2(theta * mean_r / UV_TILE_M, v))
+				st.add_vertex(Vector3(ring.x, ring.y * cos(theta), ring.y * sin(theta)))
+				count += 1
+		for step in segments:
+			var f0 := base + step
+			var f1 := base + step + 1
+			var a0 := base + segments + 1 + step
+			var a1 := a0 + 1
+			# A ring on the axis collapses one triangle of each quad.
+			if b.y > 0.0:
+				st.add_index(f0); st.add_index(a0); st.add_index(a1)
+			if a.y > 0.0:
+				st.add_index(f0); st.add_index(a1); st.add_index(f1)
+		slant += length
+	for entry in [[profile[0], 1.0], [profile[profile.size() - 1], -1.0]]:
+		var end: Vector2 = entry[0]
+		if end.y <= 0.0:
+			continue
+		var facing: float = entry[1]
+		var centre := count
+		st.set_normal(Vector3(facing, 0.0, 0.0))
+		st.set_uv(Vector2.ZERO)
+		st.add_vertex(Vector3(end.x, 0.0, 0.0))
+		count += 1
+		for step in segments + 1:
+			var theta := TAU * float(step) / float(segments)
+			st.set_normal(Vector3(facing, 0.0, 0.0))
+			st.set_uv(Vector2(cos(theta), sin(theta)) * end.y / UV_TILE_M)
+			st.add_vertex(Vector3(end.x, end.y * cos(theta), end.y * sin(theta)))
+			count += 1
+		for step in segments:
+			if facing > 0.0:
+				st.add_index(centre); st.add_index(centre + 1 + step); st.add_index(centre + 2 + step)
+			else:
+				st.add_index(centre); st.add_index(centre + 2 + step); st.add_index(centre + 1 + step)
+	st.generate_tangents()
+	return st.commit()
 
 
 ## Both assemblies as MeshInstance3D children of one node, on the datum, split
