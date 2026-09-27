@@ -14,6 +14,23 @@ const UPPER_BANK_OFFSET := Vector3(0.0, -0.020, 0.060)
 # 0.3263 mm per 300 dpi px from the panel border), while the OAMS / RCS knob
 # on the same row sits on its drawing. This re-registers that group only.
 const HEATER_ROW_OFFSET := Vector3(0.027, -0.014, 0.0)
+# Voice control plate (NO. 1 AUDIO, UHF / HF / KEYING, NO. 2 AUDIO), in mm
+# on the sourced face: the direct sheet-3 conversion (0.3263 mm per 300 dpi
+# px from the panel border). The atlas generator carries the same numbers.
+const AUDIO_TOP_MM := 196.3
+const AUDIO_BOTTOM_MM := 36.6
+# Left and right edge of each strip (drawn dividers at -36.5 and 6.7 mm).
+const AUDIO_STRIPS_MM := [Vector2(-93.4, -36.5), Vector2(-36.5, 6.7), Vector2(6.7, 61.9)]
+const AUDIO_MODE_KNOBS_MM := [Vector2(-63.8, 169.9), Vector2(30.5, 171.3)]
+# Thumbwheel pairs: NO. 1 UHF / INT / HF, NO. 2 UHF / INT / HF, then the
+# centre strip's UHF and HF squelch wheels.
+const AUDIO_WHEELS_MM := [Vector2(-63.4, 132.6), Vector2(-63.4, 110.0), Vector2(-62.3, 87.7),
+	Vector2(31.4, 134.6), Vector2(31.8, 112.4), Vector2(32.5, 89.9),
+	Vector2(-15.7, 175.4), Vector2(-14.6, 117.8)]
+# Passive HF (ADPT / RNTY) and KEYING toggles; UHF is the live UhfSel.
+const AUDIO_TOGGLES_MM := [Vector2(-14.2, 91.0), Vector2(-13.1, 57.0)]
+const AUDIO_SCREWS_MM := [Vector2(-90.1, 189.7), Vector2(55.9, 192.7),
+	Vector2(-87.0, 40.2), Vector2(58.4, 41.8)]
 const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 	Color(0.012, 0.015, 0.013), Color(0.56, 0.55, 0.48),
 	Color(0.24, 0.085, 0.018), Color(0.42, 0.14, 0.045), Color(0.54, 0.56, 0.53)]
@@ -177,6 +194,33 @@ func _case(center: Vector2, size: Vector2, face_material := 2) -> void:
 	_decal(center,size-Vector2(0.009,0.009),0.0153)
 
 
+## Authoring-plane point for a position in mm on the sourced face (the
+## inverse of CabinPanelStructure.centre_face()).
+func _src(mm: Vector2) -> Vector2:
+	var m := mm / 1000.0
+	return Vector2(m.x / CabinPanelStructure.CENTRE_SCALE.x, CabinPanelStructure.CENTRE_TOP
+		- (CabinPanelStructure.CENTRE_TOP - m.y) / CabinPanelStructure.CENTRE_SCALE.y)
+
+
+func _src_size(mm: Vector2) -> Vector2:
+	return mm / 1000.0 / CabinPanelStructure.CENTRE_SCALE
+
+
+## A drawn thumbwheel window (27.5 x 12 mm) with its two wheels and ribs.
+func _wheel_pair(centre_mm: Vector2) -> void:
+	var c := _src(centre_mm)
+	var bezel := _src_size(Vector2(27.5, 12.0))
+	_box(Vector3(c.x,c.y,0.008),Vector3(bezel.x,bezel.y,0.012),1)
+	var wheel := _src_size(Vector2(11.0, 10.0))
+	var rib := _src_size(Vector2(11.0, 0.8))
+	for dx in [-6.5, 6.5]:
+		var w := _src(centre_mm + Vector2(dx, 0.0))
+		_box(Vector3(w.x,w.y,0.0145),Vector3(wheel.x,wheel.y,0.001),2)
+		for dy in [-3.3, 3.3]:
+			var r := _src(centre_mm + Vector2(dx, dy))
+			_box(Vector3(r.x,r.y,0.016),Vector3(rib.x,rib.y,0.002),6)
+
+
 func _toggle(x: float, y: float) -> void:
 	_with_anchor(Vector2(x, y), _toggle_at.bind(x, y))
 
@@ -286,24 +330,28 @@ func _build(panel: Node3D) -> void:
 	_placement_offset = Vector3.ZERO
 	_knob(0.128,0.083,0.015)
 	_decal(Vector2(0.11,0.097),Vector2(0.10,0.052),0.002)
-	# Twin AUDIO strips, each with its MODE selector (UHF/INT/HF/HF DT).
-	for x in [-0.073,0.053]:
-		_box(Vector3(x,-0.065,0.002),Vector3(0.070,0.249,0.004),0)
-		_decal(Vector2(x,-0.065),Vector2(0.069,0.248),0.0045)
-		_knob(x,0.012)
-		for y in [-0.039,-0.085,-0.131]:
-			_box(Vector3(x,y,0.008),Vector3(0.052,0.018,0.012),1)
-			for dx in [-0.018,0.0,0.018]:
-				_box(Vector3(x+dx,y,0.0145),Vector3(0.012,0.012,0.001),2)
-				for dy in [-0.005,0.005]:
-					_box(Vector3(x+dx,y+dy,0.016),Vector3(0.012,0.001,0.002),6)
-	# UHF / HF / KEYING centre strip, deliberately no fabricated wheel values.
-	# The live UhfSel toggle (NO.1/OFF/NO.2) takes the UHF toggle at y 0.028.
-	_box(Vector3(-0.010,-0.065,0.002),Vector3(0.046,0.249,0.004),0)
-	_decal(Vector2(-0.010,-0.065),Vector2(0.045,0.248),0.0045)
-	for y in [-0.024,-0.074]:
-		_toggle(-0.010,y)
-	_knob(-0.010,-0.140)
+	# NO. 1 AUDIO / UHF-HF-KEYING / NO. 2 AUDIO plate, laid out from the
+	# sheet-3 conversion (AUDIO_* in mm on the sourced face) and mapped back
+	# to the authoring plane, so hardware, decals and the atlas ink
+	# (tools/art/build_centre_equipment_art.py, same numbers) stay registered.
+	# No fabricated wheel values. The live UhfSel takes the UHF toggle.
+	var plate_y := (AUDIO_TOP_MM + AUDIO_BOTTOM_MM) / 2.0
+	for strip: Vector2 in AUDIO_STRIPS_MM:
+		var c := _src(Vector2((strip.x + strip.y) / 2.0, plate_y))
+		var size := _src_size(Vector2(strip.y - strip.x, AUDIO_TOP_MM - AUDIO_BOTTOM_MM))
+		_box(Vector3(c.x,c.y,0.002),Vector3(size.x,size.y,0.004),0)
+		_decal(c,size-Vector2(0.001,0.001),0.0045)
+	for knob: Vector2 in AUDIO_MODE_KNOBS_MM:
+		var k := _src(knob)
+		_knob(k.x,k.y)
+	for wheels: Vector2 in AUDIO_WHEELS_MM:
+		_wheel_pair(wheels)
+	for toggle: Vector2 in AUDIO_TOGGLES_MM:
+		var t := _src(toggle)
+		_toggle(t.x,t.y)
+	for screw: Vector2 in AUDIO_SCREWS_MM:
+		var f := _src(screw)
+		_screw(f.x,f.y,0.005)
 	for y in [0.027,-0.050,-0.128]:
 		_box(Vector3(0.134,y,0.002),Vector3(0.071,0.070,0.004),0)
 		_decal(Vector2(0.134,y),Vector2(0.070,0.069),0.0045)

@@ -177,7 +177,7 @@ proxy and must not count as VCC completeness.
 
 | id | type | label | notes | channel | src | conf |
 |---|---|---|---|---|---|---|
-| L_UHF_SEL | proxy | UHF | binary runtime stand-in only | ctl.comms.uhf.on | FAM IX 9-55..9-61 | C |
+| L_UHF_SEL | proxy | UHF | binary runtime stand-in only; at its drawn NO.1 / OFF / NO.2 toggle (-15.4, 145.5) mm on the voice control plate, re-registered to sheet 3 (2026-09-27) | ctl.comms.uhf.on | FAM IX 9-55..9-61 | C |
 
 ## Power and mode controls traced from Figure 3-5 (2026-09-24)
 

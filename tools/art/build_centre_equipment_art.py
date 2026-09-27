@@ -88,19 +88,65 @@ text(-49,78,'HEATERS',3.4)
 text(40,113,'PULSE',3.2); text(40,80,'SQUIB',3.2)
 text(128,108,'OAMS / RCS',3.1)
 
-# Voice centre: two audio strips, a narrow keying strip, and telemetry bank.
-for cx, title in [(-73,'NO. 1 AUDIO'),(53,'NO. 2 AUDIO')]:
-    rect(cx,-65,70,249)
-    text(cx,-185,title,3.2)
-    text(cx,47,'MODE',3.4)
-    text(cx,37,'INT   UHF   HF',2.6)
-    for y, words in [(-39,'UHF'),(-85,'INT'),(-131,'HF')]:
-        text(cx,y+13,words,3.3)
+# Voice control plate, re-registered to sheet 3 (2026-09-27). Positions are
+# the direct sheet-3 conversion in mm on the sourced face (0.3263 mm per
+# 300 dpi px from the panel border), the same numbers as the AUDIO_*
+# constants in src/cabin/cabin_centre_equipment.gd; src() maps them back to
+# this authoring plane (the inverse of CabinPanelStructure.centre_face()).
+FACE_SX, FACE_SY, FACE_TOP = 0.295/0.36, (0.295*1450/904)/0.726, 496.0
+
+
+def src(x, y):
+    return x/FACE_SX, FACE_TOP-(FACE_TOP-y)/FACE_SY
+
+
+def face_text(x, y, words, size):
+    # Centred on (x, y) in face mm; the baseline sits ~0.36 em below centre.
+    ax, ay = src(x, y)
+    text(ax, ay-0.36*size, words, size)
+
+
+def face_rect(x0, y0, x1, y1):
+    ax0, ay0 = src(x0, y0)
+    ax1, ay1 = src(x1, y1)
+    rect((ax0+ax1)/2, (ay0+ay1)/2, ax1-ax0, ay1-ay0)
+
+
+def face_line(x0, y0, x1, y1):
+    line(*src(x0, y0), *src(x1, y1))
+
+
+def face_slot(x, y, w=25.5, h=4.6):
+    # Rounded thumbwheel access slot outline, as drawn above and below each window.
+    ax, ay = src(x, y)
+    aw, ah = w/FACE_SX, h/FACE_SY
+    parts.append(f'<rect x="{ax-aw/2+180:g}" y="{550-ay-ah/2:g}" width="{aw:g}" height="{ah:g}" rx="{ah/2:g}" fill="none" stroke="{INK}" stroke-width=".35"/>')
+
+
+AUDIO_TOP, AUDIO_BOTTOM = 196.3, 36.6
+for x0, x1 in [(-93.4,-36.5),(-36.5,6.7),(6.7,61.9)]:
+    face_rect(x0, AUDIO_BOTTOM, x1, AUDIO_TOP)
+face_line(-36.5, 137.1, 6.7, 137.1)
+face_line(-36.5, 73.7, 6.7, 73.7)
+for knob_x, knob_y, mode_x, mode_y, row_x, rows, bottom_x, title in [
+        (-63.8, 169.9, -50.7, 149.6, -44.0, [132.6, 110.0, 87.7], -61.8, 'NO. 1 AUDIO'),
+        (30.5, 171.3, 19.6, 151.0, 10.3, [134.6, 112.4, 89.9], 32.0, 'NO. 2 AUDIO')]:
+    # The mode legend sits above the modelled 11 mm knob, which is larger
+    # than the drawn one; the drawing splits it around the pointer.
+    face_text(knob_x, knob_y+13.5, 'INT   UHF   HF', 2.6)
+    face_text(mode_x, mode_y, 'MODE', 3.4)
+    face_text(bottom_x, 41.5, title, 3.2)
+    for y, words in zip(rows, ['UHF', 'INT', 'HF']):
         # Blank thumbwheel windows; no false received/audio setting digits.
-rect(-10,-65,46,249)
-for y, words in [(46,'UHF'),(-3,'HF'),(-53,'SQUELCH'),(-115,'KEYING')]:
-    text(-10,y,words,2.9)
-text(-10,-156,'PTT  VOX',2.6)
+        face_text(row_x, y, words, 3.3)
+for x, y in [(-64.0,143.2),(-63.5,120.9),(-63.1,98.7),(-62.7,76.2),
+             (31.0,145.4),(31.2,123.2),(31.8,100.7),(32.2,78.3),
+             (-16.1,186.4),(-15.4,164.2),(-15.0,128.5),(-14.6,106.9)]:
+    face_slot(x, y)
+face_text(-15.3, 191.9, 'UHF', 2.9)
+face_text(-15.3, 133.4, 'HF', 2.9)
+face_text(-14.5, 67.5, 'PTT  VOX', 2.6)
+face_text(-14.5, 41.8, 'KEYING', 2.9)
 for y, title, labels in [(55,'BEACON CONTROL',['RESC','C-ADPT','C-RNTY']),(-22,'TM CONTROL',['CALIB','STBY T/M','T/M']),(-100,'',['TAPE','ANT SEL','HF ANT'])]:
     rect(134,y-28,71,70)
     text(134,y-4,title,3)
