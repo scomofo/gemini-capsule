@@ -31,6 +31,14 @@ const AUDIO_WHEELS_MM := [Vector2(-63.4, 132.6), Vector2(-63.4, 110.0), Vector2(
 const AUDIO_TOGGLES_MM := [Vector2(-14.2, 91.0), Vector2(-13.1, 57.0)]
 const AUDIO_SCREWS_MM := [Vector2(-90.1, 189.7), Vector2(55.9, 192.7),
 	Vector2(-87.0, 40.2), Vector2(58.4, 41.8)]
+# BEACON CONTROL / TM CONTROL / TAPE PLYBK-ANT SEL-HF ANT bank, same
+# conversion: the three boxes (x 63.0 to 141.0 mm) and their nine toggles,
+# each measured on its own (the sheet is drawn ~1.4 deg tilted).
+const TELEMETRY_BOXES_MM := [Rect2(63.0, 151.3, 78.0, 47.4), Rect2(63.0, 102.8, 78.0, 47.2),
+	Rect2(63.0, 54.5, 78.0, 48.3)]
+const TELEMETRY_TOGGLES_MM := [Vector2(76.7, 166.3), Vector2(102.8, 166.6), Vector2(126.4, 167.3),
+	Vector2(78.1, 119.4), Vector2(102.4, 119.9), Vector2(127.7, 120.2),
+	Vector2(79.1, 72.1), Vector2(103.6, 72.6), Vector2(128.8, 73.2)]
 const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 	Color(0.012, 0.015, 0.013), Color(0.56, 0.55, 0.48),
 	Color(0.24, 0.085, 0.018), Color(0.42, 0.14, 0.045), Color(0.54, 0.56, 0.53)]
@@ -352,11 +360,16 @@ func _build(panel: Node3D) -> void:
 	for screw: Vector2 in AUDIO_SCREWS_MM:
 		var f := _src(screw)
 		_screw(f.x,f.y,0.005)
-	for y in [0.027,-0.050,-0.128]:
-		_box(Vector3(0.134,y,0.002),Vector3(0.071,0.070,0.004),0)
-		_decal(Vector2(0.134,y),Vector2(0.070,0.069),0.0045)
-		for x in [0.111,0.134,0.157]:
-			_toggle(x,y-0.010)
+	# BEACON / TM / TAPE bank from the sheet-3 conversion (TELEMETRY_*),
+	# passive: none of its switches is modelled as a control.
+	for box: Rect2 in TELEMETRY_BOXES_MM:
+		var c := _src(box.get_center())
+		var size := _src_size(box.size)
+		_box(Vector3(c.x,c.y,0.002),Vector3(size.x,size.y,0.004),0)
+		_decal(c,size-Vector2(0.001,0.001),0.0045)
+	for toggle: Vector2 in TELEMETRY_TOGGLES_MM:
+		var t := _src(toggle)
+		_toggle(t.x,t.y)
 	var mesh := ArrayMesh.new()
 	for s in _surfaces:
 		s.index()
