@@ -143,7 +143,8 @@ only as far as those two model rows do.
 every panel face against the OML. All faces are inside it. The closest
 corners are:
 - the wings' lower outboard corners, 1.5–3 cm inside;
-- the side circuit-breaker panels' forward upper corners, 2.5–3 cm inside;
+- the side circuit-breaker panels' corners, 3.4–4 cm inside (after the
+  2026-09-27 move forward; see "Side panel position" below);
 - both of those are within the registration uncertainty, so these panels
   sit against the skin;
 - the other panels have 7 cm or more.
@@ -302,7 +303,7 @@ at the sides. Neither source provides a new metric installation survey.
 | Right instrument wing | (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; position [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
 | Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
-| Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.70, 0.100, 0.05) | 0° / ±90° / 0° | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position [estimated] |
+| Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.63, 0.020, −0.495); was (±0.70, 0.100, 0.05) | 0° / ±69.5° / 0° (was ±90°) | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position: Fig. 3-1 / 3-7 and S/C 4 photos relative to the modelled wings (2026-09-27), still [estimated] |
 | Water-management panel | (0.70, −0.05, 0.43) | 0° / −90° / 0° | 0.116 × 0.116 | extent: sheet 4; position [estimated] |
 | Overhead bank | (0, 0.5262, −0.2400) | 68.5° / 0° / 0° | 0.261 × 0.404, drawn border | extent: sheet 4; position [estimated] |
 
@@ -351,6 +352,41 @@ datum centre y 0.160 → 0.100 m, controls move ≤ 2.6 mm in the cabin). A
 sidewall sill (`SideBankSillL/R`) 20 mm proud of the outline replaces the
 0.49 × 0.52 m `SideBankBacking` box. See `docs/SC4_SOURCE_CHECKLIST.md`,
 "Side panel plate re-fit".
+
+**Side panel position, 2026-09-27.** The side switch/CB plates moved from
+(±0.70, 0.100, 0.050) at toe ±90° to (±0.63, 0.020, −0.495) at toe ±69.5°,
+about 0.55 m forward and 0.08 m down. Four sources, all read against the
+modelled instrument wings, put the plate's forward end just aft of the wing's
+outboard edge, level with it:
+
+- SEDR 300 Fig. 3-1 (p. 3-2), upper view, looking forward. It draws each side
+  panel directly outboard of its wing's outboard edge and at the same height.
+  The view is close to an orthographic view along the axis. At the centre
+  panel's 0.295 m width (1.372 mm per 300 dpi px) the side panel is drawn
+  0.19–0.21 m tall, its true height. The upper and lower views share one
+  outer circle, whose radius (0.83 m) is the OML at about Z139. The panels
+  therefore lie forward of that cut. The panel's face is drawn with a
+  0.15–0.2 m projected width, so it is not parallel to the axis.
+- SEDR 300 Fig. 3-7 sheet 1 (S/C 7, p. 3-28). The left panel sits on the
+  sidewall immediately aft of the command pilot's panel, with a vent strip
+  between them. The utility receptacle is at its aft end, as the text says,
+  and the left fairing pouch is below it.
+- NASM photo of S/C 4 through the left hatch (`nasm_owner/9.jpg`). The right
+  panel's forward end adjoins the right wing's outboard gauges, above a
+  stowage pouch. A 0.5 m gap would appear as more than one plate length.
+- NASM fisheye (SI2006-6407). The right panel is beside the suited pilot's
+  knee, just aft of and below the right instrument panel.
+
+The forward end is at z −0.65 (wing outboard edge at about −0.70, minus a
+0.02–0.07 m gap), ±0.05 m. The centre height is 0.02 ±0.05 m: Fig. 3-1 read
+against the centre panel's lower and upper edges gives +0.06 / +0.03, and
+against the wing's outboard vertex −0.04. At that station the OML is 0.62–0.70 m
+in radius, so the plate cannot stay at |x| 0.70. It lies along the 20.5° cone
+instead: its normal is the wall's inward normal (toe ±69.5°), and its face
+corners are 3.4–4.0 cm inside the OML. Positions are relative to the wings,
+which are themselves `[estimated]`. Fig. 3-1 does not agree with the
+modelled wing roll, so the height carries that spread. See
+`docs/SC4_SOURCE_CHECKLIST.md`, "Side panel position".
 
 **Wings, 2026-09-24.** Sheet 3 draws each wing rotated on the page (command
 wing ~15°, second astronaut's ~11.4°). `CabinPanelStructure` reads each in a
