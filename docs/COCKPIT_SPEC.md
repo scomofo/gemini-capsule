@@ -178,6 +178,9 @@ proxy and must not count as VCC completeness.
 | id | type | label | notes | channel | src | conf |
 |---|---|---|---|---|---|---|
 | L_UHF_SEL | proxy | UHF | binary runtime stand-in only; at its drawn NO.1 / OFF / NO.2 toggle (-15.4, 145.5) mm on the voice control plate, re-registered to sheet 3 (2026-09-27) | ctl.comms.uhf.on | FAM IX 9-55..9-61 | C |
+| C_BEACON_CONTROL | toggle_switch[] | BEACON CONTROL | RESC ON / OFF / W/O LT; C-ADPT CONT / CMD; C RNTY CONT / CMD. Flown S/C 4 legends (NASM fisheye SI2006-6407, panorama A19670209000); sheet 3 prints S-BAND / C-BAND, the S/C 3 fit. At their drawn positions on the re-registered bank; drawn and inert, start lever down as displayed [estimated] | ctl.comms.beacon.resc, ctl.comms.beacon.c_adpt, ctl.comms.beacon.c_rnty | Fig. 3-5 sheet 3; SI2006-6407; NASM panorama | C |
+| C_TM_CONTROL | toggle_switch[] | TM CONTROL | CALIB NO 1 / NO 2; STBY TM R/T / OFF / D/T; T/M R/T & AC / CMD / R/T & D/T. Flown legends as above; drawn and inert, start lever down [estimated] | ctl.tm.calib, ctl.tm.stby, ctl.tm.mode | Fig. 3-5 sheet 3; SI2006-6407; NASM panorama | C |
+| C_TAPE_ANT | toggle_switch[] | TAPE PLYBK, ANT SEL, HF ANT | TAPE PLYBK CONT / CMD / RESET; ANT SEL RNTY / ADPT; HF ANT EXT / OFF / RET in a fixed black channel guard (flown photos; sheet 3 draws no guard). Drawn and inert, start lever down [estimated] | ctl.tm.tape_plybk, ctl.comms.ant_sel, ctl.comms.hf_ant | Fig. 3-5 sheet 3; SI2006-6407; NASM panorama | C |
 
 ## Power and mode controls traced from Figure 3-5 (2026-09-24)
 

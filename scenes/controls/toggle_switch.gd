@@ -31,6 +31,11 @@ extends ControlBase
 ## Positions that spring back to rest_position when released.
 @export var momentary_positions: PackedInt32Array = []
 @export var rest_position: int = 0
+## Touch volume width and height in metres (0 keeps the scene's 30 x 60 mm
+## box). Close-pitch banks set a smaller box so neighbours' volumes do not
+## meet.
+@export var touch_width: float = 0.0
+@export var touch_height: float = 0.0
 
 var position_index: int = 0:
 	set = set_position_index
@@ -43,6 +48,10 @@ var _unlocked_until: float = -1.0
 
 
 func _ready() -> void:
+	if touch_width > 0.0 and touch_height > 0.0:
+		var box := BoxShape3D.new()
+		box.size = Vector3(touch_width, touch_height, 0.05)
+		($Touch/CollisionShape3D as CollisionShape3D).shape = box
 	super()
 	if _guard:
 		_guard.visible = guarded

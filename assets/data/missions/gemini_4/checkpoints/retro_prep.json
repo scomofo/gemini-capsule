@@ -3,6 +3,11 @@
     "ctl.ace.mode": 6,
     "ctl.att_ind.cmd": 1,
     "ctl.att_ind.plt": 1,
+    "ctl.comms.ant_sel": 0,
+    "ctl.comms.beacon.c_adpt": 0,
+    "ctl.comms.beacon.c_rnty": 0,
+    "ctl.comms.beacon.resc": 0,
+    "ctl.comms.hf_ant": 0,
     "ctl.comms.uhf.on": 1,
     "ctl.comp.mode": 0,
     "ctl.comp.on": 0,
@@ -132,6 +137,10 @@
     "ctl.timer.set_sec10": 0,
     "ctl.timer.start": false,
     "ctl.timer.stop": false,
+    "ctl.tm.calib": 0,
+    "ctl.tm.mode": 0,
+    "ctl.tm.stby": 0,
+    "ctl.tm.tape_plybk": 0,
     "guid.bank_cmd_deg": 0.0
   },
   "clock": {
@@ -151,6 +160,10 @@
     "AmpSel": {
       "position_index": 3
     },
+    "AntSel": {
+      "guard_open": false,
+      "position_index": 0
+    },
     "ArmAutoRetro": {
       "value": false
     },
@@ -164,6 +177,18 @@
     "AttIndPlt": {
       "guard_open": false,
       "position_index": 2
+    },
+    "BeaconCAdpt": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "BeaconCRnty": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "BeaconResc": {
+      "guard_open": false,
+      "position_index": 0
     },
     "BoostInsertArm": {
       "guard_open": false,
@@ -356,6 +381,10 @@
     },
     "FdiRefPlt": {
       "position_index": 1
+    },
+    "HfAnt": {
+      "guard_open": false,
+      "position_index": 0
     },
     "HiAltDrogue": {
       "guard_open": false,
@@ -562,6 +591,10 @@
       "guard_open": false,
       "position_index": 2
     },
+    "TapePlybk": {
+      "guard_open": false,
+      "position_index": 0
+    },
     "TimerDir": {
       "guard_open": false,
       "position_index": 0
@@ -583,6 +616,18 @@
     "TimerStop": {
       "guard_open": false,
       "value": false
+    },
+    "TmCalib": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "TmMode": {
+      "guard_open": false,
+      "position_index": 0
+    },
+    "TmStby": {
+      "guard_open": false,
+      "position_index": 0
     },
     "UhfSel": {
       "guard_open": false,

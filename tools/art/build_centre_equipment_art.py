@@ -148,21 +148,46 @@ face_text(-15.3, 133.4, 'HF', 2.9)
 face_text(-14.5, 67.5, 'PTT  VOX', 2.6)
 face_text(-14.5, 41.8, 'KEYING', 2.9)
 # BEACON / TM / TAPE bank, re-registered to sheet 3 (2026-09-27) with the
-# same face-mm numbers as TELEMETRY_* in cabin_centre_equipment.gd. The
-# lettering is unchanged (see SC4_SOURCE_CHECKLIST for the flown legends).
+# same face-mm numbers as TELEMETRY_* in cabin_centre_equipment.gd and the
+# toggles' positions in controls.csv. Legends are the flown S/C 4 ones
+# (NASM fisheye SI2006-6407 and panorama): the owner closed the beacon
+# discrepancy in favour of SEDR's S/C 4 text over sheet 3's S-BAND / C-BAND.
 BANK_X0, BANK_X1, BANK_DIVIDERS = 63.0, 141.0, (91.7, 115.5)
-for (y0, y1), divider_top, title, title_y, label_y, labels in [
-        ((151.3, 198.7), 192.4, 'BEACON CONTROL', 195.8, 189.0, ['RESC','C-ADPT','C-RNTY']),
-        ((102.8, 150.0), 143.4, 'TM CONTROL', 146.7, 139.3, ['CALIB','STBY T/M','T/M']),
-        ((54.5, 102.8), 102.8, '', None, 95.0, ['TAPE','ANT SEL','HF ANT'])]:
+
+
+def face_vtext(x, y, word, size):
+    # Letters stacked top to bottom, centred on (x, y), as the panel prints
+    # a centre-position legend beside its toggle.
+    step = size*1.15*FACE_SY
+    for k, letter in enumerate(word):
+        face_text(x, y+(len(word)-1)/2*step-k*step, letter, size)
+
+
+for (y0, y1), divider_top, title, title_y, heading_y, headings in [
+        ((151.3, 198.7), 192.4, 'BEACON CONTROL', 195.8, 189.0, [['RESC'],['C-ADPT'],['C RNTY']]),
+        ((102.8, 150.0), 143.4, 'TM CONTROL', 146.7, 139.3, [['CALIB'],['STBY TM'],['T/M']]),
+        ((54.5, 102.8), 102.8, '', None, 97.3, [['TAPE','PLYBK'],['ANT','SEL'],['HF','ANT']])]:
     face_rect(BANK_X0, y0, BANK_X1, y1)
     for x in BANK_DIVIDERS:
         face_line(x, y0, x, divider_top)
     if title:
         face_text((BANK_X0+BANK_X1)/2, title_y, title, 3)
-    for x, words in zip([77.3, 103.6, 128.2], labels):
-        face_text(x, label_y, words, 2.3)
-face_text(102.0, 49.0, 'TAPE / ANT SEL', 2.9)
+    for x, lines in zip([77.3, 103.6, 128.2], headings):
+        for k, words in enumerate(lines):
+            face_text(x, heading_y-k*4.0, words, 2.3)
+# Position legends ~11 mm from each toggle centre, where the sheet and the
+# flown panel print them: (toggle, up, centre, down, side of the centre legend).
+for (x, y), up, centre, down, side in [
+        ((76.7, 166.3), 'ON', 'OFF', 'W/O LT', -1), ((102.8, 166.6), 'CONT', '', 'CMD', 0),
+        ((126.4, 167.3), 'CONT', '', 'CMD', 0),
+        ((78.1, 119.4), 'NO 1', '', 'NO 2', 0), ((102.4, 119.9), 'R/T', 'OFF', 'D/T', -1),
+        ((127.7, 120.2), 'R/T & AC', 'CMD', 'R/T & D/T', 1),
+        ((79.1, 72.1), 'CONT', 'CMD', 'RESET', -1), ((103.6, 72.6), 'RNTY', '', 'ADPT', 0),
+        ((128.8, 73.2), 'EXT', 'OFF', 'RET', -1)]:
+    face_text(x, y+11.0, up, 2.0)
+    face_text(x, y-11.0, down, 2.0)
+    if centre:
+        face_vtext(x+side*10.5, y, centre, 1.9)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="2340" viewBox="0 0 360 780">\n' + '\n'.join(parts) + '\n</svg>\n')
