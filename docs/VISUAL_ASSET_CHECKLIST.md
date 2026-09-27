@@ -393,8 +393,70 @@ shield is a large, visually distinctive surface with no material target at
 all, and it is the one surface a player sees on the recovered article and
 during re-entry.
 
-- [ ] Decide whether the heat shield needs its own PBR set, or is carried by
+- [ ] Decide whether the heat shield needs its own PBR set (its fallback colour now follows the flown disc; see "Exterior photo check"), or is carried by
       the re-entry visual effects already in `cabin_presentation.gd`
+
+## Exterior photo check (2026-09-27)
+
+Owner photos of the flown S/C 4 at NASM (reference/NASM/NASM-GT4-OWNER-01..08.jpg: full heat-shield disc, heat-shield
+plugs close-up, three side views, the nose end, and the painted flag), checked
+against the runtime exterior (`GeminiExterior.build_node()`) and its materials.
+Scale where used: the 90.00 in heat-shield base (228.6 cm in the object
+record). The side views are oblique, so only proportions near the image centre
+and features' presence and orientation are read from them.
+
+Fixed:
+
+- [x] Corrugation direction. The flown cone's beads run fore and aft, along
+      the cone's generatrix, in rows broken by circumferential lap joints (all
+      three side views). The runtime section meshes had no UVs, normals or
+      tangents, so the delivered Rene 41 normal map had no defined direction
+      and rendered as a flat sample. `build_section_mesh()` now revolves each
+      section with analytic outward normals, tangents and UVs: U runs around
+      the body (angle x the section's mean radius, so constant U is a
+      meridian), V along the profile's slant length. The map's ridges run along
+      +V (`tools/corrugation.py`), so they now run fore and aft at the map's
+      38.1 mm pitch at the section's mean radius; the lap joints run around
+      the body. The closure-tested `build_mesh()` is unchanged.
+      `test_gemini_exterior.gd` checks the U / V orientation and the normals.
+- [x] Heat-shield colour. The flown shield is pale grey with dark radial
+      char streaks (full-disc photo and NASM2022-02298), not the dark 0.16
+      charred guess. `heat_shield` now uses the disc's median, sRGB
+      0.52 / 0.56 / 0.60 under museum lighting, still `estimated`.
+
+Not modelled, so nothing to correct yet (open items for the exterior pass):
+
+- [ ] "UNITED STATES" lettering: white block capitals painted on the cone
+      below the hatch windows, near the heat-shield end, the two words in
+      adjacent columns with the letters running along the body axis (side
+      views). Size and exact roll angle are not measured: the side views are
+      oblique and the cone foreshortens them.
+- [ ] The flag: painted on the cone next to the lettering, toward the
+      heat-shield end, with its stripes perpendicular to the body axis in the
+      side views; roughly one bead course long, very approximately 0.2-0.3 m
+      [estimated] against the 90 in base. Which way the canton faces in body
+      axes is not settled: the two side views disagree (one is probably
+      mirrored or taken from a rolled cradle), so the owner's "stars upper
+      left as painted" is recorded rather than resolved here.
+- [ ] Hatch outlines and windows, the red-orange sealant / trim at the hatch
+      sills and around the cone's forward edge, the RCS thruster ports and
+      the R&R / RCS section fittings (nose-end photo), and the heat-shield
+      plug pattern: a vertical line of round plugs through the centre with
+      an elongated plug at its upper end, a shorter crossing row, and a few
+      scattered plugs (full-disc and plug photos).
+
+Reported, not changed (owner decision):
+
+- [ ] The flown cone and RCS section read near-black and oxidised on every
+      side view, while `PBR_RENE41_CONICAL` (0.597) and
+      `PBR_BERYLLIUM_SHINGLE` (0.468) are declared bright metal from material
+      identity. The declared reflectance is a deliberate method choice, so the
+      discrepancy is left for the owner: the photographs show the post-flight
+      finish.
+- [ ] The displayed article has no R&R section (jettisoned in flight); the
+      model keeps it, as flown before drogue deployment. The RCS section's
+      38.66 in drawing diameter against the object record's approximate
+      39.5 in is unchanged.
 
 ## Budgets and validation
 

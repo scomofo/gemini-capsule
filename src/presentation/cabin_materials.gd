@@ -23,7 +23,7 @@ const PROVENANCE := {
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE, declared from material identity (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "measured"},
 	"rene41_conical": {"basis": "PBR_RENE41_CONICAL, declared from material identity (art/materials/rene41_conical/MEASUREMENT.json). The same object record gives the conical section as Rene 41. Corrugated at a 38.10 mm bead pitch", "confidence": "measured"},
-	"heat_shield": {"basis": "The object record names a silicone elastomer heat shield, charred and streaked in NASM2022-02298. No PBR target covers it yet, so this is an estimate from that photograph and not a delivered material", "confidence": "estimated"},
+	"heat_shield": {"basis": "The object record names a silicone elastomer heat shield. The flown S/C 4 shield is pale grey with dark radial char streaks (owner photo of the full disc, 2026-09-27, and NASM2022-02298); the base colour is the median of the disc in that photo (sRGB 0.52 / 0.56 / 0.60, museum lighting). No PBR target covers it yet, so this is an estimate from the photographs and not a delivered material", "confidence": "estimated"},
 	"exterior_unsourced": {"basis": "The adapter has no material in the NASM A19670209000 object record. A supplied note put Rene 41 here, but borrowing the cone material would assert something no source says, so this is a deliberately neutral placeholder awaiting a source", "confidence": "estimated"},
 }
 
@@ -142,8 +142,10 @@ static func _built(role: String) -> Material:
 		"rene41_conical":
 			return _std(Color(0.597, 0.597, 0.597), 0.45, 1.0)
 		"heat_shield":
-			# Charred ablator: dark, matte, non-metallic.
-			return _std(Color(0.16, 0.16, 0.17), 0.85)
+			# Pale grey ablator with char streaks: matte, non-metallic. Median of
+			# the flown shield in the owner's full-disc photo (was a dark 0.16
+			# guess that neither photograph supports).
+			return _std(Color(0.52, 0.56, 0.60), 0.85)
 		"exterior_unsourced":
 			# Neutral on purpose. Not a guess at the adapter's real finish.
 			return _std(Color(0.35, 0.35, 0.36), 0.6, 0.2)
