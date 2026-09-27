@@ -96,3 +96,198 @@ SHA-256: 27d18c619dd3fe1a5a538e95bdcac14c1dc9f38269729f432a798e6444831d2c
 SHA-512: f81f8324176df2c8287f93143687853fa75ab79f765d4145919909667aa1a731769edefa81defac9659e418810d9336340e1a7e34ea5ecb39d18d7ebc3f96296
 Notes: records the private-hobby-use decision for the ingested Smithsonian imagery
 
+[asset NASM-GT4-OWNER-01]
+Asset ID: NASM-GT4-OWNER-01
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 1.jpg
+Stored filename: NASM-GT4-OWNER-01.jpg
+Content type: image/jpeg
+Bytes: 467309
+SHA-256: 7d97d217c3d1b3aa161b115e1853f36aa7565a90ff2425e5b08e70bca744703e
+SHA-512: 3005d6d46b8aa78c289ef4bc3c019a2895e53a2e6f9d2e02c0ccb4e2e6ccbd92c42cb5bcb43843cb5d20e8ed3fd4a8b1cf3ffe0fcf91931fb181bd7d5b338be4
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. heat shield, ablator and plug close-up.
+
+[asset NASM-GT4-OWNER-02]
+Asset ID: NASM-GT4-OWNER-02
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 2.jpg
+Stored filename: NASM-GT4-OWNER-02.jpg
+Content type: image/jpeg
+Bytes: 382205
+SHA-256: b1938748a108b6351cfbf3c2551667340ae9a73cbfaa6f5abf76f41818f6a3bd
+SHA-512: 1f74a978fe79d6620af985b99069124cfe30ccdea633838ba90766f95c630e24670c87cd2c75f3316505b8f0dfaa64a918bb2eafcdcdf5b1e5f9e0944c3c0f0e
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. exterior, hatch side, Milestones display with GEMINI IV placard.
+
+[asset NASM-GT4-OWNER-03]
+Asset ID: NASM-GT4-OWNER-03
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 3.jpg
+Stored filename: NASM-GT4-OWNER-03.jpg
+Content type: image/jpeg
+Bytes: 361340
+SHA-256: 6aeaf27844f069afd8de4e92f7b5f825f837d64d8a8d35cc5f73722d8e801f08
+SHA-512: f75168e7e6467e353d3d30c63fdd22b7ac445f510ab7d422f45d4a62ecd07851583fa85940fb3f872460166eb58be2ed8a0a3fab96f02772f39e6afce3a1a0ce
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. adapter end (retro section) close-up.
+
+[asset NASM-GT4-OWNER-04]
+Asset ID: NASM-GT4-OWNER-04
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 4.jpg
+Stored filename: NASM-GT4-OWNER-04.jpg
+Content type: image/jpeg
+Bytes: 345501
+SHA-256: 41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac
+SHA-512: b35c961b16ad5aa8b5e5a4dd4b9267b344a20e985d487d987b7534666c8930a9bf4f7870a3c911340651e7b88b816c669a7c8a455d3c73118f4ad7593bddada9
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. exterior side view on dolly.
+
+[asset NASM-GT4-OWNER-05]
+Asset ID: NASM-GT4-OWNER-05
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 5.jpg
+Stored filename: NASM-GT4-OWNER-05.jpg
+Content type: image/jpeg
+Bytes: 365120
+SHA-256: fe815c10fb0ac624db30d80b6f587f3aba856c2af1a5062f5e8c0161465d792e
+SHA-512: a140c314d79073f22b0af2452442a25901850612c4d5d624cd2bb4fe5f0a2b8753dff40f3b0a5c23d902ecce285ed9b74a838c0e7a70dcff175b058db4c6c94a
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. painted flag close-up, stars upper right.
+
+[asset NASM-GT4-OWNER-06]
+Asset ID: NASM-GT4-OWNER-06
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 6.jpg
+Stored filename: NASM-GT4-OWNER-06.jpg
+Content type: image/jpeg
+Bytes: 497545
+SHA-256: e3f44c2e287dec0e799988c36dc7552f7e2f69ca04eebff50084f1f3aae37631
+SHA-512: 3d661fb6c37bdfe980b5cab92f4717c5bbc615f537b2b1363a5f4fd8cc557fa894bfac77762194a3e4451610aff733c8dd5bef2242f5e618b9ab91f48759f6ae
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. heat shield, full disc.
+
+[asset NASM-GT4-OWNER-07]
+Asset ID: NASM-GT4-OWNER-07
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 7.jpg
+Stored filename: NASM-GT4-OWNER-07.jpg
+Content type: image/jpeg
+Bytes: 480319
+SHA-256: b54133c463f6872aca2dbb029ce323c5c4f3f3ddff5bcc03cceaf40d5b365246
+SHA-512: f809fa42e21bd6b6a7cc96c84955a8a9d1ca9e5e62b7821c03ffb58b59102a24cc19278745e6ec40c889c7e6fd47dea9f20d2f2a736e438c5cca29164a0afd4e
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. exterior, UNITED STATES side on dolly.
+
+[asset NASM-GT4-OWNER-08]
+Asset ID: NASM-GT4-OWNER-08
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 8.jpg
+Stored filename: NASM-GT4-OWNER-08.jpg
+Content type: image/jpeg
+Bytes: 447209
+SHA-256: 77340f560d8ddd227a26db930eaf08b82fb581c399bfcad8934ec9c66e027d70
+SHA-512: d1fe1800fe8d74e699a143e6459ae4d1fa6bcf83f8a23a7440af3596f13fa63810155be1e26a268c8bac3d417d82bbde1aafae5d2d28e644c8221007b8e712fc
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. painted flag close-up, stars lower left.
+
+[asset NASM-GT4-OWNER-09]
+Asset ID: NASM-GT4-OWNER-09
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 9.jpg
+Stored filename: NASM-GT4-OWNER-09.jpg
+Content type: image/jpeg
+Bytes: 371358
+SHA-256: dccdf7983f907ff540d8a5541db357ea6c6b9dc50720352d56897061b9e491d2
+SHA-512: bd4983dcacdbb4b0b70601cc997a606cbca5c88e2191ee4a62d1005b0b6bd38d9ccf88c6e86231dbfe7a9a38a7d33c7e2a6b9ea95b95f5a373e419acc76e42fd
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. interior through the open hatch: seat, pedestal, far-side right switch/CB panel.
+
+[asset NASM-GT4-OWNER-17]
+Asset ID: NASM-GT4-OWNER-17
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 17.jpg
+Stored filename: NASM-GT4-OWNER-17.jpg
+Content type: image/jpeg
+Bytes: 472400
+SHA-256: 3d0c5034b446037fbeb1cc5169929280d261d85546a560f2aec085932b47d123
+SHA-512: fee7863e2a6fa4c419631d4a30ed2da8de0281cc7c73d2f2e35db072f561dfe415d3ca265c74e8d618e1d61e25830b0de15c951d39a95614550775c9efb5be88
+Notes: Flown S/C 4 (A19670209000) museum photo supplied by the owner in chat 2026-09-26; chat copy downscaled to <=2000 px, original ids.si.edu filename not preserved. interior through the open hatch: near seat, far seat, pedestal hand controller.
+
+[asset NASM-A19720489000-DETAIL]
+Asset ID: NASM-A19720489000-DETAIL
+Source URL: https://airandspace.si.edu/collection-objects/panel-right-hand-instrument-gemini-static-5/nasm_A19720489000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 10.jpg
+Stored filename: NASM-A19720489000-DETAIL.jpg
+Content type: image/jpeg
+Bytes: 445167
+SHA-256: ca17a41af6f3c27efd3f942623e26df2a8401842d38bd3ca8493823b38efac90
+SHA-512: d210856ae70219c82b207eaab2eee62cc2aea2fd9039d5153de124c5767bbd43a64914f7c615a1f67b81bff211a9313be3626d55c1c5d1cb7bae617680f40bf5
+Notes: Static Article #5 right-hand instrument panel, detail; owner-supplied chat copy (downscaled) of nasm_A19720489000_detail.jpg (4800x4228 original). Fuel-cell/test configuration, not S/C 4 authority.
+
+[asset NASM-A19720489000-FULL]
+Asset ID: NASM-A19720489000-FULL
+Source URL: https://airandspace.si.edu/collection-objects/panel-right-hand-instrument-gemini-static-5/nasm_A19720489000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 11.jpg
+Stored filename: NASM-A19720489000-FULL.jpg
+Content type: image/jpeg
+Bytes: 457586
+SHA-256: 3d498cd04448f4e1ff6a89baf19bea50c1b4d02040f9ef217ec863902fb366ae
+SHA-512: 482e3c07a76b5bcb8166ae88799caffa06001af2f1dbec123e98511f64e67450cc3157a9dbf20d86a376ac281a41e4c8a5e3643ef3ee5e0f5128f6deab8dcf97
+Notes: Static Article #5 right-hand instrument panel with accession tag and scale bar; owner-supplied chat copy (downscaled) of nasm_A19720489000_full.jpg (3200x2400 original).
+
+[asset NASM-A19720490000-MAINPANEL]
+Asset ID: NASM-A19720490000-MAINPANEL
+Source URL: https://airandspace.si.edu/collection-objects/panel-main-control-gemini-static-5/nasm_A19720490000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution
+Original filename: 12.jpg
+Stored filename: NASM-A19720490000-MAINPANEL.jpg
+Content type: image/jpeg
+Bytes: 292331
+SHA-256: 1cccee5a986a4d09884fd7a72a6ededdc1b2ae4cdb8ca367896bedcb24ae4e92
+SHA-512: 43226139d195a35ee07615d6e49107ef373f6ff05091fce5389207037666d04f0e92629e76c8543c3d099a28c07d33c530ad65c2004cb2b21bffef8499495e6d
+Notes: Static Article #5 main control panel with accession tag and scale bar; owner-supplied chat copy of nasm_A19720490000_mainpanel.jpg (1549x2240 original). Beacon legends C-BAND/C-BAND are not S/C 4 authority.
+
+[asset NASM-SI2006-6407]
+Asset ID: NASM-SI2006-6407
+Source URL: https://airandspace.si.edu/multimedia-gallery/si2006-6407hjpg
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Smithsonian Institution; page states 'No known copyright or other restrictions'; reference use
+Original filename: 13.jpg
+Stored filename: NASM-SI2006-6407.jpg
+Content type: image/jpeg
+Bytes: 402636
+SHA-256: 83bbbd5545b3f514a865c17961ac2c51ea6ee72fabce2524bc7dd3a8ae2cfff5
+SHA-512: 21cf3390ab68f07a94a440221f59fd75bbabdbe7a342604b2d9c262278e0a040d0de979d807d47f000f1df869ba5e6d215dd0245bd00f47c1ef935582113348a
+Notes: Eric Long fisheye from inside flown S/C 4 with Ed White's suit; owner-supplied chat copy. Source for the flown BEACON CONTROL legends RESC / C-ADPT / C RNTY. Not measurable (fisheye).
+
+[asset NASM-GT4-OWNER-NOTES]
+Asset ID: NASM-GT4-OWNER-NOTES
+Source URL: https://airandspace.si.edu/collection-objects/capsule-gemini-iv/nasm_A19670209000
+Retrieved UTC: 2026-09-26T00:00:00Z
+Licence: Project-internal note by the owner (original work)
+Original filename: NOTES.md
+Stored filename: NASM-GT4-OWNER-NOTES.md
+Content type: text/markdown
+Bytes: 3678
+SHA-256: 0d1ca030fec03371517bb264c2ef13e334ec5f4ea9255a2b3bd7e46e8feb432a
+SHA-512: c41311b2fd2863535d6e5f83fcbf42cdb348efcda9d1fb5486d1305c1239159bad00032b2737b6d340151a00e32cb3c27d618ec5a691d4f4114a103e9929a6a1
+Notes: Owner's pull notes for the NASM GT-4 / Static #5 photo set, 2026-09-26.
+
