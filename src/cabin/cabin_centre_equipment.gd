@@ -9,6 +9,11 @@ const ART := preload("res://assets/textures/cockpit/centre_equipment.svg")
 # Provisional projecting header below the formed hatch return. Source drawing
 # coordinates and their artwork stay unchanged; only this entire group moves.
 const UPPER_BANK_OFFSET := Vector3(0.0, -0.020, 0.060)
+# The HEATERS toggles (ECS O2, FC O2, FC H2) and the PULSE / SQUIB ink were
+# authored ~27 mm inboard of and ~14 mm above sheet 3 (direct conversion,
+# 0.3263 mm per 300 dpi px from the panel border), while the OAMS / RCS knob
+# on the same row sits on its drawing. This re-registers that group only.
+const HEATER_ROW_OFFSET := Vector3(0.027, -0.014, 0.0)
 const COLOURS := [Color(0.37, 0.39, 0.36), Color(0.055, 0.058, 0.055),
 	Color(0.012, 0.015, 0.013), Color(0.56, 0.55, 0.48),
 	Color(0.24, 0.085, 0.018), Color(0.42, 0.14, 0.045), Color(0.54, 0.56, 0.53)]
@@ -271,12 +276,16 @@ func _build(panel: Node3D) -> void:
 	for y in [0.135,0.265]:
 		_with_anchor(Vector2(0.079,y), _cylinder.bind(Vector3(0.079,y,0.020),0.006,0.009,0))
 	# Right-hand PROP opening is occupied by live OamsQty's vertical face.
+	# HEATERS toggles and their ink (with PULSE / SQUIB) move as one group.
+	# OAMS REG PULSE/SQUIB (authored x=0.040) is the live OamsReg control at
+	# its drawn position; its toggle draws its own fixed channel guard.
+	_placement_offset = HEATER_ROW_OFFSET
 	for x in [-0.089,-0.049,-0.009]:
 		_toggle(x,0.099)
-	# OAMS REG PULSE/SQUIB (x=0.040) is the live OamsReg control, whose
-	# toggle draws its own fixed channel guard.
+	_decal(Vector2(-0.03,0.097),Vector2(0.18,0.052),0.002)
+	_placement_offset = Vector3.ZERO
 	_knob(0.128,0.083,0.015)
-	_decal(Vector2(0.02,0.097),Vector2(0.28,0.052),0.002)
+	_decal(Vector2(0.11,0.097),Vector2(0.10,0.052),0.002)
 	# Twin AUDIO strips, each with its MODE selector (UHF/INT/HF/HF DT).
 	for x in [-0.073,0.053]:
 		_box(Vector3(x,-0.065,0.002),Vector3(0.070,0.249,0.004),0)
