@@ -55,44 +55,10 @@ def vertical_meter(x, y, w, h, title, numbered=False):
             text(x, y-h/2+11+i*(h-28)/4, str(i*10), 3.2, WHITE)
 
 
-# Upper environmental switch bank and grouped engraved outlines.
-for left, right, title in [(-125,-55,'PRIMARY'),(53,126,'SECONDARY')]:
-    rect((left+right)/2, 474, right-left, 72)
-    text((left+right)/2, 505, title, 3.6)
-for x, words in [(-149,'SUIT FAN'),(-111,'PUMP A'),(-72,'PUMP B'),(-34,'RAD'),(1,'EVAP'),(36,'EVAP'),(73,'PUMP A'),(111,'PUMP B'),(148,'CABIN FAN')]:
-    text(x, 469, words, 2.8)
-    text(x, 440, {-149:'NO 2',-34:'BY PASS',36:'NORM'}.get(x,'OFF'), 2.7)
-text(-34,464,'FLOW',2.8); text(1,464,'HEAT',2.8); text(36,464,'MAX FLOW',2.8)
-for x in [-111,-91,-72,73,92,111]:
-    text(x, 481, 'RES' if x in [-91,92] else 'PUMP', 2.2)
-text(0,504,'EVAP PRESS',3)
-
-for x, title in [(-88,''),(-15,''),(58,'')]:
-    vertical_meter(x,348,58,118,title)
-for y, words in [(388,'FUEL CELL'),(351,'H2O PRESS'),(314,'RCS HTR')]:
-    text(136,y-1.5,words,3.3)
-vertical_meter(-77,200,64,170,'ECS O2')
-text(-77,125,'QUANT   PRESS',2.8,WHITE)
-# Checklist is deliberately blank: source layout supports the scroll housing,
-# but this asset is not an operational procedure transcription.
-text(25,276,'CHECK LIST',3.5)
-for x in [-20,70]:
-    for y in range(132,269,4):
-        line(x-2,y,x+2,y,INK,.4)
-
-# Heater and source-selection row above the Voice Control Center.
-for x, words in [(-89,'ECS O2'),(-49,'FC O2'),(-9,'FC H2')]:
-    text(x,113,words,3.2)
-    text(x,87,'OFF',2.7)
-text(-49,78,'HEATERS',3.4)
-text(40,113,'PULSE',3.2); text(40,80,'SQUIB',3.2)
-text(128,108,'OAMS / RCS',3.1)
-
-# Voice control plate, re-registered to sheet 3 (2026-09-27). Positions are
-# the direct sheet-3 conversion in mm on the sourced face (0.3263 mm per
-# 300 dpi px from the panel border), the same numbers as the AUDIO_*
-# constants in src/cabin/cabin_centre_equipment.gd; src() maps them back to
-# this authoring plane (the inverse of CabinPanelStructure.centre_face()).
+# Helpers for positions in mm on the sourced face (the direct sheet-3
+# conversion, 0.3263 mm per 300 dpi px from the panel border); src() maps
+# them back to this authoring plane (the inverse of
+# CabinPanelStructure.centre_face()).
 FACE_SX, FACE_SY, FACE_TOP = 0.295/0.36, (0.295*1450/904)/0.726, 496.0
 
 
@@ -123,6 +89,61 @@ def face_slot(x, y, w=25.5, h=4.6):
     parts.append(f'<rect x="{ax-aw/2+180:g}" y="{550-ay-ah/2:g}" width="{aw:g}" height="{ah:g}" rx="{ah/2:g}" fill="none" stroke="{INK}" stroke-width=".35"/>')
 
 
+UPPER_SHIFT = 20.0  # CabinCentreEquipment.UPPER_BANK_OFFSET.y, undone here.
+
+
+def upper(x, y):
+    return x, y+UPPER_SHIFT
+
+
+# Upper environmental switch bank, re-registered to sheet 3 (2026-09-27): the
+# same face-mm numbers as UPPER_*_MM in cabin_centre_equipment.gd.
+UPPER_TOGGLES = [(-118.8, 437.3, 'SUIT FAN', 'NO 2'), (-90.2, 437.6, 'PUMP A', 'OFF'),
+    (-61.7, 438.6, 'PUMP B', 'OFF'), (-32.8, 439.0, 'RAD', 'BY PASS'), (-4.1, 439.8, 'EVAP', 'OFF'),
+    (25.9, 440.2, 'EVAP', 'NORM'), (54.7, 441.0, 'PUMP A', 'OFF'), (84.4, 441.8, 'PUMP B', 'OFF'),
+    (113.6, 442.4, 'CABIN FAN', 'OFF')]
+for x0, x1, y0, y1, title, title_x, title_y, res_x in [
+        (-104.6, -48.8, 423.5, 470.3, 'PRIMARY', -80.5, 482.7, -76.8),
+        (41.0, 98.1, 423.5, 473.1, 'SECONDARY', 68.2, 485.5, 68.2)]:
+    face_rect(*upper(x0, y0), *upper(x1, y1))
+    face_text(*upper(title_x, title_y), title, 3.6)
+    # RES LO is printed under the middle (reservoir) lamp.
+    face_text(*upper(res_x, 463.2), 'RES', 2.2)
+    face_text(*upper(res_x, 457.8), 'LO', 2.2)
+for x, y, words, down in UPPER_TOGGLES:
+    # Names on the drawn name row; the lower legend clears the modelled nut.
+    face_text(*upper(x, 463.2), words, 2.8)
+    face_text(*upper(x, y-10.0), down, 2.7)
+for x, words in [(-32.8, 'FLOW'), (-4.1, 'HEAT'), (25.9, 'MAX FLOW')]:
+    face_text(*upper(x, 457.8), words, 2.8)
+face_text(*upper(-3.4, 484.4), 'EVAP PRESS', 3)
+
+for x, title in [(-88,''),(-15,''),(58,'')]:
+    vertical_meter(x,348,58,118,title)
+for y, words in [(388,'FUEL CELL'),(351,'H2O PRESS'),(314,'RCS HTR')]:
+    text(136,y-1.5,words,3.3)
+vertical_meter(-77,200,64,170,'ECS O2')
+text(-77,125,'QUANT   PRESS',2.8,WHITE)
+# Checklist is deliberately blank: source layout supports the scroll housing,
+# but this asset is not an operational procedure transcription.
+text(25,276,'CHECK LIST',3.5)
+for x in [-20,70]:
+    for y in range(132,269,4):
+        line(x-2,y,x+2,y,INK,.4)
+
+# Heater and source-selection row above the Voice Control Center.
+for x, words in [(-89,'ECS O2'),(-49,'FC O2'),(-9,'FC H2')]:
+    text(x,113,words,3.2)
+    text(x,87,'OFF',2.7)
+text(-49,78,'HEATERS',3.4)
+text(40,113,'PULSE',3.2); text(40,80,'SQUIB',3.2)
+text(128,108,'OAMS / RCS',3.1)
+
+# Voice control plate, re-registered to sheet 3 (2026-09-27). Positions are
+# the direct sheet-3 conversion in mm on the sourced face (0.3263 mm per
+# 300 dpi px from the panel border), the same numbers as the AUDIO_*
+# constants in src/cabin/cabin_centre_equipment.gd; src() maps them back to
+# this authoring plane (the inverse of CabinPanelStructure.centre_face()).
 AUDIO_TOP, AUDIO_BOTTOM = 196.3, 36.6
 for x0, x1 in [(-93.4,-36.5),(-36.5,6.7),(6.7,61.9)]:
     face_rect(x0, AUDIO_BOTTOM, x1, AUDIO_TOP)
