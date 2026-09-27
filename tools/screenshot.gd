@@ -116,9 +116,10 @@ func _ready() -> void:
 	var inspections := {
 		"inspection_forward_assembly": {"position": Vector3(0, 0.28, 0.28), "target": Vector3(0, 0.06, -0.65), "fov": 65.0},
 		"inspection_centre_equipment": {"position": Vector3(0, 0.22, -0.03), "target": Vector3(0, 0.19, -0.69), "fov": 65.0},
-		"inspection_right_equipment": {"position": Vector3(0.42, 0.16, -0.15), "target": Vector3(0.42, 0.02, -0.69), "fov": 56.0},
-		"inspection_left_bank": {"position": Vector3(-0.16, 0.14, -0.30), "target": Vector3(-0.63, 0.02, -0.495), "fov": 56.0},
-		"inspection_right_bank": {"position": Vector3(0.16, 0.14, -0.30), "target": Vector3(0.63, 0.02, -0.495), "fov": 56.0},
+		# The wing and bank poses follow the 2026-09-27 wing / side-plate move.
+		"inspection_right_equipment": {"position": Vector3(0.42, 0.295, -0.11), "target": Vector3(0.42, 0.155, -0.65), "fov": 56.0},
+		"inspection_left_bank": {"position": Vector3(-0.16, 0.18, -0.26), "target": Vector3(-0.63, 0.06, -0.4564), "fov": 56.0},
+		"inspection_right_bank": {"position": Vector3(0.16, 0.18, -0.26), "target": Vector3(0.63, 0.06, -0.4564), "fov": 56.0},
 		"inspection_overhead": {"position": Vector3(0, 0.30, 0.20), "target": Vector3(0, 0.615, -0.3556), "fov": 65.0},
 		# Inside the open hatch leaves so the physical leaves do not obscure
 		# the seat review. Both close views retain the full cabin geometry.

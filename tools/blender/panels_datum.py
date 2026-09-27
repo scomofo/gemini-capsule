@@ -5,7 +5,9 @@ Godot composition is Ry(toe) * Rx(tilt) * Rz(roll). Do not swap it.
 The table includes provisional NASM/FAM photo-fit layout changes (2026-09-15)
 and the 2026-09-24 centre panel extent (register D5, SEDR sheet 3 aspect).
 The 2026-09-26 side-plate re-fit merged LeftSwitchPanel / RightSwitchPanel
-into the side circuit-breaker plates (ten plates).
+into the side circuit-breaker plates (ten plates). The 2026-09-27 wing
+correction raised both instrument wings 0.140 m along their face and moved
+the side plates with them (datum_sheet.md, "Instrument wing height").
 Runtime silhouettes are authored in CabinPanelStructure, not these scaffold boxes.
 
 Frame map used by the Blender scaffold:
@@ -36,7 +38,7 @@ THICKNESS = 0.02
 PANELS: list[Panel] = [
     {
         "name": "LeftInstrumentPanel",
-        "centre_godot": (-0.3725,  0.0350, -0.6858),
+        "centre_godot": (-0.3725,  0.1696, -0.6472),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
@@ -56,7 +58,7 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightInstrumentPanel",
-        "centre_godot": ( 0.3725,  0.0350, -0.6858),
+        "centre_godot": ( 0.3725,  0.1696, -0.6472),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
@@ -109,7 +111,7 @@ PANELS: list[Panel] = [
         "name": "LeftCircuitBreakerPanel",
         # One plate with the arming/battery row: sheet 4's drawn frame
         # (plate re-fit, 2026-09-26). The side switch plates are merged in.
-        "centre_godot": (-0.6300, 0.0200, -0.4950),
+        "centre_godot": (-0.6300, 0.0600, -0.4564),
         "size": (0.331, 0.221),
         "tilt_deg": 0.0,
         "toe_deg": 69.5,
@@ -121,7 +123,7 @@ PANELS: list[Panel] = [
         "name": "RightCircuitBreakerPanel",
         # One plate with the arming/battery row: sheet 4's drawn frame
         # (plate re-fit, 2026-09-26). The side switch plates are merged in.
-        "centre_godot": (0.6300, 0.0200, -0.4950),
+        "centre_godot": (0.6300, 0.0600, -0.4564),
         "size": (0.331, 0.221),
         "tilt_deg": 0.0,
         "toe_deg": -69.5,

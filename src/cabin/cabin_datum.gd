@@ -113,12 +113,18 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 # Runtime name stays Pedestal (owner label CenterPedestal maps here).
 @export var panels: Array[Dictionary] = [
 	# Wings moved 32.5 mm inboard (from +/-0.4050) to meet the 0.295 m centre panel.
-	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
+	# Raised 0.140 m along their own face (2026-09-27, was y 0.0350, z -0.6858):
+	# SEDR 300 Fig. 3-5 sheet 3 and Fig. 3-1 and the NASM panorama put the
+	# inboard-bottom corner level with the centre panel's bottom edge
+	# (6-26 mm below it), not 0.156 m below. +/-0.02 m; tilt, roll and the
+	# face's 2.8 cm stand-off from the centre panel plane are unchanged.
+	# See datum_sheet.md, "Instrument wing height".
+	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3725,  0.1696, -0.6472), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
 	# Width 0.295 m (register D5); the shaped face is CabinPanelStructure's
 	# outline (0.295 x 0.473 m, top under the hatch header). size.y stays the
 	# control-placement bound, not the face height.
 	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
-	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.0350, -0.6858), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
+	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.1696, -0.6472), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	# Sheet 4 extent at the sheet scale (CabinOverheadEquipment.outline()); was 0.36 x 0.34.
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.261, 0.404), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},
@@ -142,8 +148,12 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	# NASM photos of S/C 4). Toe +/-69.5 lays the face along the 20.5 deg
 	# OML cone. Relative to the modelled wings: z +/-0.05 m, y +/-0.05 m;
 	# still [estimated]. See datum_sheet.md, "Side panel position".
-	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.6300, 0.0200, -0.4950), "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": 69.5,  "reachable": true},
-	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.6300, 0.0200, -0.4950),  "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": -69.5, "reachable": false},
+	# Moved with the 2026-09-27 wing correction (was y 0.0200, z -0.4950):
+	# z by the wings' +0.0386, keeping the forward end 5 cm aft of the wing's
+	# outboard edge; y to 0.060 (+/-0.03), where Fig. 3-1 draws the plate
+	# against the corrected wing and the centre panel alike.
+	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.6300, 0.0600, -0.4564), "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": 69.5,  "reachable": true},
+	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.6300, 0.0600, -0.4564),  "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": -69.5, "reachable": false},
 	# 0.116 m square on sheet 4 (tools/measure_sedr_panels.py); was 0.25 m.
 	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.116, 0.116), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]

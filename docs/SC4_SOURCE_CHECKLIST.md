@@ -91,6 +91,15 @@ count predated later inventory work.
   - NASM fisheye SI2006-6407. The right panel is beside the pilot's knee.
   
   Derived relative to the modelled wings: forward end at z −0.65 ±0.05, centre height 0.02 ±0.05. The height spread comes from Fig. 3-1 read against the centre panel (+0.03 to +0.06) against the wing (−0.04): the figure and the modelled wing roll disagree. Toe ±69.5° is the wall's inward normal. A ±90° plate at that station would lie outside the OML, and Fig. 3-1 draws the face with a visible projected width. The position stays `[estimated]`. `panels.glb` still carries the old pose, but the cabin overrides it from the datum; regenerate it with the queued art pass. Gates: reach 0.95 m (the plate is ~0.6 m from the shoulder), OML and vessel, eye visibility of every side control, and the sill.
+- [x] Instrument wing height (2026-09-27). Both instrument wings moved from (∓0.3725, 0.0350, −0.6858) to (∓0.3725, 0.1696, −0.6472), which is 0.140 m up along their own 16° face, ±0.02 m.
+  - The inboard-bottom corner had been left 0.156 m below the centre panel's bottom edge when the 2026-09-24 pass shortened the centre face.
+  - Sources: SEDR 300 Fig. 3-5 sheet 3 puts the corner 6–12 mm below that edge, using the model's own wing frames mapped back to the page. Fig. 3-1 puts it 25 mm below, with the outboard-bottom corners 0.093–0.10 m below. The NASM panorama agrees with sheet 3 to about ±0.02 m next to the joint: the 1A–2C row is level with the foot of the PROP gauge.
+  - Now 16 mm below.
+  - Tilt, roll, outline and the face's stand-off from the centre panel plane are unchanged. Everything mounted on the wings is wing-local and moved with them.
+  - Roll is still ±15°. Fig. 3-1 and sheet 3's second-astronaut wing suggest about 11.4°, which is within the uncertainty; left for the owner.
+  - The side plates moved to (±0.63, 0.060, −0.4564): z with the wings, and y to where Fig. 3-1 draws the plate against the corrected wing and the centre panel alike. The full +0.135 wing delta would have put the plate 0.1 m above that.
+  - Inspection cameras in `tools/screenshot.gd` and the synthetic placement fixture (a reference plane 100 mm aft of the current wing) follow.
+  - Gates re-run: reach, vessel and OML, sightlines, touch arbitration, triangle clash.
 - [ ] Amp ratings and buses for all of the above: not on the sheets; still needed from Section V or a breaker schedule
 
 To promote a proxy to `historical`, the runtime control has to become the drawn
