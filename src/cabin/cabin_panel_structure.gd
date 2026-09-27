@@ -112,7 +112,7 @@ static func _wing_outline(border: Array, pilot: bool) -> PackedVector2Array:
 
 
 ## Side switch/CB plate outline. Plate +x is forward on the left wall
-## (toe +90) and aft on the right wall (toe -90); the tall end is aft.
+## (toe +69.5) and aft on the right wall (toe -69.5); the tall end is aft.
 static func side_outline(aft_sign: float) -> PackedVector2Array:
 	var hx := SIDE_LENGTH / 2.0
 	var hy := SIDE_AFT_HEIGHT / 2.0

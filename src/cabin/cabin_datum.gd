@@ -136,8 +136,14 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	# row, as drawn and as S65-18695 shows it. The plate carries its controls
 	# where the separate 0.48 x 0.30 m CB plate had them (within 3 mm); was
 	# CB plate 0.48 x 0.30 m at y 0.160 plus a 0.48 x 0.16 m switch plate.
-	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.7000, 0.1000, 0.0500), "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": 90.0,  "reachable": true},
-	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.7000, 0.1000, 0.0500),  "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": -90.0, "reachable": false},
+	# Position (2026-09-27, was (+/-0.70, 0.100, 0.050) at toe +/-90): the
+	# forward end sits just aft of the instrument wing's outboard edge, level
+	# with it, on the conical side wall (SEDR 300 Fig. 3-1 and Fig. 3-7;
+	# NASM photos of S/C 4). Toe +/-69.5 lays the face along the 20.5 deg
+	# OML cone. Relative to the modelled wings: z +/-0.05 m, y +/-0.05 m;
+	# still [estimated]. See datum_sheet.md, "Side panel position".
+	{"name": "LeftCircuitBreakerPanel", "centre": Vector3(-0.6300, 0.0200, -0.4950), "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": 69.5,  "reachable": true},
+	{"name": "RightCircuitBreakerPanel","centre": Vector3(0.6300, 0.0200, -0.4950),  "size": Vector2(0.331, 0.221), "tilt_deg": 0.0, "toe_deg": -69.5, "reachable": false},
 	# 0.116 m square on sheet 4 (tools/measure_sedr_panels.py); was 0.25 m.
 	{"name": "WaterManagementPanel", "centre": Vector3(0.70, -0.05, 0.43),  "size": Vector2(0.116, 0.116), "tilt_deg": 0.0,  "toe_deg": -90.0, "reachable": false},
 ]

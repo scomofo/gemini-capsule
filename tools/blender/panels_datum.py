@@ -109,10 +109,10 @@ PANELS: list[Panel] = [
         "name": "LeftCircuitBreakerPanel",
         # One plate with the arming/battery row: sheet 4's drawn frame
         # (plate re-fit, 2026-09-26). The side switch plates are merged in.
-        "centre_godot": (-0.7000, 0.1000, 0.0500),
+        "centre_godot": (-0.6300, 0.0200, -0.4950),
         "size": (0.331, 0.221),
         "tilt_deg": 0.0,
-        "toe_deg": 90.0,
+        "toe_deg": 69.5,
         "roll_deg": 0.0,
         "reachable": True,
         "thickness": THICKNESS,
@@ -121,10 +121,10 @@ PANELS: list[Panel] = [
         "name": "RightCircuitBreakerPanel",
         # One plate with the arming/battery row: sheet 4's drawn frame
         # (plate re-fit, 2026-09-26). The side switch plates are merged in.
-        "centre_godot": (0.7000, 0.1000, 0.0500),
+        "centre_godot": (0.6300, 0.0200, -0.4950),
         "size": (0.331, 0.221),
         "tilt_deg": 0.0,
-        "toe_deg": -90.0,
+        "toe_deg": -69.5,
         "roll_deg": 0.0,
         "reachable": False,
         "thickness": THICKNESS,
