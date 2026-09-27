@@ -6,9 +6,28 @@ class_name CabinCentreEquipment
 extends RefCounted
 
 const ART := preload("res://assets/textures/cockpit/centre_equipment.svg")
-# Provisional projecting header below the formed hatch return. Source drawing
-# coordinates and their artwork stay unchanged; only this entire group moves.
+# The upper ECS bank stands UPPER_BANK_OFFSET.z (60 mm) proud on the
+# projecting header below the formed hatch return. Its positions are the
+# sheet-3 conversion in mm on the sourced face (UPPER_*_MM, final positions);
+# the group's authoring-plane copy sits UPPER_BANK_OFFSET.y (20 mm) higher
+# only so its atlas ink stays clear of the meter cases' ink below it
+# (_src_upper() and face_upper() in the atlas generator undo it exactly).
 const UPPER_BANK_OFFSET := Vector3(0.0, -0.020, 0.060)
+# Bank subplate: the drawn frame, x -133.5 to 124.3 mm, from the drawn
+# bottom rule (423.5 mm) to the previous top (488.7 mm).
+const UPPER_BANK_BOX_MM := Rect2(-133.5, 423.5, 257.8, 65.2)
+# PUMP A / PUMP B, RAD FLOW, EVAP HEAT, EVAP MAX FLOW, PUMP A / PUMP B,
+# CABIN FAN toggles (SUIT FAN is the live SuitFanSel at -118.8 / 437.3).
+const UPPER_TOGGLES_MM := [Vector2(-90.2, 437.6), Vector2(-61.7, 438.6), Vector2(-32.8, 439.0),
+	Vector2(-4.1, 439.8), Vector2(25.9, 440.2), Vector2(54.7, 441.0), Vector2(84.4, 441.8),
+	Vector2(113.6, 442.4)]
+# PRIMARY PUMP A / RES LO / PUMP B, EVAP PRESS, SECONDARY PUMP A / RES LO / PUMP B.
+const UPPER_LAMPS_MM := [Vector2(-93.4, 470.3), Vector2(-76.8, 470.3), Vector2(-60.4, 470.3),
+	Vector2(-4.8, 472.3), Vector2(51.9, 473.1), Vector2(68.2, 473.1), Vector2(84.5, 473.1)]
+# Sheet 3 draws no fasteners on the bank; the subplate keeps four [estimated]
+# screws 5 mm inside its corners.
+const UPPER_SCREWS_MM := [Vector2(-128.5, 428.5), Vector2(119.3, 428.5),
+	Vector2(-128.5, 483.7), Vector2(119.3, 483.7)]
 # The HEATERS toggles (ECS O2, FC O2, FC H2) and the PULSE / SQUIB ink were
 # authored ~27 mm inboard of and ~14 mm above sheet 3 (direct conversion,
 # 0.3263 mm per 300 dpi px from the panel border), while the OAMS / RCS knob
@@ -208,6 +227,12 @@ func _src(mm: Vector2) -> Vector2:
 		- (CabinPanelStructure.CENTRE_TOP - m.y) / CabinPanelStructure.CENTRE_SCALE.y)
 
 
+## Authoring-plane point for an upper-bank position given in final face mm:
+## undoes the group's UPPER_BANK_OFFSET.y translation.
+func _src_upper(mm: Vector2) -> Vector2:
+	return _src(mm - Vector2(0.0, UPPER_BANK_OFFSET.y * 1000.0))
+
+
 func _src_size(mm: Vector2) -> Vector2:
 	return mm / 1000.0 / CabinPanelStructure.CENTRE_SCALE
 
@@ -300,18 +325,23 @@ func _build(panel: Node3D) -> void:
 	ink_mat.roughness = 0.85
 	ink_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_ink.set_material(ink_mat)
-	# Upper environmental bank, two pump/reservoir groups and central EVAP lamp.
+	# Upper environmental bank, two pump/reservoir groups and central EVAP
+	# lamp, at the sheet-3 positions (UPPER_*_MM). SUIT FAN is the live
+	# SuitFanSel control (controls.csv z_mm).
 	_placement_offset = UPPER_BANK_OFFSET
-	_box(Vector3(0,0.473,0.002),Vector3(0.327,0.085,0.004),0)
-	_decal(Vector2(0,0.473),Vector2(0.325,0.083),0.0045)
-	# SUIT FAN (x=-0.149) is the live SuitFanSel control (controls.csv z_mm).
-	for x in [-0.111,-0.072,-0.034,0.001,0.036,0.073,0.111,0.148]:
-		_toggle(x,0.451)
-	for x in [-0.111,-0.091,-0.072,0.0,0.073,0.092,0.111]:
-		_lamp(x,0.492)
-	for x in [-0.157,0.157]:
-		for y in [0.437,0.509]:
-			_screw(x,y,0.005)
+	var bank := _src_upper(UPPER_BANK_BOX_MM.get_center())
+	var bank_size := _src_size(UPPER_BANK_BOX_MM.size)
+	_box(Vector3(bank.x,bank.y,0.002),Vector3(bank_size.x,bank_size.y,0.004),0)
+	_decal(bank,bank_size-Vector2(0.002,0.002),0.0045)
+	for toggle: Vector2 in UPPER_TOGGLES_MM:
+		var t := _src_upper(toggle)
+		_toggle(t.x,t.y)
+	for lamp: Vector2 in UPPER_LAMPS_MM:
+		var l := _src_upper(lamp)
+		_lamp(l.x,l.y)
+	for screw: Vector2 in UPPER_SCREWS_MM:
+		var f := _src_upper(screw)
+		_screw(f.x,f.y,0.005)
 	_placement_offset = Vector3.ZERO
 	for x in [-0.088,-0.015,0.058]:
 		_case(Vector2(x,0.348),Vector2(0.058,0.118))

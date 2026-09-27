@@ -372,17 +372,20 @@ func test_both_eyes_see_every_upper_ecs_toggle_and_lamp_below_closed_hatches() -
 	var detail := mount.get_node("CentreEquipment") as MeshInstance3D
 	var obstacles := _obstacles(cabin, [detail, cabin.panel_mesh("CentreInstrumentPanel")])
 	var samples := {}
-	for x in [-0.149, -0.111, -0.072, -0.034, 0.001, 0.036, 0.073, 0.111, 0.148]:
-		samples["toggle x=%s" % x] = Vector3(x, 0.451, 0.024)
-	for x in [-0.111, -0.091, -0.072, 0.0, 0.073, 0.092, 0.111]:
-		samples["lamp x=%s" % x] = Vector3(x, 0.492, 0.025)
+	# The re-registered bank (sheet 3, mm on the sourced face): SUIT FAN, the
+	# eight passive toggles and the seven lamps, at their final positions.
+	var toggles: Array = [Vector2(-118.8, 437.3)] + CabinCentreEquipment.UPPER_TOGGLES_MM
+	for p: Vector2 in toggles:
+		samples["toggle x=%s" % p.x] = Vector3(p.x / 1000.0, p.y / 1000.0, 0.024)
+	for p: Vector2 in CabinCentreEquipment.UPPER_LAMPS_MM:
+		samples["lamp x=%s" % p.x] = Vector3(p.x / 1000.0, p.y / 1000.0, 0.025)
 	assert_eq(samples.size(), 16)
 	for side in [-1.0, 1.0]:
 		var eye: Vector3 = cabin.datum.eye_point_cmd
 		eye.x = absf(eye.x) * side
 		eye = cabin.to_global(eye)
 		for id in samples:
-			var target := mount.to_global(samples[id] + CabinCentreEquipment.UPPER_BANK_OFFSET)
+			var target := mount.to_global(samples[id] + Vector3(0.0, 0.0, CabinCentreEquipment.UPPER_BANK_OFFSET.z))
 			var blockers: Array[String] = []
 			for obstacle in obstacles:
 				if _segment_hits(obstacle, eye, target):
@@ -397,10 +400,11 @@ func test_complete_upper_ecs_group_clears_leaves_and_returns_through_opening() -
 		# Bounds cover the subplate, screws, toggles and lamps, including the
 		# artwork's support face. The old bank truly crossed the closed leaves;
 		# successful head-centre rays alone failed to detect that collision.
-		# Authored on the 0.36 x 0.726 m face; mapped onto the sourced extent.
-		var lo := CabinPanelStructure.centre_face(Vector2(-0.164, 0.430))
-		var hi := CabinPanelStructure.centre_face(Vector2(0.164, 0.516))
-		var envelope := AABB(Vector3(lo.x, lo.y, -0.001) + CabinCentreEquipment.UPPER_BANK_OFFSET,
+		# Final positions on the sourced face: the re-registered bank spans
+		# x -133.5 to 124.3 mm and y 423.5 to 488.7 mm (sheet 3).
+		var lo := Vector2(-0.1344, 0.4230)
+		var hi := Vector2(0.1344, 0.4890)
+		var envelope := AABB(Vector3(lo.x, lo.y, -0.001 + CabinCentreEquipment.UPPER_BANK_OFFSET.z),
 			Vector3(hi.x - lo.x, hi.y - lo.y, 0.027)).grow(0.001)
 		if angle == 0.0:
 			var detail := mount.get_node("CentreEquipment") as MeshInstance3D
