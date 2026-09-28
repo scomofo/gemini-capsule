@@ -18,12 +18,24 @@ const UPPER_BANK_OFFSET := Vector3(0.0, -0.020, 0.060)
 const UPPER_BANK_BOX_MM := Rect2(-133.5, 423.5, 257.8, 65.2)
 # PUMP A / PUMP B, RAD FLOW, EVAP HEAT, EVAP MAX FLOW, PUMP A / PUMP B,
 # CABIN FAN toggles (SUIT FAN is the live SuitFanSel at -118.8 / 437.3).
-const UPPER_TOGGLES_MM := [Vector2(-90.2, 437.6), Vector2(-61.7, 438.6), Vector2(-32.8, 439.0),
-	Vector2(-4.1, 439.8), Vector2(25.9, 440.2), Vector2(54.7, 441.0), Vector2(84.4, 441.8),
+# y is sheet 3's (confirmed by Static Article #5). x is re-spaced from the
+# photos (owner decision 2026-09-28): sheet 3 draws an even pitch, but the
+# flown S/C 4 (NASM panorama, rectified) and Static Article #5 both show a
+# wider gap across each group's reservoir lamp. The right half is the flown
+# panorama's spacing between EVAP HEAT (-4.1) and CABIN FAN (113.6) held at
+# their sheet positions; the left half, which the panorama does not show, is
+# Static #5's spacing between SUIT FAN (-118.8) and EVAP HEAT. Was (-90.2,
+# -61.7, -32.8, -4.1, 25.9, 54.7, 84.4, 113.6).
+const UPPER_TOGGLES_MM := [Vector2(-88.4, 437.6), Vector2(-55.5, 438.6), Vector2(-28.2, 439.0),
+	Vector2(-4.1, 439.8), Vector2(22.0, 440.2), Vector2(50.1, 441.0), Vector2(87.4, 441.8),
 	Vector2(113.6, 442.4)]
 # PRIMARY PUMP A / RES LO / PUMP B, EVAP PRESS, SECONDARY PUMP A / RES LO / PUMP B.
-const UPPER_LAMPS_MM := [Vector2(-93.4, 470.3), Vector2(-76.8, 470.3), Vector2(-60.4, 470.3),
-	Vector2(-4.8, 472.3), Vector2(51.9, 473.1), Vector2(68.2, 473.1), Vector2(84.5, 473.1)]
+# Both photos put the PUMP A and PUMP B lamps over their toggles with RES LO
+# midway, so the lamps move with them: SECONDARY as measured on the flown
+# panorama, PRIMARY over the re-spaced toggles. Was x (-93.4, -76.8, -60.4,
+# -4.8, 51.9, 68.2, 84.5).
+const UPPER_LAMPS_MM := [Vector2(-88.4, 470.3), Vector2(-71.9, 470.3), Vector2(-55.5, 470.3),
+	Vector2(-4.8, 472.3), Vector2(51.8, 473.1), Vector2(69.1, 473.1), Vector2(86.7, 473.1)]
 # Sheet 3 draws no fasteners on the bank; the subplate keeps four [estimated]
 # screws 5 mm inside its corners.
 const UPPER_SCREWS_MM := [Vector2(-128.5, 428.5), Vector2(119.3, 428.5),

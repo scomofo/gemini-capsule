@@ -96,15 +96,18 @@ def upper(x, y):
     return x, y+UPPER_SHIFT
 
 
-# Upper environmental switch bank, re-registered to sheet 3 (2026-09-27): the
-# same face-mm numbers as UPPER_*_MM in cabin_centre_equipment.gd.
-UPPER_TOGGLES = [(-118.8, 437.3, 'SUIT FAN', 'NO 2'), (-90.2, 437.6, 'PUMP A', 'OFF'),
-    (-61.7, 438.6, 'PUMP B', 'OFF'), (-32.8, 439.0, 'RAD', 'BY PASS'), (-4.1, 439.8, 'EVAP', 'OFF'),
-    (25.9, 440.2, 'EVAP', 'NORM'), (54.7, 441.0, 'PUMP A', 'OFF'), (84.4, 441.8, 'PUMP B', 'OFF'),
+# Upper environmental switch bank, re-registered to sheet 3 (2026-09-27), x
+# re-spaced from the flown panorama and Static Article #5 (2026-09-28): the
+# same face-mm numbers as UPPER_*_MM in cabin_centre_equipment.gd. The group
+# outlines keep sheet 3's ~13-14 mm margin round their toggles (both photos
+# agree); SECONDARY is the flown panorama's measured outline.
+UPPER_TOGGLES = [(-118.8, 437.3, 'SUIT FAN', 'NO 2'), (-88.4, 437.6, 'PUMP A', 'OFF'),
+    (-55.5, 438.6, 'PUMP B', 'OFF'), (-28.2, 439.0, 'RAD', 'BY PASS'), (-4.1, 439.8, 'EVAP', 'OFF'),
+    (22.0, 440.2, 'EVAP', 'NORM'), (50.1, 441.0, 'PUMP A', 'OFF'), (87.4, 441.8, 'PUMP B', 'OFF'),
     (113.6, 442.4, 'CABIN FAN', 'OFF')]
 for x0, x1, y0, y1, title, title_x, title_y, res_x in [
-        (-104.6, -48.8, 423.5, 470.3, 'PRIMARY', -80.5, 482.7, -76.8),
-        (41.0, 98.1, 423.5, 473.1, 'SECONDARY', 68.2, 485.5, 68.2)]:
+        (-102.8, -42.6, 423.5, 470.3, 'PRIMARY', -75.6, 482.7, -71.9),
+        (36.8, 100.5, 423.5, 473.1, 'SECONDARY', 69.1, 485.5, 69.1)]:
     face_rect(*upper(x0, y0), *upper(x1, y1))
     face_text(*upper(title_x, title_y), title, 3.6)
     # RES LO is printed under the middle (reservoir) lamp.
@@ -114,7 +117,7 @@ for x, y, words, down in UPPER_TOGGLES:
     # Names on the drawn name row; the lower legend clears the modelled nut.
     face_text(*upper(x, 463.2), words, 2.8)
     face_text(*upper(x, y-10.0), down, 2.7)
-for x, words in [(-32.8, 'FLOW'), (-4.1, 'HEAT'), (25.9, 'MAX FLOW')]:
+for x, words in [(-28.2, 'FLOW'), (-4.1, 'HEAT'), (22.0, 'MAX FLOW')]:
     face_text(*upper(x, 457.8), words, 2.8)
 face_text(*upper(-3.4, 484.4), 'EVAP PRESS', 3)
 
