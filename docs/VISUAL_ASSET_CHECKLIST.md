@@ -150,6 +150,12 @@ correction for Rene 41: `#CBCBCB` is 0.597, not 0.80.
 | `PBR_RENE41_CONICAL` | `#CBCBCB` | 0.597 | 0.45 | 1.0 |
 | `PBR_WINDOW_GLASS` | `#050505` | 0.0015 | 0.01 | 0.0, IOR 1.52 |
 
+Superseded for the two exterior metals by owner decision (2026-09-28): the
+model now shows the flown article's dark, oxidised finish, measured off the
+owner's photographs. See "Exterior photo check", "Exterior finish". The
+declared bright-metal values above are kept here as the record of what
+material identity alone gives.
+
 ## Corrugated shingles
 
 The Gemini exterior shingles are corrugated for stiffness against thermal
@@ -434,10 +440,19 @@ Not modelled, so nothing to correct yet (open items for the exterior pass):
 - [ ] The flag: painted on the cone next to the lettering, toward the
       heat-shield end, with its stripes perpendicular to the body axis in the
       side views; roughly one bead course long, very approximately 0.2-0.3 m
-      [estimated] against the 90 in base. Which way the canton faces in body
-      axes is not settled: the two side views disagree (one is probably
-      mirrored or taken from a rolled cradle), so the owner's "stars upper
-      left as painted" is recorded rather than resolved here.
+      [estimated] against the 90 in base.
+      **Orientation: owner decision (2026-09-28).** Use
+      `NASM-GT4-OWNER-05` as the reference orientation: in that view the
+      canton (stars) is at the upper right. Model the flag as it appears
+      there. The two side views, 04 and 07, put the canton in opposite
+      corners (one is probably mirrored or taken from a rolled cradle), so
+      they cannot settle it. The owner said "just pick one" and chose 05
+      because it is the close-up, where the canton, the stripes and the
+      beads around them are unambiguous. This supersedes the earlier
+      "stars upper left as painted" note. When transferring it to body axes,
+      note that 05 is a portrait close-up: the beads, which run fore and aft,
+      are vertical in it, and the stripes run parallel to them. Not modelled
+      yet.
 - [ ] Hatch outlines and windows, the red-orange sealant / trim at the hatch
       sills and around the cone's forward edge, the RCS thruster ports and
       the R&R / RCS section fittings (nose-end photo), and the heat-shield
@@ -445,14 +460,40 @@ Not modelled, so nothing to correct yet (open items for the exterior pass):
       an elongated plug at its upper end, a shorter crossing row, and a few
       scattered plugs (full-disc and plug photos).
 
-Reported, not changed (owner decision):
+Owner decisions (2026-09-28):
 
-- [ ] The flown cone and RCS section read near-black and oxidised on every
-      side view, while `PBR_RENE41_CONICAL` (0.597) and
-      `PBR_BERYLLIUM_SHINGLE` (0.468) are declared bright metal from material
-      identity. The declared reflectance is a deliberate method choice, so the
-      discrepancy is left for the owner: the photographs show the post-flight
-      finish.
+- [x] Exterior finish. The owner chose to switch the cone and the RCS
+      section from bright metal to the dark, oxidised finish the flown
+      article shows. The retro section belongs to the adapter, which the
+      displayed article does not have, so it keeps its neutral unsourced
+      placeholder. Values are `[estimated]`, measured off
+      `NASM-GT4-OWNER-02`, `-04` and `-07`: the per-channel sRGB median over
+      side-lit mid-body boxes, clear of the lettering, the flag, the hatch
+      doors and the cradle, pooled over the three photos
+      (each `MEASUREMENT.json` records the method,
+      `srgb_median_owner_photos_v1`, with the boxes and per-photo medians).
+      Under 0.2% of the sampled pixels have a clipped channel. This is
+      unlike the bright studio view NASM2022-02298 that blocked the
+      eyedropper method above.
+
+      | Target | sRGB median | Linear | p10 to p90 (weathering) | Roughness | Metallic |
+      |---|---|---|---|---|---|
+      | `PBR_RENE41_CONICAL` (cone) | 81 / 72 / 65 | 0.082 / 0.065 / 0.053 | 46 / 40 / 33 to 131 / 119 / 110 | 0.70 | 0.30 |
+      | `PBR_BERYLLIUM_SHINGLE` (RCS section) | 88 / 77 / 72 | 0.098 / 0.074 / 0.065 | 64 / 55 / 50 to 168 / 154 / 148 | 0.60 | 0.40 |
+
+      Per-photo medians, cone: 73 / 67 / 61 (02), 95 / 83 / 75 (04),
+      70 / 62 / 54 (07). RCS: 118 / 106 / 101, 75 / 64 / 59, 92 / 82 / 76.
+      Roughness and metallic are estimated from the highlights. On the cone
+      they are broad and soft, and the dark faces reflect nothing of the
+      hangar: a rough oxide scale. The highlights stay neutral, which reads as
+      a thin oxide over metal, hence partly metallic. The RCS sheet is flat
+      and a little glossier. The maps were rebuilt with
+      `tools/make_material_maps.py` (same seed and corrugation spec). The
+      Rene 41 normal map, oriented in #191, is byte-identical, so only the
+      base colour and roughness maps changed. The runtime fallbacks in
+      `CabinMaterials` carry the same values; both roles are now tagged
+      `estimated`. `citation_pending` stays true because no published
+      reflectance is cited for the oxidised finish.
 - [ ] The displayed article has no R&R section (jettisoned in flight); the
       model keeps it, as flown before drogue deployment. The RCS section's
       38.66 in drawing diameter against the object record's approximate

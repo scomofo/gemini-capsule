@@ -50,10 +50,12 @@ class RecordTests(unittest.TestCase):
                 self.assertTrue(record["basis"])
 
     def test_declarations_carry_both_colour_spaces(self) -> None:
+        # Owner decision 2026-09-28: the flown dark oxidised finish, sRGB
+        # median of NASM-GT4-OWNER-02/-04/-07 (was the declared #B6B6B6).
         path = ROOT / "art/materials/beryllium_shingle/MEASUREMENT.json"
         record = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(record["base_color_srgb_8bit"], [182, 182, 182])
-        self.assertAlmostEqual(record["base_color_linear"][0], 0.467784, places=6)
+        self.assertEqual(record["base_color_srgb_8bit"], [88, 77, 72])
+        self.assertAlmostEqual(record["base_color_linear"][0], 0.097587, places=6)
 
     def test_glass_declares_ior_and_is_not_metallic(self) -> None:
         record = json.loads((ROOT / "art/materials/window_glass/MEASUREMENT.json").read_text())

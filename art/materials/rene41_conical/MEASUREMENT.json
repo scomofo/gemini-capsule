@@ -1,46 +1,188 @@
 {
   "schema": 1,
   "asset_id": "PBR_RENE41_CONICAL",
-  "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
-  "declared_utc": "2026-09-11T02:06:27Z",
-  "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
+  "method": "srgb_median_owner_photos_v1: per-channel sRGB median over stated pixel boxes on three photographs of the flown article, pooled, converted to linear with IEC 61966-2-1. Scene-referred estimates under museum lighting, not instrumented reflectance.",
+  "measured_utc": "2026-09-28T03:08:28Z",
+  "basis": "Owner decision 2026-09-28: model the conical section (Rene 41) with the dark, oxidised finish the flown S/C 4 shows (NASM-GT4-OWNER-02, -04, -07), not the bright metal declared from material identity on 2026-09-11 (sRGB 203 grey, metallic 1.0). All values [estimated].",
   "citation": "",
   "citation_pending": true,
+  "source": {
+    "source_id": "NASM",
+    "path": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+    "sha256": "41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac",
+    "licence": "Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution",
+    "restricted": true
+  },
+  "sources": [
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-02.jpg",
+      "sha256": "b1938748a108b6351cfbf3c2551667340ae9a73cbfaa6f5abf76f41818f6a3bd"
+    },
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+      "sha256": "41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac"
+    },
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-07.jpg",
+      "sha256": "b54133c463f6872aca2dbb029ce323c5c4f3f3ddff5bcc03cceaf40d5b365246"
+    }
+  ],
   "samples": [
     {
-      "name": "declared_base_color",
+      "name": "owner_02_cone",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-02.jpg",
       "srgb_8bit": [
-        203,
-        203,
-        203
+        73,
+        67,
+        61
       ],
       "linear": [
-        0.597202,
-        0.597202,
-        0.597202
+        0.066626,
+        0.056128,
+        0.046665
       ],
-      "basis": "Owner-supplied material configuration, 2026-09-11. Rene 41 nickel-steel superalloy, metallic workflow. Hex #CBCBCB taken as the authoritative form.",
-      "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
+      "regions_px": [
+        [
+          830,
+          640,
+          1000,
+          800
+        ],
+        [
+          1060,
+          420,
+          1250,
+          560
+        ]
+      ],
+      "pixels": 53800,
+      "p10_srgb_8bit": [
+        25,
+        21,
+        16
+      ],
+      "p90_srgb_8bit": [
+        166,
+        155,
+        147
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
+    },
+    {
+      "name": "owner_04_cone",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+      "srgb_8bit": [
+        95,
+        83,
+        75
+      ],
+      "linear": [
+        0.114435,
+        0.0865,
+        0.07036
+      ],
+      "regions_px": [
+        [
+          900,
+          560,
+          1200,
+          760
+        ],
+        [
+          1100,
+          420,
+          1300,
+          540
+        ]
+      ],
+      "pixels": 84000,
+      "p10_srgb_8bit": [
+        61,
+        53,
+        47
+      ],
+      "p90_srgb_8bit": [
+        129,
+        117,
+        108
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
+    },
+    {
+      "name": "owner_07_cone",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-07.jpg",
+      "srgb_8bit": [
+        70,
+        62,
+        54
+      ],
+      "linear": [
+        0.061246,
+        0.048172,
+        0.036889
+      ],
+      "regions_px": [
+        [
+          760,
+          700,
+          1150,
+          900
+        ],
+        [
+          1300,
+          420,
+          1500,
+          560
+        ]
+      ],
+      "pixels": 106000,
+      "p10_srgb_8bit": [
+        48,
+        42,
+        34
+      ],
+      "p90_srgb_8bit": [
+        119,
+        107,
+        99
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
     }
   ],
   "base_color_srgb_8bit": [
-    203,
-    203,
-    203
+    81,
+    72,
+    65
   ],
   "base_color_linear": [
-    0.597202,
-    0.597202,
-    0.597202
+    0.082283,
+    0.064803,
+    0.052861
   ],
-  "sample_spread_linear": 0.0,
+  "sample_spread_linear": 0.053189,
+  "weathering_srgb_8bit": {
+    "p10": [
+      46,
+      40,
+      33
+    ],
+    "p90": [
+      131,
+      119,
+      110
+    ],
+    "note": "pooled 10th / 90th percentiles: the lighter weathering streaks and lit bead crests reach the p90 value; the maps carry only fine grain around the median"
+  },
   "roughness": {
-    "value": 0.45,
-    "method": "corrugated and thermally oxidised shingles, owner-supplied range 0.35-0.55, midpoint taken"
+    "value": 0.7,
+    "method": "estimated from the side views: highlights on the bead crests are broad and soft and the dark faces between them mirror nothing of the hangar, i.e. a rough oxide scale, not bright metal. Not an instrumented measurement"
   },
   "metallic": {
-    "value": 1.0,
-    "method": "nickel-steel alloy is a metal; Godot metallic workflow uses albedo as F0"
+    "value": 0.3,
+    "method": "estimated: the highlights stay neutral (white) rather than taking the dark body colour, which reads as a thin dielectric oxide over the metal; a partly metallic value keeps some metal character. Not an instrumented measurement"
   },
-  "notes": "Same sRGB-versus-linear correction as PBR_BERYLLIUM_SHINGLE: #CBCBCB is 0.597 linear, not the 0.80 also quoted, which is 203/255 treated as linear. 0.80 linear would put an oxidised nickel superalloy in polished-aluminium territory; nickel F0 is around 0.66 and oxidation lowers it. Applies to the conical section per the NASM A19670209000 object record. The supplying note also assigned Rene 41 to the adapter sections; the object record does not cover the adapter, so no adapter material is declared here."
+  "notes": "Dark grey-black, slightly warm (brown-grey) oxidised finish with lighter weathering, as the post-flight article shows. citation_pending stays true: no published reflectance for the oxidised finish is cited; the photographs are the basis. The side views are oblique and lit by the museum, so these are appearance estimates only."
 }
