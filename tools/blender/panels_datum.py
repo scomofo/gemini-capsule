@@ -8,6 +8,8 @@ The 2026-09-26 side-plate re-fit merged LeftSwitchPanel / RightSwitchPanel
 into the side circuit-breaker plates (ten plates). The 2026-09-27 wing
 correction raised both instrument wings 0.140 m along their face and moved
 the side plates with them (datum_sheet.md, "Instrument wing height").
+The 2026-09-28 roll change set both wings to +/-11.4 deg (was +/-15) about
+their inboard-bottom corners (datum_sheet.md, "Instrument wing roll").
 Runtime silhouettes are authored in CabinPanelStructure, not these scaffold boxes.
 
 Frame map used by the Blender scaffold:
@@ -38,11 +40,11 @@ THICKNESS = 0.02
 PANELS: list[Panel] = [
     {
         "name": "LeftInstrumentPanel",
-        "centre_godot": (-0.3725,  0.1696, -0.6472),
+        "centre_godot": (-0.3626,  0.1820, -0.6436),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
-        "roll_deg": 15.0,
+        "roll_deg": 11.4,
         "reachable": True,
         "thickness": THICKNESS,
     },
@@ -58,11 +60,11 @@ PANELS: list[Panel] = [
     },
     {
         "name": "RightInstrumentPanel",
-        "centre_godot": ( 0.3725,  0.1696, -0.6472),
+        "centre_godot": ( 0.3626,  0.1820, -0.6436),
         "size": (0.60, 0.60),
         "tilt_deg": 16.0,
         "toe_deg": 0.0,
-        "roll_deg": -15.0,
+        "roll_deg": -11.4,
         "reachable": False,
         "thickness": THICKNESS,
     },

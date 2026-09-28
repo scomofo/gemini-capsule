@@ -15,8 +15,8 @@ dimensions remain owner working values; changed panel poses and contour
 vertices are provisional estimates. The Blender datum table mirrors the
 current installation. The delivered `art/panels.blend` and
 `assets/models/panels.glb` are rectangular scaffolds built from that table
-(regenerated 2026-09-27: ten plates at the current datum poses, wing roll
-included), and the runtime still replaces their shapes with the native
+(regenerated 2026-09-28: ten plates at the current datum poses, wing roll
+±11.4° included), and the runtime still replaces their shapes with the native
 profiles.
 
 The detailed source use, equipment limits and validation are recorded in:
