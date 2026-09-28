@@ -21,8 +21,8 @@ const PROVENANCE := {
 	"glass": {"basis": "Multi-pane window read as faintly blue-green with strong edge reflection in EVA photographs (S65-30431 series); no refraction (ART_PIPELINE §7)", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
-	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE, declared from material identity (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "measured"},
-	"rene41_conical": {"basis": "PBR_RENE41_CONICAL, declared from material identity (art/materials/rene41_conical/MEASUREMENT.json). The same object record gives the conical section as Rene 41. Corrugated at a 38.10 mm bead pitch", "confidence": "measured"},
+	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Owner decision 2026-09-28: the dark, oxidised finish the flown article shows, not bright metal. Base colour is the sRGB median (88 / 77 / 72) of the RCS section in NASM-GT4-OWNER-02, -04 and -07 under museum lighting; roughness 0.60 and metallic 0.40 are read from the highlights. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "estimated"},
+	"rene41_conical": {"basis": "PBR_RENE41_CONICAL (art/materials/rene41_conical/MEASUREMENT.json). The same object record gives the conical section as Rene 41. Owner decision 2026-09-28: the dark grey-black, low-sheen oxidised finish with lighter weathering that the flown article shows, not bright metal. Base colour is the sRGB median (81 / 72 / 65) of the cone in NASM-GT4-OWNER-02, -04 and -07 under museum lighting; roughness 0.70 and metallic 0.30 are read from the highlights. Corrugated at a 38.10 mm bead pitch", "confidence": "estimated"},
 	"heat_shield": {"basis": "The object record names a silicone elastomer heat shield. The flown S/C 4 shield is pale grey with dark radial char streaks (owner photo of the full disc, 2026-09-27, and NASM2022-02298); the base colour is the median of the disc in that photo (sRGB 0.52 / 0.56 / 0.60, museum lighting). No PBR target covers it yet, so this is an estimate from the photographs and not a delivered material", "confidence": "estimated"},
 	"exterior_unsourced": {"basis": "The adapter has no material in the NASM A19670209000 object record. A supplied note put Rene 41 here, but borrowing the cone material would assert something no source says, so this is a deliberately neutral placeholder awaiting a source", "confidence": "estimated"},
 }
@@ -137,10 +137,14 @@ static func _built(role: String) -> Material:
 		"bezel":
 			return _std(Color(0.18, 0.18, 0.2), 0.45, 0.4)
 		"beryllium_shingle":
-			# Fallback only; the delivered maps carry the declared 0.468 albedo.
-			return _std(Color(0.468, 0.468, 0.468), 0.30, 1.0)
+			# Dark oxidised flown finish [estimated], sRGB median 88 / 77 / 72
+			# of NASM-GT4-OWNER-02/-04/-07 (was declared bright metal, 0.468
+			# linear, metallic 1.0). Fallback only; the delivered maps carry it.
+			return _std(Color8(88, 77, 72), 0.60, 0.40)
 		"rene41_conical":
-			return _std(Color(0.597, 0.597, 0.597), 0.45, 1.0)
+			# Dark grey-black oxidised Rene 41 [estimated], sRGB median
+			# 81 / 72 / 65 of the same photos (was 0.597 linear, metallic 1.0).
+			return _std(Color8(81, 72, 65), 0.70, 0.30)
 		"heat_shield":
 			# Pale grey ablator with char streaks: matte, non-metallic. Median of
 			# the flown shield in the owner's full-disc photo (was a dark 0.16

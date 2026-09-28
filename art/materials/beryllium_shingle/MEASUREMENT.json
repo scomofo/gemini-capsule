@@ -1,46 +1,170 @@
 {
   "schema": 1,
   "asset_id": "PBR_BERYLLIUM_SHINGLE",
-  "method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
-  "declared_utc": "2026-09-11T02:06:27Z",
-  "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
+  "method": "srgb_median_owner_photos_v1: per-channel sRGB median over stated pixel boxes on three photographs of the flown article, pooled, converted to linear with IEC 61966-2-1. Scene-referred estimates under museum lighting, not instrumented reflectance.",
+  "measured_utc": "2026-09-28T03:08:28Z",
+  "basis": "Owner decision 2026-09-28: model the cylindrical RCS section (beryllium shingles) with the dark, oxidised finish the flown S/C 4 shows (NASM-GT4-OWNER-02, -04, -07), not the bright metal declared from material identity on 2026-09-11 (sRGB 182 grey, metallic 1.0). All values [estimated].",
   "citation": "",
   "citation_pending": true,
+  "source": {
+    "source_id": "NASM",
+    "path": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+    "sha256": "41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac",
+    "licence": "Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution",
+    "restricted": true
+  },
+  "sources": [
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-02.jpg",
+      "sha256": "b1938748a108b6351cfbf3c2551667340ae9a73cbfaa6f5abf76f41818f6a3bd"
+    },
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+      "sha256": "41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac"
+    },
+    {
+      "source_id": "NASM",
+      "path": "reference/NASM/NASM-GT4-OWNER-07.jpg",
+      "sha256": "b54133c463f6872aca2dbb029ce323c5c4f3f3ddff5bcc03cceaf40d5b365246"
+    }
+  ],
   "samples": [
     {
-      "name": "declared_base_color",
+      "name": "owner_02_rcs",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-02.jpg",
       "srgb_8bit": [
-        182,
-        182,
-        182
+        118,
+        106,
+        101
       ],
       "linear": [
-        0.467784,
-        0.467784,
-        0.467784
+        0.181164,
+        0.144128,
+        0.130136
       ],
-      "basis": "Owner-supplied material configuration, 2026-09-11. Beryllium, metallic workflow: albedo drives F0. Hex #B6B6B6 taken as the authoritative form.",
-      "note": "Declared, not sampled. In Godot a hex albedo is interpreted as sRGB and converted, so this sRGB triple is the authoritative form; the linear value beside it is what that converts to."
+      "regions_px": [
+        [
+          1400,
+          380,
+          1560,
+          560
+        ]
+      ],
+      "pixels": 28800,
+      "p10_srgb_8bit": [
+        69,
+        60,
+        56
+      ],
+      "p90_srgb_8bit": [
+        172,
+        161,
+        155
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
+    },
+    {
+      "name": "owner_04_rcs",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+      "srgb_8bit": [
+        75,
+        64,
+        59
+      ],
+      "linear": [
+        0.07036,
+        0.051269,
+        0.043735
+      ],
+      "regions_px": [
+        [
+          1330,
+          470,
+          1560,
+          640
+        ]
+      ],
+      "pixels": 39100,
+      "p10_srgb_8bit": [
+        58,
+        49,
+        45
+      ],
+      "p90_srgb_8bit": [
+        109,
+        95,
+        88
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
+    },
+    {
+      "name": "owner_07_rcs",
+      "source_file": "reference/NASM/NASM-GT4-OWNER-07.jpg",
+      "srgb_8bit": [
+        92,
+        82,
+        76
+      ],
+      "linear": [
+        0.107023,
+        0.084376,
+        0.072272
+      ],
+      "regions_px": [
+        [
+          180,
+          420,
+          500,
+          640
+        ]
+      ],
+      "pixels": 70400,
+      "p10_srgb_8bit": [
+        68,
+        58,
+        53
+      ],
+      "p90_srgb_8bit": [
+        186,
+        171,
+        163
+      ],
+      "note": "per-channel sRGB median over side-lit mid-body boxes (x0, y0, x1, y1, full-resolution px), clear of lettering, the flag, hatch doors and the cradle; museum lighting"
     }
   ],
   "base_color_srgb_8bit": [
-    182,
-    182,
-    182
+    88,
+    77,
+    72
   ],
   "base_color_linear": [
-    0.467784,
-    0.467784,
-    0.467784
+    0.097587,
+    0.074214,
+    0.064803
   ],
-  "sample_spread_linear": 0.0,
+  "sample_spread_linear": 0.110804,
+  "weathering_srgb_8bit": {
+    "p10": [
+      64,
+      55,
+      50
+    ],
+    "p90": [
+      168,
+      154,
+      148
+    ],
+    "note": "pooled 10th / 90th percentiles: the lighter weathering streaks and lit bead crests reach the p90 value; the maps carry only fine grain around the median"
+  },
   "roughness": {
-    "value": 0.3,
-    "method": "weathered flown shingles, owner-supplied range 0.25-0.45, midpoint taken"
+    "value": 0.6,
+    "method": "estimated from the side views: flat unbeaded sheet with broad, slightly tighter highlights than the cone; dark, weathered, low sheen. Not an instrumented measurement"
   },
   "metallic": {
-    "value": 1.0,
-    "method": "beryllium is a metal; Godot metallic workflow uses albedo as F0"
+    "value": 0.4,
+    "method": "estimated: neutral highlights over a dark body, a little more metallic sheen than the cone in all three views. Not an instrumented measurement"
   },
-  "notes": "The supplying note gave both #B6B6B6 and \"RGB 0.71\". Those are not the same colour: 182/255 = 0.714 is the 8-bit value divided by 255, i.e. treated as already linear, whereas #B6B6B6 converts to 0.468 linear under IEC 61966-2-1. Godot interprets a hex albedo as sRGB, so the hex is authoritative and 0.71 would be a different, brighter metal. The hex is also the physically plausible one: beryllium reflects around half of visible light, so 0.468 fits and 0.71 does not. Applies to the cylindrical section and skin per the NASM A19670209000 object record."
+  "notes": "Dark grey-black, slightly warm (brown-grey) oxidised finish with lighter weathering, as the post-flight article shows. citation_pending stays true: no published reflectance for the oxidised finish is cited; the photographs are the basis. The side views are oblique and lit by the museum, so these are appearance estimates only."
 }

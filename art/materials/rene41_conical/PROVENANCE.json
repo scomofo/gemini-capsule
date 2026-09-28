@@ -1,15 +1,15 @@
 {
   "asset_id": "PBR_RENE41_CONICAL",
-  "authoring": "flat_measured_plus_value_noise_v1",
+  "authoring": "measured_albedo_plus_corrugated_normal_v1",
   "authored_by": "tools/make_material_maps.py",
   "measurement_record": "art/materials/rene41_conical/MEASUREMENT.json",
-  "measurement_method": "declared_reflectance_v1: base colour and surface parameters declared from material identity rather than read off a photograph, because the surface is specular or transmissive and a photographic sample would record the environment it reflects.",
-  "roughness_method": "corrugated and thermally oxidised shingles, owner-supplied range 0.35-0.55, midpoint taken",
-  "source_id": null,
-  "source_file": null,
-  "source_sha256": null,
-  "source_licence": null,
-  "restricted_source": false,
+  "measurement_method": "srgb_median_owner_photos_v1: per-channel sRGB median over stated pixel boxes on three photographs of the flown article, pooled, converted to linear with IEC 61966-2-1. Scene-referred estimates under museum lighting, not instrumented reflectance.",
+  "roughness_method": "estimated from the side views: highlights on the bead crests are broad and soft and the dark faces between them mirror nothing of the hangar, i.e. a rough oxide scale, not bright metal. Not an instrumented measurement",
+  "source_id": "NASM",
+  "source_file": "reference/NASM/NASM-GT4-OWNER-04.jpg",
+  "source_sha256": "41dc4e5fdf4cb8c5e5c7bd28167c8a57c195ecb5c31d0c97d5f6568cd57073ac",
+  "source_licence": "Smithsonian Institution, 'usage conditions apply' (si.edu/Termsofuse); ingested for private hobby reference use, not for redistribution",
+  "restricted_source": true,
   "size_px": [
     1024,
     1024
@@ -21,11 +21,11 @@
   "relief": 0.00635,
   "normal_profile": "corrugated",
   "base_color_linear": [
-    0.597202,
-    0.597202,
-    0.597202
+    0.082283,
+    0.064803,
+    0.052861
   ],
-  "roughness": 0.45,
+  "roughness": 0.7,
   "colour_space": {
     "base_color": "sRGB, IEC 61966-2-1",
     "roughness": "linear, non-colour",
