@@ -119,12 +119,18 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 	# (6-26 mm below it), not 0.156 m below. +/-0.02 m; tilt, roll and the
 	# face's 2.8 cm stand-off from the centre panel plane are unchanged.
 	# See datum_sheet.md, "Instrument wing height".
-	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3725,  0.1696, -0.6472), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 15.0, "reachable": true},
+	# Roll +/-11.4 deg (2026-09-28 owner decision, was +/-15): SEDR 300 Fig. 3-1
+	# draws both wing bottoms at 10.7-11.1 deg projected (11.4 in the face
+	# plane) and sheet 3 draws the second astronaut's wing at 11.4. The wing
+	# turns about its inboard-bottom corner (wing-local (+/-0.164, -0.20)),
+	# which stays 16 mm below the centre panel's bottom edge; the centre moves
+	# from (+/-0.3725, 0.1696, -0.6472). See datum_sheet.md, "Instrument wing roll".
+	{"name": "LeftInstrumentPanel",  "centre": Vector3(-0.3626,  0.1820, -0.6436), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": 11.4, "reachable": true},
 	# Width 0.295 m (register D5); the shaped face is CabinPanelStructure's
 	# outline (0.295 x 0.473 m, top under the hatch header). size.y stays the
 	# control-placement bound, not the face height.
 	{"name": "CentreInstrumentPanel","centre": Vector3( 0.0000,  0.0254, -0.7176), "size": Vector2(0.295, 1.10), "tilt_deg": 16.0, "toe_deg": 0.0, "reachable": true},
-	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3725,  0.1696, -0.6472), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -15.0, "reachable": false},
+	{"name": "RightInstrumentPanel", "centre": Vector3( 0.3626,  0.1820, -0.6436), "size": Vector2(0.60, 0.60), "tilt_deg": 16.0, "toe_deg": 0.0, "roll_deg": -11.4, "reachable": false},
 	# Estimated hatch-visibility fit; see docs/HATCH_FRAME_VISIBILITY_PASS.md.
 	# Sheet 4 extent at the sheet scale (CabinOverheadEquipment.outline()); was 0.36 x 0.34.
 	{"name": "OverheadPanel",        "centre": Vector3( 0.0000,  0.5262, -0.2400), "size": Vector2(0.261, 0.404), "tilt_deg": 68.5, "toe_deg": 0.0, "reachable": true},

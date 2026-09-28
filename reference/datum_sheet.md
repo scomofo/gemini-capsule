@@ -302,8 +302,8 @@ at the sides. Neither source provides a new metric installation survey.
 
 | Current working region | Centre (m) | Tilt / toe / roll | Extent (m) | Confidence |
 |---|---|---|---|---|
-| Left instrument wing | (−0.3725, 0.1696, −0.6472); was (−0.3725, 0.035, −0.6858) | 16° / 0° / +15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); fore/aft [estimated] |
-| Right instrument wing | (+0.3725, 0.1696, −0.6472); was (+0.3725, 0.035, −0.6858) | 16° / 0° / −15° | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); fore/aft [estimated] |
+| Left instrument wing | (−0.3626, 0.1820, −0.6436); was (−0.3725, 0.1696, −0.6472) at roll +15°, and before that (−0.3725, 0.035, −0.6858) | 16° / 0° / +11.4° (was +15°) | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); roll: Fig. 3-1, sheet 3 (2026-09-28); fore/aft [estimated] |
+| Right instrument wing | (+0.3626, 0.1820, −0.6436); was (+0.3725, 0.1696, −0.6472) at roll −15°, and before that (+0.3725, 0.035, −0.6858) | 16° / 0° / −11.4° (was −15°) | 0.60 × 0.60 envelope; sheet 3 drawn border | extent: sheet 3; height: sheet 3, Fig. 3-1, NASM panorama (2026-09-27, ±0.02 m); roll: Fig. 3-1, sheet 3 (2026-09-28); fore/aft [estimated] |
 | Centre panel | (0, 0.0254, −0.7176) retained | 16° / 0° / 0° retained | 0.295 × 0.473; x ±0.1475, local y +0.023 to +0.496 | width: register D5; height: sheet 3 aspect |
 | Pedestal | (0, −0.0197, −0.6254) | −52° / 0° / 0° retained | 0.294 → 0.188 × 0.218 | extent: sheet 3; position [estimated] |
 | Left / right switch/CB panel (one plate each, arming/battery row included) | (±0.63, 0.060, −0.4564); was (±0.63, 0.020, −0.495), and before that (±0.70, 0.100, 0.05) | 0° / ±69.5° / 0° (was ±90°) | 0.331 × 0.221 aft, tapering to 0.194 forward | extent: sheet 4 (2026-09-26 re-fit); position: Fig. 3-1 / 3-7 and S/C 4 photos relative to the modelled wings (2026-09-27), moved with the wing correction (2026-09-27), still [estimated] |
@@ -433,7 +433,8 @@ sheet 3 and Fig. 3-1.
 - **Roll.** Fig. 3-1 draws both wing bottoms at about 11°, and sheet 3 draws
   the second astronaut's wing at 11.4°. Both are left at ±15°, which is within
   the height uncertainty (about 0.02 m at the right outboard corner) and is an
-  owner decision.
+  owner decision. Changed to ±11.4° on 2026-09-28; see "Instrument wing
+  roll" below.
 
 The side plates moved with the wings:
 
@@ -447,6 +448,30 @@ The side plates moved with the wings:
   the plate 0.1 m above where Fig. 3-1 draws it.
 
 See `docs/SC4_SOURCE_CHECKLIST.md`, "Instrument wing height".
+
+**Instrument wing roll, 2026-09-28 (owner decision).** Both wings are rolled
+±11.4° in their face plane (was ±15°).
+
+- **Sources.** SEDR 300 Fig. 3-1 (p. 3-2), a near-orthographic view along the
+  axis, draws both wing bottoms at 10.7–11.1°. Projected through the 16° face
+  tilt that is 11.1–11.5° in the face plane (tan θ = tan θ′ / cos 16°). Sheet 3
+  draws the second astronaut's wing at 11.4°; only its command wing is drawn at
+  15°, and a page rotation is not a dimension. 11.4° is the middle of the
+  Fig. 3-1 range and matches sheet 3's pilot wing.
+- **Pivot.** Each wing turns about its inboard-bottom corner (wing-local
+  (±0.164, −0.20)), which keeps that corner 16 mm below the centre panel's
+  bottom edge and the face's 2.8 cm stand-off. The centres move from
+  (∓0.3725, 0.1696, −0.6472) to (∓0.3626, 0.1820, −0.6436). Tilt, toe and the
+  outline are unchanged; mounted instruments are wing-local and follow.
+- **Inboard edge.** It now runs within 1° of parallel to the centre panel's
+  sides (it leaned about 4° outboard); its top moves 21 mm inboard and still
+  clears the centre panel edge by 20 mm in x.
+- **Outboard edge and side plates.** The outermost vertex moves 7 mm inboard,
+  25 mm up and 7 mm aft. The side plates stay at (±0.63, 0.060, −0.4564): their
+  forward end is 4.6 cm aft of that vertex (was 5.3 cm), inside the ±5 cm
+  placement, so they are not moved; y 0.060 is kept (owner).
+
+See `docs/SC4_SOURCE_CHECKLIST.md`, "Instrument wing roll".
 
 **Wings, 2026-09-24.** Sheet 3 draws each wing rotated on the page (command
 wing ~15°, second astronaut's ~11.4°). `CabinPanelStructure` reads each in a

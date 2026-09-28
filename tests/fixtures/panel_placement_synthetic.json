@@ -61,13 +61,13 @@
   "note": "Synthetic independent reference plane 100 mm aft of the current panel. Matching local sizes must not hide the placement error. No historical dimensions.",
   "reference_panel": {
     "centre_m": [
-      -0.3725,
-      0.1696,
-      -0.5472
+      -0.3626,
+      0.182,
+      -0.5436
     ],
     "tilt_deg": 16.0,
     "toe_deg": 0.0,
-    "roll_deg": 15.0
+    "roll_deg": 11.4
   },
   "expected_placement_error_mm": 100.0
 }
