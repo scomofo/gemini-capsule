@@ -101,18 +101,7 @@ func _build_scale() -> void:
 			label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			label.position = Vector3(sin(angle) * 0.0165, cos(angle) * 0.0165, 0.0079)
 			numerals.add_child(label)
-	var hub := MeshInstance3D.new()
-	hub.name = "Hub"
-	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.0025
-	hub_mesh.bottom_radius = 0.0025
-	hub_mesh.height = 0.0015
-	hub_mesh.radial_segments = 16
-	hub.mesh = hub_mesh
-	hub.material_override = CabinMaterials.get_material("bezel")
-	hub.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.0105))
-	hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(hub)
+
 
 ## Shared bezel, a hub, and a cheap cover glass. Estimated presentation
 ## only — not a drawing of any particular McDonnell instrument.
