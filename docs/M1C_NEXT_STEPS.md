@@ -1,0 +1,60 @@
+# M1C next steps: what is decided, what is owed
+
+A short view of [SC4_SOURCE_CHECKLIST.md](SC4_SOURCE_CHECKLIST.md) section 1,
+so the remaining M1C work reads as decisions and inputs rather than a table
+of rows. It adds no new evidence and changes no datum tag. Primary
+installation documents are not obtainable (owner decision 2026-09-24), so
+the register `reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md`
+is the working basis and M1C/M3C stay open (checklist, "Gates").
+
+## Already applied
+
+D7 window extent (TN D-3669, `[drawing]`) and shape; D5 centre tower and the
+measured front-view panel extents; D5 panel positions gated inside the outer
+mould line via the Fig. 2-4 stations grid (positions themselves remain
+`[estimated]`).
+
+## One owner decision that unblocks the most
+
+**Seat re-pitch (rows D2, D3, and the D1 eye-to-pan vector).**
+
+- Finding: the backrest sits 34 deg from the thrust/vehicle axis (TN D-4031 p. 18,
+  Fig. 32); the model's seat does not represent this. The model's pan is about
+  0.10 m aft of the eye, where a 34 deg reclined torso puts it several decimetres forward.
+- It is not `seat_back_angle_deg` (backrest vs spine). Representing it means
+  re-pitching the whole seat while keeping the 12 deg outboard / 8 deg forward cants
+  (SEDR 300 Vol. I, sec. III p. 3-3).
+- Open: whether to do it now on the register's evidence, or wait for the seat
+  installation anchor (Purdue 52-87155), which the checklist says is ideal.
+- The choice affects reach (R1/R2) and the seat-view overlay, so make it before
+  the headset sitting if the sitting is meant to judge the final seat pose;
+  otherwise state in the record that the seat is the pre-re-pitch model.
+
+## Rows that need only a graduation source, no decision
+
+| Row | Held value | Bound / status |
+|---|---|---|
+| D1 design eye | (-0.42, +0.20, 0) `[owner]` | eye-to-pan vector +/-0.10 m at least |
+| D4 seat spacing | 0.84 m `[owner]` | no source confirms or refutes |
+| D5 panel angles | unattested | carry +/-10 deg |
+| D6 hatch clear opening | 0.70 x 1.20 m `[owner]` | 28 x 33 in web figure withdrawn, no source traced |
+| D8 reach | 0.95 m `[estimated]` | +/-0.10 m; RP-1024 arm-reach tables could give a derivation |
+
+D8 is the only row with a named derivation path that needs no new document:
+the RP-1024 tables are already in the repo under `eye-point/`. It is the
+cheapest row to move from `[estimated]` toward `[derived]`.
+
+## Lead from the seat-view comparison
+
+`docs/SEAT_VIEW_OVERLAY.md` raised one lead (the right-hatch window's
+installation position) and one orientation question (S65-29642 handedness).
+No datum rows changed; both are worth resolving before the register is
+next revised.
+
+## Suggested order
+
+1. Owner decides the seat re-pitch (now, or wait for 52-87155).
+2. Derive D8 reach from RP-1024, if the owner wants a tighter bound.
+3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)) against the settled seat pose.
+4. Re-run `tools/seat_view_overlay.py` and the traceability test
+   (`tests/unit/test_cabin_datum_traceability.gd`) after any datum change.
