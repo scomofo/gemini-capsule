@@ -14,16 +14,17 @@ measured front-view panel extents; D5 panel positions gated inside the outer
 mould line via the Fig. 2-4 stations grid (positions themselves remain
 `[estimated]`).
 
-## Seat re-pitch: built, on hold until 52-87155 is read
+## Seat re-pitch: merged, source check still owed
 
-The owner first decided to re-pitch (2026-09-29), then put it **on hold until Purdue
-52-87155 is read**, because #200's source pass records the TN D-4031 34 deg angle as a
-test-rig value that is not promotable to runtime. The change is built and tested in
-[PR 204](https://github.com/scomofo/gemini-capsule/pull/204) (backrest 34 deg from the thrust
+The owner decided to re-pitch (2026-09-29). It is merged
+([PR 204](https://github.com/scomofo/gemini-capsule/pull/204)): backrest 34 deg from the thrust
 axis via a 52 deg recline about the design eye, cants unchanged; it lowers the worst reach
-distances to about 0.70 m) and stays an unmerged draft. Nothing on `main` assumes it. Also
-open if it resumes: the torso length (the pan is 0.46 m below the eye against about 0.78 m in
-the D1 vector) and a visual clearance check.
+distances to about 0.70 m. Purdue 52-87155 has still not been read, and #200's source pass
+records the TN D-4031 34 deg angle as a test-rig value, so the angle stays `[owner]`.
+Torso length now follows the D1 eye-to-pan vector (pan centre 0.77 m below the eye, back
+lengthened to meet it), which also cleared the seat parts out of the sightlines to the
+pedestal and side-console controls. A visual clearance check of the pan against the pedestal
+is still open.
 
 ## Earlier framing: the seat decision
 
@@ -65,8 +66,8 @@ next revised.
 
 ## Suggested order
 
-1. Read Purdue 52-87155 (order still open). Then merge or rework PR 204 against it; until then the seat stays as modelled on `main`.
+1. Read Purdue 52-87155 (order still open) and confirm or rework the 34 deg recline and the torso length against it.
 2. Optionally obtain Alexander et al. (1976) to put a suit/harness effect on D8.
-3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)). With the re-pitch on hold, record the seat as the pre-re-pitch model.
+3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)). Record the seat as the owner-decided 34 deg re-pitch, not a drawing-backed installation.
 4. Re-run `tools/seat_view_overlay.py` and the traceability test
    (`tests/unit/test_cabin_datum_traceability.gd`) after any datum change.

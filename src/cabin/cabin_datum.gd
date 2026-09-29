@@ -90,10 +90,15 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## it; the value is a test-setup angle, not an installation drawing, so it stays
 ## [owner] until the seat installation drawing (Purdue 52-87155) is read.
 @export var seat_back_from_thrust_deg: float = 34.0
+## Torso length: the pan centre is 0.77 m below the eye in the seat frame, the D1
+## eye-to-pan vector of about 0.78 m in the register. With the seat reclined the
+## pan front rises toward the panels, so a shorter torso put the pan in the
+## sightline to the pedestal and side-console controls. The back keeps its top
+## edge and grows downward to meet the pan.
 @export var seat_pan: Vector3 = Vector3(0.48, 0.10, 0.50)      ## w, thickness, depth
-@export var seat_pan_centre: Vector3 = Vector3(0.0, -0.45, 0.10) ## relative to eye
-@export var seat_back: Vector3 = Vector3(0.48, 0.75, 0.08)
-@export var seat_back_centre: Vector3 = Vector3(0.0, -0.10, 0.36)
+@export var seat_pan_centre: Vector3 = Vector3(0.0, -0.77, 0.10) ## relative to eye
+@export var seat_back: Vector3 = Vector3(0.48, 1.07, 0.08)
+@export var seat_back_centre: Vector3 = Vector3(0.0, -0.26, 0.36)
 
 # --- hatches and windows (one per crew member, on the +Y side) ---
 @export var hatch_size: Vector2 = Vector2(0.70, 1.20)        ## across, along
