@@ -65,7 +65,17 @@ by about 5 cm, which widens the gap to 0.95 m.
   and restraints, arm and leg reach). It is probably DTIC ADA036682, unconfirmed:
   `apps.dtic.mil` returned 403 to this environment and no other public copy was
   found. It measures operational flight gear, not a Gemini G4C suit, so it would give
-  an indicative reduction only. AMRL-TR-69-6 (pressure-suited personnel) was not
+  an indicative reduction only.
+  **Owner-accepted value (2026-09-29):** a locked shoulder harness reduces forward
+  reach by about 0.13 m at the 50th percentile, from AMRL-TR-76-118 as the owner reports
+  it. The report has not been read here, so the value is `[owner]`, not `[drawing]`, and
+  its table, page and reach definition are unchecked. Applied to the median columns of
+  the table above it gives a pivot radius of 0.63 - 0.68 m, 0.56 - 0.61 m for a knob and
+  0.50 - 0.55 m for a full lever grasp, with the harness locked. Against the re-pitched
+  worst panel distances (Centre about 0.70 m, Left about 0.66 m, measured before the
+  torso-length and seat-width changes) that leaves the Centre panel beyond the median
+  crewman's locked-harness radius by 0.02 - 0.07 m and the Left panel within it to 0.03 m
+  beyond. `reach` is unchanged at 0.95 m; the owner has not asked for it to move. AMRL-TR-69-6 (pressure-suited personnel) was not
   located by search.
 - **Recline.** The data are for a 13 deg backrest; TN D-4031 puts the Gemini
   backrest 34 deg from the thrust axis. Extending Table 20 linearly to 21 deg more

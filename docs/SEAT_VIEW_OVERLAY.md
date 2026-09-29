@@ -153,3 +153,17 @@ pointers in this checkout and could not be fetched, so nothing below is a measur
 stands: the window frame in the photograph looks larger and nearer than any seated
 command-pilot camera puts the model's window. The S65-29642 handedness is now settled and
 needs no correction; this lead still needs `tools/seat_view_overlay.py` run against the image.
+
+## Re-run after the seat re-pitch, 2026-09-29
+
+`tools/screenshot.tscn` in `reference` mode and `tools/seat_view_overlay.py` were re-run on
+`main` after the 34 deg re-pitch, torso-length and seat-width changes (renders not committed;
+the sheets in `docs/images/seat_view/` are the earlier ones). Qualitative only.
+
+- **S65-29642:** the render from the right hatch shows the reclined seat with the pan
+  rising toward the panels. The model has no crew, so posture cannot be compared; the
+  camera side and direction agree with the photograph. No change.
+- **S65-30548:** the window in the render is still smaller and further from the camera
+  than the photograph's frame and copper seal, which fill the top-left. The window
+  installation lead stands with the current seat. It is not a measurement, and no datum row
+  changes.
