@@ -22,9 +22,11 @@ axis via a 52 deg recline about the design eye, cants unchanged; it lowers the w
 distances to about 0.70 m. Purdue 52-87155 has still not been read, and #200's source pass
 records the TN D-4031 34 deg angle as a test-rig value, so the angle stays `[owner]`.
 Torso length now follows the D1 eye-to-pan vector (pan centre 0.77 m below the eye, back
-lengthened to meet it), which also cleared the seat parts out of the sightlines to the
-pedestal and side-console controls. A visual clearance check of the pan against the pedestal
-is still open.
+lengthened to meet it), which cleared the seat parts out of the sightlines to the pedestal and
+side-console controls. A render and penetration check then showed the longer torso swinging the
+lower seat inboard into the centre console (the 12 deg cant), so the pan and back are 0.42 m wide
+(0.48 m before). About 2.6 cm of overlap remains against box solids; it is an estimate, and the
+seat width should be revisited when the seat installation drawing is read.
 
 ## Earlier framing: the seat decision
 

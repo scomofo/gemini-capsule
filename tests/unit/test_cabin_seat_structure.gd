@@ -34,7 +34,7 @@ func test_finish_preserves_both_approved_installations_and_reference_nodes() -> 
 			failures.append(SEATS[i] + ": installation moved")
 		var expected_children := {
 			"Pan": Transform3D(Basis.IDENTITY, Vector3(0, -0.77, 0.10)),
-			"Back": Transform3D(Basis(Vector3.RIGHT, deg_to_rad(12.0)), Vector3(0, -0.26, 0.36)),
+			"Back": Transform3D(Basis(Vector3.RIGHT, deg_to_rad(12.0)), Vector3(0, -0.20, 0.36)),
 			"DesignEyePoint": Transform3D.IDENTITY,
 		}
 		var references := {}
@@ -200,23 +200,23 @@ func _inside_outline(point: Vector2, outline: PackedVector2Array) -> bool:
 
 func _pad_envelopes(seat: Node3D) -> Array[Dictionary]:
 	# Snapshot of the previously accepted pad silhouettes/envelopes, with the back
-	# outline's Y extents scaled for the 1.07 m back (0.75 m before the torso-length
-	# change) and the pan pad moved down with the pan. The
+	# outline's Y extents scaled for the 0.95 m tall, 0.42 m wide back (0.75 m and 0.48 m before the torso-length
+	# and width changes) and the pan pad moved down and narrowed with the pan. The
 	# test does not ask the new contour generator to supply its own bounds.
 	var back: Node3D = seat.get_node("Back")
 	var back_face := back.transform
 	back_face.origin -= back_face.basis.z * 0.049
 	return [{"name": "back", "xf": back_face, "depth": 0.030,
-		"outline": PackedVector2Array([Vector2(-0.168, -0.4601), Vector2(0.168, -0.4601),
-			Vector2(0.192, -0.3745), Vector2(0.1584, -0.0535), Vector2(0.1872, 0.1819),
-			Vector2(0.1488, 0.2461), Vector2(-0.1488, 0.2461), Vector2(-0.1872, 0.1819),
-			Vector2(-0.1584, -0.0535), Vector2(-0.192, -0.3745)]),
+		"outline": PackedVector2Array([Vector2(-0.147, -0.4085), Vector2(0.147, -0.4085),
+			Vector2(0.168, -0.3325), Vector2(0.1386, -0.0475), Vector2(0.1638, 0.1615),
+			Vector2(0.1302, 0.2185), Vector2(-0.1302, 0.2185), Vector2(-0.1638, 0.1615),
+			Vector2(-0.1386, -0.0475), Vector2(-0.168, -0.3325)]),
 		"centre": Vector2(0, -0.07), "flank": Vector2(0.13, -0.07)},
 		{"name": "pan", "xf": Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, -0.698, 0.075)),
 		"depth": 0.028,
-		"outline": PackedVector2Array([Vector2(-0.1422, -0.1825), Vector2(0.1422, -0.1825),
-			Vector2(0.1872, -0.1375), Vector2(0.1872, 0.1375), Vector2(0.1422, 0.1825),
-			Vector2(-0.1422, 0.1825), Vector2(-0.1872, 0.1375), Vector2(-0.1872, -0.1375)]),
+		"outline": PackedVector2Array([Vector2(-0.1188, -0.1825), Vector2(0.1188, -0.1825),
+			Vector2(0.1638, -0.1375), Vector2(0.1638, 0.1375), Vector2(0.1188, 0.1825),
+			Vector2(-0.1188, 0.1825), Vector2(-0.1638, 0.1375), Vector2(-0.1638, -0.1375)]),
 		"centre": Vector2.ZERO, "flank": Vector2(0.15, 0)}]
 
 

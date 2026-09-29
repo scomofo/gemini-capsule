@@ -58,3 +58,27 @@ func test_shoulder_pivot_follows_the_reclined_body() -> void:
 	# Reclining moves the shoulder toward the panels relative to the upright frame.
 	var upright := d.eye_point_cmd + d.seat_installation_basis(-1.0) * d.shoulder_offset
 	assert_lt(shoulder.z, upright.z, "shoulder moved toward the nose")
+
+
+func test_reclined_seat_overlaps_the_box_solids_by_no_more_than_the_estimated_slack() -> void:
+	# The 12 deg outboard cant swings the lower seat inboard, so the pan and back are
+	# 0.42 m wide. A wider seat, or a longer torso without a narrower one, puts the
+	# guards and back rails several centimetres into the centre console.
+	var cabin := _cabin()
+	var solids: Array[MeshInstance3D] = []
+	for root in ["Panels", "PanelStructure", "SideEquipment"]:
+		for m in cabin.get_node(root).find_children("*", "MeshInstance3D", true, false):
+			if m.mesh is BoxMesh and not String(m.name).begins_with("Lip"):
+				solids.append(m)
+	assert_gt(solids.size(), 5, "box solids found")
+	for s in SEATS:
+		var seat: Node3D = cabin.get_node(s[0])
+		var worst := 0.0
+		for sm in seat.find_children("*", "MeshInstance3D", true, false):
+			for v in sm.mesh.get_faces():
+				var w: Vector3 = sm.global_transform * v
+				for om in solids:
+					var l: Vector3 = om.global_transform.affine_inverse() * w
+					var half: Vector3 = om.mesh.size * 0.5
+					worst = maxf(worst, minf(half.x - absf(l.x), minf(half.y - absf(l.y), half.z - absf(l.z))))
+		assert_lt(worst, 0.03, "%s sinks %.1f cm into a box solid" % [s[0], worst * 100.0])

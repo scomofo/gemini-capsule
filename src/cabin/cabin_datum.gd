@@ -94,11 +94,14 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## eye-to-pan vector of about 0.78 m in the register. With the seat reclined the
 ## pan front rises toward the panels, so a shorter torso put the pan in the
 ## sightline to the pedestal and side-console controls. The back keeps its top
-## edge and grows downward to meet the pan.
-@export var seat_pan: Vector3 = Vector3(0.48, 0.10, 0.50)      ## w, thickness, depth
+## edge and grows downward to meet the pan. At that depth the 12 deg outboard cant
+## swings the lower seat inboard, so the pan and back are 0.42 m wide (0.48 m
+## before) to keep the overlap with the centre console to about 2.6 cm; the
+## width is an estimate, not the seat-pitch derivation.
+@export var seat_pan: Vector3 = Vector3(0.42, 0.10, 0.50)      ## w, thickness, depth
 @export var seat_pan_centre: Vector3 = Vector3(0.0, -0.77, 0.10) ## relative to eye
-@export var seat_back: Vector3 = Vector3(0.48, 1.07, 0.08)
-@export var seat_back_centre: Vector3 = Vector3(0.0, -0.26, 0.36)
+@export var seat_back: Vector3 = Vector3(0.42, 0.95, 0.08)
+@export var seat_back_centre: Vector3 = Vector3(0.0, -0.20, 0.36)
 
 # --- hatches and windows (one per crew member, on the +Y side) ---
 @export var hatch_size: Vector2 = Vector2(0.70, 1.20)        ## across, along
