@@ -38,6 +38,8 @@ const TYPES := {
 ## z_mm: standoff; art_legend: the equipment ink letters the control, so
 ## no panel caption is added.
 const LAYOUT_PARAMS := ["z_mm", "art_legend"]
+## Widest caption under a side-panel toggle, where the pitch is ~25-40 mm.
+const SIDE_TOGGLE_CAPTION_WIDTH := 0.030
 
 var rows: Array[Dictionary] = []
 var channels: Dictionary = {}
