@@ -83,6 +83,13 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## point until the seat structural reference is sourced.
 @export var seat_outboard_cant_deg: float = 12.0
 @export var seat_forward_cant_deg: float = 8.0
+## Backrest long axis, measured back from the thrust (cabin Z) axis: NASA TN D-4031
+## p. 18 and Fig. 32, "the seat was mounted tilted back 34 deg". The cants above
+## are the ejection-rail frame and are kept; this angle reclines the seat body
+## within that frame (seat_recline_deg). Owner decision 2026-09-29 to represent
+## it; the value is a test-setup angle, not an installation drawing, so it stays
+## [owner] until the seat installation drawing (Purdue 52-87155) is read.
+@export var seat_back_from_thrust_deg: float = 34.0
 @export var seat_pan: Vector3 = Vector3(0.48, 0.10, 0.50)      ## w, thickness, depth
 @export var seat_pan_centre: Vector3 = Vector3(0.0, -0.45, 0.10) ## relative to eye
 @export var seat_back: Vector3 = Vector3(0.48, 0.75, 0.08)
@@ -191,6 +198,22 @@ func seat_installation_basis(side: float) -> Basis:
 	return outboard * forward
 
 
+## Recline of the seat body about the design eye, within the installation
+## frame, that puts the backrest's long axis seat_back_from_thrust_deg from the
+## cabin Z axis. The backrest box already leans seat_back_angle_deg from the
+## seat spine and the forward cant tips the spine seat_forward_cant_deg toward
+## the nose. Rotations about the lateral axis add, and the outboard cant turns
+## about Z and leaves the Z component alone, so the outboard cant does not enter.
+func seat_recline_deg() -> float:
+	return 90.0 - seat_back_from_thrust_deg - seat_back_angle_deg + seat_forward_cant_deg
+
+
+## Basis of the seated body: the installation (ejection) frame, then the recline
+## about the design eye. Seat parts and the shoulder pivot are seat-local to this.
+func seat_body_basis(side: float) -> Basis:
+	return seat_installation_basis(side) * Basis(Vector3.RIGHT, deg_to_rad(seat_recline_deg()))
+
+
 ## Hatch handle mount: at hatch_handle_offset in the left hatch frame, its
 ## local +Z pointing down out of the hatch face toward the crew and +Y
 ## toward the nose.
@@ -208,7 +231,7 @@ func window_narrow_sign(side: float) -> float:
 
 
 func shoulder_cmd() -> Vector3:
-	return eye_point_cmd + seat_installation_basis(-1.0) * shoulder_offset
+	return eye_point_cmd + seat_body_basis(-1.0) * shoulder_offset
 
 
 ## Closest point on a panel plate (treated as a rectangle) to [param point].
