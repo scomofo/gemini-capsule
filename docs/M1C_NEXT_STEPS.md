@@ -14,7 +14,16 @@ measured front-view panel extents; D5 panel positions gated inside the outer
 mould line via the Fig. 2-4 stations grid (positions themselves remain
 `[estimated]`).
 
-## One owner decision that unblocks the most
+## Seat re-pitch: decided and applied
+
+The owner decided on 2026-09-29 to re-pitch. It is in
+[PR 204](https://github.com/scomofo/gemini-capsule/pull/204): backrest 34 deg from the thrust
+axis via a 52 deg recline of the seat body about the design eye, cants unchanged. It also
+lowers the worst reach distances to about 0.70 m. Not done: the torso length (the pan is 0.46 m
+below the eye against about 0.78 m in the D1 vector) and a visual clearance check. The section
+below is the earlier framing of the decision, kept for its findings.
+
+## Earlier framing: the owner decision that unblocked the most
 
 **Seat re-pitch (rows D2, D3, and the D1 eye-to-pan vector).**
 
@@ -54,7 +63,7 @@ next revised.
 
 ## Suggested order
 
-1. Owner decides the seat re-pitch (now, or wait for 52-87155).
+1. ~~Owner decides the seat re-pitch~~ done (PR 204). Next: torso length and a render check.
 2. Optionally obtain Alexander et al. (1976) to put a suit/harness effect on D8.
 3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)) against the settled seat pose.
 4. Re-run `tools/seat_view_overlay.py` and the traceability test
