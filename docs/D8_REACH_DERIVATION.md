@@ -93,11 +93,11 @@ fixed-shoulder bound (about 0.75 - 0.85 m). Recommendation: keep it until the se
 re-pitch is decided, because both change the shoulder position that the radius is
 measured from.
 
-## If the seat is re-pitched (PR 204, on hold)
+## With the seat re-pitched (PR 204, merged)
 
-A seat re-pitch was built in [PR 204](https://github.com/scomofo/gemini-capsule/pull/204) and
-is **on hold until Purdue 52-87155 is read**, so the results above describe the seat as
-modelled on `main`. If it lands: the backrest lies 34 deg from the thrust axis, the shoulder
+The seat re-pitch is merged ([PR 204](https://github.com/scomofo/gemini-capsule/pull/204)); the
+results above describe the seat before it, and Purdue 52-87155 is not obtainable, so the 34 deg
+angle stays an owner value. With it: the backrest lies 34 deg from the thrust axis, the shoulder
 pivot moves 0.23 m forward and 0.09 m down, and the worst panel distances fall from 0.899 m
 (Centre) and 0.861 m (Left) to 0.700 m and 0.662 m, inside the fixed-shoulder envelope above
 (0.68 - 0.89 m). The "0.95 m implies 0.15 - 0.20 m of lean" reading would then no longer hold,

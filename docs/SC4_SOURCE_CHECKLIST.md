@@ -229,7 +229,7 @@ one: the right type and positions, on the right panel.
 ## 5. Graduation paths (optional; no longer the plan)
 
 These would upgrade rows if they ever arrive (register, "Archive ladder"):
-1. Purdue Aeon reproduction of McDonnell Print 52-87155 (seat installation anchor), which would firm up D1, D3 and D4.
+1. Purdue Aeon reproduction of McDonnell Print 52-87155 (seat installation anchor), which would firm up D1, D3 and D4. Not obtainable (owner, 2026-09-29).
 2. Boeing Historical Services, St. Louis: panel installation drawings (D5 positions and angles).
 3. NASM Technical and Scale Drawings customized search: panel installation and hatch measurements.
 4. NARA Fort Worth RG 255: Report 8635 and crew-station drawings.

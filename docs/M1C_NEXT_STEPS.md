@@ -14,19 +14,20 @@ measured front-view panel extents; D5 panel positions gated inside the outer
 mould line via the Fig. 2-4 stations grid (positions themselves remain
 `[estimated]`).
 
-## Seat re-pitch: merged, source check still owed
+## Seat re-pitch: merged; the drawing is not obtainable
 
 The owner decided to re-pitch (2026-09-29). It is merged
 ([PR 204](https://github.com/scomofo/gemini-capsule/pull/204)): backrest 34 deg from the thrust
 axis via a 52 deg recline about the design eye, cants unchanged; it lowers the worst reach
-distances to about 0.70 m. Purdue 52-87155 has still not been read, and #200's source pass
-records the TN D-4031 34 deg angle as a test-rig value, so the angle stays `[owner]`.
+distances to about 0.70 m. The owner has stated (2026-09-29) that acquiring Purdue 52-87155 is not feasible, so the
+seat stays on this basis: #200's source pass records the TN D-4031 34 deg angle as a test-rig
+value, so the angle stays `[owner]` and is not promoted to `[drawing]`, and M1C stays open.
 Torso length now follows the D1 eye-to-pan vector (pan centre 0.77 m below the eye, back
 lengthened to meet it), which cleared the seat parts out of the sightlines to the pedestal and
 side-console controls. A render and penetration check then showed the longer torso swinging the
 lower seat inboard into the centre console (the 12 deg cant), so the pan and back are 0.42 m wide
-(0.48 m before). About 2.6 cm of overlap remains against box solids; it is an estimate, and the
-seat width should be revisited when the seat installation drawing is read.
+(0.48 m before). About 2.6 cm of overlap remains against box solids; it is an estimate. It would
+be revisited only if a seat installation drawing ever surfaces.
 
 ## Earlier framing: the seat decision
 
@@ -68,7 +69,7 @@ next revised.
 
 ## Suggested order
 
-1. Read Purdue 52-87155 (order still open) and confirm or rework the 34 deg recline and the torso length against it.
+1. (Dropped 2026-09-29: Purdue 52-87155 is not obtainable.) The 34 deg recline, torso length and seat width remain owner estimates.
 2. Optionally obtain Alexander et al. (1976) to put a suit/harness effect on D8.
 3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)). Record the seat as the owner-decided 34 deg re-pitch, not a drawing-backed installation.
 4. Re-run `tools/seat_view_overlay.py` and the traceability test
