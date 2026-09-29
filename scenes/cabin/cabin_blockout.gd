@@ -152,7 +152,7 @@ func _build_seats() -> void:
 		seat.name = side[0]
 		var eye := datum.eye_point_cmd
 		eye.x = absf(eye.x) * side[1]
-		seat.transform = Transform3D(datum.seat_installation_basis(side[1]), eye)
+		seat.transform = Transform3D(datum.seat_body_basis(side[1]), eye)
 		add_child(seat)
 		var pan := BoxMesh.new()
 		pan.size = datum.seat_pan

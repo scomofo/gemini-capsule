@@ -186,7 +186,7 @@ would move those panels inboard.
 | Item | Value | Source | Confidence |
 |---|---|---|---|
 | Design eye point, command pilot | (−0.42, +0.20, 0) m; SRP := same point | OWNER_DECISION-20260911-crew-station-remainder | [owner] |
-| Seat back angle | 12° (runtime `seat_back_angle_deg`: backrest rotation from the seat-local spine). Separately, TN D-4031 p. 18 "Body Slump Tests" and Fig. 32 give the backrest **34° back from the thrust/vehicle axis** (the tower's 20° is rig geometry); value high confidence, datum reading medium-high, not closed. The two angles differ: setting this field to 34 would be a category error. Representing 34° means re-pitching the whole seat (12°/8° cants retained), an owner modelling decision; see the register D2/D3 | OWNER_DECISION-20260911-crew-station-remainder; TN D-4031 via `reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md` | [owner] |
+| Seat back angle | 12° (runtime `seat_back_angle_deg`: backrest rotation from the seat-local spine). Separately, TN D-4031 p. 18 "Body Slump Tests" and Fig. 32 give the backrest **34° back from the thrust/vehicle axis** (the tower's 20° is rig geometry); value high confidence, datum reading medium-high, not closed. The two angles differ: setting this field to 34 would be a category error. Representing 34° means re-pitching the whole seat (12°/8° cants retained). **Applied 2026-09-29 by owner decision** as `seat_back_from_thrust_deg` (34°) and a derived 52° recline of the seat body about the design eye (`CabinDatum.seat_recline_deg()`: 90 − 34 − 12 + 8); the pan and backrest keep their seat-local dimensions and offsets, so the torso length (D1 eye-to-pan ≈ 0.78 m against the model's 0.46 m) is not corrected. See the register D2/D3 | OWNER_DECISION-20260911-crew-station-remainder; TN D-4031 via `reference/incoming/sc4/cabin/REQUIRED_DIMENSIONS_REGISTER_v2.md` | [owner] |
 | Seat installation cant, whole seat: spine axis 12° outboard, 8° forward (toward the nose) | 12° / 8° | SEDR300-VOL1 §III Cabin Interior Arrangement, Crew Seating, p. 3-3 | [drawing] |
 | Distance eye point to centre panel plane | centre plate at z = −0.7176 m (28.25 in), tilt 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
 | Centre panel tilt from vertical | 16° | OWNER_DECISION-20260911-panel-planes | [owner] |
@@ -562,6 +562,7 @@ criterion "every M1 geometry value used by the scene is traceable to
 | `hatch_handle_offset` | Command pilot's hatch actuator handle, offset from the left hatch centre in the hatch frame (no position sourced; placed within reach) | [estimated] |
 | `reach` | Reach radius from shoulder | [owner] |
 | `seat_back_angle_deg` | Seat back angle | [owner] |
+| `seat_back_from_thrust_deg` | Seat back angle from the thrust axis (TN D-4031 p. 18, Fig. 32; the recline of the seat body about the eye) | [owner] |
 | `seat_outboard_cant_deg` | Seat installation cant | [drawing] |
 | `seat_forward_cant_deg` | Seat installation cant | [drawing] |
 | `seat_pan` | Seat spacing (pan width from seat pitch) | [owner] |

@@ -24,9 +24,11 @@ func test_finish_preserves_both_approved_installations_and_reference_nodes() -> 
 		var side := -1.0 if i == 0 else 1.0
 		# These are the accepted installation/working values, independent of
 		# the helper being checked. The whole-seat cant is distinct from the
-		# backrest's own 12-degree angle.
+		# backrest's own 12-degree angle, and the 52-degree recline about the
+		# eye (90 - 34 - 12 + 8) puts the backrest 34 degrees from the thrust axis.
 		var expected_basis := Basis(Vector3.BACK, -side * deg_to_rad(12.0)) \
-			* Basis(Vector3.RIGHT, -deg_to_rad(8.0))
+			* Basis(Vector3.RIGHT, -deg_to_rad(8.0)) \
+			* Basis(Vector3.RIGHT, deg_to_rad(52.0))
 		var expected := Transform3D(expected_basis, Vector3(side * 0.42, 0.20, 0.0))
 		if not seat.transform.is_equal_approx(expected):
 			failures.append(SEATS[i] + ": installation moved")

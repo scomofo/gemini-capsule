@@ -83,11 +83,16 @@ func test_seat_installation_cant_matches_sedr() -> void:
 	assert_almost_eq(d.seat_forward_cant_deg, 8.0, 1e-9)
 	var cmd: Node3D = cabin.get_node("CommandPilotSeat")
 	var pilot: Node3D = cabin.get_node("PilotSeat")
-	assert_lt(cmd.basis.y.x, -0.15, "command pilot seat leans outboard (-X)")
-	assert_gt(pilot.basis.y.x, 0.15, "pilot seat leans outboard (+X)")
-	assert_lt(cmd.basis.y.z, -0.10, "seat leans toward the nose")
-	assert_almost_eq(cmd.basis.y.z, pilot.basis.y.z, 1e-6, "mirrored seats")
-	var y := cmd.basis.y
+	# The seat node is the seated body: the ejection-rail frame (the SEDR cants)
+	# then the recline about the eye. Take the recline back out to read the cants.
+	var unrecline := Basis(Vector3.RIGHT, -deg_to_rad(d.seat_recline_deg()))
+	var cmd_rail := cmd.basis * unrecline
+	var pilot_rail := pilot.basis * unrecline
+	assert_lt(cmd_rail.y.x, -0.15, "command pilot seat leans outboard (-X)")
+	assert_gt(pilot_rail.y.x, 0.15, "pilot seat leans outboard (+X)")
+	assert_lt(cmd_rail.y.z, -0.10, "seat leans toward the nose")
+	assert_almost_eq(cmd_rail.y.z, pilot_rail.y.z, 1e-6, "mirrored seats")
+	var y := cmd_rail.y
 	assert_almost_eq(rad_to_deg(atan2(-y.x, y.y)), 12.0, 0.2)
 	assert_almost_eq(rad_to_deg(asin(-y.z)), 8.0, 0.2)
 	assert_almost_eq(cmd.position.distance_to(d.eye_point_cmd), 0.0, 1e-6)
