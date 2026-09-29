@@ -26,19 +26,30 @@ func test_te385_runtime_uses_source_backed_nominal_thrust_and_representative_bur
 	assert_eq(rt["burn_duration_runtime_status"], "sourced_representative")
 	assert_true(str(rt["_isp_note"]).contains("[estimated]"), "Isp remains explicit calibration debt")
 
-func test_sc4_roll_command_fraction_follows_sedr_linear_rate_command_law() -> void:
+func test_sc4_flown_roll_uses_the_gyro_off_direct_command_not_the_linear_rate_fraction() -> void:
 	var ace := _json(ACE_FIXTURE)
 	var proc := _json(ENTRY_PROC)
+	# The SEDR linear rate-command law and its derived -6.5/15 fraction stay documented in the fixture.
 	assert_almost_eq(float(ace["law"]["full_scale_rate_deg_s"]["roll"]), 15.0, 1e-9)
 	assert_almost_eq(float(ace["law"]["full_scale_rate_deg_s"]["pitch"]), 10.0, 1e-9)
 	assert_almost_eq(float(ace["law"]["full_scale_rate_deg_s"]["yaw"]), 10.0, 1e-9)
-	var want := float(ace["gemini_iv_flown_mapping"]["normalized_electronic_command_fraction"])
-	var found := false
+	var fraction := float(ace["gemini_iv_flown_mapping"]["normalized_electronic_command_fraction"])
+	assert_almost_eq(fraction, -6.5 / 15.0, 1e-9)
+	# The flown SC-4 entry no longer feeds that fraction to the hand controller: McDivitt flew
+	# RE-ENT RATE CMD with the roll-rate gyro off, which is essentially Direct in roll. The
+	# procedure switches the roll gyro off and uses full-left / neutral stick.
+	var gyro_off := false
+	var direct_left := false
 	for step in proc["steps"]:
-		if step.get("action", "") == "set_hand_controller" and step.has("roll") and absf(float(step["roll"])) > 0.01:
-			assert_almost_eq(float(step["roll"]), want, 1e-9)
-			found = true
-	assert_true(found, "flown-entry procedure contains the sourced/derived roll command fraction")
+		if step.get("action", "") == "set_rate_gyro" and step.get("axis", "") == "roll" and not bool(step.get("enabled", true)):
+			gyro_off = true
+		if step.get("action", "") == "set_hand_controller" and step.has("roll"):
+			var roll := float(step["roll"])
+			assert_false(is_equal_approx(roll, fraction), "the -0.433 rate-command stand-in is retired")
+			if is_equal_approx(roll, -1.0):
+				direct_left = true
+	assert_true(gyro_off, "flown-entry procedure switches the roll rate gyro off")
+	assert_true(direct_left, "flown-entry procedure rolls with a full-left direct command")
 
 func test_aero_manifest_keeps_numeric_runtime_migration_gated() -> void:
 	var aero := _json("res://reference/gemini_entry_aero_sources.json")
