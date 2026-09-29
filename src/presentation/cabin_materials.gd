@@ -17,8 +17,13 @@ const PROVENANCE := {
 	"seat": {"basis": "Dark grey seat structure and pan in S65-29642; dark head pads and cushion binding qualitatively fitted to NASM2022-02293/02299. Pale padding and webbing use separate delivered photo-sampled materials, with estimated roughness and relief", "confidence": "estimated"},
 	"seat_covering": {"basis": "PBR_SEAT_COVERING: three recorded pixel-region means from NASM2022-02293. Photographic appearance only; roughness and texture relief remain estimated. See art/materials/seat_covering/MEASUREMENT.json", "confidence": "estimated"},
 	"restraint_webbing": {"basis": "PBR_RESTRAINT_WEBBING: three recorded pixel-region means from NASM2022-02293. Photographic appearance only; roughness and texture relief remain estimated. See art/materials/restraint_webbing/MEASUREMENT.json", "confidence": "estimated"},
+	"webbing": {"basis": "Grey Dacron-like restraint webbing on the ejection-seat harness in S65-29642 and the NASM Gemini XII leg-restraint object (A19680265011). Width, path and weave are estimated presentation, not a harness drawing", "confidence": "estimated"},
+	"buckle": {"basis": "Small satin hardware at the lap-belt join in S65-29642 close-ups; finish is estimated, not a part number", "confidence": "estimated"},
+	"hose": {"basis": "Grey-green oxygen supply hose draping the command-pilot couch in S65-29642 and the Gemini 8 seat/hose photograph at the Neil Armstrong museum. Diameter and drape are estimated presentation, not a plumbing drawing", "confidence": "estimated"},
+	"cable": {"basis": "Darker comm / biomedical line running with the oxygen hose in the same seat-view photographs. Gauge and path are estimated", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
-	"glass": {"basis": "Multi-pane window read as faintly blue-green with strong edge reflection in EVA photographs (S65-30431 series); no refraction (ART_PIPELINE §7)", "confidence": "estimated"},
+	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
+	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
 	"beryllium_shingle": {"basis": "PBR_BERYLLIUM_SHINGLE (art/materials/beryllium_shingle/MEASUREMENT.json). The NASM A19670209000 object record gives the cylindrical section and skin as beryllium alloy. Owner decision 2026-09-28: the dark, oxidised finish the flown article shows, not bright metal. Base colour is the sRGB median (88 / 77 / 72) of the RCS section in NASM-GT4-OWNER-02, -04 and -07 under museum lighting; roughness 0.60 and metallic 0.40 are read from the highlights. Flat cross-rolled sheet, unbeaded, so no corrugation", "confidence": "estimated"},
@@ -45,6 +50,7 @@ const DELIVERED := {
 	"restraint_webbing": "restraint_webbing",
 }
 const MAP_ROOT := "res://assets/textures/materials/"
+const WINDOW_SHADER := "res://src/presentation/shaders/gemini_window_glass.gdshader"
 
 static var _cache: Dictionary = {}
 
@@ -132,10 +138,20 @@ static func _built(role: String) -> Material:
 			return _std(Color(0.51, 0.49, 0.43), 0.98)
 		"restraint_webbing":
 			return _std(Color(0.34, 0.35, 0.32), 1.0)
+		"webbing":
+			return _std(Color(0.40, 0.38, 0.33), 0.88)
+		"buckle":
+			return _std(Color(0.55, 0.54, 0.50), 0.38, 0.55)
+		"hose":
+			return _std(Color(0.34, 0.36, 0.30), 0.72)
+		"cable":
+			return _std(Color(0.12, 0.12, 0.13), 0.65)
 		"hatch":
 			return _std(Color(0.46, 0.48, 0.46), 0.8)
 		"bezel":
 			return _std(Color(0.18, 0.18, 0.2), 0.45, 0.4)
+		"instrument_glass":
+			return _instrument_glass()
 		"beryllium_shingle":
 			# Dark oxidised flown finish [estimated], sRGB median 88 / 77 / 72
 			# of NASM-GT4-OWNER-02/-04/-07 (was declared bright metal, 0.468
@@ -154,18 +170,42 @@ static func _built(role: String) -> Material:
 			# Neutral on purpose. Not a guess at the adapter's real finish.
 			return _std(Color(0.35, 0.35, 0.36), 0.6, 0.2)
 		"glass":
-			var g := StandardMaterial3D.new()
-			g.albedo_color = Color(0.55, 0.72, 0.80, 0.18)
-			g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			g.roughness = 0.05
-			g.metallic = 0.0
-			g.specular = 0.8
-			g.rim_enabled = true      # cheap fresnel: brighter edges, clear centre
-			g.rim = 0.7
-			g.rim_tint = 0.2
-			g.cull_mode = BaseMaterial3D.CULL_DISABLED
-			return g
+			return _window_material()
 	return _std(Color(1, 0, 1), 1.0)   # unknown role: magenta, obvious in a capture
+
+
+static func _instrument_glass() -> StandardMaterial3D:
+	var g := StandardMaterial3D.new()
+	g.albedo_color = Color(0.78, 0.84, 0.88, 0.10)
+	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.roughness = 0.05
+	g.metallic = 0.0
+	g.specular = 0.7
+	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	return g
+
+
+static func _window_material() -> Material:
+	var sh := load(WINDOW_SHADER) as Shader
+	if sh == null:
+		var g := StandardMaterial3D.new()
+		g.albedo_color = Color(0.55, 0.72, 0.80, 0.18)
+		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		g.roughness = 0.05
+		g.metallic = 0.0
+		g.specular = 0.8
+		g.rim_enabled = true
+		g.rim = 0.7
+		g.rim_tint = 0.2
+		g.cull_mode = BaseMaterial3D.CULL_DISABLED
+		return g
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("ior", 1.52)
+	sm.set_shader_parameter("surface_roughness", 0.01)
+	sm.set_shader_parameter("transmission", 0.92)
+	sm.set_shader_parameter("plasma_amount", 0.0)
+	return sm
 
 
 ## Lettering colour for panel labels.

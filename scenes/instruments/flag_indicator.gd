@@ -12,9 +12,23 @@ var shown: bool = false
 
 
 func _ready() -> void:
+	_apply_window()
 	if channel != "":
 		Bus.subscribe(channel, _on_value)
 	_update()
+
+
+func _apply_window() -> void:
+	if has_node("Window"):
+		return
+	var win := MeshInstance3D.new()
+	win.name = "Window"
+	var box := BoxMesh.new()
+	box.size = Vector3(0.016, 0.012, 0.002)
+	win.mesh = box
+	win.material_override = CabinMaterials.get_material("bezel")
+	win.position = Vector3(0.0, 0.0, 0.0004)
+	add_child(win)
 
 
 func _on_value(v: Variant) -> void:

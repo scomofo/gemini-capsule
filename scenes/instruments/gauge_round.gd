@@ -36,6 +36,7 @@ var _powered: bool = true
 
 
 func _ready() -> void:
+	_apply_face()
 	if face_style == "vertical":
 		_build_vertical_face()
 	else:
@@ -100,19 +101,40 @@ func _build_scale() -> void:
 			label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			label.position = Vector3(sin(angle) * 0.0165, cos(angle) * 0.0165, 0.0079)
 			numerals.add_child(label)
+
+
+## Shared bezel, a hub, and a cheap cover glass. Estimated presentation
+## only — not a drawing of any particular McDonnell instrument.
+func _apply_face() -> void:
+	var bezel := get_node_or_null("Bezel") as MeshInstance3D
+	if bezel:
+		bezel.material_override = CabinMaterials.get_material("bezel")
+	var needle_mesh := get_node_or_null("Needle/Mesh") as MeshInstance3D
+	if needle_mesh and needle_mesh.material_override is StandardMaterial3D:
+		var nm := needle_mesh.material_override as StandardMaterial3D
+		nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if has_node("Hub") or has_node("Glass"):
+		return
 	var hub := MeshInstance3D.new()
 	hub.name = "Hub"
 	var hub_mesh := CylinderMesh.new()
-	hub_mesh.top_radius = 0.0025
-	hub_mesh.bottom_radius = 0.0025
-	hub_mesh.height = 0.0015
-	hub_mesh.radial_segments = 16
+	hub_mesh.top_radius = 0.0028
+	hub_mesh.bottom_radius = 0.0028
+	hub_mesh.height = 0.003
 	hub.mesh = hub_mesh
 	hub.material_override = CabinMaterials.get_material("bezel")
-	hub.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0, 0, 0.0105))
-	hub.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	hub.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.0085))
 	add_child(hub)
-
+	var glass := MeshInstance3D.new()
+	glass.name = "Glass"
+	var glass_mesh := CylinderMesh.new()
+	glass_mesh.top_radius = 0.027
+	glass_mesh.bottom_radius = 0.027
+	glass_mesh.height = 0.001
+	glass.mesh = glass_mesh
+	glass.material_override = CabinMaterials.get_material("instrument_glass")
+	glass.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.011))
+	add_child(glass)
 
 ## A formed annular rim catches light on its outer chamfer and inner return,
 ## instead of reading as a cylinder behind a disc. NASM's panel close-up
@@ -259,6 +281,8 @@ func _format_tick(display: float) -> String:
 	if is_equal_approx(display, roundf(display)):
 		return str(int(roundf(display)))
 	return "%.1f" % display
+
+
 
 
 func _on_value(v: Variant) -> void:

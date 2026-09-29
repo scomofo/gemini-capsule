@@ -521,3 +521,34 @@ Every geometry target additionally needs, before `runtime_ready`:
 
 The CI seat-view artifact makes the visual result reviewable on every pull
 request, so land geometry in small pieces and look at the render.
+
+## Presentation stand-ins (estimated, not M5A rows)
+
+These live in `scenes/cabin/cabin_blockout.gd` so the seat-view is not empty
+while FAM / FAM-PANEL / SEAT authoring is blocked. They do **not** promote
+`GEO_PROPS`, `GEO_SEATS`, or any PBR row. Sizes are estimated presentation.
+
+Seat-adjacent (done on PR #79):
+
+- [x] Panel lips and 8 mm lettering
+- [x] Gauge ticks / glass / numerals; FDAI case furniture
+- [x] Seat cushions, webbing, buckle, stirrups
+- [x] Headrest, armrests, arm-restraint loop
+- [x] O2 hose + comm line + coupler
+- [x] Attitude pistol grips
+- [x] Centerline stowage bay + straps
+- [x] Flood cans L/R + overhead
+- [x] Hatch window frame + fastener ring
+- [x] Maneuver T-handle
+- [x] Outboard map cases
+- [x] Periscope shroud
+- [x] Pedestal flight-plan clip
+- [x] Event-timer case / knobs
+- [x] Overhead rear-view slab
+- [x] Cabin props: food box, waste can, water gun, mic boom, helmet bag, camera can
+
+Still not a stand-in and still blocked on the real pipeline:
+
+- `GEO_CABIN_STRUCTURE`, `GEO_PANELS`, `GEO_CONTROLS_LIBRARY`, `GEO_INSTRUMENTS_LIBRARY`, `GEO_PROPS`
+- `GEO_SEATS` / `SOFT_*` (need Blender + measured PBR)
+- Heat-shield PBR decision
