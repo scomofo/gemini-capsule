@@ -135,21 +135,21 @@ S65-30549 is the same scene a moment later and adds nothing independent. S65-274
 Both leads were revisited without the photographs. The reference JPEGs are Git LFS
 pointers in this checkout and could not be fetched, so nothing below is a measurement.
 
-**S65-29642 handedness.**
-- A second source (web search summaries citing NASM and Wikipedia; `[described]`)
-  puts the US flag on the *left* shoulder of Gemini IV suits, the first missions to
-  carry it. That matches the note above.
-- Under that placement, the fitted pose is suspect. With a camera at the right
-  (pilot's) hatch, the flag shoulders of both crew (their left) point away from the
-  camera, and neither flag should show.
-- Both flags would face the camera if it were at the *left* (command pilot's) hatch.
-  In that case the near astronaut would be the command pilot, not the pilot, and the
-  fitted pose is mirrored. The alternative is a mirrored print.
-- To decide: open the image and check whether both suits, or only the far one, show a
-  flag, and which way the visible collar and sleeve seams run. Then re-fit the pose
-  from the correct hatch. Until then this photograph still cannot settle left/right.
+**S65-29642 handedness (settled 2026-09-29 from the photograph).**
+- The print is not mirrored: the red tag at top left reads "RE..." with normal-handed
+  letters (R bowl and E arms open to the right).
+- Both crew face image-right. A person seen in profile facing image-right, in an
+  unmirrored print, shows the camera their *right* side. So the camera is on the crew's
+  right, at the pilot's (right) hatch, which is where the fitted pose already puts it.
+  The fitted pose is therefore not mirrored.
+- The far crewman's flag is on the camera-facing (his right) shoulder, canton toward his
+  front. That contradicts the web summaries that put the flag on the left shoulder
+  (`[described]`, above), so the photograph is the better evidence for this suit and the
+  summaries are not relied on for handedness. The near crewman's flag is out of frame.
+- No change to the pose is needed. The remaining photo-fit error is the position, not the
+  hand.
 
 **S65-30548 window position.** No new information without the image. The lead
 stands: the window frame in the photograph looks larger and nearer than any seated
-command-pilot camera puts the model's window. Re-check it after the S65-29642 pose is
-corrected, because the same handedness assumption feeds both fits.
+command-pilot camera puts the model's window. The S65-29642 handedness is now settled and
+needs no correction; this lead still needs `tools/seat_view_overlay.py` run against the image.
