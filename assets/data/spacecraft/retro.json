@@ -10,28 +10,28 @@
   "motors": [
     {
       "id": "retro_1",
-      "thrust_n": 11120.55,
+      "thrust_n": 11120.554038,
       "burn_s": 5.5,
       "thrust_status": "sourced_nominal",
       "burn_status": "sourced_representative"
     },
     {
       "id": "retro_2",
-      "thrust_n": 11120.55,
+      "thrust_n": 11120.554038,
       "burn_s": 5.5,
       "thrust_status": "sourced_nominal",
       "burn_status": "sourced_representative"
     },
     {
       "id": "retro_3",
-      "thrust_n": 11120.55,
+      "thrust_n": 11120.554038,
       "burn_s": 5.5,
       "thrust_status": "sourced_nominal",
       "burn_status": "sourced_representative"
     },
     {
       "id": "retro_4",
-      "thrust_n": 11120.55,
+      "thrust_n": 11120.554038,
       "burn_s": 5.5,
       "thrust_status": "sourced_nominal",
       "burn_status": "sourced_representative"

@@ -94,8 +94,9 @@
 - **Raw sources:** `reference/incoming/sc4/cabin/hatch-window/` (3 NTRS PDFs, SHA-256 recorded).
 
 ### D8 — Crew reach
-- **Simulacrum:** 0.95 m fingertip — retained `[estimated]`, ±0.10 m.
-- **Note:** v1 flagged this as circular on the eye estimate. The eye stays `[owner]` with a working-estimate eye-to-pan vector (D1), which partially un-circularizes it; a full reach derivation from RP-1024 arm-reach tables remains future work.
+- **Simulacrum:** 0.95 m from the shoulder pivot, retained `[owner]`.
+- **Derived bound (2026-09-29, RP-1024 Ch. V, Kennedy 1964 men's grasping reach):** with the shoulders held against the seat back, maximum forward grasp radius from the shoulder pivot is 0.68–0.73 m (5th), 0.76–0.81 m (50th) and 0.84–0.89 m (95th percentile); 6.4 cm less to turn a knob, 12.7 cm less for a full lever grasp. The range width is an unsourced 0.05–0.10 m shoulder-joint depth. 0.95 m therefore implies 0.06–0.11 m (95th) to 0.14–0.19 m (50th) of shoulder travel. Suit, harness and the 34° recline are not in the evidence and all reduce reach.
+- **Derivation and limits:** `docs/D8_REACH_DERIVATION.md`; evidence `reach/NASA-RP-1024-VOL1_arm-reach_evidence.txt`; `tools/derive_reach_d8.py`.
 
 ## Archive ladder (ranked, updated)
 

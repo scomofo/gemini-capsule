@@ -129,3 +129,27 @@ S65-30549 is the same scene a moment later and adds nothing independent. S65-274
 - Metric seat-view calibration still needs a solved camera with visible rigid
   structure. That would be a photograph of an empty SC-4 cabin, or of the NASM
   article taken from a known position. None of those is in the repository.
+
+## Follow-up check, 2026-09-29
+
+Both leads were revisited without the photographs. The reference JPEGs are Git LFS
+pointers in this checkout and could not be fetched, so nothing below is a measurement.
+
+**S65-29642 handedness.**
+- A second source (web search summaries citing NASM and Wikipedia; `[described]`)
+  puts the US flag on the *left* shoulder of Gemini IV suits, the first missions to
+  carry it. That matches the note above.
+- Under that placement, the fitted pose is suspect. With a camera at the right
+  (pilot's) hatch, the flag shoulders of both crew (their left) point away from the
+  camera, and neither flag should show.
+- Both flags would face the camera if it were at the *left* (command pilot's) hatch.
+  In that case the near astronaut would be the command pilot, not the pilot, and the
+  fitted pose is mirrored. The alternative is a mirrored print.
+- To decide: open the image and check whether both suits, or only the far one, show a
+  flag, and which way the visible collar and sleeve seams run. Then re-fit the pose
+  from the correct hatch. Until then this photograph still cannot settle left/right.
+
+**S65-30548 window position.** No new information without the image. The lead
+stands: the window frame in the photograph looks larger and nearer than any seated
+command-pilot camera puts the model's window. Re-check it after the S65-29642 pose is
+corrected, because the same handedness assumption feeds both fits.

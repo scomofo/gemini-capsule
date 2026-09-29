@@ -38,13 +38,29 @@ const TYPES := {
 ## z_mm: standoff; art_legend: the equipment ink letters the control, so
 ## no panel caption is added.
 const LAYOUT_PARAMS := ["z_mm", "art_legend"]
+## Side switch/circuit breaker panels: captions at the sheet's lettering
+## size, like the passive legends (CabinSideEquipment.LEGEND_HEIGHT), so
+## they fit the ~24 mm lever pitch at the sheet scale.
+const SIDE_LETTER_HEIGHT := 0.004
+## A lever switch/breaker caption's top below the head centre: clear of the
+## 7.9 mm nut (CabinSideEquipment.LEGEND_DY).
+const SWITCH_BREAKER_CAPTION_BELOW := 0.0105
+## Widest caption under a side-panel toggle, where the pitch is ~25-40 mm.
+const SIDE_TOGGLE_CAPTION_WIDTH := 0.030
+## A side-panel toggle caption's top below the toggle centre: 5 mm clear of
+## its 8 mm base, where sheet 4 prints the toggles' SAFE / OFF / TEST
+## legends. The drawn frame leaves ~25 mm under the arming and battery rows
+## and ~38 mm between the third CB row and them (the plate re-fit).
+const SIDE_TOGGLE_CAPTION_BELOW := 0.013
 
 var rows: Array[Dictionary] = []
 var channels: Dictionary = {}
 var spec_ids: Dictionary = {}
 var errors: PackedStringArray = []
-# 8 mm estimated presentation height. Not a drawing dimension.
-var letter_height: float = 0.008
+# Estimated presentation height, not a drawing dimension. M5A asked for 8 mm, but captions may
+# not shrink or drop words (test_cockpit_lettering) and above 6.0 mm the widest single word of
+# TimerDir already overruns the 30 mm its neighbours leave it, so 6 mm is the ceiling.
+var letter_height: float = 0.006
 
 
 static func load_default() -> CockpitLayout:
@@ -262,8 +278,6 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return # Cable handles retain their source-positioned bank captions.
 	if parse_params(r["params"]).has("z_mm"):
 		return # Standoff-mounted hardware wears the legend printed on its bank art.
-	if parse_params(r["params"]).get("art_legend", "") == "true":
-		return # The bank's ink prints its heading and position legends.
 	if r["type"] == "gauge" and str(node.get("face_style")) == "vertical":
 		return # Vertical instruments carry their caption on the face.
 	if r["type"] == "switch_breaker" and str(node.get("face_style")) == "overhead":
@@ -274,23 +288,43 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 		return
 	if r["type"] == "pushbutton" and bool(node.get("face_legend")):
 		return # Legend is printed on the cap.
+	var side: bool = CabinSideEquipment.SIDE_PANELS.has(r["panel"])
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
-	l.pixel_size = letter_height / 64.0
+	l.pixel_size = (SIDE_LETTER_HEIGHT if side else letter_height) / 64.0
 	l.font_size = 64
-	l.outline_size = 14
-	l.outline_modulate = Color(0.02, 0.02, 0.02)
-	l.modulate = CabinMaterials.lettering_colour()
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.double_sided = true
+	l.font = ThemeDB.fallback_font
+	var width := _caption_width(r)
+	l.text = _wrap_caption(r["label"], width / l.pixel_size, l.font, l.font_size)
+	l.outline_size = 0
+	# The NASM fascia is pale painted metal with dark printed legends. The
+	# dark fallback/QA plates still need light ink; instrument faces retain
+	# their own light lettering independently of this panel-caption role.
+	var plate := panel.get_parent() as MeshInstance3D
+	var material := plate.material_override as StandardMaterial3D if plate != null else null
+	var pale := material != null and material.albedo_color.get_luminance() > 0.3
+	l.modulate = Color(0.025, 0.028, 0.024) if pale else CabinMaterials.lettering_colour()
+	l.set_meta("lettering_role", "panel_caption")
+	l.set_meta("base_ink", l.modulate)
+	l.set_meta("source_text", r["label"])
+	l.set_meta("caption_width_m", width)
+	# Unshaded and double-sided (M5A readability): the caption reads the same from either eye.
 	l.shaded = false
-	l.render_priority = 1
-	var below := 0.024 if r["type"] in ["gauge", "fdai"] else 0.018
+	l.double_sided = true
+	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var below := 0.034 if r["type"] == "gauge" else 0.020
+	if r["type"] == "pushbutton":
+		below = 0.012 # 10 mm bezel half-height plus a 2 mm print gap.
 	if r["type"] == "fdai":
 		below = 0.06
-	# Sit just in front of the plate face (plate origin is 10 mm behind the
-	# datum plane) so the glyph is not buried in the box.
-	l.position = node.position + Vector3(0.0, -below - letter_height, 0.012)
+	if r["type"] == "switch_breaker" and side:
+		below = SWITCH_BREAKER_CAPTION_BELOW
+	if r["type"] == "toggle" and side:
+		below = SIDE_TOGGLE_CAPTION_BELOW
+	# Captions clear both the panel and the thin equipment-group subplates.
+	l.position = node.position + Vector3(0.0, -below, 0.006)
 	panel.add_child(l)
 
 

@@ -67,10 +67,16 @@ func test_copilot_pane_thickness_is_not_window_clear_opening() -> void:
 func test_pass_ledger_and_blocked_datum_rows() -> void:
 	var md := _text(PASS_MD)
 	assert_true(md.contains("2026-09-11 crew-station source pass"))
-	var text := _text(SHEET)
-	assert_true(text.contains("| Design eye point, command pilot, relative to seat reference | TBD |"))
-	assert_true(text.contains("| Seat back angle | TBD |"))
-	assert_true(text.contains("| Distance eye point to centre panel plane | TBD |"))
-	assert_true(text.contains("| Centre panel tilt from vertical | TBD |"))
-	assert_true(text.contains("| Left/right panel tilt and toe-in | TBD |"))
-	assert_true(text.contains("| Hatch window, clear opening | TBD |"))
+	# This pass promoted none of the crew-station rows. They were TBD when it ran and are
+	# owner working values now; the check is that none has been promoted to a sourced tag.
+	var lines := _text(SHEET).split("\n")
+	for label in ["Design eye point, command pilot", "Seat back angle",
+			"Distance eye point to centre panel plane", "Centre panel tilt from vertical",
+			"Left/right panel tilt and toe-in", "Hatch clear opening"]:
+		var row := ""
+		for line in lines:
+			if line.begins_with("| " + label + " |"):
+				row = line
+				break
+		assert_ne(row, "", "datum sheet row: " + label)
+		assert_true(row.strip_edges().ends_with("| [owner] |"), "%s stays an owner working value, not a sourced row" % label)

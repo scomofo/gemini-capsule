@@ -272,7 +272,7 @@ separate from this estimated asset-delivery basis.
 | Vessel length modelled | 1.67 m (aft_z +0.70 at Z108.24 to forward_z −0.97 at Z173.99, the cabin section's forward end Z173.97; was −1.00) | SEDR 300 Fig. 2-4 stations, registered via `CabinStations.EYE_STATION_IN` |
 | Seat spacing | 0.84 m | OWNER_DECISION-20260911-crew-station-remainder |
 | Design eye point (cmd pilot) | (−0.42, +0.20, 0) in the cabin frame | OWNER_DECISION-20260911-crew-station-remainder |
-| Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Citation pending |
+| Reach radius from shoulder | 0.95 m | Owner decision 2026-09-12, raised from 0.85 m to accommodate the owner panel planes. No longer an independent anthropometric figure — see the note below. Derived fixed-shoulder bound 0.68–0.89 m (5th–95th percentile), so 0.95 m implies 0.06–0.27 m of shoulder travel: `docs/D8_REACH_DERIVATION.md` |
 | Hatch | 0.70 × 1.20 m, tilted 20° | OWNER_DECISION-20260911-crew-station-remainder |
 | Window | 0.356 × 0.203 m (14 × 8 in inner pane, across × along) | NASA TN D-3669 "Window description" (was 0.28 × 0.22 m [owner]) |
 | Panel planes | see `panels` in the datum | 2026-09-15 provisional NASM/FAM layout correction; retained values originated in #85 |

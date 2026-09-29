@@ -10,7 +10,10 @@ func before_each() -> void:
 
 func test_panel_lips_are_children_of_the_plate() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	var plate := cabin.panel_node("CentreInstrumentPanel") as MeshInstance3D
+	# The cabin builds twice on instantiation (datum setter, then _ready) and the first tree lingers
+	# until the frame ends, so find the plate through the latest build's mount, not by path.
+	var plate := cabin.panel_node("CentreInstrumentPanel").get_parent() as MeshInstance3D
+	assert_not_null(plate)
 	assert_not_null(plate.get_node_or_null("LipTop"))
 
 
@@ -18,25 +21,35 @@ func test_lettering_is_double_sided_and_uses_the_row_label() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var layout := CockpitLayout.load_default()
 	layout.build(cabin)
-	var label := cabin.panel_node("RightSwitchPanel").get_node_or_null("MainBatt1Label") as Label3D
+	# Which panel a control sits on is controls.csv's fact, so read it from the layout.
+	var panel_name := ""
+	var row_label := ""
+	for row in layout.rows:
+		if row["id"] == "MainBatt1":
+			panel_name = row["panel"]
+			row_label = row["label"]
+	assert_ne(panel_name, "", "MainBatt1 is in the layout")
+	var label := cabin.panel_node(panel_name).get_node_or_null("MainBatt1Label") as Label3D
 	assert_not_null(label)
+	assert_eq(label.text.replace("\n", " "), row_label, "the lettering is the row label (wrapped onto lines)")
 	assert_true(label.double_sided)
 	assert_false(label.shaded)
-	assert_gt(layout.letter_height, 0.006)
+	# 6 mm is the ceiling: above it TimerDir overflows its caption width (test_cockpit_lettering).
+	assert_gte(layout.letter_height, 0.006)
 
 
 func test_gauge_grows_tick_marks() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var layout := CockpitLayout.load_default()
 	var made := layout.build(cabin)
-	var gauge: Node3D = made["PitchRate"]
+	var gauge: Node3D = made["GLoad"]
 	assert_not_null(gauge.get_node_or_null("ScaleMarks"))
 	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 11)
 
 
 func test_gauge_has_glass_hub_and_three_numerals() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	var gauge: Node3D = CockpitLayout.load_default().build(cabin)["PitchRate"]
+	var gauge: Node3D = CockpitLayout.load_default().build(cabin)["GLoad"]
 	assert_not_null(gauge.get_node_or_null("Glass"))
 	assert_not_null(gauge.get_node_or_null("Hub"))
 	assert_eq(gauge.get_node("Numerals").get_child_count(), 3)

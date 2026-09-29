@@ -1,0 +1,81 @@
+EVIDENCE: Seated functional arm reach for the D8 reach derivation (gate M1C)
+================================================================================
+
+Source document
+---------------
+NASA Reference Publication 1024,
+"Anthropometric Source Book -- Volume I: Anthropometry for Designers",
+Webb Associates, Yellow Springs, OH, July 1978. Chapter V, "Arm-Leg Reach and
+Workspace Layout" (Michigan State University), pp. V-1 -- V-62.
+NTRS citation: 19790003563 (N79-11734).
+
+Mined from the archive.org OCR full text of the NTRS scan, the same bytes as
+the eye-height evidence in ../eye-point/:
+  item: nasa_techdoc_19790003563
+  file: 19790003563_djvu.txt  (https://archive.org/download/nasa_techdoc_19790003563/19790003563_djvu.txt)
+  SHA-256 of the exact bytes mined: 8d960d9eaeb82ce2eb8afe78b4ec3a5b4f4498dd5194ba027e66531294f08122
+  (1,231,141 bytes; re-verified 2026-09-29)
+
+The reach tables are OCR text with the columns intact for the rows below.
+Checked 2026-09-29 against the page scans (archive.org page images, leaf 405 =
+p. V-30 and leaf 407 = p. V-32): every value of the 0 deg rows of Tables 6 and 7
+and the R45 / R90 rows of Table 6 matches. Tables 5 and 8 (38.1 and 76.2 cm) and
+the prose figures (Table 20, +13.2 cm, task reductions) were read from OCR only;
+they are not used in the derived bound, which takes Tables 6 and 7.
+
+Data set and its conditions (Ch. V, "Arm Reach Data - Males" and "Conversion
+Technique for Different Workspace Conditions")
+-----------------------------------------------------------------------------
+Kennedy (1964), 20 men selected to be anthropometrically representative of the
+U.S. Air Force population (mean stature 176.8 cm). Right-hand grasping reach:
+"grasp with the right hand a small knob between the thumb and forefinger and
+push away until the arm was fully extended, with the shoulders still in contact
+with the seat back." Hard seat, backrest angle 103 deg, one g, light indoor
+clothing. Distances are horizontal, from the seat reference vertical (SRV, the
+vertical through the seat reference point), to horizontal planes 12.7 cm
+(5 in) apart above the seat reference point. Columns: minimum, 5th, 50th,
+95th percentile ("the 5th percentile value is that of the individual who had
+the next to shortest reach").
+
+MEN'S RIGHT HAND GRASPING REACH, DIRECTLY FORWARD (0 deg), cm from the SRV
+--------------------------------------------------------------------------
+Plane above SRP     Minimum   5th     50th    95th
+ 38.1 cm (15 in)     61.5     62.7    72.9    78.7    (Table 5)
+ 50.8 cm (20 in)     63.5     64.8    72.9    80.5    (Table 6, "See Figure 8")
+ 63.5 cm (25 in)     63.5     66.5    72.4    80.0    (Table 7)
+ 76.2 cm (30 in)     60.2     64.8    72.4    78.7    (Table 8)
+
+Lateral rows, right side, plane 50.8 cm (Table 6): R45 deg 77.5/78.7/85.1/91.9;
+R90 deg 80.5/81.8/86.4/91.4.
+
+Correction for backrest angle (Table 20, derived from Ely, Thomson and
+Orlansky 1963 and Bullock 1974), change in reach per one degree of backrest
+change from 103 deg, reach increasing as the backrest moves to vertical:
+  directly forward (0 deg): +1.02 cm (+0.40 in) per degree
+  "adding approximately 5 inches (12.7 cm) to any 0 degree arm reach in Tables
+  2-19 will give a back-of-the-shoulder-to-finger-grasp reach dimension";
+  for a fixed shoulder: "5.2 inches (13.2 cm.) to the tabular data for direct
+  forward reach (13 deg x 0.40)".
+  "these correction factors are expected to be reasonably accurate except for
+  reaches to the highest levels".
+
+Task reductions (Ch. V, "Restraints and Task Requirements"):
+  rotating a control knob between thumb and forefinger: maximum attainable
+  functional reach reduced "about 2.5 inches (6.4 cm.)";
+  full hand grasp of a control lever: "perhaps by 5 inches (12.7 cm.)".
+
+Cross-check dimension (Ch. III, wall-to-thumb-tip with shoulders against a wall,
+arm extended forward, index finger touching thumb tip):
+  1985 male projection: 5th 74.3, mean 80.7, 95th 87.4 cm.
+
+What this evidence does NOT cover
+---------------------------------
+- No Gemini G4C pressure suit, lap belt or shoulder harness effect. RP-1024
+  cites Alexander, Laubach and McConville (1976), "Effect of Encumbering
+  Clothing, Personal Protective Equipment and Restraints on ... Arm Reach
+  Capability of USAF Aircrewmen", and AMRL-TR-69-6 (pressure-suited
+  personnel); neither was obtained.
+- No shoulder-joint depth ahead of the back-of-shoulder plane.
+- The 1-g reach data are for a 13 deg backrest recline; the Gemini backrest is
+  34 deg from the thrust axis (TN D-4031), outside the correction table's
+  stated range.
