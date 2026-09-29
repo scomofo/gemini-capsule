@@ -480,7 +480,8 @@ func _add_restraint_webbing(seat: Node3D) -> void:
 func _add_attitude_handle(seat: Node3D, inboard: float) -> void:
 	var h := Node3D.new()
 	h.name = "AttitudeHandle"
-	h.position = Vector3(inboard * 0.22, -0.28, -0.06)
+	# Hand height follows the pan, so it stays at the crewman's hip when the torso length changes.
+	h.position = Vector3(inboard * 0.22, datum.seat_pan_centre.y + 0.10, -0.06)
 	h.rotation_degrees = Vector3(-22.0, inboard * 10.0, 0.0)
 	seat.add_child(h)
 	_add_box(h, "Base", Vector3(0.05, 0.028, 0.05), Vector3.ZERO, _bezel_mat)
