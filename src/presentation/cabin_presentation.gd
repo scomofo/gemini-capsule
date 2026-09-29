@@ -14,6 +14,8 @@ var _cabin: Node3D
 var _windows: Array = []
 var _labels: Array = []
 var _plasma_light: OmniLight3D
+var _fill_light: OmniLight3D
+var _probe: ReflectionProbe
 var _panel_lights: Array[SpotLight3D] = []
 var _thrusters_on: int = 0
 
@@ -27,6 +29,27 @@ func _ready() -> void:
 	_plasma_light.omni_range = 3.0
 	_plasma_light.position = Vector3(0, 1.0, -0.4)
 	add_child(_plasma_light)
+	# Always-on fill so unpowered plates still read. The historical cabin
+	# light (CabinLight in main.tscn) remains the bus-driven source.
+	_fill_light = OmniLight3D.new()
+	_fill_light.name = "ReadabilityFill"
+	_fill_light.light_color = Color(1.0, 0.96, 0.88)
+	_fill_light.light_energy = 0.28
+	_fill_light.omni_range = 2.2
+	_fill_light.shadow_enabled = false
+	_fill_light.position = Vector3(0.0, 0.35, 0.15)
+	add_child(_fill_light)
+	# Interior probe so bezels and instrument glass pick up the cabin
+	# rather than the sky. Metals in this cabin are reflection-driven.
+	_probe = ReflectionProbe.new()
+	_probe.name = "CabinProbe"
+	_probe.size = Vector3(2.2, 2.0, 2.6)
+	_probe.position = Vector3(0.0, 0.25, -0.15)
+	_probe.box_projection = true
+	_probe.interior = true
+	_probe.enable_shadows = false
+	_probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	add_child(_probe)
 	# Panel floods: two warm spots above the instrument panels, on with the
 	# instrument-lighting load. Cheap (no shadows) and the reason the
 	# panels read at all with the cabin lights off.
@@ -66,9 +89,9 @@ func _on_backlight(v: Variant) -> void:
 			# the instrument bus. Whitening it destroys contrast on pale metal.
 			(l as Label3D).modulate = l.get_meta("base_ink")
 		else:
-			(l as Label3D).modulate = CabinMaterials.lettering_colour() if on else Color(0.35, 0.35, 0.35)
+			(l as Label3D).modulate = CabinMaterials.lettering_colour() if on else Color(0.55, 0.54, 0.50)
 	for pl in _panel_lights:
-		pl.light_energy = 0.9 if on else 0.0
+		pl.light_energy = 1.15 if on else 0.0
 	Bus.set_value("present.backlight", on)
 
 
@@ -76,12 +99,17 @@ func _on_plasma(v: Variant) -> void:
 	var p := clampf(float(v), 0.0, 3.0)
 	_plasma_light.light_energy = p * 1.5
 	for w in _windows:
-		var mat := (w as MeshInstance3D).material_override as StandardMaterial3D
-		if mat:
-			mat.albedo_color = Color(0.5, 0.7, 1.0, 0.25).lerp(Color(plasma_colour, 0.7), clampf(p, 0.0, 1.0))
-			mat.emission_enabled = p > 0.05
-			mat.emission = plasma_colour
-			mat.emission_energy_multiplier = p * 2.0
+		var mat: Material = (w as MeshInstance3D).material_override
+		if mat is ShaderMaterial:
+			var sm := mat as ShaderMaterial
+			sm.set_shader_parameter("plasma_amount", clampf(p, 0.0, 1.0))
+			sm.set_shader_parameter("plasma_colour", Vector3(plasma_colour.r, plasma_colour.g, plasma_colour.b))
+		elif mat is StandardMaterial3D:
+			var stm := mat as StandardMaterial3D
+			stm.albedo_color = Color(0.5, 0.7, 1.0, 0.25).lerp(Color(plasma_colour, 0.7), clampf(p, 0.0, 1.0))
+			stm.emission_enabled = p > 0.05
+			stm.emission = plasma_colour
+			stm.emission_energy_multiplier = p * 2.0
 	Bus.set_value("present.plasma", p)
 
 

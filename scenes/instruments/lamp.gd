@@ -27,11 +27,30 @@ func _ready() -> void:
 	var bezel := get_node_or_null("Bezel") as MeshInstance3D
 	if bezel:
 		bezel.material_override = CabinMaterials.get_material("bezel")
+	_add_face_legend()
 	set_lit(false)
 	if channel != "":
 		Bus.subscribe(channel, _on_value)
 	if test_channel != "":
 		Bus.subscribe(test_channel, _on_test)
+
+
+func _add_face_legend() -> void:
+	if label.strip_edges() == "":
+		return
+	var l := Label3D.new()
+	l.name = "FaceLegend"
+	l.text = label
+	l.font_size = 32
+	l.pixel_size = 0.00022
+	l.outline_size = 8
+	l.outline_modulate = Color(0.02, 0.02, 0.02)
+	l.modulate = CabinMaterials.lettering_colour()
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.double_sided = true
+	l.shaded = false
+	l.position = Vector3(0.0, 0.0, 0.01)
+	add_child(l)
 
 
 func _on_value(v: Variant) -> void:
