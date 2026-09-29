@@ -93,15 +93,14 @@ fixed-shoulder bound (about 0.75 - 0.85 m). Recommendation: keep it until the se
 re-pitch is decided, because both change the shoulder position that the radius is
 measured from.
 
-## After the seat re-pitch (2026-09-29)
+## If the seat is re-pitched (PR 204, on hold)
 
-The seat was re-pitched in [PR 204](https://github.com/scomofo/gemini-capsule/pull/204):
-the backrest now lies 34 deg from the thrust axis, and the shoulder pivot moves 0.23 m
-forward and 0.09 m down. The worst panel distances fall from 0.899 m (Centre) and
-0.861 m (Left) to 0.700 m and 0.662 m, so they sit inside the fixed-shoulder envelope
-above (0.68 - 0.89 m). Read the results above with that in mind: the "0.95 m implies
-0.15 - 0.20 m of lean" statement was true of the upright seat and no longer holds for the
-reclined one. `reach` is still 0.95 m by the owner's decision to keep it; a value near
-0.85 - 0.90 m would now cover the panels with the median crewman's shoulder held. The
-open items are unchanged: the suit and harness effect, and the pan/torso length, which
-the re-pitch did not correct.
+A seat re-pitch was built in [PR 204](https://github.com/scomofo/gemini-capsule/pull/204) and
+is **on hold until Purdue 52-87155 is read**, so the results above describe the seat as
+modelled on `main`. If it lands: the backrest lies 34 deg from the thrust axis, the shoulder
+pivot moves 0.23 m forward and 0.09 m down, and the worst panel distances fall from 0.899 m
+(Centre) and 0.861 m (Left) to 0.700 m and 0.662 m, inside the fixed-shoulder envelope above
+(0.68 - 0.89 m). The "0.95 m implies 0.15 - 0.20 m of lean" reading would then no longer hold,
+and a `reach` near 0.85 - 0.90 m would cover the panels with the median crewman's shoulder held.
+`reach` stays 0.95 m by the owner's decision. Open either way: the suit and harness effect, and
+the pan/torso length.
