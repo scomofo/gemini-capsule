@@ -16,6 +16,8 @@ func before_each() -> void:
 	ace = ACE.new()
 	add_child_autofree(ace)
 	Bus.set_value("elec.load.ace.powered", true)
+	# RCS must be activated before either ring flies (RCS isolation), as on the pad-to-entry path.
+	Bus.set_value("seq.rcs_activated", true)
 	Bus.set_value("ctl.ace.mode", ACE.Mode.REENTRY_RATE_CMD)
 
 
@@ -50,7 +52,7 @@ func test_roll_gyro_off_makes_sc4_reentry_roll_essentially_direct() -> void:
 
 func test_roll_gyro_state_survives_checkpoint_snapshot() -> void:
 	ace.set_rate_gyro_enabled("roll", false)
-	var snap := ace.snapshot()
+	var snap: Dictionary = ace.snapshot()
 	assert_false(bool(snap["rate_gyro_enabled"]["roll"]))
 	var restored = ACE.new()
 	add_child_autofree(restored)
