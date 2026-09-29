@@ -45,7 +45,7 @@ art, and web prose or AI summaries are not evidence.
 | [x] 8a | D5 panel positions via the Fig. 2-4 stations grid | cabin frame registered to the Z stations (eye at Z135.8 ±2 in, two anchors agreeing to 1.3 cm); every panel face gated inside the outer mould line (`CabinStations`, `test_cabin_station_grid`). The figure places no panel, so positions stay `[estimated]` inside that bound; the wings and side CB panels sit against the skin. The vessel cone now follows the drawn 20.5° OML 1 cm inside it, from Z108.24 to Z173.99 (was 11.6°, and outside the OML forward of ~Z137). The 1 cm inset is unsourced | registered and gated; vessel cone applied |
 | [ ] 9 | D5 panel angles | unattested anywhere; carry ±10° bounds | graduation path only |
 | [ ] 10 | D6 hatch clear opening | open. 0.70 × 1.20 m stays `[owner]`; the 28 × 33 in web figure is withdrawn (no source traced) | graduation path only |
-| [ ] 11 | D8 reach | 0.95 m `[estimated]`, ±0.10 m; a reach derivation from RP-1024 arm-reach tables is future work | future |
+| [x] 11 | D8 reach | 0.95 m `[owner]` kept. Derived from RP-1024 (Kennedy 1964): a fixed-shoulder grasp radius of 0.68–0.73 / 0.76–0.81 / 0.84–0.89 m at the 5th / 50th / 95th percentile, so 0.95 m implies 0.06–0.19 m of shoulder travel; suit, harness and recline effects not in the evidence ([derivation](D8_REACH_DERIVATION.md)) | derived bound recorded; value unchanged |
 
 ## 2. Evidence files
 

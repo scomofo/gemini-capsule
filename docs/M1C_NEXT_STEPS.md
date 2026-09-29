@@ -38,11 +38,12 @@ mould line via the Fig. 2-4 stations grid (positions themselves remain
 | D4 seat spacing | 0.84 m `[owner]` | no source confirms or refutes |
 | D5 panel angles | unattested | carry +/-10 deg |
 | D6 hatch clear opening | 0.70 x 1.20 m `[owner]` | 28 x 33 in web figure withdrawn, no source traced |
-| D8 reach | 0.95 m `[estimated]` | +/-0.10 m; RP-1024 arm-reach tables could give a derivation |
+| D8 reach | 0.95 m `[owner]` | derived 2026-09-29: fixed-shoulder radius 0.68-0.89 m (5th-95th), so 0.95 m implies 0.06-0.27 m of shoulder travel ([derivation](D8_REACH_DERIVATION.md)) |
 
-D8 is the only row with a named derivation path that needs no new document:
-the RP-1024 tables are already in the repo under `eye-point/`. It is the
-cheapest row to move from `[estimated]` toward `[derived]`.
+D8 is now derived. The value is unchanged, but it is no longer read as a fixed-shoulder
+reach: it presumes the crewman leans toward the panels. Pressure-suit and harness effects
+are not in the evidence (RP-1024 cites Alexander et al. 1976 and AMRL-TR-69-6, neither held),
+and both would lower the bound.
 
 ## Lead from the seat-view comparison
 
@@ -54,7 +55,7 @@ next revised.
 ## Suggested order
 
 1. Owner decides the seat re-pitch (now, or wait for 52-87155).
-2. Derive D8 reach from RP-1024, if the owner wants a tighter bound.
+2. Optionally obtain Alexander et al. (1976) to put a suit/harness effect on D8.
 3. Run the headset sitting ([HEADSET_SITTING_SHEET.md](HEADSET_SITTING_SHEET.md)) against the settled seat pose.
 4. Re-run `tools/seat_view_overlay.py` and the traceability test
    (`tests/unit/test_cabin_datum_traceability.gd`) after any datum change.
