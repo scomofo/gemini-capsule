@@ -17,8 +17,11 @@ the eye-height evidence in ../eye-point/:
   (1,231,141 bytes; re-verified 2026-09-29)
 
 The reach tables are OCR text with the columns intact for the rows below.
-Numbers were read from the OCR and are not yet checked against the page image
-(the 485 MB PDF); a misread digit is the main residual risk in this file.
+Checked 2026-09-29 against the page scans (archive.org page images, leaf 405 =
+p. V-30 and leaf 407 = p. V-32): every value of the 0 deg rows of Tables 6 and 7
+and the R45 / R90 rows of Table 6 matches. Tables 5 and 8 (38.1 and 76.2 cm) and
+the prose figures (Table 20, +13.2 cm, task reductions) were read from OCR only;
+they are not used in the derived bound, which takes Tables 6 and 7.
 
 Data set and its conditions (Ch. V, "Arm Reach Data - Males" and "Conversion
 Technique for Different Workspace Conditions")

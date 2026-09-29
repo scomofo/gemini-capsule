@@ -69,7 +69,7 @@ by about 5 cm, which widens the gap to 0.95 m.
   (`M1C_NEXT_STEPS.md`).
 - **Zero g.** RP-1024 reports about 0.4 m of extra reach in a neutral posture
   (Skylab). It is a foot-restrained, unsuited standing posture and is not applied.
-- **Transcription.** The table values were read from OCR text, not the page images.
+- **Transcription.** The Table 6 and 7 values the derivation uses were checked against the page scans (leaves 405 and 407) and match. The prose corrections (Table 20 factor, +13.2 cm, task reductions) were read from OCR text only.
 
 ## What changes
 
