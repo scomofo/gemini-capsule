@@ -94,6 +94,7 @@ func rebuild() -> void:
 	_build_maneuver_handle()
 	_build_periscope()
 	_build_rear_view()
+	_build_cabin_props()
 	_build_flood_cans()
 	_build_hatches()
 	CabinHatchStructure.build(self, datum)
@@ -299,6 +300,9 @@ func _build_panels() -> void:
 			# has since merged (the side switch plates, until the 2026-09-27
 			# regeneration). Drop them rather than leave stale plates in the cabin.
 			_remove_undeclared_plates(get_node("Panels"))
+			# The lips come after that clean-up, which removes any mesh not named for a panel.
+			for p in datum.panels:
+				_add_panel_lip(panel_mesh(p["name"]), p)
 		_create_panel_mounts()
 		return
 	var panels := Node3D.new()
@@ -310,21 +314,48 @@ func _build_panels() -> void:
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
-		_add_panel_lip(mi, p["size"])
+		_add_panel_lip(mi, p)
 	_create_panel_mounts()
 
 
-## Raised bezel around a generated plate. Width and depth are estimated
-## presentation values so the plate reads as a framed panel, not a drawing.
-func _add_panel_lip(plate: MeshInstance3D, size: Vector2) -> void:
+## Raised bezel around a generated plate. Width and depth are estimated presentation values
+## so the plate reads as a framed panel, not a drawing. One thin strip per edge of the plate's
+## shaped outline, laid just OUTSIDE it, so a lip can never enclose or shadow a control on the
+## face (it used to be a rectangle on the placement bound, which cut across wing edges).
+## The highest edge is named LipTop; the rest are Lip0, Lip1, ...
+func _add_panel_lip(plate: MeshInstance3D, panel: Dictionary) -> void:
 	var w := PANEL_LIP_WIDTH
 	var d := PANEL_LIP_DEPTH
 	var z := 0.01 + d * 0.5
-	_add_box(plate, "LipTop", Vector3(size.x, w, d), Vector3(0.0, size.y * 0.5 - w * 0.5, z), _bezel_mat)
-	_add_box(plate, "LipBottom", Vector3(size.x, w, d), Vector3(0.0, -size.y * 0.5 + w * 0.5, z), _bezel_mat)
-	var side_h := maxf(size.y - 2.0 * w, w)
-	_add_box(plate, "LipLeft", Vector3(w, side_h, d), Vector3(-size.x * 0.5 + w * 0.5, 0.0, z), _bezel_mat)
-	_add_box(plate, "LipRight", Vector3(w, side_h, d), Vector3(size.x * 0.5 - w * 0.5, 0.0, z), _bezel_mat)
+	var outline := CabinPanelStructure.outline(panel)
+	var n := outline.size()
+	if n < 3:
+		return
+	var clockwise := Geometry2D.is_polygon_clockwise(outline)
+	var top_edge := 0
+	var top_y := -INF
+	for i in n:
+		var mid_y := (outline[i].y + outline[(i + 1) % n].y) * 0.5
+		if mid_y > top_y:
+			top_y = mid_y
+			top_edge = i
+	for i in n:
+		var a := outline[i]
+		var b := outline[(i + 1) % n]
+		var edge := b - a
+		var length := edge.length()
+		if length < 0.002:
+			continue
+		var t := edge / length
+		# The outward normal is the edge tangent turned toward the outside of the polygon.
+		var out := Vector2(t.y, -t.x) if clockwise else Vector2(-t.y, t.x)
+		var centre := (a + b) * 0.5 + out * (w * 0.5)
+		var x_axis := Vector3(t.x, t.y, 0.0)
+		var y_axis := Vector3.BACK.cross(x_axis)
+		var box := BoxMesh.new()
+		box.size = Vector3(length, w, d)
+		_add_mesh(plate, "LipTop" if i == top_edge else "Lip%d" % i, box,
+			Transform3D(Basis(x_axis, y_axis, Vector3.BACK), Vector3(centre.x, centre.y, z)), _bezel_mat)
 
 
 func _try_instance_panels_glb() -> bool:
@@ -606,7 +637,9 @@ func _build_maneuver_handle() -> void:
 func _build_periscope() -> void:
 	var p := Node3D.new()
 	p.name = "PeriscopeShroud"
-	p.position = Vector3(0.0, 0.10, -0.50)
+	# Aft of the seated eyes (z > 0): every control is forward of them, so nothing here can
+	# hide one. It stood in front of the centre panel and hid TapePlybk, AntSel and HfAnt.
+	p.position = Vector3(0.0, 0.30, 0.18)
 	add_child(p)
 	_add_tube(p, "Tube", Vector3(0.0, 0.0, 0.06), Vector3(0.0, 0.02, -0.10), 0.028, _bezel_mat)
 	_add_box(p, "Hood", Vector3(0.08, 0.05, 0.06), Vector3(0.0, 0.01, 0.08), _seat_mat)
@@ -619,15 +652,88 @@ func _build_periscope() -> void:
 	_add_mesh(p, "Lens", glass, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.01, 0.132)), CabinMaterials.get_material("instrument_glass"))
 
 
+## Estimated stowage stand-ins so the seat view is not empty (docs/VISUAL_ASSET_CHECKLIST.md,
+## "Presentation stand-ins"): food box, waste can, water gun, mic boom, helmet bag and camera
+## can. Sizes and places are estimated presentation, not GEO_PROPS and not a drawing. They sit
+## behind the seats against the aft bulkhead (z > 0.3), aft of the seated eyes, so none can lie
+## on a sightline to a control.
+func _build_cabin_props() -> void:
+	var root := Node3D.new()
+	root.name = "CabinProps"
+	add_child(root)
+	var food := Node3D.new()
+	food.name = "FoodBox"
+	food.position = Vector3(-0.30, -0.36, 0.58)
+	root.add_child(food)
+	_add_box(food, "Case", Vector3(0.22, 0.14, 0.14), Vector3.ZERO, _seat_mat)
+	_add_box(food, "Latch", Vector3(0.05, 0.02, 0.006), Vector3(0.0, 0.03, -0.073), _buckle_mat)
+	var waste := Node3D.new()
+	waste.name = "WasteCan"
+	waste.position = Vector3(0.30, -0.36, 0.58)
+	root.add_child(waste)
+	var can := CylinderMesh.new()
+	can.top_radius = 0.05
+	can.bottom_radius = 0.05
+	can.height = 0.16
+	can.radial_segments = 12
+	_add_mesh(waste, "Can", can, Transform3D.IDENTITY, _bezel_mat)
+	_add_tube(waste, "Hose", Vector3(0.0, 0.08, 0.0), Vector3(0.0, 0.14, -0.05), 0.008, _hose_mat)
+	var gun := Node3D.new()
+	gun.name = "WaterGun"
+	gun.position = Vector3(0.0, -0.30, 0.62)
+	root.add_child(gun)
+	_add_box(gun, "Body", Vector3(0.05, 0.10, 0.05), Vector3.ZERO, _bezel_mat)
+	_add_tube(gun, "Nozzle", Vector3(0.0, 0.05, 0.0), Vector3(0.0, 0.10, -0.06), 0.008, _buckle_mat)
+	var mic := Node3D.new()
+	mic.name = "MicBoom"
+	mic.position = Vector3(-0.42, 0.40, 0.36)
+	root.add_child(mic)
+	_add_tube(mic, "Boom", Vector3(0.0, 0.0, 0.0), Vector3(0.05, -0.02, -0.10), 0.004, _cable_mat)
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.010
+	capsule.height = 0.035
+	capsule.radial_segments = 10
+	_add_mesh(mic, "Capsule", capsule, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.05, -0.02, -0.11)), _bezel_mat)
+	var helmet := Node3D.new()
+	helmet.name = "HelmetBag"
+	helmet.position = Vector3(0.42, -0.34, 0.56)
+	root.add_child(helmet)
+	var bag := SphereMesh.new()
+	bag.radius = 0.13
+	bag.height = 0.26
+	bag.radial_segments = 14
+	bag.rings = 8
+	_add_mesh(helmet, "Bag", bag, Transform3D.IDENTITY, _webbing_mat)
+	var cam := Node3D.new()
+	cam.name = "CameraCan"
+	cam.position = Vector3(0.0, 0.02, 0.62)
+	root.add_child(cam)
+	var camera_body := CylinderMesh.new()
+	camera_body.top_radius = 0.045
+	camera_body.bottom_radius = 0.045
+	camera_body.height = 0.10
+	camera_body.radial_segments = 12
+	_add_mesh(cam, "Body", camera_body, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3.ZERO), _bezel_mat)
+	var lens := CylinderMesh.new()
+	lens.top_radius = 0.032
+	lens.bottom_radius = 0.032
+	lens.height = 0.02
+	lens.radial_segments = 12
+	_add_mesh(cam, "Lens", lens, Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.0, 0.0, -0.06)), CabinMaterials.get_material("instrument_glass"))
+
+
 func _build_rear_view() -> void:
 	var m := Node3D.new()
 	m.name = "RearView"
-	m.position = Vector3(0.0, 0.42, -0.38)
-	m.rotation_degrees = Vector3(38.0, 0.0, 0.0)
+	# Aft of the seated eyes (z > 0), tilted 142 deg about X so the glass faces forward and
+	# down toward the crew. Forward of them it hung across the overhead bank and the upper
+	# ECS bank and hid them from both seats. Estimated presentation.
+	m.position = Vector3(0.0, 0.60, 0.10)
+	m.rotation_degrees = Vector3(142.0, 0.0, 0.0)
 	add_child(m)
 	_add_box(m, "Frame", Vector3(0.16, 0.08, 0.008), Vector3.ZERO, _bezel_mat)
 	_add_box(m, "Glass", Vector3(0.14, 0.064, 0.003), Vector3(0.0, 0.0, 0.006), CabinMaterials.get_material("instrument_glass"))
-	_add_box(m, "Bracket", Vector3(0.03, 0.02, 0.04), Vector3(0.0, 0.05, -0.02), _bezel_mat)
+	_add_box(m, "Bracket", Vector3(0.03, 0.02, 0.04), Vector3(0.0, -0.05, -0.02), _bezel_mat)
 
 
 func _add_map_case(seat: Node3D, side_sign: float) -> void:

@@ -113,6 +113,10 @@ func _apply_face() -> void:
 	if needle_mesh and needle_mesh.material_override is StandardMaterial3D:
 		var nm := needle_mesh.material_override as StandardMaterial3D
 		nm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# The rotary hub and the round cover glass belong to the round face. The vertical
+	# linear face has a rectangular bezel and no pivot to cap.
+	if face_style == "vertical":
+		return
 	if has_node("Hub") or has_node("Glass"):
 		return
 	var hub := MeshInstance3D.new()
