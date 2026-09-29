@@ -50,8 +50,8 @@ true schedule to v1.0 is now three items of effort, not milestones:
    by `docs/SC4_SOURCE_CHECKLIST.md`. The window extent is applied from NASA
    TN D-3669. The seat stays as modelled: the register's D2/D3 finding is
    that the whole seat needs re-pitching so the backrest sits 34° from the
-   thrust axis (TN D-4031 Fig. 32), an owner modelling decision awaiting the
-   seat installation anchor (Purdue 52-87155).
+   thrust axis (TN D-4031 Fig. 32), an owner modelling decision, since applied. The seat
+   installation anchor (Purdue 52-87155) is not obtainable, so it stays `[owner]`.
 3. **Asset production** through the M5A pipeline: documented materials,
    Blender/native assemblies, working sound recipes and CAPCOM ingestion.
    Updated 2026-09-22: seven material, four geometry and two soft-goods targets

@@ -88,7 +88,8 @@ const PANEL_FIELDS := ["name", "centre", "size", "tilt_deg", "toe_deg", "reachab
 ## are the ejection-rail frame and are kept; this angle reclines the seat body
 ## within that frame (seat_recline_deg). Owner decision 2026-09-29 to represent
 ## it; the value is a test-setup angle, not an installation drawing, so it stays
-## [owner] until the seat installation drawing (Purdue 52-87155) is read.
+## [owner]: the seat installation drawing (Purdue 52-87155) is not obtainable
+## (owner, 2026-09-29), so it is not promoted unless another source appears.
 @export var seat_back_from_thrust_deg: float = 34.0
 ## Torso length: the pan centre is 0.77 m below the eye in the seat frame, the D1
 ## eye-to-pan vector of about 0.78 m in the register. With the seat reclined the
