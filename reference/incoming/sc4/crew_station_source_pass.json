@@ -1,0 +1,158 @@
+{
+  "id": "SC4-CREW-STATION-SOURCE-PASS-2026-09-11",
+  "date": "2026-09-11",
+  "purpose": "Record what SEDR 300 Vol I, NASA-CR-1106 and NASA TN D-4031 actually print for Gemini crew-station geometry, and what they still do not.",
+  "report_8635": {
+    "report": "8635",
+    "title": "Gemini Spacecraft-Crew Station System Specification",
+    "fulltext_acquired": false,
+    "search_pass": "2026-09-11 NTRS / ibiblio / exact-title hunt. No readable scan located. Bibliographic chain unchanged.",
+    "promotion_rule": "No metric crew-station datum may be promoted from bibliography citations alone."
+  },
+  "sources_inspected": [
+    {
+      "id": "FAM",
+      "document": "SEDR 300 Volume I, Project Gemini Familiarization Manual, Long Range and Modified Configurations",
+      "file": "reference/FAM/SEDR300-VOL1.pdf",
+      "url": "https://www.ibiblio.org/apollo/Documents/GeminiManualVol1.pdf",
+      "sha256": "4206e4684fd24d35ade8242e9dceebc6466c6648cd7dc9b040f2101313c16907"
+    },
+    {
+      "id": "TECH-SUM",
+      "document": "NASA-CR-1106 / 19680016105, Project Gemini \u2014 A Technical Summary (Malik & Souris, June 1968)",
+      "url": "https://ntrs.nasa.gov/api/citations/19680016105/downloads/19680016105.pdf",
+      "ntrs": "19680016105"
+    },
+    {
+      "id": "SEAT",
+      "document": "NASA TN D-4031, Development and Qualification of Gemini Escape System",
+      "file": "reference/SEAT/NASA-TN-D-4031.pdf",
+      "url": "https://ntrs.nasa.gov/api/citations/19670019706/downloads/19670019706.pdf",
+      "ntrs": "19670019706"
+    }
+  ],
+  "extracted": [
+    {
+      "item": "Seat installation cant, whole seat",
+      "value": "12 deg outboard / 8 deg forward",
+      "locator": "SEDR 300 Vol I \u00a7III Crew Seating, printed p. 3-3",
+      "quote": "The seats are canted 12\u00b0 outboard and 8\u00b0 forward to assure separation and to provide required elevation in the event an off the pad ejection is necessitated.",
+      "confidence": "drawing",
+      "promotes_runtime": true,
+      "already_in_cabin_datum": true,
+      "notes": "Angles only. Pivot / structural seat reference still unsourced."
+    },
+    {
+      "item": "Cabin pressure, orbital nominal",
+      "value": "5.1 psia",
+      "locator": "SEDR 300 Vol I \u00a7III General, printed p. 3-3",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "ECS value, not a geometry datum."
+    },
+    {
+      "item": "Cabin-to-outside differential during launch",
+      "value": "5.5 psi",
+      "locator": "SEDR 300 Vol I \u00a7III General, printed p. 3-3",
+      "confidence": "drawing",
+      "promotes_runtime": false
+    },
+    {
+      "item": "Window construction",
+      "value": "Three panes with an air space between each pane. Outer assembly one flat pane; inner assembly two flat panes. Panes are Vycor (96% silica) in SEDR 300. TECH-SUM distinguishes command-pilot inner pane (tempered aluminosilicate) from copilot inner pane (96% silica, optical).",
+      "locator": "SEDR 300 Vol I \u00a7II Windows / Fig. 2-10, printed p. 2-18; NASA-CR-1106 Cabin Section / Internal Pressure Vessel",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "Construction and materials only. No clear-opening width or height is printed."
+    },
+    {
+      "item": "Copilot inner window pane thickness (optical)",
+      "value": "increased from 0.22 in to 0.38 in",
+      "locator": "NASA-CR-1106 Cabin Section, window paragraph",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "Pane thickness is not hatch clear opening and must not be written into CabinDatum.window_size."
+    },
+    {
+      "item": "Cabin section length at outer edge of heat shield",
+      "value": "70.53 in",
+      "locator": "NASA-CR-1106 Re-entry Module section lengths",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "corroborates": "52-00103 Rev B segment Z173.97 to Z103.44 = 70.53 in",
+      "notes": "Outer mould line cabin-section length, not interior crew-station length and not CabinDatum aft_z/forward_z."
+    },
+    {
+      "item": "R&R section length including nose fairing",
+      "value": "47.31 in",
+      "locator": "NASA-CR-1106 Re-entry Module section lengths",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "Conflicts at the tenth-inch with 52-00103 derived R&R length 47.00 in (Z238.97-Z191.97). Record both; do not pick a winner without feature-definition reconciliation."
+    },
+    {
+      "item": "RCS section length",
+      "value": "18.00 in",
+      "locator": "NASA-CR-1106 Re-entry Module section lengths",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "Different cut than the 52-00103 35.00 in abort-stabilisation/retro length. Do not overwrite the drawing row."
+    },
+    {
+      "item": "Accessible crew-compartment volume with crew aboard",
+      "value": "approximately 55 cu ft",
+      "locator": "NASA-CR-1106 Cabin Section, Internal Pressure Vessel",
+      "confidence": "drawing",
+      "promotes_runtime": false
+    },
+    {
+      "item": "Pressure-vessel ultimate burst / collapse",
+      "value": "12 psi burst / 3 psi collapse",
+      "locator": "NASA-CR-1106 Cabin Section, Internal Pressure Vessel",
+      "confidence": "drawing",
+      "promotes_runtime": false
+    },
+    {
+      "item": "Heat shield diameter and spherical radius",
+      "value": "90 in diameter, 144 in spherical radius",
+      "locator": "SEDR 300 Vol I \u00a7II Heat Shield, printed p. 2-18",
+      "confidence": "drawing",
+      "promotes_runtime": false,
+      "notes": "Already on the datum sheet from FAM / 52-00103."
+    }
+  ],
+  "explicitly_rejected": [
+    {
+      "item": "Seat back angle from TN D-4031 Fig. 32",
+      "printed_values": "tower inclined 20 deg from vertical; seat tilted back 34 deg",
+      "locator": "NASA TN D-4031 body-slump test text + Fig. 32 p. 69",
+      "quote": "A Gemini seat with contours was mounted on a tower inclined 20\u00b0 from vertical. The seat was mounted tilted back 34 (fig. 32) and mounted on the tower with a movable carriage.",
+      "reason": "Test-fixture geometry for body-slump tests, not spacecraft installation. Must not replace CabinDatum.seat_back_angle_deg or be confused with the SEDR 12/8 whole-seat cant.",
+      "promotes_runtime": false
+    },
+    {
+      "item": "Unverified web-prose candidates (18-20 in seat width, 26.0 in seat spacing, 8-9 in eye-to-panel, 33 x 28 in hatch, 18 deg centre-panel tilt, etc.)",
+      "reason": "Still listed in crew_station_primary_leads.md as unproven. This pass did not find them printed in SEDR 300 \u00a7II/\u00a7III, CR-1106 cabin section, or TN D-4031.",
+      "promotes_runtime": false
+    }
+  ],
+  "blocked_rows_unchanged": [
+    "Design eye point, command pilot, relative to seat reference",
+    "Seat back angle (spacecraft installation)",
+    "Distance eye point to centre panel plane",
+    "Centre panel tilt from vertical",
+    "Left/right panel tilt and toe-in",
+    "Hatch window, clear opening",
+    "Cabin pressure vessel, max internal width"
+  ],
+  "m1c_m3c_gate": {
+    "seat_orientation_eligible": true,
+    "seat_structural_reference_point_eligible": false,
+    "command_pilot_design_eye_point_eligible": false,
+    "primary_panel_planes_eligible": false,
+    "hatch_window_envelope_eligible": false,
+    "quantitative_overlay_eligible": false,
+    "existing_seat_back_angle_promotable_from_this_source": false,
+    "reason": "SEDR 300 and CR-1106 graduate envelope/window-construction/volume rows only. Design-eye and panel-plane installation still require Report 8635 full text or a dimensioned crew-station drawing."
+  }
+}

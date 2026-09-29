@@ -1,0 +1,39 @@
+{
+  "motor": "Thiokol TE-385 / TE-M-385 Gemini retro rocket",
+  "purpose": "Source fixture for the Gemini solid retrograde motor family. Preserve design nominal values separately from museum/test-hardware values.",
+  "sources": [
+    {
+      "id": "NASA-CR-1106",
+      "title": "Project Gemini - A Technical Summary",
+      "document_id": "19680016105",
+      "locator": "Retrograde Rocket System / Retrograde Rocket Description",
+      "values": {
+        "motor_count": 4,
+        "nominal_thrust_lbf": 2500.0,
+        "ripple_interval_s": 5.5,
+        "retro_section_jettison_after_initial_fire_s": 45.0
+      },
+      "note": "NASA-CR-1106 states that each of the four solid motors generates a nominal thrust of 2500 lb and that the motors fire sequentially at 5.5 s intervals. The 5.5 s figure here is the firing interval, not an individual measured burn duration."
+    },
+    {
+      "id": "NASM-A19720503000",
+      "title": "Motor, Rocket, Solid Fuel, TE-385, Retro, Gemini",
+      "institution": "Smithsonian National Air and Space Museum",
+      "locator": "Object A19720503000, Summary",
+      "values": {
+        "thrust_lbf": 2580.0,
+        "burn_duration_s_range": [5.4, 5.7],
+        "artifact_mass_lb": 65.0
+      },
+      "note": "The Smithsonian object is a 1964 TE-385 test motor donated by McDonnell Douglas, not an identified Gemini IV flight motor. Use it to bound family hardware performance, not as an SC-4 motor trace."
+    }
+  ],
+  "runtime_policy": {
+    "thrust_lbf": 2500.0,
+    "thrust_status": "sourced_nominal",
+    "burn_s": 5.5,
+    "burn_status": "sourced_representative_within_5.4_5.7_family_range",
+    "isp_status": "estimated",
+    "note": "Use NASA-CR-1106's nominal design thrust. Use 5.5 s as a deterministic representative burn within the Smithsonian 5.4-5.7 s family range. Do not claim exact flight-motor thrust-time history without motor/mission-specific telemetry or acceptance data."
+  }
+}

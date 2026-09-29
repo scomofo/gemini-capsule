@@ -1,20 +1,49 @@
 {
-  "_note": "Retrograde section: four Thiokol TE-385 / TE-M-385 solid retro motors fired in sequence. Gemini IV ignition order/timing is mission-specific data in mission.json and is sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). Smithsonian/NASM artifact records for Gemini TE-385 motors give 2,580 lbf thrust for 5.4-5.7 s. Runtime uses the sourced nominal thrust and the 5.55 s midpoint of that published burn-duration range; the midpoint is [derived], not a claim that every flown motor burned exactly 5.55 s. Isp remains [estimated]. Force acts on the vehicle along body +X (toward the nose) because the spacecraft flies blunt-end-forward for retrofire.",
-  "provenance": {
-    "motor": "TE-385 / TE-M-385 / 5.4-KS-2580",
-    "source": "NASM-TE385",
-    "locator": "Smithsonian/NASM A19720503000 and A19731447000: 2,580 lbf, 5.4-5.7 s; NASA NTRS 19650003030 p.18 independently describes approximately 2,500 lbf for about 5.5 s",
-    "reference_fixture": "res://reference/gemini_te385_retro_motor.json"
+  "_note": "Retrograde section: four Thiokol TE-385 / TE-M-385 solid retro rockets. Gemini IV ignition order/timing is mission-specific data in mission.json and is sourced from Mission Report Table 5.1-X (1, 3, 2, 4 at +0.0/+5.5/+10.7/+16.5 s; retroadapter separation about +46.3 s). Motor-family performance is now source-backed in reference/te385_retro_motor.json: NASA-CR-1106 gives 2,500 lbf nominal thrust per motor and a 5.5 s firing interval; Smithsonian TE-385 test hardware gives 2,580 lbf for 5.4-5.7 s. Runtime uses the 2,500 lbf design nominal and a deterministic 5.5 s representative burn inside that family range. Isp remains [estimated]. Force acts on the vehicle along body +X (toward the nose) because the spacecraft flies blunt-end-forward for retrofire.",
+  "_provenance": {
+    "motor_model": "Thiokol TE-385 / TE-M-385",
+    "source_fixture": "res://reference/te385_retro_motor.json",
+    "thrust": "NASA-CR-1106, Project Gemini - A Technical Summary, Retrograde Rocket Description: 2500 lbf nominal per motor",
+    "burn_envelope": "Smithsonian NASM A19720503000: TE-385 motor 2580 lbf for 5.4-5.7 s",
+    "flight_timing": "Gemini IV Mission Report MSC-G-R-65-3 Table 5.1-X / §5.1.8"
   },
   "motors": [
-    {"id": "retro_1", "thrust_n": 11476.411767372088, "burn_s": 5.55},
-    {"id": "retro_2", "thrust_n": 11476.411767372088, "burn_s": 5.55},
-    {"id": "retro_3", "thrust_n": 11476.411767372088, "burn_s": 5.55},
-    {"id": "retro_4", "thrust_n": 11476.411767372088, "burn_s": 5.55}
+    {
+      "id": "retro_1",
+      "thrust_n": 11120.55,
+      "burn_s": 5.5,
+      "thrust_status": "sourced_nominal",
+      "burn_status": "sourced_representative"
+    },
+    {
+      "id": "retro_2",
+      "thrust_n": 11120.55,
+      "burn_s": 5.5,
+      "thrust_status": "sourced_nominal",
+      "burn_status": "sourced_representative"
+    },
+    {
+      "id": "retro_3",
+      "thrust_n": 11120.55,
+      "burn_s": 5.5,
+      "thrust_status": "sourced_nominal",
+      "burn_status": "sourced_representative"
+    },
+    {
+      "id": "retro_4",
+      "thrust_n": 11120.55,
+      "burn_s": 5.5,
+      "thrust_status": "sourced_nominal",
+      "burn_status": "sourced_representative"
+    }
+  ],
+  "direction_body": [
+    1.0,
+    0.0,
+    0.0
   ],
   "burn_duration_s_range": [5.4, 5.7],
-  "burn_duration_runtime_status": "derived_midpoint",
-  "direction_body": [1.0, 0.0, 0.0],
+  "burn_duration_runtime_status": "sourced_representative",
   "retro_attitude": {
     "yaw_deg": 180.0,
     "pitch_deg": -16.0,
@@ -23,5 +52,5 @@
   "retro_att_tolerance_deg": 5.0,
   "entry_interface_alt_m": 121920.0,
   "isp_s": 230.0,
-  "_isp_note": "[estimated] solid-motor specific impulse. The runtime RETRO tank (mass_properties.json, 113 kg) is the runtime total impulse over this Isp so that Dynamics burns the propellant at the rate the thrust implies; both stay calibration debt and are not upgraded by the museum thrust/burn record"
+  "_isp_note": "[estimated] solid-motor specific impulse. Thrust and representative burn duration are now sourced separately; Isp/propellant mass remains a model estimate until a reliable TE-385 mass/total-impulse source is promoted."
 }
