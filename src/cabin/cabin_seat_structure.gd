@@ -109,10 +109,12 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 		# release mechanism, occupied-seat routing or latch state is inferred.
 		adjuster_xf.origin += adjuster_xf.basis.z * 0.0035
 		_adjuster(frame, hardware, Vector2(0.048, 0.034), 0.003, adjuster_xf)
+		# Z offsets eased for the 0.42 m pan: over the shorter span the old ones bent the
+		# ribbon sharply enough to flip its edge normals at the middle anchor.
 		var lap := PackedVector3Array([
-			Vector3(side * w * 0.49, pan_top + 0.06, datum.seat_pan_centre.z + 0.07),
+			Vector3(side * w * 0.49, pan_top + 0.06, datum.seat_pan_centre.z + 0.05),
 			Vector3(side * w * 0.29, pan_top + 0.09, datum.seat_pan_centre.z - 0.015),
-			Vector3(side * w * 0.08, pan_top + 0.060, datum.seat_pan_centre.z + 0.015)])
+			Vector3(side * w * 0.08, pan_top + 0.060, datum.seat_pan_centre.z + 0.03)])
 		_ribbon(webbing, lap, 0.045)
 	# Retain the former lap-buckle footprint, replacing solid blocks with
 	# restrained open slots and a crossbar; neither a release lever nor labels.
