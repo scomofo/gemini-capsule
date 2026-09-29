@@ -60,7 +60,13 @@ by about 5 cm, which widens the gap to 0.95 m.
 
 - **Pressure suit, lap belt and harness.** No G4C effect is in the extracted
   evidence. RP-1024 cites Alexander et al. (1976) and AMRL-TR-69-6; neither is
-  held. Any suit effect lowers the table above.
+  held. Any suit effect lowers the table above. Search on 2026-09-29 identified the
+  first as report AMRL-TR-76-118 (May 1976: 32 USAF pilots in operational flight gear
+  and restraints, arm and leg reach). It is probably DTIC ADA036682, unconfirmed:
+  `apps.dtic.mil` returned 403 to this environment and no other public copy was
+  found. It measures operational flight gear, not a Gemini G4C suit, so it would give
+  an indicative reduction only. AMRL-TR-69-6 (pressure-suited personnel) was not
+  located by search.
 - **Recline.** The data are for a 13 deg backrest; TN D-4031 puts the Gemini
   backrest 34 deg from the thrust axis. Extending Table 20 linearly to 21 deg more
   recline would cost about 0.2 m of forward reach, but that is outside the table's
