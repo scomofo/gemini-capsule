@@ -310,8 +310,8 @@ func _build_panels() -> void:
 		var mat := _panel_mat if p["reachable"] else _unreachable_mat
 		var mi := _add_mesh(panels, p["name"], plate, xf, mat)
 		mi.set_meta("reachable", p["reachable"])
-	_create_panel_mounts()
 		_add_panel_lip(mi, p["size"])
+	_create_panel_mounts()
 
 
 ## Raised bezel around a generated plate. Width and depth are estimated
