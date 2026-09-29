@@ -124,7 +124,14 @@ func test_retro_sequence_delta_v_and_jettisons() -> void:
 	var burned := capacity - float(Bus.get_value("prop.retro.qty_kg"))
 	var ideal := isp * Units.G0 * log(m_retro / (m_retro - burned))
 	gut.p("retro delta-v %.1f m/s (rocket equation %.1f, %.1f kg burned)" % [dv, ideal, burned])
-	assert_almost_eq(burned, capacity, 2.0, "all four motors consumed their propellant")
+	# Propellant burned is set by the sourced thrust and burn and the estimated Isp, motor by motor.
+	# The 113 kg RETRO tank is an [estimated] placeholder (mass_properties.json), not a burnout
+	# mass, so the tank is not expected to empty exactly at fourth-motor burnout.
+	var expected_burn := 0.0
+	for motor in rt.systems["retro"].config["motors"]:
+		expected_burn += Units.mass_flow(float(motor["thrust_n"]), isp) * float(motor["burn_s"])
+	assert_almost_eq(burned, expected_burn, 1.0, "all four motors burned thrust x burn / (Isp g0)")
+	assert_lt(burned, capacity, "the placeholder tank keeps a residual")
 	assert_almost_eq(dv / ideal, 1.0, 0.03)
 	assert_lt(rt.dynamics.mass, m_retro - 100.0, "the burn itself lowered the mass")
 	var f := FileAccess.open("res://reference/gemini_te385_retro_motor.json", FileAccess.READ)

@@ -37,15 +37,19 @@ enum Mode { DIRECT, PULSE, RATE_CMD, REENTRY_RATE_CMD, REENTRY, HORIZ_SCAN, PLAT
 enum OamsPower { OFF, ATT, MANUVR_ATT }
 enum RcsPower { OFF, ACME, DIRECT }
 
-@export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw full deflection
+## FAM SEDR 300 §8 p.8-24: full hand-controller rate command is 15 deg/s
+## in roll and 10 deg/s in pitch/yaw, proportional to handle displacement.
+@export var max_rate_deg_s: Vector3 = Vector3(15.0, 10.0, 10.0)  ## roll, pitch, yaw
 @export var rate_deadband_deg_s: float = 0.2
-## [estimated] Wider than the orbital deadband: a body trimmed at ~10 deg and
-## rolled at the Gemini IV 6.5 deg/s shows a steady ~1.1 deg/s coning
-## component on the pitch/yaw gyros; a narrower deadband makes the ACE fight
-## the aerodynamic trim moment it cannot overcome and empties the RCS.
-@export var reentry_rate_deadband_deg_s: float = 2.0
+## Re-entry/Rate Command uses the re-entry-mode damping bands: ±4 deg/s in
+## pitch/yaw and ±2 deg/s in roll (SEDR 300 §8 pp.8-25–8-28; F917 §4.1.2).
+@export var reentry_rate_deadband_deg_s: float = 4.0       ## pitch/yaw
+@export var reentry_roll_deadband_deg_s: float = 2.0
 ## Once firing, keep firing until the error is inside this fraction of the deadband.
 @export var hysteresis: float = 0.25
+## Normalized stand-in for the physical hand-controller neutral travel.
+## The FAM gives ~1 degree handle dead travel; final normalized travel mapping
+## remains a controller-geometry calibration item.
 @export var detent: float = 0.10
 ## RE-ENT mode: roll-rate command per degree of bank error, and its limit.
 @export var bank_gain: float = 0.5
@@ -67,6 +71,10 @@ var _axis_open := {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}   # valve time this st
 ## legacy prop.thruster.* bus. This lets a validation harness preserve a
 ## historical translation firing while adding the live attitude correction.
 var last_duty_by_id: Dictionary = {}
+## Individual rate gyros could be switched by axis. Gemini IV was flown in
+## RE-ENT RATE CMD with the roll-rate gyro OFF: McDivitt described this as
+## essentially Direct in roll and Reentry Rate Command in pitch/yaw.
+var _rate_gyro_enabled := {"pitch": true, "yaw": true, "roll": true}
 
 
 func _ready() -> void:
@@ -77,6 +85,18 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	SimClock.remove_ticker(tick)
+
+
+## Logical crew action until the final SC-4 gyro-switch placement is sourced.
+## This state is checkpointed because it changes the control law.
+func set_rate_gyro_enabled(axis: String, enabled: bool) -> void:
+	assert(_rate_gyro_enabled.has(axis), "unknown rate-gyro axis " + axis)
+	_rate_gyro_enabled[axis] = enabled
+	_firing[axis] = 0
+
+
+func rate_gyro_enabled(axis: String) -> bool:
+	return bool(_rate_gyro_enabled.get(axis, true))
 
 
 ## Thruster systems the ACE may use in [param mode], from CONTROL POWER.
@@ -124,6 +144,10 @@ func _platform_available(mode: int) -> bool:
 		and (mode != Mode.PLATFORM or Bus.get_value("guid.platform.target") is Quaternion)
 
 
+func _direct_from_stick(stick: float) -> int:
+	return signi(int(stick / detent)) if absf(stick) > detent else 0
+
+
 func tick(dt: float) -> void:
 	_discard_unavailable_pulses()
 	var powered: bool = bool(Bus.get_value("elec.load.ace.powered", false))
@@ -165,7 +189,7 @@ func tick(dt: float) -> void:
 			var fire := 0
 			match mode:
 				Mode.DIRECT:
-					fire = signi(int(stick / detent)) if absf(stick) > detent else 0
+					fire = _direct_from_stick(stick)
 				Mode.PULSE:
 					if absf(stick) > detent:
 						if _pulse_armed[axis]:
@@ -173,10 +197,19 @@ func tick(dt: float) -> void:
 							_pulse_armed[axis] = false
 					else:
 						_pulse_armed[axis] = true
-				Mode.RATE_CMD, Mode.REENTRY_RATE_CMD:
-					var db := rate_deadband_deg_s if mode == Mode.RATE_CMD else reentry_rate_deadband_deg_s
+				Mode.RATE_CMD:
 					var cmd_rate := 0.0 if absf(stick) < detent else stick * max_rate_deg_s[idx]
-					fire = _rate_command(axis, cmd_rate, rate, db)
+					fire = _rate_command(axis, cmd_rate, rate, rate_deadband_deg_s)
+				Mode.REENTRY_RATE_CMD:
+					# Gemini IV historical configuration: roll-rate gyro OFF makes
+					# the roll channel essentially Direct while pitch/yaw retain the
+					# wide-band re-entry rate-command damping law.
+					if axis == "roll" and not rate_gyro_enabled("roll"):
+						fire = _direct_from_stick(stick)
+					else:
+						var db := reentry_roll_deadband_deg_s if axis == "roll" else reentry_rate_deadband_deg_s
+						var cmd_rate := 0.0 if absf(stick) < detent else stick * max_rate_deg_s[idx]
+						fire = _rate_command(axis, cmd_rate, rate, db)
 				Mode.PLATFORM:
 					fire = _rate_command(axis, platform_cmd[idx], rate, rate_deadband_deg_s)
 				Mode.REENTRY:
@@ -189,7 +222,8 @@ func tick(dt: float) -> void:
 						var err := fposmod(bank_cmd - bank + 180.0, 360.0) - 180.0
 						var sgn := float(Bus.get_value("guid.bank_roll_sign", bank_roll_sign))
 						cmd_rate = sgn * clampf(err * bank_gain, -bank_rate_limit_deg_s, bank_rate_limit_deg_s)
-					fire = _rate_command(axis, cmd_rate, rate, reentry_rate_deadband_deg_s)
+					var db := reentry_roll_deadband_deg_s if axis == "roll" else reentry_rate_deadband_deg_s
+					fire = _rate_command(axis, cmd_rate, rate, db)
 			var open := 0.0
 			if fire != 0:
 				cmds[axis + ("+" if fire > 0 else "-")] = true
@@ -287,7 +321,7 @@ func snapshot() -> Dictionary:
 		if _pulse_timer[id] > 0.0:
 			timers[id] = _pulse_timer[id]
 	return {"pulse_armed": _pulse_armed.duplicate(), "firing": _firing.duplicate(), "pulse_timer": timers,
-		"last_rate": _last_rate.duplicate()}
+		"last_rate": _last_rate.duplicate(), "rate_gyro_enabled": _rate_gyro_enabled.duplicate()}
 
 
 func restore(d: Dictionary) -> void:
@@ -304,3 +338,6 @@ func restore(d: Dictionary) -> void:
 	_pulse_timer.clear()
 	for k in d["pulse_timer"]:
 		_pulse_timer[k] = float(d["pulse_timer"][k])
+	_rate_gyro_enabled = {"pitch": true, "yaw": true, "roll": true}
+	for k in d.get("rate_gyro_enabled", {}):
+		_rate_gyro_enabled[k] = bool(d["rate_gyro_enabled"][k])

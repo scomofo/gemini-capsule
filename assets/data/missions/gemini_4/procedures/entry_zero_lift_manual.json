@@ -4,9 +4,10 @@
   "phase": "reentry",
   "fidelity": "structural",
   "sources": [
-    {"id": "MR", "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3, §5.1.4 and §5.1.8: actual retrofire 97:40:00.7; full lift to 97:42:52.5 / ~400,000 ft; -6.5 deg/s roll established; rolling zero-lift to ~100,000 ft; then full lift until drogue"},
+    {"id": "MR", "locator": "Gemini IV Mission Report MSC-G-R-65-3 §4.3, §5.1.4 and §5.1.8: actual retrofire 97:40:00.7; full lift to 97:42:52.5 / ~400,000 ft; -6.5 deg/s roll established; roll-rate gyro off before establishment; continued rolling/spiral entry to drogue"},
     {"id": "FAM", "locator": "ATT CONTROL detent/mission use in reviewed SEDR 300 Vol I IV 4-22; detailed Rate Command p. 8-21 claim is in reference/gemini_ace_rate_command.json but that Section VIII supplement is not contained in the reviewed Volume I PDF"},
-    {"id": "CREW-MAN", "locator": "Gemini IV exact physical hand-controller travel/switch sequence still to be acquired"}
+    {"id": "CREW-MAN", "locator": "Gemini IV exact physical hand-controller travel/switch sequence still to be acquired"},
+    {"id": "CREW-DEBRIEF", "locator": "Preliminary Gemini IV Crew Debriefing Part II p.21: Reentry Rate Command with roll-rate gyro OFF, described by McDivitt as essentially Direct in roll and Reentry Rate Command in pitch/yaw"}
   ],
   "_note": "The flown Gemini IV zero-lift entry remains distinct from the nominal lifting-capability procedure. This file preserves the existing external ACE-fixture normalized command used by the regression, but does not newly validate Section VIII from the reviewed Volume I PDF. Retro and landing actions now use the source-backed SEDR IV/V crew-control topology rather than generic RetroArm/RetroFire/ChuteAuto stand-ins.",
   "start": "orbit_coast",
@@ -56,12 +57,12 @@
     {"action": "set_control", "target": "RetroSquib4", "value": "SAFE"},
     {"action": "set_control", "target": "LandingArm", "value": "ARM"},
     {"action": "set_control", "target": "AttControl", "value": "RE-ENT RATE CMD", "_note": "The reviewed Volume I confirms the physical RE-ENT RATE CMD detent/use; detailed control-law scaling remains tied to the separate external ACE fixture."},
+    {"action": "set_rate_gyro", "axis": "roll", "enabled": false, "_note": "Flown SC-4 configuration: roll-rate gyro OFF; McDivitt described the result as essentially Direct in roll while pitch/yaw remained in Reentry Rate Command. Final physical switch placement is still unsourced."},
     {"action": "wait_until", "expect": "phase", "equals": "reentry", "timeout_s": 1500.0},
-    {"action": "set_hand_controller", "roll": -0.4333333333, "_note": "Existing derived test input from reference/gemini_ace_rate_command.json; not newly established by the reviewed Volume I PDF."},
-    {"action": "wait_until", "target": "guid.rate.roll", "between": [-7.5, -5.5], "timeout_s": 120.0},
-    {"action": "wait_until", "target": "dyn.alt_m", "lt": 30480.0, "timeout_s": 900.0, "_note": "100,000 ft: MR end of rolling zero-lift segment"},
-    {"action": "set_hand_controller", "roll": 0.0},
-    {"action": "wait_until", "target": "guid.rate.roll", "between": [-1.0, 1.0], "timeout_s": 120.0, "_note": "GT-4's computer failed, so there is no RE-ENT bank command: the crew stays in RE-ENT RATE CMD and holds roll by hand (stick neutral holds the rate at zero) down to the drogue. The MR's return to full lift below 100,000 ft is not flown by this structural procedure."},
+    {"action": "set_hand_controller", "roll": -1.0, "_note": "Full left is now a direct roll-thruster command because the roll gyro is off; this replaces the former artificial -0.433 rate-command stand-in."},
+    {"action": "wait_until", "target": "guid.rate.roll", "between": [-7.5, -5.5], "timeout_s": 30.0},
+    {"action": "set_hand_controller", "roll": 0.0, "_note": "Release the stick as soon as the roll is established. With the roll gyro off the channel is direct, so a held full-left command keeps accelerating the roll rather than holding -6.5 deg/s (the old -0.433 rate-command stand-in servoed to it). Neutral stick does not command ACE to damp the established roll: MR records the last commanded roll-thruster activity shortly after the initial roll was established."},
+    {"action": "wait_until", "target": "dyn.alt_m", "lt": 30480.0, "timeout_s": 900.0, "_note": "100,000 ft. The preliminary trajectory assumed full lift here, but the final actual reconstruction remained a rolling zero-lift/spiral entry through drogue because of the roll-rate buildup."},
     {"action": "wait_until", "target": "dyn.alt_m", "lt": 15240.0, "timeout_s": 900.0},
     {"action": "press_control", "target": "HiAltDrogue"},
     {"expect": "phase", "equals": "chute_descent", "within_s": 0.1},
@@ -77,5 +78,5 @@
     {"action": "set_control", "target": "LandingArm", "value": "SAFE"},
     {"expect": "channel", "target": "recovery.splashdown_get_s", "gt": 0.0, "within_s": 2.0}
   ],
-  "_fidelity_note": "structural: MR flight timing/rate are sourced; exact physical handle travel, detailed ACE Section VIII law provenance, RCS failure evolution and full aerodynamic coefficients remain separate validation gates."
+  "_fidelity_note": "structural: SC-4 timing, established roll, roll-gyro-off control mode and re-entry damping bands are sourced. The physical gyro-switch panel placement, B-ring TCA 5 failure evolution, roll/yaw cross-coupling magnitude and final aerodynamic Mach table remain below historical validation."
 }

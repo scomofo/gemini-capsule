@@ -7,7 +7,7 @@ class_name ProcedureRunner
 extends RefCounted
 
 const ACTIONS := ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker",
-	"set_hand_controller", "advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel"]
+	"set_hand_controller", "set_rate_gyro", "advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel"]
 const FIDELITY := ["structural", "functional", "timing", "dynamic", "historical", "synthetic"]
 
 var runtime: SimRuntime
@@ -70,6 +70,11 @@ func validate(proc: Dictionary) -> PackedStringArray:
 				if not (hold is int or hold is float) or not is_finite(float(hold)) \
 						or float(hold) < SimClock.FIXED_DT:
 					errs.append("step %d: hold_s must be a finite number at least %.2f seconds" % [i, SimClock.FIXED_DT])
+			if step["action"] == "set_rate_gyro":
+				if not ["pitch", "yaw", "roll"].has(str(step.get("axis", ""))):
+					errs.append("step %d: set_rate_gyro axis must be pitch/yaw/roll" % i)
+				if not step.has("enabled") or not (step["enabled"] is bool):
+					errs.append("step %d: set_rate_gyro needs boolean enabled" % i)
 			if step["action"] == "set_channel":
 				# Fixture only: synthetic procedures, command channels only, so a
 				# test can never write the truth it then asserts on.
@@ -152,6 +157,15 @@ func _do(step: Dictionary, where: String) -> void:
 				SimClock.advance(float(step["for_s"]))
 				for axis in ["pitch", "yaw", "roll"]:
 					Bus.set_value("ctl.hand_controller." + axis, 0.0)
+		"set_rate_gyro":
+			# Source-backed logical crew action. Final SC-4 panel placement/control
+			# id is still a cockpit-geometry task, so the procedure API targets
+			# the ACE axis directly rather than inventing a historical panel row.
+			var ace = runtime.systems.get("ace", null)
+			if ace == null or not ace.has_method("set_rate_gyro_enabled"):
+				failures.append("%s: runtime ACE cannot switch rate gyros" % where)
+			else:
+				ace.set_rate_gyro_enabled(str(step["axis"]), bool(step["enabled"]))
 		"set_channel":
 			# Development fixture only: command channels without a control node.
 			Bus.set_value(step["target"], step["value"])

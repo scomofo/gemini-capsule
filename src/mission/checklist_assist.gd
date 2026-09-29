@@ -315,6 +315,8 @@ func _satisfied(st: Dictionary) -> bool:
 			if st.has("for_s"):
 				return _hand_hold_met and _hand_matches(st, true)
 			return _hand_matches(st)
+		"set_rate_gyro":
+			return true   # logical crew action performed by the runner; no placed cockpit node to point at
 	return false
 
 
@@ -398,6 +400,8 @@ func describe_step(st: Dictionary) -> String:
 					text = "Hold Shift+K (or pitch +10%)"
 				return "%s for %s s; then release." % [text, _number(st["for_s"])]
 			return text + (" — release to neutral." if _all_axes_zero(st) else " — hold this input.")
+		"set_rate_gyro":
+			return "%s RATE GYRO - %s" % [str(st.get("axis", "")).to_upper(), "ON" if bool(st.get("enabled")) else "OFF"]
 	return "This step cannot be followed interactively. Choose a crew checklist to continue."
 
 
