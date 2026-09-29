@@ -196,7 +196,7 @@
         0.0
       ],
       "regulated_pa": 0.0,
-      "_note": "[estimated] retro-motor solid propellant: the runtime total impulse (4 x sourced TE-385 2,580 lbf x derived 5.55 s, retro.json) over the estimated 230 s Isp, so the tank empties exactly as the fourth motor burns out; position in the retro section just aft of the heat shield"
+      "_note": "[estimated] retro-motor solid propellant: 113 kg placeholder sized from an earlier 2,580 lbf x 5.55 s runtime total impulse over the estimated 230 s Isp. Runtime thrust is now the sourced 2,500 lbf TE-385 nominal with a 5.5 s representative burn (retro.json); Isp and propellant mass remain calibration debt, so do not treat the tank as emptying exactly at fourth-motor burnout; position in the retro section just aft of the heat shield"
     }
   }
 }
