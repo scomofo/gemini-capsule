@@ -82,6 +82,41 @@ func test_elapsed_wait_starts_on_entry_and_uses_simulation_time() -> void:
 	assert_eq(guide.step, 2, "arriving at a note never auto-acknowledges it")
 
 
+func test_bookmark_retains_started_gate_but_restarts_wait_observation() -> void:
+	Bus.set_value("mission.phase", "orbit_coast")
+	var guide := _guide([{"action": "note"}, {"action": "advance_time", "seconds": 1.0}],
+		[{"expect": "phase", "equals": "orbit_coast"}])
+	guide.acknowledge()
+	guide.tick(0.8)
+	var position: Dictionary = guide.bookmark()
+	var procedure: Dictionary = guide.proc.duplicate(true)
+	guide.load_data({"steps": [{"action": "note"}]})
+	Bus.set_value("mission.phase", "retro_prep")
+	guide.load_data(procedure)
+	assert_false(guide.warning().is_empty(), "a fresh start still requires its initial conditions")
+	guide.restore_bookmark(position)
+	assert_eq(guide.step, 1)
+	assert_eq(guide.warning(), "", "returning to a started guide must not reimpose the original phase")
+	guide.tick(0.2)
+	assert_eq(guide.step, 1, "a bookmarked partial wait is not proof of a full observation")
+	guide.tick(0.8)
+	assert_true(guide.progress()["done"])
+
+
+func test_bookmark_cannot_reuse_a_press_seen_before_leaving() -> void:
+	var guide := _guide([{"action": "press_control", "target": "RcsActivate"}])
+	Bus.set_value("ctl.seq.rcs_activate", false)
+	Bus.set_value("ctl.seq.rcs_activate", true)
+	var position: Dictionary = guide.bookmark()
+	guide.restore_bookmark(position)
+	guide.tick(0.02)
+	assert_eq(guide.step, 0, "a held or previously observed press must not replay on return")
+	Bus.set_value("ctl.seq.rcs_activate", false)
+	Bus.set_value("ctl.seq.rcs_activate", true)
+	guide.tick(0.02)
+	assert_true(guide.progress()["done"], "a fresh release and press remains accepted")
+
+
 func test_mission_event_waits_for_real_event_without_injection() -> void:
 	var guide := _guide([{"action": "inject_mission_event", "event": "liftoff"}])
 	assert_true(guide.step_text().contains("T"))

@@ -22,9 +22,15 @@ it is not a check you can acknowledge with Continue.
    flight. Follow its steps and press **T** when instructed to start liftoff.
 
 A new flight resets spacecraft systems, fuel and event history. It preserves
-your saved checkpoint and comfort preferences. **Restart this checklist**
+your saved checkpoint and comfort preferences. **Restart** in the guide header
 only restarts guidance against the current spacecraft state. Orbit checklists
 also offer **Start a new orbit flight** when their starting conditions are unmet.
+Switching to another checklist and back keeps acknowledged steps and completed
+guides within the current flight. Partial timed waits, held inputs and button
+presses start a fresh observation window when you return. Loading a checkpoint
+clears all of these reading positions and checks against the restored flight.
+After completion, the named **Next** button opens another guide; it does not
+start that guide's flight scenario for you.
 
 ## Your first sitting
 
@@ -35,6 +41,8 @@ also offer **Start a new orbit flight** when their starting conditions are unmet
 3. At **MAIN BATT 1 — OFF**, choose **Find control**. The desktop view turns
    and magnifies from your current seat position. The green ring identifies
    the switch, and **Current** reports its actual setting.
+   The reader keeps the requested action beside the available positions and
+   returns to the next instruction when the physical step verifies.
 4. Use the plain mouse wheel to choose the requested position. MAIN BATT 1
    has **TEST / OFF / ON** positions (ON at the top), so a click may require another click to
    cycle to the requested setting. Then restore **ON** when prompted.
@@ -68,6 +76,12 @@ Drag the checklist's left edge to resize it. The contents scroll independently
 of the cockpit; scrolling over the panel does not operate the switches behind
 it. Use **Hide** when you need the full view.
 
+The progress bar counts verified steps. **READ & CONTINUE** marks a note;
+**SET & VERIFY** asks for a cockpit action; **MONITOR / VERIFY** waits for the
+procedure's condition. Starting-condition and time-rate locks have their own
+status. A new step returns the panel to the top; live indication updates leave
+your reading position alone. The same status is shown on the XR reading card.
+
 ## Choose a guide
 
 | Guide | Starting point and purpose |
@@ -87,6 +101,9 @@ they are not continuation pages for a flight that has already reached reentry.
 The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges reading notes only; it cannot bypass a physical step.
+The progress line includes the pause state or time rate. **Resume flight**
+releases a pause during a physical check; **Resume at 1×** unlocks cockpit
+controls at high time rates. The underlying check still needs real evidence.
 
 If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
 click **Checklist [C]** at the bottom right. An explicit request opens the
@@ -144,6 +161,9 @@ Add `--headless` to run the same input checks without producing screenshots.
 The harness also checks cancelling and confirming a pad start, checkpoint
 preservation, completion of the prelaunch checklist, keyboard liftoff, and
 starting a fresh orbit flight through the wrist-menu callbacks.
+It also completes familiarization through GUI Find, ray-picked cockpit wheel
+inputs, the attitude keys and the wrist-menu key, without using the automated
+procedure runner for that lesson.
 
 ## Mission audio
 

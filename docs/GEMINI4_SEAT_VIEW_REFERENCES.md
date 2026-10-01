@@ -132,13 +132,14 @@ NASA Gemini IV gallery: https://www.nasa.gov/gallery/gemini-iv/
 
 `tools/screenshot.tscn` writes, besides the seat views, one render per
 canonical photo from an estimated camera pose: `ref_s65_29642_hatch_down`,
-`ref_s65_29650_fisheye_aft` (100° vertical FOV, still a rectilinear
+`ref_s65_29650_fisheye_aft` (120° vertical FOV, still a rectilinear
 projection, so compare framing only) and `ref_s65_30548_across`. The poses
 in `tools/screenshot.gd` are guesses at where the photographer stood and
 exist for side-by-side qualitative review; replace them with solved
-cameras before any dimensional claim. Both hatches are opened to 90° for
-these captures. In the blockout the fisheye view is dominated by the back
-of the overhead panel plate, which the M3 geometry will replace.
+cameras before any dimensional claim. The capture tool opens both hatches
+to 90° for all three counterparts. That is a capture assumption; establish
+the photograph's hatch state before using the in-flight view to infer a
+window installation discrepancy.
 
 ## Validation protocol
 

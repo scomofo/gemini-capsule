@@ -328,7 +328,7 @@ func _load_flight(path: String) -> bool:
 	# Checklist progress is presentation state, not flight-save truth.
 	# Re-evaluate it from the restored controls and prerequisites.
 	if _guide:
-		_guide.restart()
+		_guide.reset_progress()
 	if _menu:
 		_menu.publish_state()
 	if _rig and _rig.has_method("zoom_factor"):

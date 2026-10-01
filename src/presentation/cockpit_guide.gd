@@ -26,6 +26,10 @@ var _resize_handle: Control
 var _selector: OptionButton
 var _title: Label
 var _progress: Label
+var _progress_bar: ProgressBar
+var _mode: Label
+var _scroll: ScrollContainer
+var _shown_step := ""
 var _action: Label
 var _state: Label
 var _warning: Label
@@ -37,6 +41,9 @@ var _cancel_start: Button
 var _pending_start_phase := ""
 var _continue: Button
 var _find: Button
+var _next: Button
+var _resume: Button
+var _current_card: PanelContainer
 var _rows: VBoxContainer
 var _reader: Label
 var _reader_box: VBoxContainer
@@ -54,6 +61,7 @@ var _width := 386.0
 var _resizing := false
 var _elapsed := 0.0
 var _last_rows := ""
+var _bookmarks: Dictionary = {}
 
 
 func setup(assist_node: Node, control_nodes: Dictionary, rig_node: Node3D,
@@ -150,10 +158,15 @@ func set_capture_visible(value: bool) -> void:
 func select_index(index: int) -> void:
 	if catalog.is_empty() or assist == null:
 		return
+	if selected_index >= 0:
+		_bookmarks[assist.path] = assist.bookmark()
 	selected_index = posmod(index, catalog.size())
 	_reader_id = ""
 	_pending_start_phase = ""
-	assist.load(str(catalog[selected_index].get("path", "")))
+	var path := str(catalog[selected_index].get("path", ""))
+	assist.load(path)
+	if _bookmarks.has(path):
+		assist.restore_bookmark(_bookmarks[path])
 	if _selector != null:
 		_selector.select(selected_index)
 	refresh()
@@ -169,7 +182,25 @@ func next_checklist() -> void:
 
 
 func restart() -> void:
-	select_index(selected_index)
+	_reader_id = ""
+	_pending_start_phase = ""
+	_bookmarks.erase(assist.path)
+	assist.load(assist.path)
+	refresh()
+
+
+## A restored flight invalidates reading positions from every checklist.
+func reset_progress() -> void:
+	_bookmarks.clear()
+	restart()
+
+
+func resume_flight() -> void:
+	if SimClock.controls_locked():
+		SimClock.rate = 1.0
+	if SimClock.paused:
+		SimClock.paused = false
+	refresh()
 
 
 func toggle_archive_audio() -> void:
@@ -334,6 +365,9 @@ func _build_desktop() -> void:
 	var caption := _label(header, "Caption", 14, ACCENT)
 	caption.text = "FLIGHT CHECKLIST"
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var restart_button := _button(header, "Restart", "Restart", restart)
+	restart_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	restart_button.tooltip_text = "Restart this checklist; keep the current flight."
 	_button(header, "Collapse", "Hide [C]", toggle).size_flags_horizontal = Control.SIZE_SHRINK_END
 	_selector = OptionButton.new()
 	_selector.name = "ProcedureSelector"
@@ -347,7 +381,21 @@ func _build_desktop() -> void:
 	_selector.get_popup().popup_hide.connect(func(): _selector.release_focus())
 	body.add_child(_selector)
 	_progress = _label(body, "Progress", 15, MUTED)
+	_progress_bar = ProgressBar.new()
+	_progress_bar.name = "ChecklistProgress"
+	_progress_bar.show_percentage = false
+	_progress_bar.custom_minimum_size.y = 5
+	_progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(0.15, 0.22, 0.24)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = ACCENT
+	_progress_bar.add_theme_stylebox_override("background", track)
+	_progress_bar.add_theme_stylebox_override("fill", fill)
+	body.add_child(_progress_bar)
+	_mode = _label(body, "StepMode", 14, Color(1.0, 0.78, 0.44))
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.name = "ContentScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -359,6 +407,9 @@ func _build_desktop() -> void:
 	content.add_theme_constant_override("separation", 11)
 	scroll.add_child(content)
 	_title = _label(content, "Title", 21)
+	# The selector already names the guide. Reserve the reading area for the
+	# instruction rather than repeating a long title on small windows.
+	_title.visible = false
 	_warning = _label(content, "StartingConditions", 17, Color(1.0, 0.78, 0.44))
 	_start_flight = _button(content, "StartFlight", "Start on launch pad", request_flight_start)
 	_start_confirmation = VBoxContainer.new()
@@ -368,7 +419,9 @@ func _build_desktop() -> void:
 	_confirm_start = _button(_start_confirmation, "ConfirmStart", "Start new flight", confirm_flight_start)
 	_cancel_start = _button(_start_confirmation, "CancelStart", "Keep current flight", cancel_flight_start)
 	var current_card := PanelContainer.new()
+	_current_card = current_card
 	current_card.add_theme_stylebox_override("panel", _style(Color(0.075, 0.12, 0.15), Color(0.26, 0.56, 0.49)))
+	current_card.name = "CurrentStepCard"
 	content.add_child(current_card)
 	var current_box := VBoxContainer.new()
 	current_box.add_theme_constant_override("separation", 9)
@@ -381,6 +434,7 @@ func _build_desktop() -> void:
 	content.add_child(_reader_box)
 	_reader = _label(_reader_box, "Reading", 22)
 	_button(_reader_box, "BackToStep", "Return to current step", _return_to_step)
+	content.move_child(_reader_box, current_card.get_index())
 	_label(content, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
 	_audio_status = _label(content, "AudioStatus", 15, MUTED)
 	_preview_button = _button(content, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
@@ -393,8 +447,9 @@ func _build_desktop() -> void:
 	body.add_child(actions)
 	_continue = _button(actions, "Continue", "Continue [N]", acknowledge)
 	_find = _button(actions, "FindControl", "Find control", inspect_current)
-	_button(body, "Restart", "Restart this checklist", restart)
-	_label(body, "Hint", 13, MUTED).text = "Read controls: Shift + wheel or Z\nEsc returns your view · Drag left edge to resize"
+	_resume = _button(actions, "ResumeFlight", "Resume flight", resume_flight)
+	_next = _button(body, "NextChecklist", "Next checklist", next_checklist)
+	_label(body, "Hint", 13, MUTED).text = "Left-click / wheel operates the control\nEsc returns your view · Drag left edge to resize"
 	_resize_handle = Control.new()
 	_resize_handle.name = "ResizeHandle"
 	_resize_handle.mouse_default_cursor_shape = Control.CURSOR_HSIZE
@@ -531,6 +586,18 @@ func _read_text(id: String) -> String:
 	return text
 
 
+## Reading aid only: use the procedure owner's status, including blocked steps.
+func step_mode() -> String:
+	match str(assist.status()):
+		"complete": return "CHECKLIST COMPLETE"
+		"note": return "READ & CONTINUE"
+		"action": return "CONTROLS LOCKED" if SimClock.controls_locked() else "SET & VERIFY"
+		"waiting": return "MONITOR / VERIFY · PAUSED" if SimClock.paused else "MONITOR / VERIFY"
+		"blocked": return "CHECK STARTING CONDITIONS"
+		"disabled": return "GUIDANCE DISABLED"
+	return "CHOOSE A CHECKLIST"
+
+
 func refresh() -> void:
 	_sync_visibility()
 	if assist == null or not assist.has_method("progress"):
@@ -539,6 +606,8 @@ func refresh() -> void:
 	var done := bool(progress.get("done", false))
 	var title := str(catalog[selected_index].get("title", "")) if selected_index >= 0 else str(assist.title())
 	var summary := "%d of %d complete" % [int(progress.get("completed", 0)), int(progress.get("total", 0))]
+	summary += " · PAUSED" if SimClock.paused else " · " + str(SimClock.rate) + "×"
+	var mode := step_mode()
 	var action := "Checklist complete" if done else str(assist.step_text())
 	if action.is_empty():
 		action = "Choose a checklist to begin."
@@ -554,13 +623,24 @@ func refresh() -> void:
 	start_message += " Unsaved flight progress will be replaced. F5 saves the current flight first."
 	var rows: Array = assist.get_rows()
 	var current_index := int(progress.get("completed", 0))
+	var step_key: String = str(assist.path) + ":" + str(current_index)
+	if step_key != _shown_step:
+		_reader_id = ""
+		if _scroll:
+			_scroll.scroll_vertical = 0
+		_shown_step = step_key
 	var nearby: Array = []
 	for row in rows:
 		if int(row["index"]) >= maxi(0, current_index - 1) and int(row["index"]) <= current_index + 2:
 			nearby.append(row)
 	if _panel != null:
+		# A fresh instruction should not inherit a scroll position from mission
+		# audio or the previous step. Live readout refreshes leave reading alone.
 		_title.text = title
 		_progress.text = summary
+		_progress_bar.max_value = maxi(1, int(progress.get("total", 0)))
+		_progress_bar.value = int(progress.get("completed", 0))
+		_mode.text = mode
 		_action.text = action
 		_state.text = state
 		_state.visible = not state.is_empty()
@@ -573,8 +653,17 @@ func refresh() -> void:
 		_continue.visible = not confirming and assist.can_acknowledge()
 		_continue.disabled = confirming or not assist.can_acknowledge()
 		_find.disabled = not controls.has(target)
+		_find.visible = not done and not confirming
+		var observation := str(assist.current().get("target", ""))
+		var paused_check: bool = SimClock.paused and assist.status() in ["action", "waiting"] and not observation.begins_with("present.") and not observation.begins_with("player.")
+		_resume.visible = not confirming and not done and (mode == "CONTROLS LOCKED" or paused_check)
+		_resume.text = "Resume at 1×" if SimClock.controls_locked() else "Resume flight"
+		_next.visible = done and catalog.size() > 1
+		_next.text = "Next: " + str(catalog[posmod(selected_index + 1, catalog.size())].get("title", "checklist")) if catalog.size() > 1 else "Next checklist"
+		_next.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_reader_box.visible = not _reader_id.is_empty()
-		_reader.text = _read_text(_reader_id)
+		_current_card.visible = _reader_id.is_empty() and not confirming
+		_reader.text = ("NEXT ACTION\n" + action + "\n\n" if _reader_id == target and not target.is_empty() else "") + _read_text(_reader_id)
 		_audio_status.text = audio_status_text()
 		_preview_button.disabled = not archive_toggle.is_valid() or not bool(Bus.get_value("audio.archive.available", false))
 		_preview_button.text = "Stop archive sample" if bool(Bus.get_value("audio.archive.preview", false)) else "Listen to mission recording (3:57)"
@@ -597,13 +686,17 @@ func refresh() -> void:
 			_xr_text.text = title + "\n\n" + warning + "\n\nWrist START FLT offers a fresh start at " + destination + "."
 		elif not _reader_id.is_empty():
 			_xr_text.font_size = 54
-			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"
+			_xr_text.text = "CONTROL READER\n\n" + (action + "\n\n" if _reader_id == target and not target.is_empty() else "") + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"
 		else:
 			_xr_text.font_size = 42
-			_xr_text.text = title + "\n" + summary + "\n\n" + action
+			_xr_text.text = title + "\n" + summary + "\n\n" + mode + "\n" + action
 			if not state.is_empty():
 				_xr_text.text += "\n\n" + state
 			_xr_text.text += "\n\n" + ("Wrist CONTINUE when ready" if assist.can_acknowledge() else "Follow the current step in the cockpit")
 			_xr_text.text += "\nWrist READ enlarges a control's text"
+			if done:
+				_xr_text.text += "\nWrist NEXT GUIDE chooses another checklist"
+			elif SimClock.paused and assist.status() == "waiting":
+				_xr_text.text += "\nWrist PAUSE resumes the waiting flight"
 			if bool(Bus.get_value("audio.archive.preview", false)):
 				_xr_text.text += "\nArchive sample playing · ARCHIVE stops"

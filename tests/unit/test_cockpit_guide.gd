@@ -85,11 +85,36 @@ func test_visible_named_selection_and_manual_note_continue() -> void:
 	assert_eq(guide._selector.get_item_text(0), "Power check")
 	assert_string_contains(guide._action.text, "Read this instruction")
 	assert_true(guide._continue.visible)
+	assert_eq(guide._mode.text, "READ & CONTINUE")
+	assert_eq(guide._progress_bar.value, 0.0)
 	guide.acknowledge()
 	assert_eq(assist.step, 1)
 	assert_false(guide._continue.visible, "unmet physical actions have no skip button")
+	assert_eq(guide._mode.text, "SET & VERIFY")
+	assert_eq(guide._progress_bar.value, 1.0)
 	guide.acknowledge()
 	assert_eq(assist.step, 1, "public wrist callback also cannot skip an unmet action")
+
+
+func test_new_instruction_returns_to_top_but_live_refresh_preserves_reading() -> void:
+	_build()
+	await wait_process_frames(3)
+	guide._scroll.scroll_vertical = 120
+	var reading_position: int = guide._scroll.scroll_vertical
+	assert_gt(reading_position, 0, "exercise an actually scrolled guide")
+	var epoch := Bus.command_epoch
+	guide.refresh()
+	assert_eq(guide._scroll.scroll_vertical, reading_position)
+	assert_eq(Bus.command_epoch, epoch, "presentation refresh cannot operate controls")
+	guide.acknowledge()
+	assert_eq(assist.step, 1)
+	assert_eq(guide._scroll.scroll_vertical, 0, "the new action is visible without hunting")
+	control.set_position_index(1)
+	assist.tick(0.02)
+	guide.acknowledge()
+	guide.refresh()
+	assert_eq(guide._mode.text, "CHECKLIST COMPLETE")
+	assert_eq(guide._progress_bar.value, guide._progress_bar.max_value)
 
 
 func test_live_state_and_find_do_not_actuate_or_advance_the_clock() -> void:
@@ -177,6 +202,64 @@ func test_selector_restart_and_rows_follow_actual_model_progress() -> void:
 	assert_string_contains(guide._action.text, "Read this instruction")
 
 
+func test_switching_guides_keeps_notes_and_completion_until_explicit_restart() -> void:
+	_build()
+	guide.acknowledge()
+	guide.select_index(1)
+	guide.select_index(0)
+	assert_eq(assist.step, 1, "browsing another procedure must not lose an acknowledged note")
+	control.set_position_index(1)
+	assist.tick(0.02)
+	guide.acknowledge()
+	assert_true(assist.progress()["done"])
+	assert_true(guide._next.visible, "completion gives a visible next-guide action")
+	guide._next.pressed.emit()
+	guide.select_index(0)
+	assert_true(assist.progress()["done"], "completed guidance stays complete when reopened")
+	guide.restart()
+	assert_eq(assist.step, 0, "only Restart rewinds the selected guide")
+	guide.select_index(1)
+	guide.reset_progress()
+	guide.select_index(0)
+	assert_eq(assist.step, 0, "restoring flight truth invalidates every old reading position")
+
+
+func test_verified_action_returns_from_reader_to_the_new_step_on_desktop_and_xr() -> void:
+	for xr in [false, true]:
+		control.set_position_index(0)
+		_build(xr)
+		guide.acknowledge()
+		guide.inspect_current()
+		assert_eq(guide._reader_id, "MainBatt1")
+		if not xr:
+			assert_false(guide._current_card.visible)
+			assert_true(guide._reader_box.visible, "Find gives the available reading area to the control")
+		control.set_position_index(1)
+		assist.tick(0.02)
+		guide.refresh()
+		assert_eq(assist.step, 2)
+		assert_eq(guide._reader_id, "", "the old reader cannot obscure the next instruction")
+		if xr:
+			assert_string_contains(guide._xr_text.text, "Power selected")
+		else:
+			assert_true(guide._current_card.visible)
+		guide.free()
+
+
+func test_paused_wait_has_visible_resume_without_skipping_a_condition() -> void:
+	_build()
+	assist.load_data({"steps": [{"action": "wait_until", "target": "mission.event.beco", "is_true": true}]})
+	SimClock.paused = true
+	guide.refresh()
+	assert_string_contains(guide._progress.text, "PAUSED")
+	assert_true(guide._resume.visible)
+	var time := SimClock.get_seconds
+	guide._resume.pressed.emit()
+	assert_false(SimClock.paused)
+	assert_eq(assist.step, 0, "Resume cannot satisfy an unobserved flight event")
+	assert_eq(SimClock.get_seconds, time, "Resume does not jump mission time")
+
+
 func test_sidebar_fits_small_and_large_windows_and_consumes_pointer_input() -> void:
 	_build()
 	for dimensions in [Vector2i(1024, 600), Vector2i(1280, 720)]:
@@ -197,6 +280,13 @@ func test_sidebar_fits_small_and_large_windows_and_consumes_pointer_input() -> v
 	guide.toggle()
 	guide.next_checklist()
 	assert_true(guide.is_shown(), "NEXT GUIDE opens the selected guide when collapsed")
+
+
+func test_opening_tutorial_instruction_fits_the_small_window_without_scrolling() -> void:
+	_build()
+	assist.load("res://assets/data/tutorials/first_run.json")
+	await wait_process_frames(4)
+	assert_true(guide._scroll.get_global_rect().encloses(guide._current_card.get_global_rect()), "the welcome instruction must be fully visible at 1024×600")
 
 
 func test_authentic_and_capture_suppression_preserve_selection_without_hidden_focus() -> void:
@@ -345,6 +435,7 @@ func test_real_key_events_toggle_select_and_continue_once_with_either_key_encodi
 	var time := SimClock.get_seconds
 	for logical_only in [false, true]:
 		guide.select_index(0)
+		guide.restart()
 		_press_key(KEY_C, logical_only)
 		assert_false(guide.is_shown(), "C closes exactly once, including key release")
 		_press_key(KEY_N, logical_only)

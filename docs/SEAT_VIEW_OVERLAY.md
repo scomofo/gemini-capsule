@@ -167,3 +167,47 @@ the sheets in `docs/images/seat_view/` are the earlier ones). Qualitative only.
   than the photograph's frame and copper seal, which fill the top-left. The window
   installation lead stands with the current seat. It is not a measurement, and no datum row
   changes.
+
+## Original-asset repeat, 2026-10-01
+
+The original non-archival LFS payloads were materialized and verified against
+their committed pointer sizes and SHA-256 values: 120 files, approximately
+240 MiB. The three NASA/JSC archival audio masters remain excluded, matching
+the runtime screenshot job. They are not needed for this visual comparison.
+
+The unchanged `tools/screenshot.gd` at baseline `03ae202` produced all six
+design-eye seat views, three photo counterparts and eleven inspection views
+with Godot 4.4.1 / Mesa OpenGL compatibility rendering at 1600×900. Import
+and rendering completed with no engine or script errors. The three original
+photographs match the hashes in `reference/NASA-IMG/SOURCE.txt`. The new
+side-by-side and 50% blend sheets were reviewed; the older checked-in sheets
+above have not been replaced. The capture script's SHA-256 was
+`46d869c887d817301e554ba969e45e2cc84c983ae9be353a37c8e7316e07b542`.
+
+- **S65-29642:** the original red tag's lettering supports the earlier
+  unmirrored interpretation. The view remains consistent with a camera on
+  the crew's right. Missing crew occlusion prevents seat-envelope and panel-edge
+  alignment claims.
+- **S65-29650:** the model retains the paired openings and outward-opening
+  hatches. The 120° rectilinear render cannot match the circular fisheye's
+  scale or framing. The photograph's simulator configuration, exterior
+  structure, cables and crew further limit comparison.
+- **S65-30548:** the original still shows a much larger frame/seal arc in the
+  upper-left than the rendered window. The window installation lead remains
+  unresolved. Both the fitted camera and the tool's 90° open-hatch assumption
+  need checking before assigning this difference to the datum. S65-30549
+  corroborates the visible configuration, not an independent camera solve.
+- **Appearance:** the delivered materials are now visible, including texture
+  relief. Broad, brightly lit plate areas and sparse interior detail remain
+  realism review leads. The museum-derived material records and the period
+  photographs have different lighting and exposure; darkening sourced albedo
+  to match a shadowed film frame would not be supported by this comparison.
+
+The next bounded comparison should preserve the camera poses and datum while
+recording separate open/closed hatch variants for S65-30548. Resolve the
+visible frame's identity and configuration before attempting a window-position
+correction. The current photographs do not establish new dimensions.
+
+The existing capture tool also warns that `LampTest` is absent from
+`controls.csv`, so that staging action is skipped. These are captures of
+the powered flight's actual indications, not proof that every lamp was tested.

@@ -136,6 +136,20 @@ func load_data(data: Dictionary) -> void:
 	_publish()
 
 
+## Session-only reading position. An inactive checklist observes no new edges
+## or hold time; returning starts a fresh observation window at this step.
+func bookmark() -> Dictionary:
+	return {"step": step, "started": _preconditions_met}
+
+
+func restore_bookmark(position: Dictionary) -> void:
+	step = clampi(int(position.get("step", 0)), 0, proc.get("steps", []).size())
+	_preconditions_met = bool(position.get("started", false))
+	_enter_step()
+	_check_preconditions()
+	_publish()
+
+
 func current() -> Dictionary:
 	var steps: Array = proc.get("steps", [])
 	return steps[step] if step >= 0 and step < steps.size() else {}

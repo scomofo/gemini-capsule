@@ -28,6 +28,7 @@ func _capture(name: String) -> void:
 
 
 func _click(button: Control) -> void:
+	await _frames(2)
 	var point := button.get_global_rect().get_center()
 	for down in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -111,6 +112,73 @@ func _follow_controls(path: String, stop_at_liftoff := false) -> bool:
 			return false
 		SimClock.advance(SimClock.FIXED_DT)
 	return true
+
+
+## Finish the orientation lesson through GUI Find, actual cockpit rays and
+## keyboard attitude/menu inputs. No procedure runner operates these steps.
+func _complete_familiarization() -> bool:
+	var guide: Node = main._guide
+	var assist: Node = guide.assist
+	guide.select_index(0)
+	guide.restart()
+	SimClock.manual = true
+	SimClock.paused = false
+	for iteration in 80:
+		if assist.progress()["done"]:
+			await _capture("familiarization_complete")
+			print("Full familiarization through GUI Find, cockpit wheel, attitude keys and wrist-menu key passed")
+			return true
+		var step: Dictionary = assist.current()
+		var before: int = assist.step
+		if assist.can_acknowledge():
+			await _click(guide._continue)
+		elif step.get("action", "") == "set_control":
+			await _click(guide._find)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			var control: Node3D = main._controls[step["target"]]
+			var camera: Camera3D = main._rig.get_node("Camera3D")
+			var point := camera.unproject_position(control.get_node("Touch").global_position)
+			if guide._panel.get_global_rect().has_point(point) or main._rig._control_at(point) != control:
+				push_error("Find did not leave the actual target clickable: " + str(step["target"]))
+				return false
+			var wanted: int = control.labels.find(step["value"])
+			for throw in 5:
+				if control.position_index == wanted:
+					break
+				var event := InputEventMouseButton.new()
+				event.position = point
+				event.global_position = point
+				event.button_index = MOUSE_BUTTON_WHEEL_UP if wanted > control.position_index else MOUSE_BUTTON_WHEEL_DOWN
+				event.pressed = true
+				root.push_input(event, true)
+				await _frames(2)
+			SimClock.advance(SimClock.FIXED_DT)
+		elif step.get("target", "") == "guid.rate.pitch":
+			var event := InputEventKey.new()
+			event.keycode = KEY_K
+			event.physical_keycode = KEY_K
+			event.pressed = step.has("gt")
+			Input.parse_input_event(event)
+			Input.flush_buffered_events()
+			main.get_node("HandControllerInput")._process(0.0)
+			for tick in 100:
+				SimClock.advance(0.1)
+				if assist.step != before:
+					break
+		elif step.get("target", "") == "present.menu.visible":
+			if not main._menu.is_shown():
+				await _key(KEY_M)
+			SimClock.advance(SimClock.FIXED_DT)
+		else:
+			push_error("Unhandled familiarization instruction: " + str(step))
+			return false
+		guide.refresh()
+		if assist.step == before:
+			push_error("Crew input did not verify familiarization step " + str(before))
+			return false
+	push_error("Familiarization exceeded its bounded input sequence")
+	return false
 
 
 func _check_pad_start() -> bool:
@@ -236,6 +304,10 @@ func _run() -> void:
 	await _capture("battery_control_zoom")
 	main._rig.set_zoom_factor(9.5)
 	await _capture("battery_fine_print")
+	main._rig.end_inspection()
+	if not await _complete_familiarization():
+		get_tree().quit(1)
+		return
 	main._rig.end_inspection()
 	root.size = Vector2i(1024, 600)
 	guide.restart()
