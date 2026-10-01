@@ -108,6 +108,24 @@ func _ready() -> void:
 		_setup_continuous_layer(_breath, "breath")
 
 
+func _exit_tree() -> void:
+	# Main detaches the old flight before publishing the replacement's state.
+	# Global signals outlive this node; queue_free alone leaves it listening
+	# during that transition, with players already outside the scene tree.
+	if Bus.value_changed.is_connected(_on_bus):
+		Bus.value_changed.disconnect(_on_bus)
+	if SimClock.paused_changed.is_connected(_queue_archive_sync):
+		SimClock.paused_changed.disconnect(_queue_archive_sync)
+	if SimClock.rate_changed.is_connected(_queue_archive_sync):
+		SimClock.rate_changed.disconnect(_queue_archive_sync)
+	_archive_sync_queued = false
+	for player in _players.values() + [_rumble, _fan, _breath, _archive, _preview]:
+		if is_instance_valid(player):
+			player.stop()
+	_archive_cue_id = ""
+	_archive_asset_path = ""
+
+
 func _load_audio_asset_registry() -> Dictionary:
 	var f := FileAccess.open(AUDIO_ASSET_REGISTRY_PATH, FileAccess.READ)
 	if f == null:
@@ -238,7 +256,7 @@ func _on_bus(channel: String, value: Variant) -> void:
 
 
 func _queue_archive_sync(_value: Variant = null) -> void:
-	if not _archive_sync_queued:
+	if is_inside_tree() and not _archive_sync_queued:
 		_archive_sync_queued = true
 		call_deferred("_sync_archive")
 
@@ -253,6 +271,8 @@ func _stop_archive() -> void:
 ## Optional museum-style listening. It never advances GET or changes radio
 ## power. Stop/finish rejoins scheduled communications at the current GET.
 func toggle_archive_preview() -> void:
+	if not is_inside_tree():
+		return
 	if _preview.playing:
 		stop_archive_preview()
 		return
@@ -273,6 +293,8 @@ func stop_archive_preview() -> void:
 
 
 func _publish_preview() -> void:
+	if not is_inside_tree():
+		return
 	Bus.set_value("audio.archive.available", RECORDINGS.stream_for(preview_path) != null)
 	Bus.set_value("audio.archive.preview", _preview != null and _preview.playing)
 
@@ -282,7 +304,8 @@ func _publish_preview() -> void:
 ## GET instead of playing stale dialogue or pitch-shifting historical voices.
 func _sync_archive() -> void:
 	_archive_sync_queued = false
-	if not enabled or _archive == null:
+	# A sync queued before removal can still run before the old flight is freed.
+	if not is_inside_tree() or not enabled or _archive == null:
 		return
 	if _preview != null and _preview.playing:
 		_stop_archive()
@@ -396,6 +419,8 @@ func _generate_layer_frames(p: AudioStreamPlayer, n: int, f: Callable) -> Packed
 
 
 func _play(kind: String) -> void:
+	if not is_inside_tree():
+		return
 	_count(kind)
 	if not enabled:
 		return
