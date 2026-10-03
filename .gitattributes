@@ -37,6 +37,11 @@ addons/gut/**/*.png -filter diff merge -text
 # of what is there: new images under docs/images/ will follow suit.
 docs/images/** -filter diff merge -text
 
+# Matched hatch-review rasters are ordinary blobs with binary diffs/merges.
+# Keep their JSON capture record readable as text.
+docs/images/seat_view/hatch_configuration/*.png -filter -diff -merge -text
+docs/images/seat_view/hatch_configuration/*.jpg -filter -diff -merge -text
+
 # Completes the reference/** exemptions: .md, .txt and .json already have
 # a recursive form above, .csv had only the top-level one, so transcription
 # CSVs under reference/incoming/ were still being claimed by the filter.

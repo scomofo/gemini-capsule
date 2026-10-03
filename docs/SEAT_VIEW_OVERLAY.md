@@ -211,3 +211,47 @@ correction. The current photographs do not establish new dimensions.
 The existing capture tool also warns that `LampTest` is absent from
 `controls.csv`, so that staging action is skipped. These are captures of
 the powered flight's actual indications, not proof that every lamp was tested.
+
+## Hatch-configuration gate, 2026-10-03
+
+The earlier tool applied 90° open leaves to every reference view, including
+the S65-30548 in-flight counterpart. Its reference defaults now distinguish
+the prelaunch/simulator openings from the closed-leaf in-flight configuration.
+`reference-variants` preserves the old 90° setup as a labelled comparison.
+Camera poses, lens models, datum and source assets are retained. Simulation
+time is frozen across the captures rather than advancing between frames.
+
+| Original photograph | Current counterpart |
+| --- | --- |
+| S65-29642, open prelaunch configuration | [Comparison](images/seat_view/hatch_configuration/ref_s65_29642_hatch_down_side.jpg) |
+| S65-29650, open simulator configuration | [Comparison](images/seat_view/hatch_configuration/ref_s65_29650_fisheye_aft_side.jpg) |
+| S65-30548, closed-leaf in-flight configuration | [Comparison](images/seat_view/hatch_configuration/ref_s65_30548_across_side.jpg) |
+| S65-30548, legacy 90° open variant at the identical pose | [Comparison](images/seat_view/hatch_configuration/ref_s65_30548_across_open90_side.jpg) |
+
+The [capture record](images/seat_view/hatch_configuration/reference-captures.json)
+contains original-photo and render SHA-256 hashes, numeric camera and hatch
+transforms, viewport, FOV, engine/renderer, datum/script hashes and each frame's
+GET (2756.09999999782). The four rendered files match their hashes. The two
+in-flight variants have exactly equal camera transforms, source-photo hashes,
+FOV, viewport and GET; their recorded hatch transforms differ.
+
+Closing the leaves moves the visible window surround nearer the top/left
+and changes its projected extent. This confirms that the old blanket hatch
+assumption confounded the installation-position review. The close frame/seal
+in the original still cannot be metrically aligned with this hand-fitted
+camera, and the grey equipment box remains unmodelled. No datum row or source
+confidence has been promoted. M1C still needs source-supported crew/panel/window
+planes and a solved camera with visible rigid landmarks.
+
+Reproduce with a display and Godot 4.4.1:
+
+```sh
+godot --xr-mode off --path . --audio-driver Dummy --rendering-method gl_compatibility --resolution 1600x900 tools/screenshot.tscn -- RENDER_DIRECTORY reference-variants
+python3 tools/seat_view_overlay.py RENDER_DIRECTORY OUTPUT_DIRECTORY --variants
+```
+
+Rendering completed with no engine or script errors. Existing legacy-material,
+V-Sync and absent-`LampTest` warnings remain. A separate displayed guide pass
+completed GUI Find, checklist reading, actual control inputs, pad/checkpoint/
+orbit replacement and comfort continuity with no detached-playback diagnostics.
+It does not establish headset, audible-speech or metric cabin acceptance.

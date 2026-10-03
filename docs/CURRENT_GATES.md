@@ -43,3 +43,9 @@ The owner-approved [estimated cockpit data delivery](ESTIMATED_COCKPIT_DATA.md)
 completes working seat/soft-goods assets and procedural sound data. Missing
 historical dimensions no longer block that estimated working build. The
 source-calibrated M1C result and headset acceptance remain separate gates.
+
+The [2026-10-03 hatch comparison](SEAT_VIEW_OVERLAY.md#hatch-configuration-gate-2026-10-03)
+closes the reference tool's blanket open-hatch assumption: the in-flight pose
+has separate closed/90° open captures at identical cameras and frozen GET,
+with original-LFS photo hashes and actual transforms recorded. It does not
+close the window installation or crew-station dimensional calibration gate.

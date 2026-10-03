@@ -34,11 +34,14 @@ def _frame(photo, render):
     return photo.resize(size), render.resize(size)
 
 
-def compose(render_dir, out_dir):
+def compose(render_dir, out_dir, variants=False):
     from PIL import Image
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    for view, photo_path in PHOTOS.items():
+    photos = dict(PHOTOS)
+    if variants:
+        photos["ref_s65_30548_across_open90"] = PHOTOS["ref_s65_30548_across"]
+    for view, photo_path in photos.items():
         path = pathlib.Path(photo_path)
         if path.stat().st_size < 1024:
             sys.exit(f"{path} is a Git LFS pointer; run git lfs pull first")
@@ -56,8 +59,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("render_dir", type=pathlib.Path)
     parser.add_argument("out_dir", type=pathlib.Path)
+    parser.add_argument("--variants", action="store_true", help="also compare the labelled open-hatch in-flight variant")
     args = parser.parse_args()
-    compose(args.render_dir, args.out_dir)
+    compose(args.render_dir, args.out_dir, args.variants)
 
 
 if __name__ == "__main__":

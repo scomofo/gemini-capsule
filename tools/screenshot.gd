@@ -1,6 +1,7 @@
 ## Renders the main scene from the command pilot eye point and saves PNGs.
-## Usage: godot --path . tools/screenshot.tscn -- out_dir [reference]
+## Usage: godot --path . tools/screenshot.tscn -- out_dir [reference|reference-variants]
 ## With "reference", only the reference-photo views are rendered.
+## "reference-variants" also repeats the in-flight pose with open hatches.
 ## Needs a display (use xvfb-run on CI/headless machines).
 extends Node
 
@@ -24,17 +25,19 @@ const REFERENCE_VIEWS := {
 	# slightly toward the camera, with the centre hatch sill along the top:
 	# the camera is in the right hatch opening, forward of the helmets,
 	# looking aft and inboard beneath the sill.
-	"ref_s65_29642_hatch_down": {"position": Vector3(0.62, 0.50, -0.35), "target": Vector3(-0.10, 0.20, 0.05), "up": Vector3(0, 1, 0), "fov": 47.0},
+	"ref_s65_29642_hatch_down": {"position": Vector3(0.62, 0.50, -0.35), "target": Vector3(-0.10, 0.20, 0.05), "up": Vector3(0, 1, 0), "fov": 47.0, "hatch_deg": 90.0, "photo": "S65-29642"},
 	# S65-29650 / 65-H-274: fisheye from the white room, on the hatch side
 	# and toward the nose, which is at the bottom of the frame.
-	"ref_s65_29650_fisheye_aft": {"position": Vector3(0.0, 1.60, -1.20), "target": Vector3(0.0, 0.20, 0.0), "up": Vector3(0, 0, 1), "fov": 120.0},
+	"ref_s65_29650_fisheye_aft": {"position": Vector3(0.0, 1.60, -1.20), "target": Vector3(0.0, 0.20, 0.0), "up": Vector3(0, 0, 1), "fov": 120.0, "hatch_deg": 90.0, "photo": "S65-29650"},
 	# S65-30548/9: in flight, from the command pilot's seat across to the
 	# pilot; the right hatch window frame is at the top left of the photo.
-	"ref_s65_30548_across": {"position": Vector3(-0.10, -0.05, -0.20), "target": Vector3(0.42, 0.40, -0.05), "up": Vector3(0, 1, 0), "fov": 49.0},
+	"ref_s65_30548_across": {"position": Vector3(-0.10, -0.05, -0.20), "target": Vector3(0.42, 0.40, -0.05), "up": Vector3(0, 1, 0), "fov": 49.0, "hatch_deg": 0.0, "photo": "S65-30548"},
 }
 
 
 func _ready() -> void:
+	# A matched comparison must not fly on while rendering successive states.
+	SimClock.manual = true
 	var args := OS.get_cmdline_user_args()
 	var out_dir := args[0] if args.size() > 0 else "screenshots"
 	DirAccess.make_dir_recursive_absolute(out_dir)
@@ -68,7 +71,8 @@ func _ready() -> void:
 	var cam: Camera3D = main.get_node("PlayerAnchor").get_child(0).get_node("Camera3D")
 	main.get_node("Hud").visible = false   # captures show the cabin, not the debug text
 	main.get_node("Presentation/CockpitGuide").set_capture_visible(false)
-	var reference_only := args.size() > 1 and args[1] == "reference"
+	var variants := args.size() > 1 and args[1] == "reference-variants"
+	var reference_only := variants or (args.size() > 1 and args[1] == "reference")
 	for view in ([] if reference_only else VIEWS.keys()):
 		cam.rotation = VIEWS[view]
 		for i in range(4):
@@ -77,28 +81,51 @@ func _ready() -> void:
 		img.save_png("%s/%s.png" % [out_dir, view])
 		print("saved %s/%s.png" % [out_dir, view])
 	var eye_fov := cam.fov
-	# The reference photographs were taken with both hatches open.
 	var cabin: Node3D = main.get_node("CabinBlockout")
-	for side in [["HatchL", -1.0], ["HatchR", 1.0]]:
-		var hinge: Node3D = cabin.get_node(side[0])
-		hinge.basis = Basis(Vector3.RIGHT, -deg_to_rad(cabin.datum.hatch_tilt_deg)) \
-			* Basis(Vector3.BACK, -side[1] * deg_to_rad(REFERENCE_HATCH_OPEN_DEG))
-	for view in REFERENCE_VIEWS:
-		var v: Dictionary = REFERENCE_VIEWS[view]
+	var reference_views := REFERENCE_VIEWS.duplicate(true)
+	if variants:
+		var open: Dictionary = REFERENCE_VIEWS["ref_s65_30548_across"].duplicate(true)
+		open["hatch_deg"] = REFERENCE_HATCH_OPEN_DEG
+		reference_views["ref_s65_30548_across_open90"] = open
+	var records := []
+	for view in reference_views:
+		var v: Dictionary = reference_views[view]
+		# Prelaunch/simulator photographs use open leaves. The in-flight
+		# counterpart uses closed leaves; preserve the old 90-degree setup
+		# as a labelled comparison at the identical camera, never a datum fit.
+		_set_hatches(cabin, v["hatch_deg"])
 		cam.global_position = cabin.to_global(v["position"])
 		cam.look_at(cabin.to_global(v["target"]), cabin.global_basis * v["up"])
 		cam.fov = v["fov"]
 		for i in range(4):
 			await get_tree().process_frame
 		var img := get_viewport().get_texture().get_image()
-		img.save_png("%s/%s.png" % [out_dir, view])
-		print("saved %s/%s.png" % [out_dir, view])
+		var path := "%s/%s.png" % [out_dir, view]
+		img.save_png(path)
+		var photo := "res://reference/NASA-IMG/%s.jpg" % v["photo"]
+		records.append({"file": str(view) + ".png", "sha256": FileAccess.get_sha256(path),
+			"get_s": SimClock.get_seconds,
+			"photo": photo, "photo_sha256": FileAccess.get_sha256(photo),
+			"size": [img.get_width(), img.get_height()], "fov_deg": cam.fov,
+			"position_cabin": _xyz(v["position"]), "target_cabin": _xyz(v["target"]), "up_cabin": _xyz(v["up"]),
+			"camera_global": _pose(cam.global_transform), "hatch_deg": v["hatch_deg"],
+			"hatch_left": _pose(cabin.get_node("HatchL").transform),
+			"hatch_right": _pose(cabin.get_node("HatchR").transform)})
+		print("saved " + path)
+	var record := FileAccess.open(out_dir.path_join("reference-captures.json"), FileAccess.WRITE)
+	record.store_string(JSON.stringify({"version": 1, "renderer": RenderingServer.get_current_rendering_method(),
+		"engine": Engine.get_version_info()["string"], "get_s": SimClock.get_seconds,
+		"datum_sha256": FileAccess.get_sha256("res://src/cabin/cabin_datum.gd"),
+		"script_sha256": FileAccess.get_sha256("res://tools/screenshot.gd"),
+		"camera_confidence": "hand-fitted; not a solved metric camera", "captures": records}, "\t"))
+	record.close()
 	cam.position = Vector3.ZERO
 	cam.rotation = Vector3.ZERO
 	cam.fov = eye_fov
 	if reference_only:
 		get_tree().quit()
 		return
+	_set_hatches(cabin, REFERENCE_HATCH_OPEN_DEG)
 	# Supplemental geometry review with neutral diffuse light. The six seated
 	# flight views above retain their original camera and lighting. These are
 	# inspection poses, not solved NASM cameras or flight-lighting evidence.
@@ -155,6 +182,21 @@ func _ready() -> void:
 		get_viewport().get_texture().get_image().save_png(path)
 		print("saved " + path)
 	get_tree().quit()
+
+
+func _set_hatches(cabin: Node3D, degrees: float) -> void:
+	for side in [["HatchL", -1.0], ["HatchR", 1.0]]:
+		var hinge: Node3D = cabin.get_node(side[0])
+		hinge.basis = Basis(Vector3.RIGHT, -deg_to_rad(cabin.datum.hatch_tilt_deg)) \
+			* Basis(Vector3.BACK, -side[1] * deg_to_rad(degrees))
+
+
+func _xyz(v: Vector3) -> Array:
+	return [v.x, v.y, v.z]
+
+
+func _pose(t: Transform3D) -> Dictionary:
+	return {"origin": _xyz(t.origin), "basis": [_xyz(t.basis.x), _xyz(t.basis.y), _xyz(t.basis.z)]}
 
 
 ## Control name -> panel name, read from the cockpit data contract so this
