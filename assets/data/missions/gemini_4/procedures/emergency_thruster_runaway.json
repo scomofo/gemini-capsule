@@ -1,0 +1,65 @@
+{
+  "id": "emergency_thruster_runaway",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [
+    {
+      "id": "FAM",
+      "locator": "SEDR 300 Section VIII Attitude Control Emergency Procedures"
+    }
+  ],
+  "start": "orbit_coast",
+  "title": "Emergency: OAMS thruster runaway",
+  "summary": "Detect uncommanded attitude rates from a stuck-open thruster and isolate OAMS control.",
+  "preconditions": [
+    {
+      "expect": "phase",
+      "equals": "orbit_coast"
+    }
+  ],
+  "steps": [
+    {
+      "action": "set_control",
+      "target": "AttControl",
+      "value": "RATE CMD",
+      "_note": "Select RATE CMD to observe rate loop behavior."
+    },
+    {
+      "action": "inject_fault",
+      "target": "oams_thruster_runaway",
+      "params": {
+        "yaw_nm": 150.0,
+        "roll_nm": 100.0
+      },
+      "_note": "MALFUNCTION INJECTED: OAMS thruster stuck open."
+    },
+    {
+      "action": "advance_time",
+      "seconds": 2.0
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "gt": 0,
+      "_note": "Confirm active fault registered."
+    },
+    {
+      "action": "set_control",
+      "target": "AttControl",
+      "value": "DIRECT",
+      "_note": "Switch ATT CONTROL to DIRECT to disengage automatic RATE CMD."
+    },
+    {
+      "action": "clear_fault",
+      "target": "oams_thruster_runaway",
+      "_note": "Fault isolated and cleared."
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "equals": 0,
+      "_note": "Confirm no active faults remaining."
+    }
+  ]
+}

@@ -7,7 +7,8 @@ class_name ProcedureRunner
 extends RefCounted
 
 const ACTIONS := ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker",
-	"set_hand_controller", "set_rate_gyro", "advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel"]
+	"set_hand_controller", "set_rate_gyro", "advance_time", "wait_until", "inject_mission_event", "load_checkpoint", "set_channel",
+	"inject_fault", "clear_fault"]
 const FIDELITY := ["structural", "functional", "timing", "dynamic", "historical", "synthetic"]
 
 var runtime: SimRuntime
@@ -82,6 +83,9 @@ func validate(proc: Dictionary) -> PackedStringArray:
 					errs.append("step %d: set_channel is only allowed in synthetic procedures" % i)
 				if not str(step.get("target", "")).begins_with("ctl."):
 					errs.append("step %d: set_channel may only write ctl.* command channels" % i)
+			if step["action"] in ["inject_fault", "clear_fault"]:
+				if not step.has("target"):
+					errs.append("step %d: %s requires target fault id" % [i, step["action"]])
 		elif step.has("expect"):
 			if step["expect"] != "channel" and step["expect"] != "phase":
 				errs.append("step %d: unknown expectation %s" % [i, step["expect"]])
@@ -166,6 +170,18 @@ func _do(step: Dictionary, where: String) -> void:
 				failures.append("%s: runtime ACE cannot switch rate gyros" % where)
 			else:
 				ace.set_rate_gyro_enabled(str(step["axis"]), bool(step["enabled"]))
+		"inject_fault":
+			var fi = runtime.systems.get("fault_injection", null)
+			if fi and fi.has_method("inject_fault"):
+				fi.inject_fault(step["target"], step.get("params", {}))
+			else:
+				failures.append("%s: runtime FaultInjection system missing" % where)
+		"clear_fault":
+			var fi = runtime.systems.get("fault_injection", null)
+			if fi and fi.has_method("clear_fault"):
+				fi.clear_fault(step["target"])
+			else:
+				failures.append("%s: runtime FaultInjection system missing" % where)
 		"set_channel":
 			# Development fixture only: command channels without a control node.
 			Bus.set_value(step["target"], step["value"])
