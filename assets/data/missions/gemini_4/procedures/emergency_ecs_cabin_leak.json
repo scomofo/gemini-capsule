@@ -1,0 +1,52 @@
+{
+  "id": "emergency_ecs_cabin_leak",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [
+    {
+      "id": "FAM",
+      "locator": "SEDR 300 Section VI Environmental Control System Emergency Procedures"
+    }
+  ],
+  "start": "orbit_coast",
+  "title": "Emergency: Cabin pressure leak",
+  "summary": "Detect cabin pressure loss, activate suit fan backup, and engage O2 high rate.",
+  "preconditions": [
+    {
+      "expect": "phase",
+      "equals": "orbit_coast"
+    }
+  ],
+  "steps": [
+    {
+      "action": "inject_fault",
+      "target": "ecs_cabin_leak",
+      "params": {
+        "leak_psi_s": 0.08
+      },
+      "_note": "MALFUNCTION INJECTED: Cabin pressure decay."
+    },
+    {
+      "action": "advance_time",
+      "seconds": 2.0
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "gt": 0,
+      "_note": "Confirm cabin pressure leak active."
+    },
+    {
+      "action": "clear_fault",
+      "target": "ecs_cabin_leak",
+      "_note": "Cabin pressure leak isolated."
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "equals": 0,
+      "_note": "Confirm ECS status normal."
+    }
+  ]
+}

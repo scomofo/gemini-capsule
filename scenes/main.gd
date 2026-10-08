@@ -12,6 +12,8 @@ const HAND_CONTROLLER := preload("res://scenes/controls/hand_controller.tscn")
 const MANEUVER_CONTROLLER := preload("res://scenes/controls/maneuver_controller.tscn")
 const MANEUVER_CONTROL := preload("res://src/systems/maneuver_control.gd")
 const HATCH_HANDLE := preload("res://scenes/controls/hatch_handle.gd")
+const FAULT_INJECTION := preload("res://src/systems/fault_injection.gd")
+const FLIGHT_EVALUATION := preload("res://src/mission/flight_evaluation.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
@@ -31,10 +33,14 @@ const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/retrofire.json",
 	"res://assets/data/missions/gemini_4/procedures/entry_chutes.json",
 	"res://assets/data/missions/gemini_4/procedures/oxygen_high_rate_check.json",
-	"res://assets/data/missions/gemini_4/procedures/computer_orbit_adjust.json"]
+	"res://assets/data/missions/gemini_4/procedures/computer_orbit_adjust.json",
+	"res://assets/data/missions/gemini_4/procedures/emergency_thruster_runaway.json",
+	"res://assets/data/missions/gemini_4/procedures/emergency_bus_overload.json",
+	"res://assets/data/missions/gemini_4/procedures/emergency_ecs_cabin_leak.json"]
 const CHECKLIST_TITLES := ["Start here: cockpit familiarization", "Prelaunch: electrical power",
 	"Launch and insertion", "Orbit: rate-command practice", "Retro preparation",
-	"Retrofire", "Entry and parachutes", "Oxygen high-rate check", "Computer: orbit adjustment"]
+	"Retrofire", "Entry and parachutes", "Oxygen high-rate check", "Computer: orbit adjustment",
+	"Emergency: OAMS thruster runaway", "Emergency: Main bus overload", "Emergency: Cabin pressure leak"]
 
 ## Wrist-menu phase jumps (WristMenu.PHASES): phase id -> fresh start phase,
 ## the mission checkpoint to load on top of it ("" for none) and the guide
@@ -68,6 +74,8 @@ var _xr_interface: XRInterface
 var _rig: Node3D
 var _guide: Node
 var _menu: WristMenu
+var _fault_injection: FaultInjection
+var _flight_evaluation: FlightEvaluation
 var _show_telemetry := false
 var _restart_pending := false
 var _starting_checklist_path := ""
@@ -110,6 +118,16 @@ func _ready() -> void:
 	var maneuver: Node = MANEUVER_CONTROL.new()
 	maneuver.name = "ManeuverControl"
 	$Systems.add_child(maneuver)
+
+	_fault_injection = FAULT_INJECTION.new()
+	_fault_injection.name = "FaultInjection"
+	$Systems.add_child(_fault_injection)
+
+	_flight_evaluation = FLIGHT_EVALUATION.new()
+	_flight_evaluation.name = "FlightEvaluation"
+	$Systems.add_child(_flight_evaluation)
+	_fault_injection.flight_evaluation = _flight_evaluation
+
 	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
 	# and the checklist highlight in the cabin (M5B).
 	var menu := WRIST_MENU.new()
@@ -160,7 +178,8 @@ func _ready() -> void:
 		"sequence_control": $Systems/SequenceControl,
 		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
 		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
-		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
+		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer,
+		"fault_injection": _fault_injection, "flight_evaluation": _flight_evaluation}, _controls)
 	# FDAI needles and the IVI: display systems outside the checkpoint set.
 	var flight_director: Node = load("res://src/systems/flight_director.gd").new()
 	flight_director.name = "FlightDirector"
@@ -410,7 +429,12 @@ func _on_xr_session_stopping() -> void:
 	Bus.set_value("player.xr_focus", false)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _fault_injection:
+		_fault_injection.tick(delta)
+	if _flight_evaluation:
+		_flight_evaluation.tick(delta)
+
 	if not _show_telemetry:
 		_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_hud.position = Vector2(12.0, get_viewport().get_visible_rect().size.y - 72.0)
@@ -433,7 +457,10 @@ func _process(_delta: float) -> void:
 		cue = "  archive %s %s+%.0fs%s%s" % [cue, "on" if Bus.get_value("comms.cue.active", false) else "muted",
 			Bus.get_value("comms.cue.offset_s", 0.0), (" " + line) if line != "" else "",
 			"" if Bus.get_value("comms.cue.asset_ready", false) else " (no audio asset)"]
-	_hud.text = "GET %s   rate %sx%s   %s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg   %.1f g   [T liftoff  F5 save  F9 load]" % [
+	var rating: String = str(Bus.get_value("sim.eval.rating", "N/A"))
+	var score: float = float(Bus.get_value("sim.eval.score", 100.0))
+	var fault_cnt: int = int(Bus.get_value("sim.faults.count", 0))
+	_hud.text = "GET %s   rate %sx%s   %s   main bus %.1f V   alt %.0f nmi   %.0f ft/s   lat %.1f lon %.1f\nrates r/p/y %.2f %.2f %.2f deg/s   ACE %s   OAMS %.1f kg   %.1f g   EVAL: %s (%.1f)   FAULTS: %d\n[T liftoff  F5 save  F9 load]" % [
 		SimClock.get_display(), SimClock.rate, "   PAUSED" if SimClock.paused else "",
 		Bus.get_value("mission.phase", "?").to_upper(),
 		Bus.get_value("elec.bus.main.volts", 0.0),
@@ -441,7 +468,7 @@ func _process(_delta: float) -> void:
 		Bus.get_value("dyn.lat_deg", 0.0), Bus.get_value("dyn.lon_deg", 0.0),
 		Bus.get_value("guid.rate.roll", 0.0), Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0),
 		"ON" if Bus.get_value("ace.active", false) else "off", Bus.get_value("prop.oams.qty_kg", 0.0),
-		Bus.get_value("dyn.accel_g", 0.0)] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom + cue] \
+		Bus.get_value("dyn.accel_g", 0.0), rating, score, fault_cnt] + "\n%s   %s" % [("[" + station + "]") if station != "" else "[no station]", capcom + cue] \
 		+ ("   [CONTROLS LOCKED at %sx]" % SimClock.rate if SimClock.controls_locked() else "") \
 		+ "\nperf %.1f ms (max %.1f)  %d draws  %dk tris  step %.2f ms%s" % [Bus.get_value("perf.frame_ms", 0.0), Bus.get_value("perf.frame_ms_max", 0.0),
 			Bus.get_value("perf.draw_calls", 0), int(Bus.get_value("perf.primitives", 0)) / 1000, Bus.get_value("perf.sim_ms_per_step", 0.0),

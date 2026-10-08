@@ -1,0 +1,57 @@
+{
+  "id": "emergency_bus_overload",
+  "mission": "gemini_4",
+  "phase": "orbit_coast",
+  "fidelity": "functional",
+  "sources": [
+    {
+      "id": "FAM",
+      "locator": "SEDR 300 Section IV Electrical Power System Emergency Procedures"
+    }
+  ],
+  "start": "orbit_coast",
+  "title": "Emergency: Main bus overload & breaker trip",
+  "summary": "Respond to a high-amp fault on the ACE circuit, observe the breaker trip, and restore bus power.",
+  "preconditions": [
+    {
+      "expect": "phase",
+      "equals": "orbit_coast"
+    }
+  ],
+  "steps": [
+    {
+      "action": "inject_fault",
+      "target": "electrical_bus_overload",
+      "params": {
+        "extra_amps": 25.0
+      },
+      "_note": "MALFUNCTION INJECTED: 25 A overload on the ACE power circuit."
+    },
+    {
+      "action": "advance_time",
+      "seconds": 1.0
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "gt": 0,
+      "_note": "Confirm electrical overload fault active."
+    },
+    {
+      "action": "clear_fault",
+      "target": "electrical_bus_overload",
+      "_note": "Clear short circuit load."
+    },
+    {
+      "action": "push_breaker",
+      "target": "CbAce",
+      "_note": "Reset ACE circuit breaker."
+    },
+    {
+      "expect": "channel",
+      "target": "sim.faults.count",
+      "equals": 0,
+      "_note": "Confirm electrical network restored."
+    }
+  ]
+}
