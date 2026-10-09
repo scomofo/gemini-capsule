@@ -14,6 +14,26 @@ const SYSTEM_FIELDS := {
 	"ground_network": {"delivered": "object"},
 	"historical_comms": {},
 	"event_timer": {"seconds": "number", "running": "bool", "previous_inputs?": "object", "liftoff_count_up?": "bool"},
+	"fault_injection": {"active_faults?": "object"},
+	"flight_evaluation": {
+		"total_time_s?": "number",
+		"att_error_sum?": "number",
+		"att_sample_count?": "integer",
+		"initial_oams_kg?": "number",
+		"initial_rcs_kg?": "number",
+		"prop_used_oams_kg?": "number",
+		"prop_used_rcs_kg?": "number",
+		"active_faults?": "object",
+		"fault_response_times?": "array",
+		"safety_violations?": "integer",
+		"max_g?": "number",
+		"min_cabin_pressure_psia?": "number",
+		"min_bus_volts?": "number",
+		"debrief_notes?": "array",
+		"violated_g?": "bool",
+		"violated_volts?": "bool",
+		"violated_cabin?": "bool"
+	},
 }
 const CONTROL_FIELDS := {"position_index": "integer", "closed": "bool", "value": "scalar", "guard_open": "bool"}
 
@@ -138,6 +158,8 @@ static func _dynamics(d: Dictionary, owner: Dynamics) -> String:
 
 static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> String:
 	for name in owners:
+		if not d.has(name) and name in ["fault_injection", "flight_evaluation"]:
+			continue
 		if not d.get(name) is Dictionary:
 			return "checkpoint systems.%s must be an object" % name
 		if not SYSTEM_FIELDS.has(name):
