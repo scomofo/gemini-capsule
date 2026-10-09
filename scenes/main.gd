@@ -74,8 +74,8 @@ var _xr_interface: XRInterface
 var _rig: Node3D
 var _guide: Node
 var _menu: WristMenu
-var _fault_injection: FaultInjection
-var _flight_evaluation: FlightEvaluation
+var _fault_injection: Node
+var _flight_evaluation: Node
 var _show_telemetry := false
 var _restart_pending := false
 var _starting_checklist_path := ""
@@ -126,7 +126,7 @@ func _ready() -> void:
 	_flight_evaluation = FLIGHT_EVALUATION.new()
 	_flight_evaluation.name = "FlightEvaluation"
 	$Systems.add_child(_flight_evaluation)
-	_fault_injection.flight_evaluation = _flight_evaluation
+	_fault_injection.set("flight_evaluation", _flight_evaluation)
 
 	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
 	# and the checklist highlight in the cabin (M5B).
@@ -430,10 +430,10 @@ func _on_xr_session_stopping() -> void:
 
 
 func _process(delta: float) -> void:
-	if _fault_injection:
-		_fault_injection.tick(delta)
-	if _flight_evaluation:
-		_flight_evaluation.tick(delta)
+	if _fault_injection and _fault_injection.has_method("tick"):
+		_fault_injection.call("tick", delta)
+	if _flight_evaluation and _flight_evaluation.has_method("tick"):
+		_flight_evaluation.call("tick", delta)
 
 	if not _show_telemetry:
 		_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
