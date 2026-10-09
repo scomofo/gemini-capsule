@@ -11,12 +11,18 @@ var inertia: Vector3 = Vector3(2000.0, 8000.0, 8000.0)  ## principal, kg·m² [e
 ## Advance by dt with body torque [param torque_body] (N·m). Semi-implicit
 ## Euler on the rates, exact rotation for the kinematics.
 func step(dt: float, torque_body: Vector3 = Vector3.ZERO) -> void:
+	var total_torque := torque_body
+	var fault_p := float(Bus.get_value("ctl.fault.uncommanded_torque_pitch", 0.0))
+	var fault_y := float(Bus.get_value("ctl.fault.uncommanded_torque_yaw", 0.0))
+	var fault_r := float(Bus.get_value("ctl.fault.uncommanded_torque_roll", 0.0))
+	total_torque += Vector3(fault_r, fault_p, fault_y)
+
 	var i_w := Vector3(inertia.x * omega.x, inertia.y * omega.y, inertia.z * omega.z)
 	var gyro := omega.cross(i_w)
 	var alpha := Vector3(
-		(torque_body.x - gyro.x) / inertia.x,
-		(torque_body.y - gyro.y) / inertia.y,
-		(torque_body.z - gyro.z) / inertia.z)
+		(total_torque.x - gyro.x) / inertia.x,
+		(total_torque.y - gyro.y) / inertia.y,
+		(total_torque.z - gyro.z) / inertia.z)
 	omega += alpha * dt
 	var w := omega.length()
 	if w > 1e-12:
