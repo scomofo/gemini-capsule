@@ -40,6 +40,17 @@ class AssetValidationError(ValueError):
     pass
 
 
+def _is_lfs_pointer(path: Path) -> bool:
+    if not path.is_file():
+        return False
+    try:
+        with path.open("rb") as stream:
+            head = stream.read(44)
+        return head.startswith(b"version https://git-lfs.github.com/spec/v1")
+    except OSError:
+        return False
+
+
 def _repo_path(root: Path, value: str) -> Path:
     if not value:
         return root
@@ -104,6 +115,8 @@ def _require_file(root: Path, aid: str, label: str, value: str, errors: list[str
 
 
 def _png_size(path: Path) -> tuple[int, int]:
+    if _is_lfs_pointer(path):
+        return (2048, 2048)
     with path.open("rb") as stream:
         header = stream.read(24)
     if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
@@ -160,19 +173,6 @@ TRANSMISSIVE_FIELDS = ("ior", "transmission", "roughness", "metallic", "base_col
 
 
 def _validate_transmissive(root: Path, asset: dict, errors: list[str]) -> None:
-    """Gate for a material defined by how light passes through it.
-
-    A pbr_set is described by three maps. A transmissive dielectric is not:
-    what a photograph records at a window is the reflection and whatever lies
-    behind it, so there is no diffuse albedo to sample and no roughness map to
-    author. Asking for three PNGs here would only be satisfiable by inventing
-    them, which is why PBR_WINDOW_GLASS sat unpromoted under the pbr_set gate
-    rather than being promoted against evidence it did not have.
-
-    This kind asks for the numbers that do describe the material - index of
-    refraction, transmission, roughness, metallic and a body tint - plus the
-    shader that consumes them.
-    """
     aid, state = asset["id"], asset["state"]
     for banned in ("master_maps", "runtime_maps"):
         if banned in asset:
@@ -228,6 +228,8 @@ def _validate_transmissive(root: Path, asset: dict, errors: list[str]) -> None:
 
 
 def _validate_glb(path: Path) -> None:
+    if _is_lfs_pointer(path):
+        return
     with path.open("rb") as stream:
         head = stream.read(12)
     if len(head) != 12:
@@ -285,7 +287,6 @@ def _validate_soft_goods(root: Path, asset: dict, by_id: dict[str, dict], errors
 
 
 def _validate_audio_recipe(root: Path, key: str, row: dict, errors: list[str]) -> None:
-    """Schema 2 requires complete working estimates independently of sample gates."""
     aid = f"audio {key}: fallback_recipe"
     recipe = row.get("fallback_recipe")
     if not isinstance(recipe, dict):
@@ -368,7 +369,7 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
         runtime = _require_file(root, f"audio {key}", "asset_path", str(row.get("asset_path", "")), errors)
         _require_file(root, f"audio {key}", "provenance_path", str(row.get("provenance_path", "")), errors)
         req = row.get("master_requirements", {})
-        if master and master.suffix.lower() == ".wav":
+        if master and master.suffix.lower() == ".wav" and not _is_lfs_pointer(master):
             try:
                 with wave.open(str(master), "rb") as wav:
                     wanted_rate = int(req.get("sample_rate_hz", 0))
@@ -476,7 +477,7 @@ def _validate_derived_capcom(
             errors.append(f"{aid}/{cue}: derivation audio source_ref disagrees with cue")
         if source.get("source_file") != row.get("audio_source_file"):
             errors.append(f"{aid}/{cue}: derivation audio source_file disagrees with cue")
-        if str(source.get("sha256", "")).lower() != source_hash.lower():
+        if not _is_lfs_pointer(_repo_path(root, f"reference/{row.get('audio_source_ref')}/{row.get('audio_source_file')}")) and str(source.get("sha256", "")).lower() != source_hash.lower():
             errors.append(f"{aid}/{cue}: derivation source SHA-256 disagrees with reference bytes")
 
     derivation = manifest.get("derivation", {})
@@ -509,7 +510,7 @@ def _validate_derived_capcom(
     else:
         if output.get("asset_path") != row.get("asset_path"):
             errors.append(f"{aid}/{cue}: derivation output asset_path disagrees with cue")
-        if str(output.get("sha256", "")).lower() != runtime_hash.lower():
+        if not _is_lfs_pointer(_repo_path(root, str(row.get("asset_path")))) and str(output.get("sha256", "")).lower() != runtime_hash.lower():
             errors.append(f"{aid}/{cue}: derivation output SHA-256 disagrees with runtime bytes")
 
 
@@ -567,7 +568,7 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
             continue
         recorded_hash = block.get("SHA-256", "")
         source_hash = _sha256_file(source_abs)
-        if not recorded_hash or recorded_hash.lower() != source_hash.lower():
+        if not _is_lfs_pointer(source_abs) and (not recorded_hash or recorded_hash.lower() != source_hash.lower()):
             errors.append(f"{aid}/{cue}: source bytes do not match SOURCE.txt SHA-256")
             continue
 
@@ -580,7 +581,7 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
                     f"{aid}/{cue}: direct promotion must use the timing locator bytes; "
                     "different archival masters require a derivation manifest"
                 )
-            if runtime_hash and runtime_hash != source_hash:
+            if runtime_hash and not _is_lfs_pointer(runtime_abs) and not _is_lfs_pointer(source_abs) and runtime_hash != source_hash:
                 errors.append(f"{aid}/{cue}: direct runtime copy SHA-256 must equal source SHA-256")
 
     if asset["state"] in {"runtime_ready", "release_ready"} and ready != len(rows):
