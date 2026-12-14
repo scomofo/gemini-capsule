@@ -1,6 +1,8 @@
 # Flying with the checklist
 
-On a normal start you are already in orbit with the spacecraft powered.
+You start in a practice orbit with the spacecraft powered. On desktop,
+**Step only** keeps the current instruction visible while you look for a
+control. Choose **Full list** to bring the checklist and audio controls back.
 The **Flight checklist** panel opens on the right. Start with **Cockpit
 familiarization** to learn the controls without starting a retrofire sequence.
 The checklist observes what you do; choosing a checklist does not operate the
@@ -24,7 +26,7 @@ it is not a check you can acknowledge with Continue.
 A new flight resets spacecraft systems, fuel and event history. It preserves
 your saved checkpoint and comfort preferences. **Restart this checklist**
 only restarts guidance against the current spacecraft state. Orbit checklists
-also offer **Start a new orbit flight** when their starting conditions are unmet.
+also offer **Start practice orbit** when their starting conditions are unmet.
 
 ## Your first sitting
 

@@ -23,6 +23,9 @@ const GUARD_COLOUR := Color(0.6, 0.61, 0.6)
 ## Print the label on the cap, as the source draws it, instead of the
 ## layout's panel caption below the bezel.
 @export var face_legend: bool = false
+## A low-profile button above a selector must leave its top detent visible.
+## Estimated art dimensions only, independent of the touch point and travel.
+@export var bezel_height := 0.020
 @export var guarded: bool = false
 ## Side of the bezel the cover is hinged on, as drawn: bottom, top or left.
 @export var guard_hinge: String = "bottom"
@@ -35,12 +38,18 @@ var guard_open: bool = false:
 @onready var _cap: Node3D = $Cap
 var _cap_rest_z: float = 0.0
 var _lamp_mat: StandardMaterial3D
+var _legend: Label3D
 var _guard_hinge: Node3D
 
 
 func _ready() -> void:
 	super()
 	_cap_rest_z = _cap.position.z
+	if not is_equal_approx(bezel_height, 0.020):
+		for part: MeshInstance3D in [$Bezel, $Cap/Mesh]:
+			var box := part.mesh.duplicate() as BoxMesh
+			box.size.y = bezel_height if part == $Bezel else bezel_height - 0.004
+			part.mesh = box
 	_lamp_mat = StandardMaterial3D.new()
 	_lamp_mat.albedo_color = lamp_colour.darkened(0.7)
 	_lamp_mat.emission_enabled = true
@@ -48,9 +57,9 @@ func _ready() -> void:
 	_lamp_mat.emission_energy_multiplier = 0.0
 	$Cap/Mesh.material_override = _lamp_mat
 	if face_legend:
-		var legend := TELELIGHT_FACE.add_face_legend(_cap, $Cap/Mesh, label)
-		if legend:
-			legend.modulate = CabinMaterials.lettering_colour()
+		_legend = TELELIGHT_FACE.add_face_legend(_cap, $Cap/Mesh, label)
+		if _legend:
+			_legend.modulate = TELELIGHT_FACE.legend_colour(0)
 	if guarded:
 		_build_guard()
 	set_guard_open(guard_open)
@@ -142,5 +151,7 @@ func _publish() -> void:
 
 func _on_lamp(v: Variant) -> void:
 	var lit := bool(v)
+	if _legend:
+		_legend.modulate = TELELIGHT_FACE.legend_colour(int(lit))
 	_lamp_mat.emission_energy_multiplier = 3.0 if lit else 0.0
 	_lamp_mat.albedo_color = lamp_colour if lit else lamp_colour.darkened(0.7)

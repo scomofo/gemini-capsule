@@ -235,6 +235,28 @@ func _front_z(faces: PackedVector3Array, point: Vector2) -> float:
 	return nearest
 
 
+func test_underlays_join_each_pad_to_the_seat_shell() -> void:
+	var cabin := _cabin()
+	for seat_name in SEATS:
+		var seat := cabin.get_node(seat_name) as Node3D
+		var detail := seat.get_node("InstalledStructure") as MeshInstance3D
+		var foam := _material_faces(detail.mesh, CabinMaterials.get_material("seat"))
+		for pad in _pad_envelopes(seat):
+			var gap := 0.022 if pad["name"] == "pan" else 0.009
+			var missing := 0
+			for corner: Vector2 in pad["outline"]:
+				for z in [0.0, gap]:
+					var target: Vector3 = pad["xf"] * Vector3(corner.x, corner.y, z)
+					var contact := false
+					for point in foam:
+						if point.distance_squared_to(target) < 1e-12:
+							contact = true
+							break
+					if not contact:
+						missing += 1
+			assert_eq(missing, 0, seat_name + "/" + pad["name"] + ": both edges of the underlay meet the profiles")
+
+
 func test_cushions_keep_the_approved_envelopes_and_webbing_stays_outside_padding() -> void:
 	var cabin := _cabin()
 	var failures: Array[String] = []

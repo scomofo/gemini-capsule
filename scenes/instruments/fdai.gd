@@ -24,32 +24,17 @@ var _needles := {}
 
 func _ready() -> void:
 	_apply_case()
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode cull_back;
-varying vec3 p;
-void vertex() { p = normalize(VERTEX); }
-void fragment() {
-	// Ball +Y = \"up\" (away from nadir), +Z = nose direction in the reference frame.
-	float pitch = degrees(asin(clamp(p.y, -1.0, 1.0)));
-	float yaw = degrees(atan(p.x, p.z));
-	vec3 col = p.y > 0.0 ? vec3(0.55, 0.55, 0.58) : vec3(0.05, 0.05, 0.05);
-	float pl = abs(fract(pitch / 30.0 + 0.5) - 0.5) * 30.0;
-	float yl = abs(fract(yaw / 30.0 + 0.5) - 0.5) * 30.0 * cos(radians(pitch));
-	float line = 1.0 - min(smoothstep(0.0, 1.2, pl), smoothstep(0.0, 1.2, yl));
-	float horizon = 1.0 - smoothstep(0.0, 1.0, abs(pitch));
-	col = mix(col, vec3(0.95), max(line * 0.7, horizon));
-	ALBEDO = col;
-	ROUGHNESS = 0.4;
-}
-"""
 	var mat := ShaderMaterial.new()
-	mat.shader = sh
+	mat.shader = preload("res://src/presentation/shaders/fdai_ball.gdshader")
 	_ball.material_override = mat
+	Bus.subscribe("elec.load.att_ind_light.powered", _on_scale_light)
 	Bus.subscribe(channel, _on_attitude)
 	if needle_prefix != "":
 		_build_needles()
+
+
+func _on_scale_light(on: Variant) -> void:
+	(_ball.material_override as ShaderMaterial).set_shader_parameter(&"scale_lit", bool(on))
 
 
 func _build_needles() -> void:
@@ -99,7 +84,7 @@ func _apply_case() -> void:
 	var torus := TorusMesh.new()
 	torus.inner_radius = 0.044
 	torus.outer_radius = 0.056
-	torus.rings = 24
+	torus.rings = 64
 	torus.ring_segments = 16
 	ring.mesh = torus
 	ring.material_override = CabinMaterials.get_material("bezel")
@@ -135,7 +120,7 @@ func _apply_case() -> void:
 	glass_mesh.height = 0.0015
 	glass.mesh = glass_mesh
 	glass.material_override = CabinMaterials.get_material("instrument_glass")
-	glass.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.068))
+	glass.transform = Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0.0, 0.0, 0.073))
 	add_child(glass)
 
 
@@ -146,5 +131,6 @@ func _on_attitude(q: Variant) -> void:
 	# frame). In Godot axes: R_godot = B * R_body * B^-1.
 	var b := Frames.BODY_TO_GODOT
 	var r_godot := b * Basis(q as Quaternion) * b.inverse()
-	# The ball shows the reference frame as seen from the case.
-	_ball.global_transform.basis = r_godot.inverse()
+	# The fixed index and needles are case-local. Applying a world rotation
+	# here would subtract the tilt and opposite rolls of the two panels.
+	_ball.basis = r_godot.inverse()

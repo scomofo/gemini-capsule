@@ -38,8 +38,18 @@ var level: Dictionary = {}       # thruster id -> 0..1 thrust fraction
 ## propagator does not integrate.
 var driven: bool = false
 var accel_g: float = 0.0
-## Frozen after splashdown.
-var landed: bool = false
+## Earth-fixed after splashdown. Anchor the body at contact or restore so
+## the tiny 50 Hz rotations never accumulate in a single-precision Quaternion.
+var _landed_reference: Quaternion
+var _landed_angle: float = 0.0
+var landed: bool = false:
+	set(value):
+		landed = value
+		if landed:
+			_landed_angle = 0.0
+			_rotate_with_earth(0.0)
+			last_aero = {}
+			accel_g = 0.0
 var last_aero: Dictionary = {}
 
 var last_torque: Vector3 = Vector3.ZERO
@@ -78,6 +88,9 @@ var prop_rcs_b: float:
 func set_configuration(name: String) -> void:
 	assert(mass_props.has_configuration(name))
 	config = name
+	if config != "reentry" and not last_aero.is_empty():
+		last_aero = {}
+		accel_g = 0.0
 	update_mass()
 
 
@@ -203,7 +216,10 @@ func snapshot() -> Dictionary:
 	}
 
 
-func restore(d: Dictionary) -> void:
+## SimRuntime defers load publication until Recovery and Retro have rebuilt
+## their outputs from the restored event history. Standalone restores use
+## the current bus, as a normal tick would, without advancing any state.
+func restore(d: Dictionary, defer_loads: bool = false) -> void:
 	var r: Array = d["r_eci"]
 	var v: Array = d["v_eci"]
 	var q: Array = d["q"]
@@ -221,24 +237,42 @@ func restore(d: Dictionary) -> void:
 	landed = bool(d.get("landed", false))
 	failed_thrusters = Array(d.get("failed", []))
 	set_configuration(d["config"])
-	_publish()
+	last_force_body = Vector3.ZERO
+	last_torque = Vector3.ZERO
+	last_aero = {}
+	accel_g = 0.0
+	if not defer_loads and config == "reentry" and not driven and not landed:
+		_sample_aero()
+	_publish(not defer_loads)
 
 
 ## Restore phase 2, after all persisted system latches have been published.
 ## An early check inside restore() would see the cleared Bus and erase valid
 ## RCS valve levels before SequenceControl republishes its activation latch.
-func reconcile_availability() -> void:
+func reconcile_availability(launch_accel_g: float = 0.0) -> void:
+	last_force_body = Vector3.ZERO
+	last_torque = Vector3.ZERO
 	for id in level:
 		var t: Dictionary = table.thrusters[id]
 		var sys: String = t["system"]
 		var available := system_available(sys)
 		if not available:
 			level[id] = 0.0
+		if float(level[id]) > 0.0 and tca_breaker_closed(t):
+			last_force_body += table.force(id) * float(level[id])
+			last_torque += table.torque(id, cg) * float(level[id])
 		# Match tick() indication without advancing the saved valve transient.
 		var cmd: bool = bool(Bus.get_value("prop.thruster.%s.cmd" % id, false)) \
 			and tca_breaker_closed(t) and available and propellant[sys] > 0.0 and not failed_thrusters.has(id)
 		Bus.set_value("prop.thruster.%s.level" % id, float(level[id]))
 		Bus.set_value("prop.thruster.%s.on" % id, cmd or float(level[id]) > 0.5)
+	var ext = Bus.get_value("retro.force_body", null)
+	if ext is Vector3 and system_available("RETRO"):
+		last_force_body += ext
+	if driven:
+		accel_g = launch_accel_g
+	elif config == "reentry" and not landed:
+		_sample_aero()
 	_publish()
 
 
@@ -313,10 +347,8 @@ func tick(dt: float) -> void:
 		var a_eci := Vec3d.from_v3(attitude.eci_from_body() * f_body / mass)
 		# Aerodynamics on the re-entry module, plus parachutes.
 		if config == "reentry":
-			var chute_cd_s := float(Bus.get_value("recovery.cd_s", 0.0))
-			last_aero = aero.accelerations(orbit.r, orbit.v, mass, attitude.body_from_eci(), cg, attitude.omega, chute_cd_s)
+			_sample_aero()
 			a_eci = a_eci.add(last_aero["a_eci"])
-			accel_g = (last_aero["a_eci"] as Vec3d).length() / Units.G0
 			t_body += last_aero["torque_body"]
 		var hang = Bus.get_value("recovery.hang_deg", null)
 		if hang != null:
@@ -325,10 +357,15 @@ func tick(dt: float) -> void:
 			attitude.step(dt, t_body)
 		orbit.step(dt, a_eci)
 		if orbit.altitude() <= 0.0:
-			landed = true
 			orbit.r = orbit.r.normalized().mul(Orbit.RE)
-			orbit.v = _corotation_velocity(orbit.r)
+			landed = true
 	_publish()
+
+
+func _sample_aero() -> void:
+	var chute_cd_s := float(Bus.get_value("recovery.cd_s", 0.0))
+	last_aero = aero.accelerations(orbit.r, orbit.v, mass, attitude.body_from_eci(), cg, attitude.omega, chute_cd_s)
+	accel_g = (last_aero["a_eci"] as Vec3d).length() / Units.G0
 
 
 ## ECI velocity of a point fixed to the rotating Earth (omega x r).
@@ -337,13 +374,19 @@ static func _corotation_velocity(r: Vec3d) -> Vec3d:
 	return Vec3d.new(-w * r.y, w * r.x, 0.0)
 
 
-## Advance an Earth-fixed position by one step of planetary rotation.
+## The position and body turn together about the inertial +Z axis.
 func _rotate_with_earth(dt: float) -> void:
+	if _landed_angle == 0.0:
+		# Capture the initial alignment before the first nonzero step.
+		_landed_reference = attitude.q
+		attitude.omega = attitude.body_from_eci() * (Vector3.BACK * Frames.EARTH_ROTATION_RATE)
 	var ang := Frames.EARTH_ROTATION_RATE * dt
 	var c := cos(ang)
 	var s := sin(ang)
 	orbit.r = Vec3d.new(c * orbit.r.x - s * orbit.r.y, s * orbit.r.x + c * orbit.r.y, orbit.r.z)
 	orbit.v = _corotation_velocity(orbit.r)
+	_landed_angle += ang
+	attitude.q = (Quaternion(Vector3.BACK, _landed_angle) * _landed_reference).normalized()
 
 
 ## True when a coarse coast step is safe: propagator active, no thrust of
@@ -384,7 +427,24 @@ func _hang_attitude(hang_deg: float) -> void:
 	attitude.omega = Vector3.ZERO
 
 
-func _publish() -> void:
+func _publish_loads() -> void:
+	Bus.set_value("dyn.accel_g", accel_g)
+	# Thrust (thrusters and retro rockets) per unit mass along the body axes,
+	# the part of the motion the IVI counts.
+	Bus.set_value("dyn.thrust_accel_body", last_force_body / mass if mass > 0.0 else Vector3.ZERO)
+	# Bus.reset_values_only preserves subscribers, including the window glass.
+	# An absent sample must explicitly extinguish plasma and clear blackout.
+	var heating := float(last_aero.get("heating", 0.0))
+	Bus.set_value("aero.q_dyn_pa", last_aero.get("q_dyn", 0.0))
+	Bus.set_value("aero.heating_proxy", heating)
+	Bus.set_value("aero.rho", last_aero.get("rho", 0.0))
+	Bus.set_value("aero.alpha_deg", last_aero.get("alpha_deg", 0.0))
+	Bus.set_value("aero.lift_to_drag", last_aero.get("lift_to_drag", 0.0))
+	Bus.set_value("aero.blackout", heating > float(aero.cfg["blackout_heating_proxy"]))
+	Bus.set_value("aero.plasma", clampf(heating / float(aero.cfg["plasma_heating_proxy"]), 0.0, 3.0))
+
+
+func _publish(include_loads: bool = true) -> void:
 	# Ideal navigation tap for the computer. Keep ECI values double precision;
 	# Vector3 would quantize positions at Earth radius. IMU errors are not modeled.
 	Bus.set_value("dyn.r_eci_m", [orbit.r.x, orbit.r.y, orbit.r.z])
@@ -396,21 +456,10 @@ func _publish() -> void:
 	Bus.set_value("dyn.descent_mps", -orbit.r.normalized().dot(orbit.v))
 	Bus.set_value("dyn.mass_kg", mass)
 	Bus.set_value("dyn.cg_x_m", cg.x)
-	Bus.set_value("dyn.accel_g", accel_g)
-	# Thrust (thrusters and retro rockets) per unit mass along the body axes,
-	# the part of the motion the IVI counts.
-	Bus.set_value("dyn.thrust_accel_body", last_force_body / mass if mass > 0.0 else Vector3.ZERO)
+	if include_loads:
+		_publish_loads()
 	Bus.set_value("dyn.landed", landed)
 	Bus.set_value("sys.coast_ok", coast_ok())
-	if not last_aero.is_empty():
-		Bus.set_value("aero.q_dyn_pa", last_aero["q_dyn"])
-		Bus.set_value("aero.heating_proxy", last_aero["heating"])
-		Bus.set_value("aero.rho", last_aero["rho"])
-		Bus.set_value("aero.alpha_deg", last_aero["alpha_deg"])
-		Bus.set_value("aero.lift_to_drag", last_aero["lift_to_drag"])
-		var bo := float(last_aero["heating"]) > float(aero.cfg["blackout_heating_proxy"])
-		Bus.set_value("aero.blackout", bo)
-		Bus.set_value("aero.plasma", clampf(float(last_aero["heating"]) / float(aero.cfg["plasma_heating_proxy"]), 0.0, 3.0))
 	var r_ecef := Frames.eci_to_ecef(orbit.r.to_v3(), SimClock.julian_date())
 	Bus.set_value("dyn.pos_ecef", r_ecef)
 	var geo := Frames.ecef_to_geodetic(r_ecef)

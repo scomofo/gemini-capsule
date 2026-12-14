@@ -8,13 +8,22 @@ func before_each() -> void:
 	Bus.reset()
 
 
-func test_panel_lips_are_children_of_the_plate() -> void:
+func test_panel_lips_follow_the_plate_profiles() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	# The cabin builds twice on instantiation (datum setter, then _ready) and the first tree lingers
-	# until the frame ends, so find the plate through the latest build's mount, not by path.
-	var plate := cabin.panel_node("CentreInstrumentPanel").get_parent() as MeshInstance3D
-	assert_not_null(plate)
-	assert_not_null(plate.get_node_or_null("LipTop"))
+	for panel in cabin.datum.panels:
+		var plate: MeshInstance3D = cabin.panel_mesh(panel["name"])
+		var lip := plate.get_node("Lip") as MeshInstance3D
+		assert_true(lip.transform.is_equal_approx(Transform3D.IDENTITY))
+		var vertices: PackedVector3Array = lip.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var missing: Array[Vector3] = []
+		# Include intermediate vertices on both steep folds of the ECS header.
+		var arrays := plate.mesh.surface_get_arrays(0)
+		var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			if normals[i].z > 0.001 and not vertices.has(points[i]):
+				missing.append(points[i])
+		assert_true(missing.is_empty(), "%s trim contacts the actual face at %s" % [plate.name, missing])
 
 
 func test_lettering_is_double_sided_and_uses_the_row_label() -> void:
@@ -33,7 +42,7 @@ func test_lettering_is_double_sided_and_uses_the_row_label() -> void:
 	assert_not_null(label)
 	assert_eq(label.text.replace("\n", " "), row_label, "the lettering is the row label (wrapped onto lines)")
 	assert_true(label.double_sided)
-	assert_false(label.shaded)
+	assert_true(label.shaded, "printed captions receive the panel lighting")
 	# 6 mm is the ceiling: above it TimerDir overflows its caption width (test_cockpit_lettering).
 	assert_gte(layout.letter_height, 0.006)
 
@@ -44,15 +53,18 @@ func test_gauge_grows_tick_marks() -> void:
 	var made := layout.build(cabin)
 	var gauge: Node3D = made["GLoad"]
 	assert_not_null(gauge.get_node_or_null("ScaleMarks"))
-	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 11)
+	assert_eq(gauge.get_node("ScaleMarks").multimesh.instance_count, 12, "-6 through 16 every 2 g")
+	assert_eq(gauge.get_node("MinorMarks").multimesh.instance_count, 11, "intermediate 1 g marks")
 
 
-func test_gauge_has_glass_hub_and_three_numerals() -> void:
+func test_gauge_has_glass_hub_and_a_numbered_acceleration_scale() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	var gauge: Node3D = CockpitLayout.load_default().build(cabin)["GLoad"]
 	assert_not_null(gauge.get_node_or_null("Glass"))
 	assert_not_null(gauge.get_node_or_null("Hub"))
-	assert_eq(gauge.get_node("Numerals").get_child_count(), 3)
+	assert_eq(gauge.get_node("Numerals").get_child_count(), 12)
+	assert_eq(gauge.get_node("Numerals/N3").text, "0")
+	assert_eq(gauge.get_node("FaceCaption").text, "G")
 
 
 func test_fdai_has_case_furniture() -> void:
@@ -71,27 +83,31 @@ func test_window_uses_the_dielectric_shader() -> void:
 
 func test_hatch_window_has_a_frame() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	assert_not_null(cabin.get_node_or_null("HatchL/Plate/WinFrameFwd"))
+	var frame := cabin.get_node("HatchL/Plate/WindowRetainer") as MeshInstance3D
+	var pane := cabin.get_node("HatchL/Plate/Window") as MeshInstance3D
+	assert_true(frame.transform.is_equal_approx(pane.transform))
+	assert_gt(frame.mesh.get_aabb().size.x, pane.mesh.get_aabb().size.x)
+	assert_gt(frame.mesh.get_aabb().size.z, pane.mesh.get_aabb().size.z)
 
 
-func test_seat_cushion_is_a_child_of_the_pan() -> void:
-	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	var cush := cabin.get_node("CommandPilotSeat/Pan/Cushion") as MeshInstance3D
-	assert_not_null(cush)
-	assert_true(cush.material_override == CabinMaterials.get_material("seat_covering"))
-	assert_false(cabin.get_node("CommandPilotSeat/DesignEyePoint").visible)
-
-
-func test_seat_webbing_is_on_both_couches() -> void:
+func test_seats_have_one_set_of_pads_and_restraints() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
 	for seat_name in ["CommandPilotSeat", "PilotSeat"]:
-		assert_not_null(cabin.get_node_or_null(seat_name + "/Webbing/LapBelt"))
-		assert_not_null(cabin.get_node_or_null(seat_name + "/Webbing/Buckle"))
+		var seat := cabin.get_node(seat_name)
+		assert_false(seat.get_node("DesignEyePoint").visible)
+		var detail := seat.get_node("InstalledStructure") as MeshInstance3D
+		var materials: Array[Material] = []
+		for i in detail.mesh.get_surface_count():
+			materials.append(detail.get_active_material(i))
+		for role in ["seat_covering", "restraint_webbing"]:
+			assert_eq(materials.count(CabinMaterials.get_material(role)), 1, seat_name + ": " + role)
+		for legacy in ["Pan/Cushion", "Back/Cushion", "Webbing", "Headrest", "ArmrestIn", "ArmrestOut"]:
+			assert_false(seat.has_node(legacy), seat_name + ": no duplicate " + legacy)
 
 
 func test_seat_furniture_and_hoses() -> void:
 	var cabin: Node3D = add_child_autofree(CABIN.instantiate())
-	assert_not_null(cabin.get_node_or_null("CommandPilotSeat/Headrest"))
+	assert_not_null(cabin.get_node_or_null("CommandPilotSeat/ArmRestraint"))
 	assert_gt(cabin.get_node("CommandPilotSeat/Hoses/O2Hose").get_child_count(), 2)
 
 

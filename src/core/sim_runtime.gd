@@ -187,7 +187,9 @@ func restore(value: Variant) -> bool:
 		Bus.set_value(c, d["bus"][c])
 	SimClock.restore(d["clock"])
 	sequencer.restore(d["mission"])
-	dynamics.restore(d["dynamics"])
+	# Publish navigation first. Forces need the restored actuator latches,
+	# retro motors and canopy area before any subscriber sees the sample.
+	dynamics.restore(d["dynamics"], true)
 	# Every installed owner must replace its old state. Validation only permits
 	# missing sections for training systems added after the first checkpoints.
 	for k in systems:
@@ -255,11 +257,10 @@ func restore(value: Variant) -> bool:
 			sys_node.publish_state()
 		else:
 			sys_node.tick(0.0)
+	var launch_g := float(mission.ascent_row(SimClock.get_seconds)["accel_g"]) if sequencer.phase == "launch" else 0.0
+	dynamics.reconcile_availability(launch_g)
 	for k in displays:
 		displays[k].publish_state()
-	# Availability depends on restored owner state (notably the RCS activation
-	# latch). Reconcile only after its publication, without time/fuel advance.
-	dynamics.reconcile_availability()
 	SimClock.paused = was_paused
 	return _checkpoint_succeeded()
 

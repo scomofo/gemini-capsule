@@ -98,10 +98,11 @@ func _ready() -> void:
 	_hud.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.04))
 	_hud.add_theme_constant_override("outline_size", 4)
 	Bus.set_value("player.rig", "xr" if _xr_interface else "desktop")
-	# Comfort aids ride with the camera so the vignette stays on screen.
+	# The horizon aid follows the viewer. The comfort mask belongs to this cabin.
 	var cam: Node3D = _rig.get_node("XRCamera3D") if _xr_interface else _rig.get_node("Camera3D")
 	var comfort := COMFORT.new()
 	comfort.name = "Comfort"
+	comfort.cabin = _cabin
 	cam.add_child(comfort)
 	var hci := HAND_CONTROLLER_INPUT.new()
 	hci.name = "HandControllerInput"
@@ -344,6 +345,7 @@ func _load_flight(path: String) -> bool:
 	for c in session:
 		if not Bus.has_channel(c):
 			Bus.set_value(c, session[c])
+	$Presentation/CabinPresentation.reset_reflections()
 	# Checklist progress is presentation state, not flight-save truth.
 	# Re-evaluate it from the restored controls and prerequisites.
 	if _guide:

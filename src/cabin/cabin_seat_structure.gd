@@ -37,8 +37,10 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 	var webbing := _surface(_webbing())
 	var w := datum.seat_pan.x
 	var pan_top := datum.seat_pan_centre.y + datum.seat_pan.y * 0.5
+	var pan_underlay := 0.022
+	var back_underlay := 0.009
 	var back_face := back.transform
-	back_face.origin -= back_face.basis.z * (datum.seat_back.z * 0.5 + 0.009)
+	back_face.origin -= back_face.basis.z * (datum.seat_back.z * 0.5 + back_underlay)
 	var back_h := datum.seat_back.y
 	var back_w := datum.seat_back.x
 
@@ -87,10 +89,12 @@ static func build(seat: Node3D, datum: CabinDatum) -> void:
 		Vector2(-back_w * 0.31, back_h * 0.23), Vector2(-back_w * 0.39, back_h * 0.17),
 		Vector2(-back_w * 0.33, -back_h * 0.05), Vector2(-back_w * 0.40, -back_h * 0.35)])
 	_contoured_pad(cushion, foam, pad_outline, 0.03, back_face)
+	_profile_walls(foam, pad_outline, back_face, 0.0, back_underlay)
 	var pan_pad_xf := Transform3D(Basis(Vector3.RIGHT, PI / 2.0),
-		Vector3(0, pan_top + 0.022, datum.seat_pan_centre.z - 0.025))
-	_contoured_pad(cushion, foam, _clipped_rectangle(w * 0.78, datum.seat_pan.z * 0.73, 0.045),
-		0.028, pan_pad_xf)
+		Vector3(0, pan_top + pan_underlay, datum.seat_pan_centre.z - 0.025))
+	var pan_outline := _clipped_rectangle(w * 0.78, datum.seat_pan.z * 0.73, 0.045)
+	_contoured_pad(cushion, foam, pan_outline, 0.028, pan_pad_xf)
+	_profile_walls(foam, pan_outline, pan_pad_xf, 0.0, pan_underlay)
 
 	# Two slack shoulder straps and lap lengths, rather than an occupied-seat
 	# restraint pose. Routes/widths remain photo-fit estimates from 02293;
@@ -182,12 +186,18 @@ static func _profile(surface: SurfaceTool, outline: PackedVector2Array, depth: f
 			xf * Vector3(b.x, b.y, -depth * 0.5), xf * Vector3(c.x, c.y, -depth * 0.5))
 		_triangle(surface, xf * Vector3(c.x, c.y, depth * 0.5),
 			xf * Vector3(b.x, b.y, depth * 0.5), xf * Vector3(a.x, a.y, depth * 0.5))
+	_profile_walls(surface, outline, xf, -depth * 0.5, depth * 0.5)
+
+
+## Exposed edges only. The foam under each cushion meets the existing
+## shell and cushion backs without adding coplanar faces at either end.
+static func _profile_walls(surface: SurfaceTool, outline: PackedVector2Array, xf: Transform3D,
+		front: float, back: float) -> void:
 	for i in outline.size():
 		var a := outline[i]
 		var b := outline[(i + 1) % outline.size()]
-		_quad(surface, xf * Vector3(a.x, a.y, -depth * 0.5),
-			xf * Vector3(a.x, a.y, depth * 0.5), xf * Vector3(b.x, b.y, depth * 0.5),
-			xf * Vector3(b.x, b.y, -depth * 0.5))
+		_quad(surface, xf * Vector3(a.x, a.y, front), xf * Vector3(a.x, a.y, back),
+			xf * Vector3(b.x, b.y, back), xf * Vector3(b.x, b.y, front))
 
 
 ## Shallow crown and perimeter binding stay inside the former pad's complete

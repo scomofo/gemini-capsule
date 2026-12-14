@@ -41,6 +41,13 @@ var _grab_index := 0
 ## SEDR 300 Fig. 3-5 sheet 4); a white index marks the pointing end.
 @export var knob_style: String = "round"
 
+## Installed selectors inherit the panel's ink. The overhead selector
+## already has its inverted legends printed on the equipment bank.
+var detent_ink := CabinMaterials.lettering_colour()
+var bank_detents := false
+## Radius of the round knob's print, metres. Estimated to suit the pitch.
+@export var detent_radius := 0.022
+
 ## Bar knob body, lug span and index, metres. The drawn bar at 600 dpi is
 ## ~72 x 122 px and the lugs span ~95 px (0.163 mm per px); the height
 ## off the panel is a fit.
@@ -59,6 +66,11 @@ func _ready() -> void:
 	add_to_group(Grabber.GROUP)
 	if knob_style == "bar":
 		_build_bar_knob()
+	else:
+		# Leave 4.5 mm beyond the index for the digits on close-pitch
+		# selectors. Only the mesh assembly changes, never grab position.
+		var fit := clampf((detent_radius - 0.0045) / 0.015, 0.5, 1.0)
+		_knob.scale = Vector3(fit, fit, 1.0)
 	_add_detent_lettering()
 	set_position_index(initial_position)
 
@@ -84,11 +96,11 @@ func _build_bar_knob() -> void:
 
 
 func _add_detent_lettering() -> void:
-	if has_node("Detents"):
+	if bank_detents or has_node("Detents"):
 		return
 	var det := Node3D.new()
 	det.name = "Detents"
-	det.position = Vector3(0.0, 0.0, 0.004)
+	det.position.z = 0.006
 	add_child(det)
 	var n := maxi(positions, labels.size())
 	for i in range(n):
@@ -98,17 +110,29 @@ func _add_detent_lettering() -> void:
 		var l := Label3D.new()
 		l.name = "Detent%d" % i
 		l.text = str(labels[i])
-		l.font_size = 22
-		l.pixel_size = 0.00016
-		l.outline_size = 8
-		l.outline_modulate = Color(0.02, 0.02, 0.02)
-		l.modulate = CabinMaterials.lettering_colour()
+		l.font = ThemeDB.fallback_font
+		l.font_size = 64
+		l.pixel_size = 0.0036 / l.font_size
+		l.outline_size = 0
+		l.modulate = detent_ink
+		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.double_sided = true
-		l.shaded = false
+		l.shaded = true
 		l.render_priority = 1
-		var r := 0.022
-		l.position = Vector3(sin(ang) * r, cos(ang) * r, 0.0)
+		var direction := Vector3(sin(ang), cos(ang), 0.0)
+		l.position = direction * detent_radius
+		if knob_style == "bar":
+			# SEDR 300 Fig. 3-5 sheet 3. Start the side legends outside
+			# the bar's swept envelope. Long words extend away from the
+			# index, leaving the top centre free for the upright detent.
+			l.position = direction * 0.016
+			if absf(direction.x) > 0.01:
+				if l.text.length() > 9:
+					l.text = l.text.replace(" ", "\n")
+				var width := l.font.get_multiline_string_size(l.text,
+					HORIZONTAL_ALIGNMENT_CENTER, -1, l.font_size).x * l.pixel_size
+				l.position.x += signf(direction.x) * (width * 0.5 + 0.001)
 		det.add_child(l)
 
 

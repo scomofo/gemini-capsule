@@ -67,7 +67,7 @@ func test_imported_mesh_axes_do_not_rotate_the_controls() -> void:
 		assert_eq(cabin.panel_mesh(panel["name"]).transform, authored[panel["name"]], "authored geometry is unchanged")
 
 
-func test_wall_cutout_shader_retains_the_delivered_material() -> void:
+func test_wall_shader_retains_the_delivered_material() -> void:
 	var original := CabinMaterials.get_material("wall")
 	var wall := StandardMaterial3D.new()
 	wall.albedo_color = Color.WHITE
