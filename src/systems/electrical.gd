@@ -228,11 +228,16 @@ func tick(dt: float) -> void:
 	# step. Restore/publication must not consume a pending trip. Fault current
 	# is charged for this step; reopening is then solved without advancing time.
 	var protection := _on("ctl.elec.protection_enabled")
+	# The overload drill opts in for the affected branch only. Leave the
+	# mission-wide protection setting and unrelated loads alone.
+	var ace_drill: bool = "electrical_bus_overload" in Bus.get_value("sim.faults.active", PackedStringArray())
 	Bus.set_value("elec.protection.enabled", protection)
 	var opened := false
-	if protection and dt > 0.0:
+	if (protection or ace_drill) and dt > 0.0:
 		var ratings: Dictionary = config.get("protection", {}).get("ratings_amps", {})
 		for load in config["loads"]:
+			if not protection and load["id"] != "ace":
+				continue
 			var rating := float(ratings.get(load["id"], 0.0))
 			if is_finite(rating) and rating > 0.0 and float(branch_amps[load["id"]]) > rating:
 				Bus.set_value(load["breaker"], false)

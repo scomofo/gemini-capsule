@@ -80,18 +80,20 @@ it. Use **Hide** when you need the full view.
 | Retrofire | Orbit coast; includes its own preparation through entry interface |
 | Entry and parachutes | Orbit coast; a complete preparation, retrofire and landing sequence |
 | Oxygen high-rate check | Orbit coast with the specified initial oxygen routing |
+| Computer orbit adjustment | Orbit coast with a powered guidance computer |
+| Emergency drills | Orbit coast with an explicit start for each simulated fault |
 
 These are individually selectable simulator procedures. In particular,
 **Retrofire** and **Entry and parachutes** include their own orbit preparation;
 they are not continuation pages for a flight that has already reached reentry.
 The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
-**Continue** acknowledges reading notes only; it cannot bypass a physical step.
+**Continue** acknowledges a note or the displayed training prompt. It cannot bypass a physical step.
 
 If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
 click **Checklist [C]** at the bottom right. An explicit request opens the
 checklist even in Authentic mode; the other comfort aids stay disabled.
-**Shift+C** opens the next guide. **N** acknowledges notes only while the
+**Shift+C** opens the next guide. **N** acknowledges prompts only while the
 checklist is visible. Click inside the running game first if keyboard focus
 is still in the editor or another window.
 
@@ -100,6 +102,27 @@ but the wrist menu remains usable to reduce the rate. **F5** saves the flight;
 **F9** loads it and restarts the selected guide against the restored state.
 Guide progress is not part of the flight checkpoint.
 
+## Emergency drills
+
+Start from powered orbital coast and save with **F5** if you want to return
+to your current flight. Select an emergency from the list. At 1× or 10×,
+choose **Start drill [N]** or wrist **CONTINUE** on the visible prompt.
+Changing guides or restarting the checklist leaves an active fault in
+place. Reopen its guide to resume. At **Clear fault [N]**, use the same
+key or wrist button to end the simulated disturbance.
+
+| Drill | What to observe and do |
+|---|---|
+| OAMS thruster runaway | Keep the sticks neutral and observe the rate change. Select DIRECT, clear the simulated torque and return to RATE CMD. Angular velocity can persist after clearance. |
+| Main bus overload | Watch the ACME INV lever trip OFF. Clear the simulated overload and move ACME INV back ON to restore power. Only the affected branch gains automatic protection for this exercise. |
+| Cabin pressure leak | Watch the training gauge fall, press O2 HI RATE and confirm the routing change. Clear the fault, then pull and release O2 HI RATE RECOCK. |
+
+These are synthetic simulator exercises. The leak gauge starts at 5 psia,
+drops at the scripted 0.08 psi per simulation second and resets when the
+fault is cleared. The gauge is independent of the oxygen routing model.
+The drills make no claim to reproduce historical emergency procedures.
+The response timer follows mission time and freezes while paused.
+
 ## In a headset
 
 The checklist appears as a large reading card. Open the left wrist menu with
@@ -107,7 +130,7 @@ the controller's **Menu** button or the palm-facing gesture:
 
 - **CHECKLIST** shows or hides the card.
 - **NEXT GUIDE** selects the next named checklist.
-- **CONTINUE** acknowledges the current note.
+- **CONTINUE** acknowledges a note or confirms the visible training prompt.
 - **READ CTRL** enlarges the name, live state and positions of the control you
   have looked at long enough to show its tooltip; otherwise it reads the
   current checklist target.

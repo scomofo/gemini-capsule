@@ -31,6 +31,11 @@ var _violated_cabin := false
 
 func _ready() -> void:
 	reset()
+	SimClock.add_ticker(tick, SimClock.Stage.DEPENDENT)
+
+
+func _exit_tree() -> void:
+	SimClock.remove_ticker(tick)
 
 
 func reset() -> void:
@@ -68,12 +73,14 @@ func tick(dt: float) -> void:
 	# If in attitude hold / rate command mode, evaluate rate error
 	var ace_active: bool = Bus.get_value("ace.active", false)
 	if ace_active:
-		_att_error_sum += rate_mag
-		_att_sample_count += 1
+		# A 1 s accelerated coast sample represents 50 ordinary steps.
+		var samples := maxi(1, roundi(dt / SimClock.FIXED_DT))
+		_att_error_sum += rate_mag * samples
+		_att_sample_count += samples
 
 	# Propellant accounting
 	var current_oams: float = float(Bus.get_value("prop.oams.qty_kg", 0.0))
-	var current_rcs: float = float(Bus.get_value("prop.rcs.qty_kg", 0.0))
+	var current_rcs := float(Bus.get_value("prop.rcs_a.qty_kg", 0.0)) + float(Bus.get_value("prop.rcs_b.qty_kg", 0.0))
 	if _initial_oams_kg < 0.0 and current_oams > 0.0:
 		_initial_oams_kg = current_oams
 	if _initial_rcs_kg < 0.0 and current_rcs > 0.0:
@@ -105,7 +112,7 @@ func tick(dt: float) -> void:
 	else:
 		_violated_volts = false
 
-	var cabin_p: float = float(Bus.get_value("ecs.cabin.pressure_psia", 5.0))
+	var cabin_p := float(Bus.get_value("sim.faults.cabin_pressure_psia", 5.0))
 	if cabin_p < _min_cabin_pressure_psia:
 		_min_cabin_pressure_psia = cabin_p
 	if cabin_p < 3.0:
@@ -128,6 +135,7 @@ func record_fault_cleared(fault_id: String) -> void:
 		var duration: float = _total_time_s - float(_active_faults[fault_id])
 		_active_faults.erase(fault_id)
 		_fault_response_times.append(duration)
+		_publish()
 
 
 func _record_safety_violation(note: String) -> void:
@@ -152,12 +160,12 @@ func calculate_score() -> float:
 	if avg_rate > 0.5:
 		score -= minf(25.0, (avg_rate - 0.5) * 10.0)
 
-	# Penalty for excess propellant usage (> 15 kg penalty)
+	# Penalty for excess propellant usage (> 20 kg)
 	var prop := get_total_propellant_used()
 	if prop > 20.0:
 		score -= minf(20.0, (prop - 20.0) * 0.5)
 
-	# Penalty for slow fault reaction times (> 30s avg)
+	# Penalty for slow fault reaction times (> 15 simulated seconds on average)
 	if not _fault_response_times.is_empty():
 		var total_resp := 0.0
 		for t in _fault_response_times:

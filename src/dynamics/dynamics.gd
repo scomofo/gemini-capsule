@@ -352,6 +352,8 @@ func _rotate_with_earth(dt: float) -> void:
 func coast_ok() -> bool:
 	if driven or landed:
 		return false
+	if bool(Bus.get_value("ctl.fault.thruster_runaway_active", false)):
+		return false # Integrate uncommanded torque on the same fine steps as thrust.
 	if float(Bus.get_value("retro.thrust_n", 0.0)) > 0.0:
 		return false
 	if bool(Bus.get_value("ace.autonomous", false)):

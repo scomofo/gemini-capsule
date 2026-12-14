@@ -1,32 +1,13 @@
 extends GutTest
 
 const PROCEDURE_DIR := "res://assets/data/missions/gemini_4/procedures/"
-const FAULT_INJECTION := preload("res://src/systems/fault_injection.gd")
-const FLIGHT_EVALUATION := preload("res://src/mission/flight_evaluation.gd")
 
 
 func _build() -> SimRuntime:
 	var rt := SimRuntime.build(self, "", true)
-	autofree(rt.dynamics)
-	autofree(rt.sequencer)
-	if rt.cabin:
-		autofree(rt.cabin)
-	for k in rt.systems:
-		autofree(rt.systems[k])
-
-	var fi: Node = FAULT_INJECTION.new()
-	fi.name = "FaultInjection"
-	add_child(fi)
-	autofree(fi)
-	rt.systems["fault_injection"] = fi
-
-	var fe: Node = FLIGHT_EVALUATION.new()
-	fe.name = "FlightEvaluation"
-	add_child(fe)
-	autofree(fe)
-	rt.systems["flight_evaluation"] = fe
-	fi.set("flight_evaluation", fe)
-
+	rt.attach_training(self)
+	for node in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values() + rt.displays.values():
+		autofree(node)
 	return rt
 
 
@@ -42,6 +23,9 @@ func test_emergency_thruster_runaway_procedure() -> void:
 		for f in runner.failures:
 			gut.p("Failure: " + f)
 	assert_true(ok, "emergency_thruster_runaway procedure passed")
+	assert_gt(absf(float(Bus.get_value("guid.rate.yaw"))), 0.0)
+	assert_eq(Bus.get_value("ctl.fault.uncommanded_torque_yaw"), 0.0)
+	assert_almost_eq(rt.systems.flight_evaluation.snapshot().fault_response_times[0], 2.0, 0.001)
 
 
 func test_emergency_bus_overload_procedure() -> void:
@@ -56,6 +40,9 @@ func test_emergency_bus_overload_procedure() -> void:
 		for f in runner.failures:
 			gut.p("Failure: " + f)
 	assert_true(ok, "emergency_bus_overload procedure passed")
+	assert_true(rt.controls.CbAce.closed)
+	assert_true(Bus.get_value("elec.load.ace.powered"))
+	assert_eq(Bus.get_value("ctl.elec.fault.ace.extra_amps"), 0.0)
 
 
 func test_emergency_ecs_cabin_leak_procedure() -> void:
@@ -70,3 +57,6 @@ func test_emergency_ecs_cabin_leak_procedure() -> void:
 		for f in runner.failures:
 			gut.p("Failure: " + f)
 	assert_true(ok, "emergency_ecs_cabin_leak procedure passed")
+	assert_almost_eq(rt.systems.flight_evaluation.snapshot().min_cabin_pressure_psia, 4.82, 0.002)
+	assert_eq(Bus.get_value("sim.faults.cabin_pressure_psia"), 5.0)
+	assert_false(Bus.get_value("ecs.o2.high_rate_open"))

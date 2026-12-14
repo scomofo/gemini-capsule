@@ -31,6 +31,7 @@ renders the rebuilt cockpit and checklist. Details in
 | [docs/COCKPIT_FUNCTIONALITY_PASS.md](docs/COCKPIT_FUNCTIONALITY_PASS.md) | Installed switch actions, power behavior, and remaining subsystem limits |
 | [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) | Headset pass/fail checklist (not CI) |
 | [docs/HEADSET_RUN.md](docs/HEADSET_RUN.md) | How to run the headset gate and get the evidence record |
+| [docs/HEADSET_SITTING_SHEET.md](docs/HEADSET_SITTING_SHEET.md) | One-page PC VR test sequence and capture list |
 | [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md) | Blender → glTF workflow, materials, budgets |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones and acceptance criteria |
 | [docs/M1_ACCEPTANCE.md](docs/M1_ACCEPTANCE.md) | M1 inspection checklist (desktop and VR) |
@@ -48,50 +49,75 @@ Open the project in the editor and press Play, or from the command line:
 godot --path .            # runs scenes/main.tscn; uses OpenXR if a runtime is present, else the desktop rig
 ```
 
-Desktop rig: right-click to capture the mouse and look around, WASD/Q/E to
-move the head within the seat volume, `R` recentre, `P` pause, `[` / `]`
-time acceleration.
+Both rigs start in **orbit coast** at the command pilot's design eye.
+The adapter sections and stacks supply the main bus, leaving the four
+re-entry MAIN BATTERIES off. The [orbit preset](assets/data/missions/gemini_4/mission.json)
+sets **OAMS CONTROL POWER** to **ATT** and **ATT CONTROL** to **RATE CMD**.
+To see pitch and roll on the attitude indicator (FDAI), turn **PLATFORM**
+from **OFF** through **CAGE** to **SEF**. Keep **AC POWER** at **IGS** and
+the left **ATT IND** at **WITH FDI**. The FDAI's OFF flag should clear.
+
+## Running in a headset
+
+Start a PC OpenXR runtime before pressing Play. Check the console for
+`OpenXR initialised` and `OpenXR session begun`. Press **B/Y** to recentre,
+and open the left wrist menu with **Menu**. **CHECKLIST** toggles the
+reading card. **READ CTRL** shows the live setting of the control you're
+looking at or the current checklist target. Push a controller tip through
+a switch lever to change it. Use the right thumbstick for pitch and yaw,
+and the left thumbstick for roll.
+
+For [headset acceptance](docs/HEADSET_RUN.md), use the centre pedestal
+**OAMS CONTROL POWER** lever for the **ATT → OFF → ATT** check. Select
+**MANUVR & ATT** for left-hand T-handle translation and restore **ATT**
+afterward. Record the actual seated tracking mode, focus recovery and
+shutdown on the headset. A saved run file alone cannot confirm these checks.
 
 ## Running it on the desktop (no headset)
 
-The desktop rig is the primary path and is what CI exercises; a headset
-only adds another input surface. Open the project in Godot 4.4.1 and
-press Play, or run `godot4 --path .`. Without an OpenXR runtime the
-console prints "no OpenXR runtime, using desktop rig" and the mission
-starts in orbit coast at the command pilot's eye point with the spacecraft
-powered (`mission.json` `orbit_start_controls`). To begin on the pad, open
-the checklist with **C**, select **Prelaunch: electrical power**, choose
-**Start on launch pad**, then confirm **Start new flight**. Save with **F5**
-first if you want to keep your current flight.
+Without an OpenXR runtime the console prints `no OpenXR runtime, using
+desktop rig`. Start with **Start here: cockpit familiarization** in the
+checklist. **Find control** zooms in on the current target. For the first
+battery exercise, MAIN BATT 1 starts OFF, so the guide can advance straight
+to ON. Follow the requested setting shown in the guide.
+
+For a pad start, save your current flight with **F5** if you want to keep
+it. Select **Prelaunch: electrical power**, choose **Start on launch pad**,
+then confirm **Start new flight**. Complete that checklist, select
+**Launch and insertion** and press **T** when it requests liftoff.
 
 | Input | Action |
 |---|---|
-| Right mouse button | Capture / release mouse look; WASD moves the head inside a small box around the seat |
+| Right mouse button | Capture or release mouse look. WASD and Q/E move the head within the seat volume |
 | Left click / plain mouse wheel | Actuate the control under the cursor (cycle / up / down) |
 | Z / Shift + mouse wheel | Inspect the pointed control / adjust desktop zoom up to about 9.5×; no switch actuation |
 | Esc | Return from inspection; press again to release mouse look |
 | I K, J L, U O | Attitude hand controller: pitch, yaw, roll; hold Shift for fine 10% input |
+| Alt + I/K, J/L, U/O | Translate forward/aft, left/right, up/down with OAMS CONTROL POWER at MANUVR & ATT |
 | T | Liftoff (pad start) |
 | P, [ ] | Pause; time rate slower / faster |
 | R | Recenter the head on the design eye point |
 | C / Shift+C | Show or hide the checklist / select the next guide |
-| N | Continue a reading step; physical actions and waits advance when observed |
+| N | Continue a reading step, start a drill or clear a fault when the guide asks |
 | Find control | Aim and zoom at the current checklist control; the panel shows its live state |
 | V, H | Window vignette; stabilised horizon aid |
 | M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist); in VR the left Menu button or the palm gesture |
 | Point at a switch (desktop) / look at it (VR) | Tooltip with its name and position after half a second |
 | F2 | Toggle full telemetry; the default readout shows mission time, phase and attitude rates |
-| F5, F9 | Save / load a checkpoint |
+| F5, F9 | Save / load a flight checkpoint. Loading restarts the selected checklist |
 
-The checklist opens on every start. Begin with **Start here: cockpit
-familiarization**, then choose a mission guide from its list. Notes wait for
-Continue, controls show their actual state, and condition steps wait for the
-simulation. Drag the panel's left edge to resize it; scroll inside it for nearby
-steps. [Follow the quick flying guide](docs/FLYING_WITH_CHECKLISTS.md) for desktop
-and VR instructions, prerequisites and the available checklists.
+The checklist opens by default. If a saved **AUTHENTIC** preference hides
+it, press **C**. Switch and condition steps advance when the simulator
+observes the required state. In the three [emergency drills](docs/FLYING_WITH_CHECKLISTS.md#emergency-drills),
+use **N** or wrist **CONTINUE** to start and clear a simulated fault.
+Opening a guide alone leaves the spacecraft unchanged.
+Drag the panel's left edge to resize it or scroll to see nearby steps.
+The [quick flying guide](docs/FLYING_WITH_CHECKLISTS.md) covers procedures
+and their starting conditions.
 
 Full telemetry (F2) includes main bus volts, altitude, speed, lat/lon, body
 rates, ACE state, OAMS quantity, g-load and communication text.
+
 ## Layout
 
 Project code lives in `src/`, `scenes/`, `assets/`, `docs/`, `tests/`,
@@ -118,18 +144,6 @@ Unit tests use GUT and run headless in CI:
 godot --headless --path . --import
 godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
 ```
-
-Left click actuates the control under the cursor; mouse wheel pushes a
-switch up or down. In VR, push a fingertip through a switch lever.
-Attitude hand controller: `I`/`K` pitch, `J`/`L` yaw, `U`/`O` roll on the
-keyboard, or the right thumbstick (pitch/yaw) and left thumbstick (roll)
-in VR. Power the ACE (MAIN BATT 1 on, ACE POWER on) and select a mode on
-the ATT CONTROL switch (DIRECT / PULSE / RATE CMD) to fly. `F5` saves a
-checkpoint, `F9` restores it and restarts the selected checklist. `C` opens the guide, `V` toggles the
-vignette, `H` the horizon aid. To begin on the pad, select **Prelaunch:
-electrical power** in the guide, choose **Start on launch pad**, and confirm
-**Start new flight**. Complete that checklist, then select **Launch and
-insertion** and press `T` when it requests liftoff.
 
 ## Earth view and mission audio
 
@@ -162,14 +176,11 @@ M2A–D, …); each slice carries a status line.
 
 - M0 (project skeleton): done. OpenXR/desktop rigs, signal bus, simulation
   clock, unit and frame libraries, CI, reference library skeleton.
-- M1 (cabin blockout and reach test): code complete. The cabin is
-  generated from `src/cabin/cabin_datum.gd` (all values currently
-  estimates); the reach test runs in CI; the first control chain (MAIN
-  BATT switch → electrical system → bus lamp, CABIN LIGHTS → cabin light)
-  works with fingertip touch in VR and click on desktop. Remaining:
-  replace datum estimates with drawing values and verify window alignment
-  against photographs. XR actuation is untested on a headset — see
-  [VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md).
+- M1 (cabin and reach) remains open. The installation cants and window
+  size are sourced. The design eye, seat recline, reach and panel positions
+  remain provisional. See [cabin calibration](docs/M1C_NEXT_STEPS.md)
+  and [headset acceptance](docs/VR_ACCEPTANCE.md) for the independent
+  geometry and hardware checks.
 - M5C (performance and soak): headless part done. Perf monitor against
   the art budgets, two-hour soak, coast-step policy making 1000x usable.
 - M5B (comfort and learning): partial. Vignette, horizon aid, authentic

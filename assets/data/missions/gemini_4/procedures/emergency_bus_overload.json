@@ -2,56 +2,25 @@
   "id": "emergency_bus_overload",
   "mission": "gemini_4",
   "phase": "orbit_coast",
-  "fidelity": "functional",
-  "sources": [
-    {
-      "id": "FAM",
-      "locator": "SEDR 300 Section IV Electrical Power System Emergency Procedures"
-    }
-  ],
+  "fidelity": "synthetic",
+  "training": true,
+  "sources": [],
   "start": "orbit_coast",
-  "title": "Emergency: Main bus overload & breaker trip",
-  "summary": "Respond to a high-amp fault on the ACE circuit, observe the breaker trip, and restore bus power.",
-  "preconditions": [
-    {
-      "expect": "phase",
-      "equals": "orbit_coast"
-    }
-  ],
+  "title": "Emergency: Main bus overload",
+  "summary": "Observe the simulated ACME INV breaker trip and restore power to the attitude electronics.",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
   "steps": [
-    {
-      "action": "inject_fault",
-      "target": "electrical_bus_overload",
-      "params": {
-        "extra_amps": 25.0
-      },
-      "_note": "MALFUNCTION INJECTED: 25 A overload on the ACE power circuit."
-    },
-    {
-      "action": "advance_time",
-      "seconds": 1.0
-    },
-    {
-      "expect": "channel",
-      "target": "sim.faults.count",
-      "gt": 0,
-      "_note": "Confirm electrical overload fault active."
-    },
-    {
-      "action": "clear_fault",
-      "target": "electrical_bus_overload",
-      "_note": "Clear short circuit load."
-    },
-    {
-      "action": "push_breaker",
-      "target": "CbAce",
-      "_note": "Reset ACE circuit breaker."
-    },
-    {
-      "expect": "channel",
-      "target": "sim.faults.count",
-      "equals": 0,
-      "_note": "Confirm electrical network restored."
-    }
+    {"action": "set_control", "target": "Sect1Pwr", "value": "ON"},
+    {"action": "set_control", "target": "Sect1Cntl", "value": "ON"},
+    {"action": "set_control", "target": "Stack1A", "value": "ON"},
+    {"action": "set_control", "target": "CtlPwrOams", "value": "ATT"},
+    {"action": "push_breaker", "target": "CbAce"},
+    {"expect": "channel", "target": "elec.load.ace.powered", "equals": true, "within_s": 0.1},
+    {"action": "inject_fault", "target": "electrical_bus_overload", "params": {"extra_amps": 25.0}, "text": "Locate ACME INV on the right breaker panel. Continue to start a simulated overload."},
+    {"expect": "channel", "target": "ctl.elec.cb.ace", "equals": false, "within_s": 0.1, "text": "Watch for ACME INV to trip OFF."},
+    {"expect": "channel", "target": "elec.load.ace.powered", "equals": false, "text": "Verify the attitude electronics lost power."},
+    {"action": "clear_fault", "target": "electrical_bus_overload", "text": "ACME INV has tripped. Continue to remove the overload before resetting the breaker."},
+    {"action": "push_breaker", "target": "CbAce", "text": "Switch ACME INV back ON."},
+    {"expect": "channel", "target": "elec.load.ace.powered", "equals": true, "within_s": 0.1, "text": "Verify power has returned to the attitude electronics."}
   ]
 }

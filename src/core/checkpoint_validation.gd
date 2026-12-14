@@ -3,6 +3,7 @@
 ## here publishes on the bus or changes a live owner.
 extends RefCounted
 
+const Faults := preload("res://src/systems/fault_injection.gd")
 const SYSTEM_FIELDS := {
 	"electrical": {"charge_ah": "object"},
 	"environmental_control": {"valve_open": "bool", "reentry_mode": "bool", "disconnect_latched": "bool", "previous_inputs?": "object"},
@@ -14,7 +15,7 @@ const SYSTEM_FIELDS := {
 	"ground_network": {"delivered": "object"},
 	"historical_comms": {},
 	"event_timer": {"seconds": "number", "running": "bool", "previous_inputs?": "object", "liftoff_count_up?": "bool"},
-	"fault_injection": {"active_faults?": "object"},
+	"fault_injection": {"active_faults?": "object", "cabin_pressure_psia?": "number"},
 	"flight_evaluation": {
 		"total_time_s?": "number",
 		"att_error_sum?": "number",
@@ -168,6 +169,17 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 		if error != "": return error
 		var state: Dictionary = d[name]
 		match name:
+			"fault_injection":
+				if float(state.get("cabin_pressure_psia", 0.0)) < 0.0:
+					return "checkpoint systems.fault_injection.cabin_pressure_psia cannot be negative"
+				var faults: Dictionary = state.get("active_faults", {})
+				error = _map(faults, "object", "systems.fault_injection.active_faults")
+				if error != "": return error
+				for id in faults:
+					if not Faults.valid_fault(id, faults[id]):
+						return "checkpoint systems.fault_injection.active_faults has invalid fault or parameters: %s" % id
+			"flight_evaluation":
+				error = _evaluation(state)
 			"guidance":
 				error = _computer_sample(state)
 				if error != "": return error
@@ -236,6 +248,36 @@ static func _systems(d: Dictionary, owners: Dictionary, dynamics: Dynamics) -> S
 					if not key.is_valid_int() or str(int(key)) != key or int(key) < 0:
 						return "checkpoint systems.ground_network.delivered requires nonnegative integer keys"
 		if error != "": return error
+	if owners.has("fault_injection") and owners.has("flight_evaluation"):
+		var active: Variant = d.get("fault_injection", {}).get("active_faults")
+		var starts: Variant = d.get("flight_evaluation", {}).get("active_faults")
+		if active is Dictionary and starts is Dictionary:
+			if starts.size() != active.size() or not starts.has_all(active.keys()):
+				return "checkpoint systems.flight_evaluation.active_faults must match the injected faults"
+	return ""
+
+
+static func _evaluation(state: Dictionary) -> String:
+	const PATH := "systems.flight_evaluation."
+	var elapsed := float(state.get("total_time_s", 0.0))
+	if elapsed < 0.0:
+		return "checkpoint %stotal_time_s cannot be negative" % PATH
+	for key in ["att_sample_count", "safety_violations"]:
+		var count := float(state.get(key, 0))
+		if count < 0.0 or count >= 9223372036854775808.0:
+			return "checkpoint %s%s is out of range" % [PATH, key]
+	var starts: Dictionary = state.get("active_faults", {})
+	var error := _map(starts, "number", PATH + "active_faults", [], Faults.PARAMS.keys())
+	if error != "": return error
+	for id in starts:
+		if float(starts[id]) < 0.0 or float(starts[id]) > elapsed:
+			return "checkpoint %sactive_faults.%s must be within elapsed flight time" % [PATH, id]
+	for duration in state.get("fault_response_times", []):
+		if not is_number(duration) or float(duration) < 0.0:
+			return "checkpoint %sfault_response_times must contain finite nonnegative durations" % PATH
+	for note in state.get("debrief_notes", []):
+		if not note is String:
+			return "checkpoint %sdebrief_notes must contain strings" % PATH
 	return ""
 
 

@@ -12,8 +12,6 @@ const HAND_CONTROLLER := preload("res://scenes/controls/hand_controller.tscn")
 const MANEUVER_CONTROLLER := preload("res://scenes/controls/maneuver_controller.tscn")
 const MANEUVER_CONTROL := preload("res://src/systems/maneuver_control.gd")
 const HATCH_HANDLE := preload("res://scenes/controls/hatch_handle.gd")
-const FAULT_INJECTION := preload("res://src/systems/fault_injection.gd")
-const FLIGHT_EVALUATION := preload("res://src/mission/flight_evaluation.gd")
 const MISSION_PATH := "res://assets/data/missions/gemini_4/mission.json"
 const CHECKPOINT_PATH := "user://checkpoint.json"
 const WRIST_MENU := preload("res://src/presentation/wrist_menu.gd")
@@ -74,8 +72,6 @@ var _xr_interface: XRInterface
 var _rig: Node3D
 var _guide: Node
 var _menu: WristMenu
-var _fault_injection: Node
-var _flight_evaluation: Node
 var _show_telemetry := false
 var _restart_pending := false
 var _starting_checklist_path := ""
@@ -118,15 +114,6 @@ func _ready() -> void:
 	var maneuver: Node = MANEUVER_CONTROL.new()
 	maneuver.name = "ManeuverControl"
 	$Systems.add_child(maneuver)
-
-	_fault_injection = FAULT_INJECTION.new()
-	_fault_injection.name = "FaultInjection"
-	$Systems.add_child(_fault_injection)
-
-	_flight_evaluation = FLIGHT_EVALUATION.new()
-	_flight_evaluation.name = "FlightEvaluation"
-	$Systems.add_child(_flight_evaluation)
-	_fault_injection.set("flight_evaluation", _flight_evaluation)
 
 	# Wrist/palm menu on the left hand (XR) or the camera (desktop, M key),
 	# and the checklist highlight in the cabin (M5B).
@@ -178,8 +165,8 @@ func _ready() -> void:
 		"sequence_control": $Systems/SequenceControl,
 		"guidance": $Systems/Guidance, "ace": $Systems/ACE, "retro": $Systems/Retro,
 		"recovery": $Systems/Recovery, "ground_network": $Systems/GroundNetwork,
-		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer,
-		"fault_injection": _fault_injection, "flight_evaluation": _flight_evaluation}, _controls)
+		"historical_comms": $Systems/HistoricalComms, "event_timer": $Systems/EventTimer}, _controls)
+	_runtime.attach_training($Systems)
 	# FDAI needles and the IVI: display systems outside the checkpoint set.
 	var flight_director: Node = load("res://src/systems/flight_director.gd").new()
 	flight_director.name = "FlightDirector"
@@ -203,6 +190,7 @@ func _ready() -> void:
 	_guide.name = "CockpitGuide"
 	$Presentation.add_child(_guide)
 	_guide.start_flight_requested.connect(_request_checklist_flight)
+	$Presentation/ChecklistAssist.training_requested.connect(_request_training_action)
 	_guide.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
 	if CHECKLISTS.has(_starting_checklist_path):
@@ -299,6 +287,18 @@ func _start_checklist_flight_prompt() -> void:
 func _cancel_checklist_flight_prompt() -> void:
 	if _guide:
 		_guide.cancel_flight_start()
+
+
+## Only explicit requests from a visible training step may change the fault
+## state. Selecting, restarting and restoring a guide are observation-only.
+func _request_training_action(step: Dictionary) -> void:
+	if _restart_pending or not _guide.is_shown() or SimClock.paused or SimClock.controls_locked():
+		return
+	var faults: FaultInjection = _runtime.systems.fault_injection
+	if step.action == "inject_fault":
+		faults.inject_fault(step.target, step.get("params", {}))
+	elif step.action == "clear_fault":
+		faults.clear_fault(step.target)
 
 
 func _request_checklist_flight(phase: String, checklist_path: String) -> void:
@@ -429,12 +429,7 @@ func _on_xr_session_stopping() -> void:
 	Bus.set_value("player.xr_focus", false)
 
 
-func _process(delta: float) -> void:
-	if _fault_injection and _fault_injection.has_method("tick"):
-		_fault_injection.call("tick", delta)
-	if _flight_evaluation and _flight_evaluation.has_method("tick"):
-		_flight_evaluation.call("tick", delta)
-
+func _process(_delta: float) -> void:
 	if not _show_telemetry:
 		_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 		_hud.position = Vector2(12.0, get_viewport().get_visible_rect().size.y - 72.0)

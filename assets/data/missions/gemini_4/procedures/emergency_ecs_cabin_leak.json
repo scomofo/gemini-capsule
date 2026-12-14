@@ -2,51 +2,25 @@
   "id": "emergency_ecs_cabin_leak",
   "mission": "gemini_4",
   "phase": "orbit_coast",
-  "fidelity": "functional",
-  "sources": [
-    {
-      "id": "FAM",
-      "locator": "SEDR 300 Section VI Environmental Control System Emergency Procedures"
-    }
-  ],
+  "fidelity": "synthetic",
+  "training": true,
+  "sources": [],
   "start": "orbit_coast",
   "title": "Emergency: Cabin pressure leak",
-  "summary": "Detect cabin pressure loss, activate suit fan backup, and engage O2 high rate.",
-  "preconditions": [
-    {
-      "expect": "phase",
-      "equals": "orbit_coast"
-    }
-  ],
+  "summary": "Respond to a simulated pressure drop with the high-rate oxygen controls. The drill uses a synthetic pressure gauge.",
+  "preconditions": [{"expect": "phase", "equals": "orbit_coast"}],
   "steps": [
-    {
-      "action": "inject_fault",
-      "target": "ecs_cabin_leak",
-      "params": {
-        "leak_psi_s": 0.08
-      },
-      "_note": "MALFUNCTION INJECTED: Cabin pressure decay."
-    },
-    {
-      "action": "advance_time",
-      "seconds": 2.0
-    },
-    {
-      "expect": "channel",
-      "target": "sim.faults.count",
-      "gt": 0,
-      "_note": "Confirm cabin pressure leak active."
-    },
-    {
-      "action": "clear_fault",
-      "target": "ecs_cabin_leak",
-      "_note": "Cabin pressure leak isolated."
-    },
-    {
-      "expect": "channel",
-      "target": "sim.faults.count",
-      "equals": 0,
-      "_note": "Confirm ECS status normal."
-    }
+    {"action": "set_control", "target": "SquibBatt1", "value": "ON"},
+    {"expect": "channel", "target": "elec.bus.common_control.powered", "equals": true, "within_s": 0.1},
+    {"action": "inject_fault", "target": "ecs_cabin_leak", "params": {"leak_psi_s": 0.08}, "text": "Continue to start the leak drill. The training gauge starts at 5 psia."},
+    {"action": "advance_time", "seconds": 2.0},
+    {"expect": "channel", "target": "sim.faults.cabin_pressure_psia", "lt": 5.0, "text": "Watch for the training pressure to fall."},
+    {"action": "press_control", "target": "O2HiRate", "text": "Press O2 HI RATE on the centre panel."},
+    {"expect": "channel", "target": "ecs.o2.high_rate_open", "equals": true, "within_s": 0.1},
+    {"action": "clear_fault", "target": "ecs_cabin_leak", "text": "HI RATE is open. Continue to end the simulated leak and reset the training gauge."},
+    {"expect": "channel", "target": "sim.faults.cabin_pressure_psia", "equals": 5.0, "text": "Verify the training gauge has reset."},
+    {"action": "pull_control", "target": "O2Recock", "text": "Pull and release O2 HI RATE RECOCK overhead."},
+    {"expect": "channel", "target": "ecs.o2.high_rate_open", "equals": false, "within_s": 0.1},
+    {"expect": "channel", "target": "ctl.ecs.o2_recock", "equals": false, "text": "Release the RECOCK handle."}
   ]
 }

@@ -544,6 +544,10 @@ func refresh() -> void:
 		action = "Choose a checklist to begin."
 	var target := str(Bus.get_value("present.checklist.next_control", ""))
 	var state := "Current: " + _control_state(target) if controls.has(target) else ""
+	if "ecs_cabin_leak" in Bus.get_value("sim.faults.active", PackedStringArray()):
+		if not state.is_empty():
+			state += "\n"
+		state += "Training pressure %.2f psia" % float(Bus.get_value("sim.faults.cabin_pressure_psia"))
 	var warning := str(progress.get("warning", ""))
 	var start_phase := offered_start_phase()
 	if _pending_start_phase != start_phase:
@@ -572,6 +576,10 @@ func refresh() -> void:
 		_start_message.text = start_message
 		_continue.visible = not confirming and assist.can_acknowledge()
 		_continue.disabled = confirming or not assist.can_acknowledge()
+		match assist.current().get("action", ""):
+			"inject_fault": _continue.text = "Start drill [N]"
+			"clear_fault": _continue.text = "Clear fault [N]"
+			_: _continue.text = "Continue [N]"
 		_find.disabled = not controls.has(target)
 		_reader_box.visible = not _reader_id.is_empty()
 		_reader.text = _read_text(_reader_id)

@@ -7,6 +7,7 @@ var _eval: Node
 
 func before_each() -> void:
 	Bus.reset()
+	SimClock.reset()
 	_eval = FLIGHT_EVALUATION.new()
 	add_child_autofree(_eval)
 
@@ -45,3 +46,17 @@ func test_snapshot_and_restore_preserves_eval_metrics() -> void:
 
 	assert_almost_eq(float(eval2.call("calculate_score")), float(_eval.call("calculate_score")), 1e-3)
 	assert_eq(str(eval2.call("calculate_rating")), str(_eval.call("calculate_rating")))
+
+
+func test_coast_and_fine_steps_use_the_same_time_weight_and_both_rcs_rings() -> void:
+	Bus.set_value("ace.active", true)
+	Bus.set_value("prop.rcs_a.qty_kg", 15.0)
+	Bus.set_value("prop.rcs_b.qty_kg", 15.0)
+	Bus.set_value("guid.rate.yaw", 2.0)
+	_eval.tick(SimClock.COAST_DT)
+	Bus.set_value("guid.rate.yaw", 0.0)
+	Bus.set_value("prop.rcs_a.qty_kg", 13.0)
+	Bus.set_value("prop.rcs_b.qty_kg", 12.0)
+	SimClock.advance(SimClock.COAST_DT)
+	assert_almost_eq(_eval.get_avg_att_error(), 1.0, 1e-6)
+	assert_almost_eq(_eval.get_total_propellant_used(), 5.0, 1e-6)

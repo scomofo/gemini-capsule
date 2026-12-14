@@ -20,6 +20,22 @@ var displays: Dictionary = {}
 var last_checkpoint_error: String = ""
 
 
+## Use the same fault, evaluation and checkpoint owners in the cockpit and
+## in synchronous training runs. Physics-only fixtures can omit both.
+func attach_training(parent: Node) -> void:
+	if systems.has("fault_injection"):
+		return
+	var faults := FaultInjection.new()
+	var evaluation := FlightEvaluation.new()
+	faults.name = "FaultInjection"
+	evaluation.name = "FlightEvaluation"
+	faults.flight_evaluation = evaluation
+	parent.add_child(faults)
+	parent.add_child(evaluation)
+	systems["fault_injection"] = faults
+	systems["flight_evaluation"] = evaluation
+
+
 static func build(parent: Node, mission_path: String = "", with_cabin: bool = true) -> SimRuntime:
 	var rt := SimRuntime.new()
 	rt.mission = Mission.load_file(mission_path) if mission_path != "" else Mission.load_default()
@@ -172,9 +188,23 @@ func restore(value: Variant) -> bool:
 	SimClock.restore(d["clock"])
 	sequencer.restore(d["mission"])
 	dynamics.restore(d["dynamics"])
-	for k in d["systems"]:
-		if systems.has(k):
-			systems[k].restore(d["systems"][k])
+	# Every installed owner must replace its old state. Validation only permits
+	# missing sections for training systems added after the first checkpoints.
+	for k in systems:
+		var state: Dictionary = d["systems"].get(k, {})
+		if k == "fault_injection" and systems.has("flight_evaluation"):
+			var timers: Dictionary = d["systems"].get("flight_evaluation", {}).get("active_faults", {})
+			systems[k].restore(state, timers)
+			continue
+		if k == "flight_evaluation" and systems.has("fault_injection"):
+			# A partial save may carry faults but no timers, or the reverse.
+			# Time only faults actually restored, starting missing timers now.
+			var starts := {}
+			for id in d["systems"].get("fault_injection", {}).get("active_faults", {}):
+				starts[id] = state.get("active_faults", {}).get(id, state.get("total_time_s", 0.0))
+			state = state.duplicate()
+			state["active_faults"] = starts
+		systems[k].restore(state)
 	for id in d.get("controls", {}):
 		if controls.has(id):
 			for prop in d["controls"][id]:

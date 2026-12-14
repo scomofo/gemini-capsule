@@ -17,11 +17,12 @@ func _procedure_files() -> Array:
 
 func _build() -> SimRuntime:
 	var rt := SimRuntime.build(self, "", true)
+	rt.attach_training(self)
 	autofree(rt.dynamics)
 	autofree(rt.sequencer)
 	autofree(rt.cabin)
-	for k in rt.systems:
-		autofree(rt.systems[k])
+	for node in rt.systems.values() + rt.displays.values():
+		autofree(node)
 	return rt
 
 
@@ -47,7 +48,7 @@ func test_every_procedure_validates_and_passes() -> void:
 		if ok:
 			gut.p("%s [%s]: %d steps ok" % [proc["id"], proc["fidelity"], proc["steps"].size()])
 		# Free before the next iteration builds another runtime.
-		for n in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values():
+		for n in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values() + rt.displays.values():
 			n.queue_free()
 		await get_tree().process_frame
 
