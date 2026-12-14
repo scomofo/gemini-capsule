@@ -24,51 +24,50 @@ func _ready() -> void:
 	_update()
 
 
+## Estimated fits to the free panel space. The short timer sits between
+## STOP and UP/DOWN. The longer clock clears the descent gauge at left.
+## Keep every layer inside its case and leave the neighbouring controls fixed.
 func _apply_face() -> void:
-	if _label:
-		_label.double_sided = true
-		_label.shaded = false
-		_label.outline_size = 10
-		_label.outline_modulate = Color(0.02, 0.02, 0.02)
-		_label.modulate = Color(0.95, 0.93, 0.82)
-		_label.render_priority = 1
 	if has_node("Bezel"):
 		return
-	var bezel := MeshInstance3D.new()
-	bezel.name = "Bezel"
+	var short := style == "mm:ss"
+	var width := 0.037 if short else 0.054
+	_face_box("Case", Vector3(width, 0.026 if short else 0.034, 0.010), -0.004, "bezel")
+	_face_box("Bezel", Vector3(width - 0.002, 0.022, 0.003), 0.0025, "bezel")
+	var window := BoxMesh.new()
+	window.size = Vector3(width - 0.006, 0.016, 0.001)
+	$Window.mesh = window
+	$Window.position.z = 0.0045
+	_face_box("Glass", Vector3(width - 0.005, 0.017, 0.001), 0.006, "instrument_glass")
+	_label.position.z = 0.00525
+	_label.double_sided = true
+	_label.shaded = false
+	_label.outline_size = 0
+	_label.modulate = Color(0.95, 0.93, 0.82)
+	_label.render_priority = 1
+	if not short:
+		_add_knob("KnobL", Vector3(-0.017, -0.013, 0.0035))
+		_add_knob("KnobR", Vector3(0.017, -0.013, 0.0035))
+
+
+func _face_box(part: String, size: Vector3, z: float, role: String) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = part
 	var box := BoxMesh.new()
-	box.size = Vector3(0.078, 0.024, 0.003)
-	bezel.mesh = box
-	bezel.material_override = CabinMaterials.get_material("bezel")
-	bezel.position = Vector3(0.0, 0.0, 0.0005)
-	add_child(bezel)
-	var case := MeshInstance3D.new()
-	case.name = "Case"
-	var case_box := BoxMesh.new()
-	case_box.size = Vector3(0.088, 0.034, 0.010)
-	case.mesh = case_box
-	case.material_override = CabinMaterials.get_material("bezel")
-	case.position = Vector3(0.0, 0.0, -0.004)
-	add_child(case)
-	var glass := MeshInstance3D.new()
-	glass.name = "Glass"
-	var glass_box := BoxMesh.new()
-	glass_box.size = Vector3(0.072, 0.018, 0.002)
-	glass.mesh = glass_box
-	glass.material_override = CabinMaterials.get_material("instrument_glass")
-	glass.position = Vector3(0.0, 0.0, 0.005)
-	add_child(glass)
-	_add_knob("KnobL", Vector3(-0.048, 0.0, 0.004))
-	_add_knob("KnobR", Vector3(0.048, 0.0, 0.004))
+	box.size = size
+	mi.mesh = box
+	mi.material_override = CabinMaterials.get_material(role)
+	mi.position.z = z
+	add_child(mi)
 
 
 func _add_knob(name_: String, pos: Vector3) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = name_
 	var cyl := CylinderMesh.new()
-	cyl.top_radius = 0.005
-	cyl.bottom_radius = 0.006
-	cyl.height = 0.010
+	cyl.top_radius = 0.003
+	cyl.bottom_radius = 0.0035
+	cyl.height = 0.005
 	cyl.radial_segments = 10
 	mi.mesh = cyl
 	mi.material_override = CabinMaterials.get_material("buckle")

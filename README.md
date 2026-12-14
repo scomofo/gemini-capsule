@@ -50,6 +50,9 @@ godot --path .            # runs scenes/main.tscn; uses OpenXR if a runtime is p
 ```
 
 Both rigs start in **orbit coast** at the command pilot's design eye.
+This is a practice orbit with estimated orientation. Starting on the pad
+and flying through insertion gives a different ground track and lighting.
+See [Visual fidelity](docs/VISUAL_FIDELITY.md) for capture conditions and limits.
 The adapter sections and stacks supply the main bus, leaving the four
 re-entry MAIN BATTERIES off. The [orbit preset](assets/data/missions/gemini_4/mission.json)
 sets **OAMS CONTROL POWER** to **ATT** and **ATT CONTROL** to **RATE CMD**.

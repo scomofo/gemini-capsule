@@ -30,10 +30,8 @@ extends ControlBase
 ## The only hand (Grabber.side) that may hold it: the command pilot's left.
 @export var hand_side: String = "left"
 
-const GRIP_Y := 0.10
-const BAR_LENGTH := 0.09
-const BAR_RADIUS := 0.012
-const STEM_RADIUS := 0.007
+const VISUALS := preload("res://scenes/controls/controller_visuals.gd")
+const GRIP_Y := VISUALS.GRIP_Y
 
 var grabbed_by: Node = null
 var command := Vector3.ZERO   ## body x, y, z in {-1, 0, 1}
@@ -46,33 +44,8 @@ var _grab_offset := Vector3.ZERO
 func _ready() -> void:
 	super()
 	add_to_group(Grabber.GROUP)
-	var metal := CabinMaterials.get_material("hatch")
-	var grip_mat := CabinMaterials.get_material("seat")
-	var base := CylinderMesh.new()
-	base.top_radius = 0.018
-	base.bottom_radius = 0.024
-	base.height = 0.02
-	_add_mesh(self, "Base", base, metal, Transform3D(Basis.IDENTITY, Vector3(0, 0.01, 0)))
-	var stem := CylinderMesh.new()
-	stem.top_radius = STEM_RADIUS
-	stem.bottom_radius = STEM_RADIUS
-	stem.height = GRIP_Y - 0.02
-	_add_mesh(_handle, "Stem", stem, metal, Transform3D(Basis.IDENTITY, Vector3(0, 0.02 + stem.height * 0.5, 0)))
-	var bar := CapsuleMesh.new()
-	bar.radius = BAR_RADIUS
-	bar.height = BAR_LENGTH
-	# The T-bar lies across the handle, along the cabin's X.
-	_add_mesh(_handle, "Bar", bar, grip_mat, Transform3D(Basis(Vector3.BACK, PI / 2.0), Vector3(0, GRIP_Y, 0)))
+	VISUALS.maneuver(self, _handle)
 	_touch.position = Vector3(0, GRIP_Y, 0)
-
-
-static func _add_mesh(parent: Node3D, n: String, mesh: Mesh, mat: Material, xf: Transform3D) -> void:
-	var mi := MeshInstance3D.new()
-	mi.name = n
-	mi.mesh = mesh
-	mi.material_override = mat
-	mi.transform = xf
-	parent.add_child(mi)
 
 
 func _process(_delta: float) -> void:

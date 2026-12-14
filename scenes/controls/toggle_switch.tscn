@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3 uid="uid://cgemini0toggle00"]
+[gd_scene load_steps=12 format=3 uid="uid://cgemini0toggle00"]
 
 [ext_resource type="Script" path="res://scenes/controls/toggle_switch.gd" id="1_sw"]
 
@@ -6,13 +6,23 @@
 top_radius = 0.009
 bottom_radius = 0.009
 height = 0.007
-radial_segments = 16
+radial_segments = 6
 
 [sub_resource type="CylinderMesh" id="flange"]
-top_radius = 0.012
-bottom_radius = 0.012
+top_radius = 0.010
+bottom_radius = 0.010
 height = 0.002
 radial_segments = 16
+
+[sub_resource type="CylinderMesh" id="boot"]
+top_radius = 0.005
+bottom_radius = 0.007
+height = 0.005
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="rubber"]
+albedo_color = Color(0.055, 0.052, 0.048, 1)
+roughness = 0.8
 
 [sub_resource type="CylinderMesh" id="lever_mesh"]
 top_radius = 0.0035
@@ -53,6 +63,11 @@ material_override = SubResource("metal")
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.005)
 mesh = SubResource("bushing")
 material_override = SubResource("metal")
+
+[node name="Boot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.011)
+mesh = SubResource("boot")
+material_override = SubResource("rubber")
 
 [node name="Lever" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.008)

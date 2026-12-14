@@ -222,6 +222,19 @@ func _run() -> void:
 		return
 	await _capture("checklist_1280")
 	var epoch: int = Bus.command_epoch
+	var full_size: Vector2 = guide._panel.size
+	await _click(guide._density)
+	if guide._details.visible or not guide._current_card.is_visible_in_tree() \
+			or guide._panel.size.y >= full_size.y or Bus.command_epoch != epoch:
+		push_error("Step only must reduce the guide and preserve the current instruction and controls")
+		get_tree().quit(1)
+		return
+	await _capture("checklist_step_only")
+	await _click(guide._density)
+	if not guide._details.visible or guide._panel.size != full_size or Bus.command_epoch != epoch:
+		push_error("Full list must restore the checklist without commanding the spacecraft")
+		get_tree().quit(1)
+		return
 	for i in range(3):
 		await _click(guide._continue)
 	if main.get_node("Presentation/ChecklistAssist").step != 3:

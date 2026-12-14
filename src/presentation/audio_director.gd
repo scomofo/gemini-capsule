@@ -200,6 +200,10 @@ var _cue_active := false
 
 
 func _on_bus(channel: String, value: Variant) -> void:
+	# A new flight publishes its initial switch positions after the old
+	# scene leaves the tree but before its queued deletion disconnects Bus.
+	if not is_inside_tree():
+		return
 	if channel.begins_with("ctl."):
 		if channel.begins_with("ctl.hand_controller") or channel.begins_with("ctl.timer"):
 			return
@@ -282,7 +286,7 @@ func _publish_preview() -> void:
 ## GET instead of playing stale dialogue or pitch-shifting historical voices.
 func _sync_archive() -> void:
 	_archive_sync_queued = false
-	if not enabled or _archive == null:
+	if not is_inside_tree() or not enabled or _archive == null:
 		return
 	if _preview != null and _preview.playing:
 		_stop_archive()

@@ -4,6 +4,10 @@
 extends Node3D
 
 const PANELS_GLB := "res://assets/models/panels.glb"
+const CONTROLLER_VISUALS := preload("res://scenes/controls/controller_visuals.gd")
+
+## Standalone inspection only. Main attaches the two functioning controls.
+@export var preview_controllers := true
 
 ## Optional authoring/QA scene; shipped builds use PANELS_GLB.
 @export var panels_scene: PackedScene
@@ -22,7 +26,6 @@ var _bulkhead_mat: Material
 var _panel_mat: Material
 var _unreachable_mat: Material
 var _seat_mat: Material
-var _cushion_mat: Material
 var _webbing_mat: Material
 var _buckle_mat: Material
 var _hose_mat: Material
@@ -35,9 +38,9 @@ var _bezel_mat: Material
 # Estimated presentation only. Not a drawing dimension.
 const PANEL_LIP_WIDTH := 0.007
 const PANEL_LIP_DEPTH := 0.003
+const VESSEL_SEGMENTS := 48
 const WINDOW_FRAME_WIDTH := 0.008
 const WINDOW_FRAME_DEPTH := 0.006
-const CUSHION_THICKNESS := 0.016
 const WEB_W := 0.038
 const WEB_T := 0.004
 const HOSE_R := 0.014
@@ -46,13 +49,13 @@ const CABLE_R := 0.005
 
 func _ready() -> void:
 	if datum == null:
-		datum = CabinDatum.new()
-	_init_materials()
-	rebuild()
+		datum = CabinDatum.new() # The setter rebuilds when already in the tree.
+	else:
+		rebuild()
 
 
-## Shared role materials (CabinMaterials); the wall keeps its own shader
-## for the window cut-outs and retains the wall colour, roughness and maps.
+## Shared role materials (CabinMaterials). The wall shader retains the
+## delivered maps and adds its local structural bands.
 ## Called before any build, including one the datum setter triggers
 ## before _ready.
 func _init_materials() -> void:
@@ -70,7 +73,6 @@ func _init_materials() -> void:
 	_panel_mat = CabinMaterials.get_material("panel_face")
 	_unreachable_mat = CabinMaterials.get_material("panel_unreachable") if qa_reach_tint else _panel_mat
 	_seat_mat = CabinMaterials.get_material("seat")
-	_cushion_mat = CabinMaterials.get_material("seat_covering")
 	_webbing_mat = CabinMaterials.get_material("webbing")
 	_buckle_mat = CabinMaterials.get_material("buckle")
 	_hose_mat = CabinMaterials.get_material("hose")
@@ -104,7 +106,6 @@ func rebuild() -> void:
 	CabinRightEquipment.build(self)
 	CabinSideEquipment.build(self)
 	CabinOverheadEquipment.build(self)
-	call_deferred("_update_window_cutouts")
 
 
 func _add_mesh(parent: Node, name: String, mesh: Mesh, xf: Transform3D, mat: Material) -> MeshInstance3D:
@@ -121,29 +122,121 @@ func _build_vessel() -> void:
 	var vessel := Node3D.new()
 	vessel.name = "PressureVessel"
 	add_child(vessel)
-	var length := datum.aft_z - datum.forward_z
-	var cone := CylinderMesh.new()
-	cone.top_radius = datum.forward_radius
-	cone.bottom_radius = datum.aft_radius
-	cone.height = length
-	cone.cap_top = false
-	cone.cap_bottom = false
-	cone.radial_segments = 48
-	var mid_z := (datum.aft_z + datum.forward_z) / 2.0
-	var xf := Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, mid_z))
-	_add_mesh(vessel, "ConeWall", cone, xf, _wall_mat)
+	_add_mesh(vessel, "ConeWall", _vessel_wall(), Transform3D.IDENTITY, _wall_mat)
 	var aft := CylinderMesh.new()
 	aft.top_radius = datum.aft_radius
 	aft.bottom_radius = datum.aft_radius
 	aft.height = 0.01
-	aft.radial_segments = 48
+	aft.radial_segments = VESSEL_SEGMENTS
 	_add_mesh(vessel, "AftBulkhead", aft, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, datum.aft_z)), _bulkhead_mat)
 	var fwd := CylinderMesh.new()
 	fwd.top_radius = datum.forward_radius
 	fwd.bottom_radius = datum.forward_radius
 	fwd.height = 0.01
-	fwd.radial_segments = 48
+	fwd.radial_segments = VESSEL_SEGMENTS
 	_add_mesh(vessel, "ForwardBulkhead", fwd, Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0, datum.forward_z)), _bulkhead_mat)
+
+
+## Cut the fixed hatch bays into the cone, independent of leaf motion.
+## A rectangular cut sits under each formed frame; the actual lip, bezel
+## and pane define the visible window. Splaying the returns from the design
+## eye is a construction fit, not a measured inner mould line.
+func _vessel_wall() -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces: Array[PackedVector3Array] = []
+	for i in VESSEL_SEGMENTS:
+		var a := Vector2.from_angle(TAU * i / VESSEL_SEGMENTS)
+		var b := Vector2.from_angle(TAU * ((i + 1) % VESSEL_SEGMENTS) / VESSEL_SEGMENTS)
+		faces.append(PackedVector3Array([
+			Vector3(a.x * datum.forward_radius, a.y * datum.forward_radius, datum.forward_z),
+			Vector3(b.x * datum.forward_radius, b.y * datum.forward_radius, datum.forward_z),
+			Vector3(b.x * datum.aft_radius, b.y * datum.aft_radius, datum.aft_z),
+			Vector3(a.x * datum.aft_radius, a.y * datum.aft_radius, datum.aft_z)]))
+	for side in [-1.0, 1.0]:
+		faces = _cut_hatch(st, faces, side)
+	var slope := (datum.aft_radius - datum.forward_radius) / (datum.aft_z - datum.forward_z)
+	for face in faces:
+		var start := atan2(face[0].y, face[0].x)
+		for i in range(1, face.size() - 1):
+			# The cone is seen from inside. Unwrap U across the angular seam.
+			for point: Vector3 in [face[0], face[i], face[i + 1]]:
+				var radial := Vector2(point.x, point.y).normalized()
+				var angle := start + wrapf(radial.angle() - start, -PI, PI)
+				st.set_normal(Vector3(-radial.x, -radial.y, slope).normalized())
+				st.set_uv(Vector2(angle / TAU, inverse_lerp(datum.forward_z, datum.aft_z, point.z)))
+				st.add_vertex(point)
+	st.generate_tangents()
+	st.index()
+	return st.commit()
+
+
+func _cut_hatch(st: SurfaceTool, faces: Array[PackedVector3Array], side: float) -> Array[PackedVector3Array]:
+	var eye := datum.eye_point_cmd
+	eye.x = absf(eye.x) * side
+	var origin := datum.hatch_centre_cmd
+	origin.x = absf(origin.x) * side
+	var frame := Transform3D(Basis(Vector3.RIGHT, -deg_to_rad(datum.hatch_tilt_deg)), origin)
+	var hatch_plane := Plane(frame.basis.y, origin)
+	var half := datum.hatch_size * 0.5 - Vector2.ONE * CabinHatchStructure.FRAME_WIDTH
+	var corners := CabinWindowOutline.rect(half * 2.0)
+	var planes: Array[Plane] = []
+	for i in corners.size():
+		var a := frame * Vector3(corners[i].x, 0, corners[i].y)
+		var b := frame * Vector3(corners[i - 1].x, 0, corners[i - 1].y)
+		var plane := Plane(eye, a, b)
+		planes.append(-plane if plane.is_point_over(origin) else plane)
+
+	var retained: Array[PackedVector3Array] = []
+	for face in faces:
+		# Keep the outside of each half-space and clip only the remainder.
+		var cut := face
+		for plane in planes:
+			var outside := Geometry3D.clip_polygon(cut, -plane)
+			if outside.size() >= 3:
+				retained.append(outside)
+			cut = Geometry3D.clip_polygon(cut, plane)
+			if cut.size() < 3:
+				break
+		if cut.size() < 3:
+			continue
+		# Only boundary edges need a return. Neighbouring cone segments
+		# contribute matching ends, so the liner meets the shell exactly.
+		for i in cut.size():
+			var a := cut[i]
+			var b := cut[i - 1]
+			for plane in planes:
+				if plane.has_point(a, 0.000001) and plane.has_point(b, 0.000001):
+					_hatch_return(st, eye, hatch_plane, a, b, plane.normal)
+					break
+	return retained
+
+
+func _hatch_return(st: SurfaceTool, eye: Vector3, hatch_plane: Plane,
+		a: Vector3, b: Vector3, outward: Vector3) -> void:
+	# Where the flat hatch crosses the cone the ruled strip changes sides.
+	# Split at that crossing rather than joining opposite corners across it.
+	var end_a: Vector3 = hatch_plane.intersects_ray(eye, a - eye)
+	var end_b: Vector3 = hatch_plane.intersects_ray(eye, b - eye)
+	var crossing: Variant = hatch_plane.intersects_segment(a, b)
+	# A recessed hatch exposes the inside of the liner, a projecting hatch
+	# exposes the outside. Keep the crew-facing surface on each side.
+	var normal_a := outward if hatch_plane.is_point_over(a) else -outward
+	var normal_b := outward if hatch_plane.is_point_over(b) else -outward
+	_liner_triangle(st, a, end_a, crossing if crossing != null else end_b, normal_a)
+	_liner_triangle(st, b, end_b, crossing if crossing != null else a, normal_b)
+
+
+func _liner_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, normal: Vector3) -> void:
+	var cross := (c - a).cross(b - a)
+	if cross.length_squared() < 1e-18:
+		return
+	var along := normal.cross(Vector3.BACK).normalized()
+	var across := normal.cross(along)
+	for point: Vector3 in [a, b, c] if cross.dot(normal) > 0 else [a, c, b]:
+		st.set_normal(normal)
+		st.set_uv(Vector2(point.dot(along), point.dot(across)))
+		st.add_vertex(point)
 
 
 func _build_seats() -> void:
@@ -154,17 +247,11 @@ func _build_seats() -> void:
 		eye.x = absf(eye.x) * side[1]
 		seat.transform = Transform3D(datum.seat_body_basis(side[1]), eye)
 		add_child(seat)
-		var pan := BoxMesh.new()
-		pan.size = datum.seat_pan
-		var pan_mi := _add_mesh(seat, "Pan", pan, Transform3D(Basis.IDENTITY, datum.seat_pan_centre), _seat_mat)
-		_add_cushion(pan_mi, datum.seat_pan)
-		var back := BoxMesh.new()
-		back.size = datum.seat_back
+		# CabinSeatStructure supplies the clipped bases and all soft goods.
+		_add_mesh(seat, "Pan", null, Transform3D(Basis.IDENTITY, datum.seat_pan_centre), _seat_mat)
 		var back_basis := Basis(Vector3.RIGHT, deg_to_rad(datum.seat_back_angle_deg))
-		var back_mi := _add_mesh(seat, "Back", back, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
-		_add_cushion(back_mi, datum.seat_back)
+		_add_mesh(seat, "Back", null, Transform3D(back_basis, datum.seat_back_centre), _seat_mat)
 		CabinSeatStructure.build(seat, datum)
-		_add_restraint_webbing(seat)
 		_add_seat_furniture(seat, float(side[1]))
 		var eye_marker := SphereMesh.new()
 		eye_marker.radius = 0.015
@@ -203,15 +290,15 @@ func _build_hatches() -> void:
 		_add_box(plate, "SideIn", Vector3((hw - ww) / 2.0, t, wl), Vector3(-side[1] * (ww / 2.0 + (hw - ww) / 4.0), 0, wz), _hatch_mat)
 		# The plate's rectangular hole is the pane's extent; a bezel fills it
 		# out to the pane's truncated-ellipse outline (CabinWindowOutline).
-		var outline := CabinWindowOutline.points(datum.window_size, datum.window_narrow_sign(side[1]))
+		var narrow := datum.window_narrow_sign(side[1])
+		var outline := CabinWindowOutline.points(datum.window_size, narrow)
 		var bezel := CabinWindowOutline.ring_mesh(CabinWindowOutline.rect(datum.window_size), outline, -t / 2.0, t / 2.0)
 		_add_mesh(plate, "WindowBezel", bezel, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _hatch_mat)
 		var win := CabinWindowOutline.pane_mesh(outline, -0.005, 0.005)
 		var glass := _add_mesh(plate, "Window", win, Transform3D(Basis.IDENTITY, Vector3(0, 0, wz)), _window_mat.duplicate())
-		glass.set_meta("narrow_sign", datum.window_narrow_sign(side[1]))
+		glass.set_meta("narrow_sign", narrow)
 		glass.add_to_group("window")
-		_add_window_frame(plate, side[1], ww, wl, wz)
-		_add_hatch_fasteners(plate, ww, wl, wz)
+		_add_window_frame(plate, outline, narrow, t * 0.5)
 
 
 func _add_box(parent: Node, name: String, size: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
@@ -224,35 +311,22 @@ func _wall_shader() -> Shader:
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
-render_mode cull_front;
-uniform mat4 window_inv[2];
-uniform float window_narrow[2];
-uniform vec3 window_half = vec3(0.14, 0.2, 0.11);
-uniform float window_reach = 0.6;
 uniform vec4 albedo : source_color = vec4(0.42, 0.47, 0.42, 1.0);
 uniform bool use_material_maps = false;
 uniform sampler2D albedo_map : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D roughness_map : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float material_roughness = 0.9;
-varying vec3 world_pos;
-void vertex() { world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+varying vec3 cabin_pos;
+void vertex() { cabin_pos = VERTEX; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 void fragment() {
-	for (int i = 0; i < 2; i++) {
-		vec3 l = (window_inv[i] * vec4(world_pos, 1.0)).xyz;
-		// Truncated ellipse, as CabinWindowOutline.contains().
-		float s = window_narrow[i];
-		float semi = window_reach * 2.0 * window_half.x;
-		vec2 q = vec2((l.x - s * (window_half.x - semi)) / semi, l.z / window_half.z);
-		if (dot(q, q) <= 1.0 && -s * l.x <= window_half.x && abs(l.y) < window_half.y) { discard; }
-	}
-	float ring = smoothstep(0.012, 0.0, abs(fract(world_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
-	float grime = vnoise(world_pos.xy * 9.0 + world_pos.z * 3.0) * 0.12 + vnoise(world_pos.xz * 41.0) * 0.05;
+	float ring = 1.0 - smoothstep(0.0, 0.012, abs(fract(cabin_pos.z * 4.0 + 0.5) - 0.5) - 0.02);
+	float grime = vnoise(cabin_pos.xy * 9.0 + cabin_pos.z * 3.0) * 0.12 + vnoise(cabin_pos.xz * 41.0) * 0.05;
 	vec3 surface_albedo = albedo.rgb;
 	float surface_roughness = material_roughness;
 	if (use_material_maps) {
@@ -265,24 +339,6 @@ void fragment() {
 }
 """
 	return sh
-
-
-func _update_window_cutouts() -> void:
-	var wins := get_tree().get_nodes_in_group("window") if is_inside_tree() else []
-	var invs: Array[Transform3D] = []
-	var narrow := PackedFloat32Array()
-	for w in wins:
-		if is_ancestor_of(w):
-			invs.append((w as Node3D).global_transform.affine_inverse())
-			narrow.append(float(w.get_meta("narrow_sign", 1.0)))
-	while invs.size() < 2:
-		invs.append(Transform3D(Basis.IDENTITY, Vector3(1e6, 1e6, 1e6)))
-		narrow.append(1.0)
-	_wall_mat.set_shader_parameter("window_inv", invs)
-	_wall_mat.set_shader_parameter("window_narrow", narrow)
-	_wall_mat.set_shader_parameter("window_reach", CabinWindowOutline.ELLIPSE_REACH)
-	_wall_mat.set_shader_parameter("window_half",
-		Vector3(datum.window_size.x / 2.0, 0.2, datum.window_size.y / 2.0))
 
 
 func _build_panels() -> void:
@@ -318,44 +374,10 @@ func _build_panels() -> void:
 	_create_panel_mounts()
 
 
-## Raised bezel around a generated plate. Width and depth are estimated presentation values
-## so the plate reads as a framed panel, not a drawing. One thin strip per edge of the plate's
-## shaped outline, laid just OUTSIDE it, so a lip can never enclose or shadow a control on the
-## face (it used to be a rectangle on the placement bound, which cut across wing edges).
-## The highest edge is named LipTop; the rest are Lip0, Lip1, ...
+## One continuous bevel per native plate, in the same frame as the face.
 func _add_panel_lip(plate: MeshInstance3D, panel: Dictionary) -> void:
-	var w := PANEL_LIP_WIDTH
-	var d := PANEL_LIP_DEPTH
-	var z := 0.01 + d * 0.5
-	var outline := CabinPanelStructure.outline(panel)
-	var n := outline.size()
-	if n < 3:
-		return
-	var clockwise := Geometry2D.is_polygon_clockwise(outline)
-	var top_edge := 0
-	var top_y := -INF
-	for i in n:
-		var mid_y := (outline[i].y + outline[(i + 1) % n].y) * 0.5
-		if mid_y > top_y:
-			top_y = mid_y
-			top_edge = i
-	for i in n:
-		var a := outline[i]
-		var b := outline[(i + 1) % n]
-		var edge := b - a
-		var length := edge.length()
-		if length < 0.002:
-			continue
-		var t := edge / length
-		# The outward normal is the edge tangent turned toward the outside of the polygon.
-		var out := Vector2(t.y, -t.x) if clockwise else Vector2(-t.y, t.x)
-		var centre := (a + b) * 0.5 + out * (w * 0.5)
-		var x_axis := Vector3(t.x, t.y, 0.0)
-		var y_axis := Vector3.BACK.cross(x_axis)
-		var box := BoxMesh.new()
-		box.size = Vector3(length, w, d)
-		_add_mesh(plate, "LipTop" if i == top_edge else "Lip%d" % i, box,
-			Transform3D(Basis(x_axis, y_axis, Vector3.BACK), Vector3(centre.x, centre.y, z)), _bezel_mat)
+	var lip := CabinPanelStructure.lip_mesh(panel, PANEL_LIP_WIDTH, PANEL_LIP_DEPTH)
+	_add_mesh(plate, "Lip", lip, Transform3D.IDENTITY, _bezel_mat)
 
 
 func _try_instance_panels_glb() -> bool:
@@ -438,90 +460,24 @@ func _create_panel_mounts() -> void:
 		_panel_mounts[p["name"]] = mount
 
 
-## Soft-good slab on a seat pan or back. Thickness is estimated presentation.
-func _add_cushion(host: MeshInstance3D, size: Vector3) -> void:
-	var cush := BoxMesh.new()
-	cush.size = Vector3(size.x * 0.92, CUSHION_THICKNESS, size.z * 0.92)
-	var y := size.y * 0.5 + CUSHION_THICKNESS * 0.5
-	_add_mesh(host, "Cushion", cush, Transform3D(Basis.IDENTITY, Vector3(0.0, y, 0.0)), _cushion_mat)
-
-
-## Restraint webbing on the existing seat boxes. Width, thickness and path
-## are estimated presentation (grey Dacron-like straps in S65-29642); not a
-## harness drawing and not a new seat datum.
-func _add_restraint_webbing(seat: Node3D) -> void:
-	var web := Node3D.new()
-	web.name = "Webbing"
-	seat.add_child(web)
-	var pan := datum.seat_pan
-	var pan_c := datum.seat_pan_centre
-	var back := datum.seat_back
-	var back_c := datum.seat_back_centre
-	var y_lap := pan_c.y + pan.y * 0.5 + CUSHION_THICKNESS + WEB_T * 0.5
-	var z_lap := pan_c.z - 0.02
-	_add_box(web, "LapBelt", Vector3(pan.x * 0.90, WEB_T, WEB_W), Vector3(0.0, y_lap, z_lap), _webbing_mat)
-	_add_box(web, "Buckle", Vector3(0.056, 0.016, 0.044), Vector3(0.0, y_lap + 0.008, z_lap), _buckle_mat)
-	var y_leg := y_lap
-	var z_leg := pan_c.z - pan.z * 0.28
-	_add_box(web, "LegL", Vector3(pan.x * 0.36, WEB_T, WEB_W * 0.85), Vector3(-pan.x * 0.22, y_leg, z_leg), _webbing_mat)
-	_add_box(web, "LegR", Vector3(pan.x * 0.36, WEB_T, WEB_W * 0.85), Vector3(pan.x * 0.22, y_leg, z_leg), _webbing_mat)
-	var buckle := Vector3(0.0, y_lap, z_lap)
-	var shoulder_y := back_c.y + back.y * 0.22
-	var shoulder_z := back_c.z - back.z * 0.55
-	_add_strap(web, "ShoulderL", Vector3(-0.11, shoulder_y, shoulder_z), buckle + Vector3(-0.03, 0.01, 0.0), WEB_W)
-	_add_strap(web, "ShoulderR", Vector3(0.11, shoulder_y, shoulder_z), buckle + Vector3(0.03, 0.01, 0.0), WEB_W)
-	var chest_y := lerpf(shoulder_y, y_lap, 0.28)
-	var chest_z := lerpf(shoulder_z, z_lap, 0.28)
-	_add_box(web, "ChestStrap", Vector3(0.22, WEB_T, WEB_W * 0.75), Vector3(0.0, chest_y, chest_z), _webbing_mat)
-	var y_stir := pan_c.y + pan.y * 0.15
-	var z_stir := pan_c.z - pan.z * 0.48
-	_add_box(web, "StirrupL", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(-0.10, y_stir, z_stir), _webbing_mat)
-	_add_box(web, "StirrupR", Vector3(WEB_W * 0.7, WEB_T, 0.09), Vector3(0.10, y_stir, z_stir), _webbing_mat)
-func _add_attitude_handle(seat: Node3D, inboard: float) -> void:
+## NASA-HIST-DIAG GEMINI-CABIN-EQUIPMENT-1/2 show one central handle.
+## Keep the command-seat preview path, with the console's own datum pose.
+func _add_attitude_handle(seat: Node3D) -> void:
 	var h := Node3D.new()
 	h.name = "AttitudeHandle"
-	# Hand height follows the pan, so it stays at the crewman's hip when the torso length changes.
-	h.position = Vector3(inboard * 0.22, datum.seat_pan_centre.y + 0.10, -0.06)
-	h.rotation_degrees = Vector3(-22.0, inboard * 10.0, 0.0)
+	h.transform = seat.transform.affine_inverse() * datum.hand_controller_mount
 	seat.add_child(h)
-	_add_box(h, "Base", Vector3(0.05, 0.028, 0.05), Vector3.ZERO, _bezel_mat)
-	_add_tube(h, "Shaft", Vector3(0.0, 0.014, 0.0), Vector3(0.0, 0.09, -0.02), 0.011, _bezel_mat)
-	_add_box(h, "Grip", Vector3(0.036, 0.11, 0.042), Vector3(0.0, 0.15, -0.03), _seat_mat)
-	_add_box(h, "Trigger", Vector3(0.012, 0.028, 0.016), Vector3(0.0, 0.125, -0.052), _buckle_mat)
+	CONTROLLER_VISUALS.attitude(h, h)
 
 
-## Thin box from [param a] to [param b] in seat-local space. Length follows
-## the existing seat boxes; it is not a sourced strap path.
-func _add_strap(parent: Node, name: String, a: Vector3, b: Vector3, width: float) -> MeshInstance3D:
-	var delta := b - a
-	var length := delta.length()
-	if length < 0.01:
-		return _add_box(parent, name, Vector3(width, WEB_T, width), a, _webbing_mat)
-	var z_axis := delta / length
-	var x_axis := z_axis.cross(Vector3.UP)
-	if x_axis.length() < 0.08:
-		x_axis = z_axis.cross(Vector3.RIGHT)
-	x_axis = x_axis.normalized()
-	var y_axis := z_axis.cross(x_axis).normalized()
-	var box := BoxMesh.new()
-	box.size = Vector3(width, WEB_T, length)
-	return _add_mesh(parent, name, box, Transform3D(Basis(x_axis, y_axis, z_axis), (a + b) * 0.5), _webbing_mat)
-
-
-## Headrest, armrests, outboard arm loop, and draped suit lines. All sizes
-## and paths are estimated presentation so the couch reads as occupied
-## hardware, not a sourced crew-station drawing.
+## Additional fittings only. The installed seat already includes its
+## head support, side guards, crowned pads and four draped restraints.
 func _add_seat_furniture(seat: Node3D, side_sign: float) -> void:
 	var pan := datum.seat_pan
 	var pan_c := datum.seat_pan_centre
-	var back := datum.seat_back
-	var back_c := datum.seat_back_centre
 	var inboard := -side_sign
-	_add_box(seat, "Headrest", Vector3(0.28, 0.09, 0.10), Vector3(0.0, back_c.y + back.y * 0.42, back_c.z - 0.02), _cushion_mat)
 	var arm_y := pan_c.y + pan.y * 0.55
 	var arm_z := pan_c.z - 0.04
-	_add_box(seat, "ArmrestOut", Vector3(0.05, 0.035, 0.30), Vector3(side_sign * pan.x * 0.48, arm_y, arm_z), _seat_mat)
-	_add_box(seat, "ArmrestIn", Vector3(0.05, 0.035, 0.30), Vector3(inboard * pan.x * 0.48, arm_y, arm_z), _seat_mat)
 	var loop := TorusMesh.new()
 	loop.inner_radius = 0.052
 	loop.outer_radius = 0.060
@@ -539,7 +495,8 @@ func _add_seat_furniture(seat: Node3D, side_sign: float) -> void:
 	_add_hose_run(hoses, "O2Hose", [chest, drape, drop, couple], HOSE_R, _hose_mat)
 	_add_hose_run(hoses, "CommLine", [chest + Vector3(0.02, -0.02, 0.02), drape + Vector3(0.03, -0.01, 0.01), drop + Vector3(0.03, 0.0, 0.02), couple + Vector3(0.03, 0.01, 0.02)], CABLE_R, _cable_mat)
 	_add_box(hoses, "O2Coupler", Vector3(0.028, 0.028, 0.036), couple, _buckle_mat)
-	_add_attitude_handle(seat, inboard)
+	if preview_controllers and side_sign < 0.0:
+		_add_attitude_handle(seat)
 	_add_map_case(seat, side_sign)
 
 
@@ -624,15 +581,15 @@ func _build_flood_cans() -> void:
 func _build_maneuver_handle() -> void:
 	var h := Node3D.new()
 	h.name = "ManeuverHandle"
-	h.position = Vector3(0.0, -0.26, -0.22)
+	h.transform = datum.maneuver_controller_mount
 	add_child(h)
-	_add_box(h, "Pedestal", Vector3(0.08, 0.06, 0.08), Vector3.ZERO, _bezel_mat)
-	_add_tube(h, "Shaft", Vector3(0.0, 0.03, 0.0), Vector3(0.0, 0.11, 0.0), 0.010, _bezel_mat)
-	_add_box(h, "Bar", Vector3(0.14, 0.018, 0.022), Vector3(0.0, 0.12, 0.0), _seat_mat)
-	_add_box(h, "KnobL", Vector3(0.022, 0.022, 0.022), Vector3(-0.07, 0.12, 0.0), _buckle_mat)
-	_add_box(h, "KnobR", Vector3(0.022, 0.022, 0.022), Vector3(0.07, 0.12, 0.0), _buckle_mat)
-	_add_box(h, "Clip", Vector3(0.028, 0.008, 0.012), Vector3(0.0, 0.038, 0.05), _buckle_mat)
-	_add_box(h, "Sheet", Vector3(0.10, 0.002, 0.16), Vector3(0.0, 0.034, 0.12), _webbing_mat)
+	if preview_controllers:
+		CONTROLLER_VISUALS.maneuver(h, h)
+	# The flight-plan clip stays on the centre pedestal in both scenes.
+	var centre := h.transform.affine_inverse() * Vector3(0.0, -0.26, -0.22)
+	_add_box(h, "Pedestal", Vector3(0.08, 0.06, 0.08), centre, _bezel_mat)
+	_add_box(h, "Clip", Vector3(0.028, 0.008, 0.012), centre + Vector3(0.0, 0.038, 0.05), _buckle_mat)
+	_add_box(h, "Sheet", Vector3(0.10, 0.002, 0.16), centre + Vector3(0.0, 0.034, 0.12), _webbing_mat)
 
 
 func _build_periscope() -> void:
@@ -747,39 +704,32 @@ func _add_map_case(seat: Node3D, side_sign: float) -> void:
 	_add_box(c, "Card", Vector3(0.002, 0.14, 0.16), Vector3(-side_sign * 0.028, 0.0, 0.0), _webbing_mat)
 
 
-## Darker lip around the hatch window so the pane reads as a framed opening.
-## Width and depth are estimated; the opening size comes from the existing datum.
-func _add_window_frame(plate: Node3D, side_sign: float, ww: float, wl: float, wz: float) -> void:
-	var w := WINDOW_FRAME_WIDTH
-	var d := WINDOW_FRAME_DEPTH
-	var y := 0.018
-	_add_box(plate, "WinFrameFwd", Vector3(ww + 2.0 * w, d, w), Vector3(0.0, y, wz - wl * 0.5 - w * 0.5), _bezel_mat)
-	_add_box(plate, "WinFrameAft", Vector3(ww + 2.0 * w, d, w), Vector3(0.0, y, wz + wl * 0.5 + w * 0.5), _bezel_mat)
-	_add_box(plate, "WinFrameOut", Vector3(w, d, wl), Vector3(side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
-	_add_box(plate, "WinFrameIn", Vector3(w, d, wl), Vector3(-side_sign * (ww * 0.5 + w * 0.5), y, wz), _bezel_mat)
-func _add_hatch_fasteners(plate: Node3D, ww: float, wl: float, wz: float) -> void:
+## The outside retainer and the crew-side lip follow the same pane.
+## Ring section, screw spacing and count remain presentation estimates.
+func _add_window_frame(plate: Node3D, outline: PackedVector2Array, narrow: float, face: float) -> void:
+	var outer := CabinWindowOutline.points(datum.window_size, narrow, WINDOW_FRAME_WIDTH)
+	var ring := CabinWindowOutline.ring_mesh(outer, outline, face, face + WINDOW_FRAME_DEPTH)
+	var offset := Vector3(0, 0, datum.window_offset_along)
+	_add_mesh(plate, "WindowRetainer", ring, Transform3D(Basis.IDENTITY, offset), _bezel_mat)
 	var group := Node3D.new()
 	group.name = "Fasteners"
+	group.position = offset
 	plate.add_child(group)
-	var y := 0.022
-	var inset := 0.018
-	var pts: Array[Vector3] = [
-		Vector3(-ww * 0.25, y, wz - wl * 0.5 - inset),
-		Vector3(ww * 0.25, y, wz - wl * 0.5 - inset),
-		Vector3(-ww * 0.25, y, wz + wl * 0.5 + inset),
-		Vector3(ww * 0.25, y, wz + wl * 0.5 + inset),
-		Vector3(-ww * 0.5 - inset, y, wz - wl * 0.25),
-		Vector3(-ww * 0.5 - inset, y, wz + wl * 0.25),
-		Vector3(ww * 0.5 + inset, y, wz - wl * 0.25),
-		Vector3(ww * 0.5 + inset, y, wz + wl * 0.25),
-	]
-	for i in range(pts.size()):
-		var cap := CylinderMesh.new()
-		cap.top_radius = 0.004
-		cap.bottom_radius = 0.004
-		cap.height = 0.006
-		cap.radial_segments = 8
-		_add_mesh(group, "Fastener%d" % i, cap, Transform3D(Basis.IDENTITY, pts[i]), _bezel_mat)
+	var path := Curve2D.new()
+	path.bake_interval = WINDOW_FRAME_WIDTH * 0.25
+	for point in CabinWindowOutline.points(datum.window_size, narrow, WINDOW_FRAME_WIDTH * 0.5):
+		path.add_point(point)
+	path.add_point(path.get_point_position(0))
+	var cap := CylinderMesh.new()
+	cap.top_radius = WINDOW_FRAME_WIDTH * 0.4
+	cap.bottom_radius = cap.top_radius
+	cap.height = WINDOW_FRAME_DEPTH
+	cap.radial_segments = 8
+	var y := face + WINDOW_FRAME_DEPTH + cap.height * 0.5
+	for i in 8:
+		var point := path.sample_baked(path.get_baked_length() * i / 8.0)
+		var xf := Transform3D(Basis.IDENTITY, Vector3(point.x, y, point.y))
+		_add_mesh(group, "Fastener%d" % i, cap, xf, _buckle_mat)
 
 
 ## Stable attachment frame: local X/Y are panel coordinates and +Z faces

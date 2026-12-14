@@ -2,7 +2,7 @@
 ## in authentic mode; none of them ever moves the camera. Presentation
 ## only: reads body rates and the entry state, writes present.comfort.*.
 ##
-## Reads:  guid.rate.*, aero.q_dyn_pa, mission.phase, guid.att.lvlh
+## Reads:  guid.rate.*, aero.q_dyn_pa, guid.att.lvlh
 ## Writes: present.comfort.vignette (0..1), present.comfort.horizon (bool),
 ##         present.comfort.authentic (bool)
 extends Node3D
@@ -16,39 +16,19 @@ extends Node3D
 ## Authentic mode disables every aid regardless of the switches above.
 @export var authentic: bool = false
 
+## Presentation time constant in seconds, independent of the mission clock.
+const FADE_SECONDS := 0.12
+
+var cabin: Node3D
 var vignette: float = 0.0
-var _quad: MeshInstance3D
-var _mat: ShaderMaterial
 var _ring: MeshInstance3D
 
 
 func _ready() -> void:
-	# Full-screen quad just in front of the camera with a radial fade.
-	_quad = MeshInstance3D.new()
-	_quad.name = "Vignette"
-	var qm := QuadMesh.new()
-	qm.size = Vector2(2.0, 2.0)
-	_quad.mesh = qm
-	_quad.position = Vector3(0, 0, -0.3)
-	var sh := Shader.new()
-	sh.code = """
-shader_type spatial;
-render_mode unshaded, blend_mix, depth_test_disabled, cull_disabled, depth_draw_never;
-uniform float amount = 0.0;
-void fragment() {
-	float r = length(UV - vec2(0.5)) * 2.0;
-	float a = smoothstep(1.2 - amount, 1.6 - amount, r) * amount;
-	ALBEDO = vec3(0.0);
-	ALPHA = clamp(a, 0.0, 1.0);
-}
-"""
-	_mat = ShaderMaterial.new()
-	_mat.shader = sh
-	_quad.material_override = _mat
-	_quad.visible = false
-	add_child(_quad)
+	_set_window_amount(0.0)
 	_ring = MeshInstance3D.new()
 	_ring.name = "HorizonRing"
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tm := TorusMesh.new()
 	tm.inner_radius = 0.98
 	tm.outer_radius = 1.0
@@ -62,12 +42,25 @@ void fragment() {
 	add_child(_ring)
 
 
-func _process(_delta: float) -> void:
-	update_from_bus()
+## The window shader computes the fade in each eye's projection. Confining
+## it to the installed panes leaves controls, text and nearby hands alone.
+func _set_window_amount(amount: float) -> void:
+	if not is_instance_valid(cabin):
+		return
+	for node in get_tree().get_nodes_in_group(&"window"):
+		if node is MeshInstance3D and cabin.is_ancestor_of(node):
+			var glass := node.material_override as ShaderMaterial
+			if glass:
+				glass.set_shader_parameter(&"comfort_amount", amount)
 
 
-## Pure update so tests can drive it without frames.
-func update_from_bus() -> void:
+func _process(delta: float) -> void:
+	update_from_bus(delta)
+
+
+## Frame updates ease the fade. An explicit menu or checkpoint refresh
+## applies the requested state immediately, including the authentic override.
+func update_from_bus(delta: float = 0.0) -> void:
 	var rate := Vector3(float(Bus.get_value("guid.rate.roll", 0.0)), float(Bus.get_value("guid.rate.pitch", 0.0)),
 		float(Bus.get_value("guid.rate.yaw", 0.0))).length()
 	var v := clampf(inverse_lerp(vignette_start_deg_s, vignette_full_deg_s, rate), 0.0, 1.0)
@@ -76,18 +69,20 @@ func update_from_bus() -> void:
 	v = maxf(v, clampf(q / 30000.0, 0.0, 0.6))
 	if authentic or not vignette_enabled:
 		v = 0.0
-	vignette = v
-	_mat.set_shader_parameter("amount", v)
-	_quad.visible = v > 0.01
+	elif delta > 0.0 and absf(v - vignette) > 0.0001:
+		v = lerpf(vignette, v, 1.0 - exp(-delta / FADE_SECONDS))
+	if v != vignette or delta == 0.0:
+		vignette = v
+		_set_window_amount(vignette)
 	var horizon := horizon_aid and not authentic
 	_ring.visible = horizon
 	if horizon:
-		# Ring lies in the LVLH horizontal plane as seen from the cabin.
-		var q_att = Bus.get_value("guid.att.lvlh", null)
+		# A TorusMesh already lies in XZ. Its +Y normal is local up, so
+		# rotate from LVLH to the cabin without inheriting head rotation.
+		var q_att = Bus.get_value("guid.att.lvlh", Quaternion.IDENTITY)
 		if q_att is Quaternion:
 			var b := Frames.BODY_TO_GODOT
-			var r_godot := b * Basis(q_att as Quaternion) * b.inverse()
-			_ring.global_transform.basis = r_godot.inverse() * Basis(Vector3.RIGHT, PI / 2.0)
+			_ring.global_basis = b * Basis(q_att as Quaternion).transposed() * b.transposed()
 	Bus.set_value("present.comfort.vignette", v)
 	Bus.set_value("present.comfort.horizon", horizon)
 	Bus.set_value("present.comfort.authentic", authentic)

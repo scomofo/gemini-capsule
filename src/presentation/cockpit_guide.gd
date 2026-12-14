@@ -21,6 +21,13 @@ var archive_toggle: Callable
 
 var _layer: CanvasLayer
 var _panel: PanelContainer
+var _compact := false
+var _density: Button
+var _current_card: PanelContainer
+var _details: VBoxContainer
+var _restart_button: Button
+var _hint: Label
+var _scroll: ScrollContainer
 var _reopen: Button
 var _resize_handle: Control
 var _selector: OptionButton
@@ -268,7 +275,7 @@ func _sync_visibility() -> void:
 	if _panel != null:
 		_panel.visible = shown
 		_reopen.visible = _capture_visible and not shown
-		_resize_handle.visible = shown
+		_resize_handle.visible = shown and not _compact
 	if is_instance_valid(_xr_card):
 		_xr_card.visible = shown
 
@@ -334,6 +341,8 @@ func _build_desktop() -> void:
 	var caption := _label(header, "Caption", 14, ACCENT)
 	caption.text = "FLIGHT CHECKLIST"
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_density = _button(header, "Density", "Step only", _toggle_density)
+	_density.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_button(header, "Collapse", "Hide [C]", toggle).size_flags_horizontal = Control.SIZE_SHRINK_END
 	_selector = OptionButton.new()
 	_selector.name = "ProcedureSelector"
@@ -348,6 +357,7 @@ func _build_desktop() -> void:
 	body.add_child(_selector)
 	_progress = _label(body, "Progress", 15, MUTED)
 	var scroll := ScrollContainer.new()
+	_scroll = scroll
 	scroll.name = "ContentScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -367,12 +377,12 @@ func _build_desktop() -> void:
 	_start_message = _label(_start_confirmation, "Message", 18, Color(1.0, 0.78, 0.44))
 	_confirm_start = _button(_start_confirmation, "ConfirmStart", "Start new flight", confirm_flight_start)
 	_cancel_start = _button(_start_confirmation, "CancelStart", "Keep current flight", cancel_flight_start)
-	var current_card := PanelContainer.new()
-	current_card.add_theme_stylebox_override("panel", _style(Color(0.075, 0.12, 0.15), Color(0.26, 0.56, 0.49)))
-	content.add_child(current_card)
+	_current_card = PanelContainer.new()
+	_current_card.add_theme_stylebox_override("panel", _style(Color(0.075, 0.12, 0.15), Color(0.26, 0.56, 0.49)))
+	content.add_child(_current_card)
 	var current_box := VBoxContainer.new()
 	current_box.add_theme_constant_override("separation", 9)
-	current_card.add_child(current_box)
+	_current_card.add_child(current_box)
 	_label(current_box, "CurrentCaption", 13, ACCENT).text = "CURRENT STEP"
 	_action = _label(current_box, "CurrentAction", 22)
 	_state = _label(current_box, "ControlState", 18, Color(0.81, 0.88, 0.95))
@@ -381,20 +391,24 @@ func _build_desktop() -> void:
 	content.add_child(_reader_box)
 	_reader = _label(_reader_box, "Reading", 22)
 	_button(_reader_box, "BackToStep", "Return to current step", _return_to_step)
-	_label(content, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
-	_audio_status = _label(content, "AudioStatus", 15, MUTED)
-	_preview_button = _button(content, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
+	_details = VBoxContainer.new()
+	_details.add_theme_constant_override("separation", 11)
+	content.add_child(_details)
+	_label(_details, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
+	_audio_status = _label(_details, "AudioStatus", 15, MUTED)
+	_preview_button = _button(_details, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
 	_rows = VBoxContainer.new()
 	_rows.name = "NearbySteps"
 	_rows.add_theme_constant_override("separation", 10)
-	content.add_child(_rows)
+	_details.add_child(_rows)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	body.add_child(actions)
 	_continue = _button(actions, "Continue", "Continue [N]", acknowledge)
 	_find = _button(actions, "FindControl", "Find control", inspect_current)
-	_button(body, "Restart", "Restart this checklist", restart)
-	_label(body, "Hint", 13, MUTED).text = "Read controls: Shift + wheel or Z\nEsc returns your view · Drag left edge to resize"
+	_restart_button = _button(body, "Restart", "Restart this checklist", restart)
+	_hint = _label(body, "Hint", 13, MUTED)
+	_hint.text = "Read controls: Shift + wheel or Z\nEsc returns your view · Drag left edge to resize"
 	_resize_handle = Control.new()
 	_resize_handle.name = "ResizeHandle"
 	_resize_handle.mouse_default_cursor_shape = Control.CURSOR_HSIZE
@@ -414,6 +428,19 @@ func _build_desktop() -> void:
 	_layout_desktop()
 
 
+func _toggle_density() -> void:
+	_compact = not _compact
+	_density.text = "Full list" if _compact else "Step only"
+	_selector.visible = not _compact
+	_title.visible = not _compact
+	_details.visible = not _compact
+	_restart_button.visible = not _compact
+	_hint.visible = not _compact
+	_scroll.scroll_vertical = 0
+	_layout_desktop()
+	refresh()
+
+
 func _layout_desktop() -> void:
 	# A new flight can detach this guide while a minimum-size notification is
 	# already deferred. It no longer has a viewport at that point.
@@ -421,8 +448,10 @@ func _layout_desktop() -> void:
 		return
 	var screen := get_viewport().get_visible_rect().size
 	_width = clampf(_width, minf(320.0, screen.x - 28.0), minf(560.0, screen.x - 28.0))
-	_panel.position = Vector2(screen.x - _width - 14.0, 14.0)
-	_panel.size = Vector2(_width, maxf(200.0, screen.y - 28.0))
+	var w := minf(_width, 346.0) if _compact else _width
+	var h := minf(screen.y - 28.0, 390.0) if _compact else screen.y - 28.0
+	_panel.position = Vector2(screen.x - w - 14.0, 14.0)
+	_panel.size = Vector2(w, maxf(200.0, h))
 	_resize_handle.position = _panel.position
 	_resize_handle.size = Vector2(9, _panel.size.y)
 	_reopen.position = Vector2(screen.x - 170.0, screen.y - 56.0)
@@ -553,13 +582,15 @@ func refresh() -> void:
 	if _pending_start_phase != start_phase:
 		_pending_start_phase = ""
 	var confirming := not _pending_start_phase.is_empty()
-	var destination := "the launch pad" if start_phase == "prelaunch" else "orbit"
-	var start_message := "Start a new flight on the launch pad?" if start_phase == "prelaunch" else "Start a new flight in orbit?"
+	var destination := "on the launch pad" if start_phase == "prelaunch" else "in the practice orbit"
+	var start_message := "Start a new flight on the launch pad?" if start_phase == "prelaunch" else "Start a new flight in the practice orbit?"
 	start_message += " Unsaved flight progress will be replaced. F5 saves the current flight first."
 	var rows: Array = assist.get_rows()
 	var current_index := int(progress.get("completed", 0))
 	var nearby: Array = []
 	for row in rows:
+		if row["state"] == "current":
+			continue  # Already shown on the current-step card.
 		if int(row["index"]) >= maxi(0, current_index - 1) and int(row["index"]) <= current_index + 2:
 			nearby.append(row)
 	if _panel != null:
@@ -571,7 +602,7 @@ func refresh() -> void:
 		_warning.text = warning
 		_warning.visible = not warning.is_empty() and warning != action
 		_start_flight.visible = not start_phase.is_empty() and not confirming
-		_start_flight.text = "Start on launch pad" if start_phase == "prelaunch" else "Start a new orbit flight"
+		_start_flight.text = "Start on launch pad" if start_phase == "prelaunch" else "Start practice orbit"
 		_start_confirmation.visible = confirming
 		_start_message.text = start_message
 		_continue.visible = not confirming and assist.can_acknowledge()
@@ -581,7 +612,8 @@ func refresh() -> void:
 			"clear_fault": _continue.text = "Clear fault [N]"
 			_: _continue.text = "Continue [N]"
 		_find.disabled = not controls.has(target)
-		_reader_box.visible = not _reader_id.is_empty()
+		_current_card.visible = not _compact or (_reader_id.is_empty() and not confirming)
+		_reader_box.visible = not _reader_id.is_empty() and not confirming
 		_reader.text = _read_text(_reader_id)
 		_audio_status.text = audio_status_text()
 		_preview_button.disabled = not archive_toggle.is_valid() or not bool(Bus.get_value("audio.archive.available", false))
@@ -593,8 +625,8 @@ func refresh() -> void:
 				_rows.remove_child(child)
 				child.queue_free()
 			for row in nearby:
-				var tag: String = {"completed": "DONE", "current": "NOW", "upcoming": "NEXT"}.get(row["state"], "NEXT")
-				var line := _label(_rows, "Step%d" % int(row["number"]), 16, ACCENT if tag == "NOW" else MUTED)
+				var tag := "DONE" if row["state"] == "completed" else "NEXT"
+				var line := _label(_rows, "Step%d" % int(row["number"]), 16, MUTED)
 				line.text = "%s  %d. %s" % [tag, int(row["number"]), str(row["text"])]
 	if _xr_text != null:
 		if confirming:
@@ -602,7 +634,7 @@ func refresh() -> void:
 			_xr_text.text = "NEW FLIGHT\n\n" + start_message + "\n\nWrist START FLT confirms.\nCANCEL keeps the current flight."
 		elif not start_phase.is_empty():
 			_xr_text.font_size = 42
-			_xr_text.text = title + "\n\n" + warning + "\n\nWrist START FLT offers a fresh start at " + destination + "."
+			_xr_text.text = title + "\n\n" + warning + "\n\nWrist START FLT offers a fresh start " + destination + "."
 		elif not _reader_id.is_empty():
 			_xr_text.font_size = 54
 			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"

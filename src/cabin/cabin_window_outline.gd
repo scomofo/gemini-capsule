@@ -43,7 +43,7 @@ static func points(size: Vector2, narrow_sign: float, grow := 0.0) -> PackedVect
 	return Geometry2D.offset_polygon(rounded, CORNER_RADIUS + grow, Geometry2D.JOIN_ROUND)[0]
 
 
-## The unrounded shape, for the wall shader's cut-out and for tests.
+## Analytic containment test for the unrounded shape.
 static func contains(size: Vector2, narrow_sign: float, p: Vector2) -> bool:
 	var a := size.x
 	var semi := Vector2(ELLIPSE_REACH * a, size.y * 0.5)
