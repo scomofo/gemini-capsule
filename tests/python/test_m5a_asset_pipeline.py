@@ -29,6 +29,13 @@ CUE_HEADER = (
 )
 
 
+def lfs_pointer(payload: bytes) -> bytes:
+    return (
+        "version https://git-lfs.github.com/spec/v1\n"
+        f"oid sha256:{hashlib.sha256(payload).hexdigest()}\nsize {len(payload)}\n"
+    ).encode("ascii")
+
+
 class M5AAssetPipelineTests(unittest.TestCase):
     def test_repository_manifest_is_structurally_valid_after_capcom_promotions(self):
         errors, report = validator.validate_manifest(ROOT)
@@ -104,6 +111,34 @@ class M5AAssetPipelineTests(unittest.TestCase):
             self.assertTrue(any("measurement_record missing" in e for e in errors))
             self.assertTrue(any("master.base_color missing" in e for e in errors))
 
+    def test_pbr_checks_known_dimensions_and_reports_unmaterialized_maps(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            asset = {
+                "id": "PBR_TEST", "state": "runtime_ready", "kind": "pbr_set",
+                "measurement_record": "measure.json", "provenance_path": "source.json",
+            }
+            (root / "measure.json").write_text(json.dumps({
+                "asset_id": asset["id"], "method": "test", "samples": [1],
+            }))
+            (root / "source.json").write_text("{}")
+            header = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+            image = header + struct.pack(">II", 1024, 1024)
+            for group in ("master_maps", "runtime_maps"):
+                asset[group] = {key: f"{group}-{key}.png" for key in validator.PBR_MAPS}
+                for name in asset[group].values():
+                    (root / name).write_bytes(image)
+            missing = root / asset["master_maps"]["normal"]
+            missing.write_bytes(lfs_pointer(image))
+            self.assertIsNone(validator._png_size(missing))
+            errors, deferred = [], []
+            validator._validate_pbr(root, asset, errors, deferred)
+            self.assertEqual(errors, [])
+            self.assertEqual(deferred, [f"PNG dimensions: {missing.name}"])
+            (root / asset["runtime_maps"]["roughness"]).write_bytes(header + struct.pack(">II", 512, 512))
+            validator._validate_pbr(root, asset, errors)
+            self.assertTrue(any("share one pixel size" in error for error in errors), errors)
+
     def _geometry_fixture(self, root: Path, state="runtime_ready", kind="godot_geometry"):
         (root / "docs").mkdir()
         (root / "docs/REFERENCE_SOURCES.md").write_text(
@@ -158,6 +193,24 @@ class M5AAssetPipelineTests(unittest.TestCase):
             errors, report = self._validate_geometry_fixture(root, asset)
             self.assertEqual(errors, [])
             self.assertEqual(report["kinds"], {"godot_geometry": 1})
+
+    def test_glb_check_defers_only_for_a_valid_pointer(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            asset = self._geometry_fixture(root)
+            glb = root / asset["glb_path"]
+            pointer = lfs_pointer(glb.read_bytes())
+            glb.write_bytes(pointer)
+            errors, report = self._validate_geometry_fixture(root, asset)
+            self.assertEqual(errors, [])
+            self.assertEqual(report["deferred_checks"], [f"GLB header: {asset['glb_path']}"])
+            for malformed in (pointer.splitlines()[0], pointer.replace(b"sha256:", b"sha256:z"),
+                              pointer.replace(b"size ", b"size -"), pointer + b"extra\n"):
+                with self.subTest(pointer=malformed):
+                    glb.write_bytes(malformed)
+                    errors, report = self._validate_geometry_fixture(root, asset)
+                    self.assertTrue(any("invalid Git LFS pointer" in error for error in errors), errors)
+                    self.assertEqual(report["deferred_checks"], [])
 
     def test_godot_geometry_requires_generator_and_provenance_from_authoring(self):
         for state in ("authoring", "runtime_ready", "release_ready"):
@@ -286,6 +339,22 @@ class M5AAssetPipelineTests(unittest.TestCase):
                 del row["fallback_recipe"]
             self.assertEqual(self._validate_audio_fixture(root, registry), [])
 
+    def test_wav_pointer_defers_format_check_but_still_requires_runtime_audio_path(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            registry = self._audio_recipe_fixture(root)
+            registry["assets"]["click"].update({
+                "state": "runtime_ready", "master_path": "click.wav", "asset_path": "click.ogg",
+                "provenance_path": "audio-provenance.json",
+            })
+            (root / "audio.json").write_text(json.dumps(registry))
+            (root / "click.ogg").write_bytes(b"test")
+            (root / "click.wav").write_bytes(lfs_pointer(b"test master"))
+            errors, deferred = [], []
+            validator._validate_audio_registry(root, {"required_audio_registry": "audio.json"}, errors, deferred)
+            self.assertEqual(deferred, ["WAV format: click.wav"])
+            self.assertTrue(any("runtime asset_path must live under" in error for error in errors), errors)
+
     def test_schema2_audio_registry_rejects_missing_or_malformed_recipe_and_provenance(self):
         for value in (None, "invalid", []):
             with self.subTest(recipe=value), tempfile.TemporaryDirectory() as td:
@@ -375,6 +444,39 @@ class M5AAssetPipelineTests(unittest.TestCase):
             self.assertEqual(
                 row["asset_path"], "res://assets/audio/comms/gemini_4/GT4_TEST.mp3"
             )
+
+    def test_direct_capcom_compares_pointer_ids_with_runtime_and_source_manifest(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source, cues, _ = self._capcom_fixture(root)
+            runtime, _ = promoter.promote_capcom_audio(root, cue_id="GT4_TEST", source_path=source)
+            payload = source.read_bytes()
+            asset = {
+                "id": "CAPCOM", "state": "runtime_ready", "cue_index": str(cues.relative_to(root)),
+                "runtime_root": "assets/audio/comms/gemini_4",
+            }
+            for source_pointer, runtime_pointer in ((True, False), (False, True), (True, True)):
+                with self.subTest(source_pointer=source_pointer, runtime_pointer=runtime_pointer):
+                    source.write_bytes(lfs_pointer(payload) if source_pointer else payload)
+                    runtime.write_bytes(lfs_pointer(payload) if runtime_pointer else payload)
+                    errors = []
+                    self.assertEqual(validator._validate_capcom(root, asset, errors)["ready"], 1)
+                    self.assertEqual(errors, [])
+                    runtime.write_bytes(lfs_pointer(b"wrong") if runtime_pointer else b"wrong")
+                    self.assertEqual(validator._validate_capcom(root, asset, errors)["ready"], 0)
+                    self.assertTrue(any("direct runtime copy SHA-256" in error for error in errors), errors)
+
+            # Even equal runtime and source pointers must match the recorded master.
+            source.write_bytes(lfs_pointer(b"wrong"))
+            runtime.write_bytes(lfs_pointer(b"wrong"))
+            errors = []
+            validator._validate_capcom(root, asset, errors)
+            self.assertTrue(any("SOURCE.txt SHA-256" in error for error in errors), errors)
+            source.write_bytes(payload)
+            runtime.write_bytes(lfs_pointer(payload).replace(b"sha256:", b"sha1:"))
+            errors = []
+            validator._validate_capcom(root, asset, errors)
+            self.assertTrue(any("invalid Git LFS pointer" in error for error in errors), errors)
 
     def test_direct_promotion_rejects_different_byte_source_from_timing_source(self):
         with tempfile.TemporaryDirectory() as td:

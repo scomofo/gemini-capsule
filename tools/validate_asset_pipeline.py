@@ -12,6 +12,7 @@ import csv
 import hashlib
 import json
 import math
+import re
 import struct
 import sys
 import wave
@@ -40,15 +41,20 @@ class AssetValidationError(ValueError):
     pass
 
 
-def _is_lfs_pointer(path: Path) -> bool:
-    if not path.is_file():
-        return False
-    try:
-        with path.open("rb") as stream:
-            head = stream.read(44)
-        return head.startswith(b"version https://git-lfs.github.com/spec/v1")
-    except OSError:
-        return False
+def _lfs_oid(path: Path) -> str | None:
+    """Read the payload SHA-256 from a standard Git LFS v1 pointer."""
+    with path.open("rb") as stream:
+        head = stream.read(1024)
+    if not head.startswith(b"version https://git-lfs.github.com/spec/"):
+        return None
+    match = re.fullmatch(
+        rb"version https://git-lfs\.github\.com/spec/v1\r?\n"
+        rb"oid sha256:([0-9a-f]{64})\r?\nsize (?:0|[1-9][0-9]*)(?:\r?\n)?",
+        head,
+    )
+    if not match or len(head) == 1024:
+        raise AssetValidationError(f"invalid Git LFS pointer: {path}")
+    return match[1].decode("ascii")
 
 
 def _repo_path(root: Path, value: str) -> Path:
@@ -114,9 +120,9 @@ def _require_file(root: Path, aid: str, label: str, value: str, errors: list[str
     return path
 
 
-def _png_size(path: Path) -> tuple[int, int]:
-    if _is_lfs_pointer(path):
-        return (2048, 2048)
+def _png_size(path: Path) -> tuple[int, int] | None:
+    if _lfs_oid(path) is not None:
+        return None  # An LFS pointer records byte length, never image dimensions.
     with path.open("rb") as stream:
         header = stream.read(24)
     if len(header) < 24 or header[:8] != b"\x89PNG\r\n\x1a\n" or header[12:16] != b"IHDR":
@@ -127,7 +133,7 @@ def _png_size(path: Path) -> tuple[int, int]:
     return width, height
 
 
-def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
+def _validate_pbr(root: Path, asset: dict, errors: list[str], deferred: list[str] | None = None) -> None:
     aid, state = asset["id"], asset["state"]
     master, runtime = asset.get("master_maps", {}), asset.get("runtime_maps", {})
     if set(master) != PBR_MAPS:
@@ -162,7 +168,11 @@ def _validate_pbr(root: Path, asset: dict, errors: list[str]) -> None:
             path = _require_file(root, aid, f"{group_name}.{key}", str(mapping.get(key, "")), errors)
             if path and path.suffix.lower() == ".png":
                 try:
-                    sizes.add(_png_size(path))
+                    size = _png_size(path)
+                    if size is not None:
+                        sizes.add(size)
+                    elif deferred is not None:
+                        deferred.append(f"PNG dimensions: {path.relative_to(root)}")
                 except AssetValidationError as exc:
                     errors.append(f"{aid}: {exc}")
     if len(sizes) > 1:
@@ -228,8 +238,6 @@ def _validate_transmissive(root: Path, asset: dict, errors: list[str]) -> None:
 
 
 def _validate_glb(path: Path) -> None:
-    if _is_lfs_pointer(path):
-        return
     with path.open("rb") as stream:
         head = stream.read(12)
     if len(head) != 12:
@@ -241,7 +249,7 @@ def _validate_glb(path: Path) -> None:
         raise AssetValidationError(f"GLB length header disagrees with file size: {path}")
 
 
-def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
+def _validate_geometry(root: Path, asset: dict, errors: list[str], deferred: list[str] | None = None) -> None:
     aid, state = asset["id"], asset["state"]
     authoring_path = "generator_path" if asset["kind"] == "godot_geometry" else "blend_path"
     if float(asset.get("expected_scale_m", 0.0)) != 1.0:
@@ -261,7 +269,10 @@ def _validate_geometry(root: Path, asset: dict, errors: list[str]) -> None:
         glb = _require_file(root, aid, "glb_path", asset.get("glb_path", ""), errors)
         if glb:
             try:
-                _validate_glb(glb)
+                if _lfs_oid(glb) is None:
+                    _validate_glb(glb)
+                elif deferred is not None:
+                    deferred.append(f"GLB header: {glb.relative_to(root)}")
             except AssetValidationError as exc:
                 errors.append(f"{aid}: {exc}")
 
@@ -328,7 +339,7 @@ def _validate_audio_recipe(root: Path, key: str, row: dict, errors: list[str]) -
         number(recipe, field, minimum, maximum)
 
 
-def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> dict:
+def _validate_audio_registry(root: Path, manifest: dict, errors: list[str], deferred: list[str] | None = None) -> dict:
     rel = str(manifest.get("required_audio_registry", ""))
     try:
         registry = _load_json(_repo_path(root, rel))
@@ -369,8 +380,14 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
         runtime = _require_file(root, f"audio {key}", "asset_path", str(row.get("asset_path", "")), errors)
         _require_file(root, f"audio {key}", "provenance_path", str(row.get("provenance_path", "")), errors)
         req = row.get("master_requirements", {})
-        if master and master.suffix.lower() == ".wav" and not _is_lfs_pointer(master):
+        if runtime and not str(row.get("asset_path", "")).startswith("res://assets/audio/"):
+            errors.append(f"audio {key}: runtime asset_path must live under res://assets/audio/")
+        if master and master.suffix.lower() == ".wav":
             try:
+                if _lfs_oid(master) is not None:
+                    if deferred is not None:
+                        deferred.append(f"WAV format: {master.relative_to(root)}")
+                    continue
                 with wave.open(str(master), "rb") as wav:
                     wanted_rate = int(req.get("sample_rate_hz", 0))
                     allowed_channels = [int(v) for v in req.get("channels", [])]
@@ -378,14 +395,15 @@ def _validate_audio_registry(root: Path, manifest: dict, errors: list[str]) -> d
                         errors.append(f"audio {key}: WAV sample rate {wav.getframerate()} != {wanted_rate}")
                     if allowed_channels and wav.getnchannels() not in allowed_channels:
                         errors.append(f"audio {key}: WAV channels {wav.getnchannels()} not in {allowed_channels}")
-            except (wave.Error, EOFError) as exc:
+            except (wave.Error, EOFError, AssetValidationError) as exc:
                 errors.append(f"audio {key}: invalid WAV master: {exc}")
-        if runtime and not str(row.get("asset_path", "")).startswith("res://assets/audio/"):
-            errors.append(f"audio {key}: runtime asset_path must live under res://assets/audio/")
     return registry
 
 
-def _sha256_file(path: Path) -> str:
+def _payload_sha256(path: Path) -> str:
+    oid = _lfs_oid(path)
+    if oid is not None:
+        return oid
     h = hashlib.sha256()
     with path.open("rb") as stream:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
@@ -477,7 +495,7 @@ def _validate_derived_capcom(
             errors.append(f"{aid}/{cue}: derivation audio source_ref disagrees with cue")
         if source.get("source_file") != row.get("audio_source_file"):
             errors.append(f"{aid}/{cue}: derivation audio source_file disagrees with cue")
-        if not _is_lfs_pointer(_repo_path(root, f"reference/{row.get('audio_source_ref')}/{row.get('audio_source_file')}")) and str(source.get("sha256", "")).lower() != source_hash.lower():
+        if str(source.get("sha256", "")).lower() != source_hash:
             errors.append(f"{aid}/{cue}: derivation source SHA-256 disagrees with reference bytes")
 
     derivation = manifest.get("derivation", {})
@@ -510,7 +528,7 @@ def _validate_derived_capcom(
     else:
         if output.get("asset_path") != row.get("asset_path"):
             errors.append(f"{aid}/{cue}: derivation output asset_path disagrees with cue")
-        if not _is_lfs_pointer(_repo_path(root, str(row.get("asset_path")))) and str(output.get("sha256", "")).lower() != runtime_hash.lower():
+        if str(output.get("sha256", "")).lower() != runtime_hash:
             errors.append(f"{aid}/{cue}: derivation output SHA-256 disagrees with runtime bytes")
 
 
@@ -530,6 +548,7 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
     runtime_root = str(asset.get("runtime_root", "")).rstrip("/") + "/"
     ready = 0
     for row in rows:
+        previous_errors = len(errors)
         cue = row.get("id", "")
         timing_ref = row.get("source_ref", "")
         timing_file = row.get("source_file", "")
@@ -544,21 +563,22 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
                 errors.append(f"{aid}/{cue}: audio provenance may not be populated before asset_path")
             continue
 
-        ready += 1
         normalized = asset_path[6:] if asset_path.startswith("res://") else asset_path
         if not normalized.startswith(runtime_root):
             errors.append(f"{aid}/{cue}: asset_path must live under {runtime_root}")
         runtime_abs = _repo_path(root, asset_path)
         if not runtime_abs.is_file():
             errors.append(f"{aid}/{cue}: runtime asset missing: {asset_path}")
-            runtime_hash = ""
-        else:
-            runtime_hash = _sha256_file(runtime_abs)
+            continue
 
         if not audio_ref or not audio_file:
             errors.append(f"{aid}/{cue}: promoted cue requires audio_source_ref and audio_source_file")
             continue
-        source_abs = root / "reference" / audio_ref / audio_file
+        try:
+            source_abs = _repo_path(root, f"reference/{audio_ref}/{audio_file}")
+        except AssetValidationError as exc:
+            errors.append(f"{aid}/{cue}: {exc}")
+            continue
         if not source_abs.is_file():
             errors.append(f"{aid}/{cue}: source bytes missing: reference/{audio_ref}/{audio_file}")
             continue
@@ -567,22 +587,28 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
             errors.append(f"{aid}/{cue}: SOURCE.txt must record exactly one {audio_file} asset block")
             continue
         recorded_hash = block.get("SHA-256", "")
-        source_hash = _sha256_file(source_abs)
-        if not _is_lfs_pointer(source_abs) and (not recorded_hash or recorded_hash.lower() != source_hash.lower()):
+        try:
+            source_hash = _payload_sha256(source_abs)
+            runtime_hash = _payload_sha256(runtime_abs)
+        except AssetValidationError as exc:
+            errors.append(f"{aid}/{cue}: {exc}")
+            continue
+        if recorded_hash.lower() != source_hash:
             errors.append(f"{aid}/{cue}: source bytes do not match SOURCE.txt SHA-256")
             continue
 
         if derivation_manifest:
-            if runtime_hash:
-                _validate_derived_capcom(root, aid, row, source_hash, runtime_hash, errors)
+            _validate_derived_capcom(root, aid, row, source_hash, runtime_hash, errors)
         else:
             if audio_ref != timing_ref or audio_file != timing_file:
                 errors.append(
                     f"{aid}/{cue}: direct promotion must use the timing locator bytes; "
                     "different archival masters require a derivation manifest"
                 )
-            if runtime_hash and not _is_lfs_pointer(runtime_abs) and not _is_lfs_pointer(source_abs) and runtime_hash != source_hash:
+            if runtime_hash != source_hash:
                 errors.append(f"{aid}/{cue}: direct runtime copy SHA-256 must equal source SHA-256")
+        if len(errors) == previous_errors:
+            ready += 1
 
     if asset["state"] in {"runtime_ready", "release_ready"} and ready != len(rows):
         errors.append(f"{aid}: state={asset['state']} requires all {len(rows)} cues, only {ready} ready")
@@ -592,6 +618,7 @@ def _validate_capcom(root: Path, asset: dict, errors: list[str]) -> dict[str, in
 def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tuple[list[str], dict]:
     root = Path(root)
     errors: list[str] = []
+    deferred: list[str] = []
     try:
         manifest = _load_json(root / manifest_path)
     except AssetValidationError as exc:
@@ -621,18 +648,18 @@ def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tup
             continue
         _check_sources(root, asset, registered, errors)
         if kind == "pbr_set":
-            _validate_pbr(root, asset, errors)
+            _validate_pbr(root, asset, errors, deferred)
         elif kind == "transmissive_material":
             _validate_transmissive(root, asset, errors)
         elif kind in GEOMETRY_KINDS:
-            _validate_geometry(root, asset, errors)
+            _validate_geometry(root, asset, errors, deferred)
         elif kind == "soft_goods":
             _validate_soft_goods(root, asset, by_id, errors)
         elif kind == "capcom_collection":
             capcom = _validate_capcom(root, asset, errors)
         elif kind == "sampled_audio_library" and asset.get("registry_path") != manifest.get("required_audio_registry"):
             errors.append(f"{aid}: registry_path must equal required_audio_registry")
-    audio = _validate_audio_registry(root, manifest, errors)
+    audio = _validate_audio_registry(root, manifest, errors, deferred)
     state_counts = Counter(a.get("state", "?") for a in assets if isinstance(a, dict))
     kind_counts = Counter(a.get("kind", "?") for a in assets if isinstance(a, dict))
     audio_rows = audio.get("assets", {}) if isinstance(audio, dict) else {}
@@ -651,6 +678,7 @@ def validate_manifest(root: Path, manifest_path: Path = DEFAULT_MANIFEST) -> tup
         "audio_runtime_or_intentional_ready": audio_ready,
         "capcom_total": capcom["total"],
         "capcom_ready": capcom["ready"],
+        "deferred_checks": sorted(deferred),
         "errors": len(errors),
     }
     return errors, report
@@ -675,6 +703,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"audio {report['audio_runtime_or_intentional_ready']}/{report['audio_registry_total']} "
                 f"ready/intentional; CAPCOM {report['capcom_ready']}/{report['capcom_total']} ingested"
             )
+            if report["deferred_checks"]:
+                print(f"{len(report['deferred_checks'])} file checks deferred for Git LFS pointers. "
+                      "Run git lfs pull and validate again.")
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
     return 1 if errors else 0
