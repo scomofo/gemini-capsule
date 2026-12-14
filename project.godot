@@ -57,7 +57,8 @@ textures/vram_compression/import_etc2_astc=true
 [xr]
 
 openxr/enabled=true
-openxr/reference_space=1
+; Godot 4.4.1 reference space setting, 0 = LOCAL, 1 = STAGE.
+openxr/reference_space=0
 openxr/startup_alert=false
 openxr/extensions/hand_tracking=true
 shaders/enabled=true
