@@ -14,12 +14,13 @@
   and passthrough (used only for a "museum" mode). `XR_EXT_hand_tracking`
   is enabled in `project.godot`, and hand tracking is built for both PC VR
   and standalone (see §2).
-- Tracking origin: `XR_REFERENCE_SPACE_TYPE_LOCAL` (seated). On session
-  start, on the runtime's own recenter gesture and on the B/Y button of
-  either controller (menu item to follow with the wrist menu), the user's
-  head position is recentred to the design eye point of the command pilot
-  seat and the heading to the cabin's forward axis. Tracking is seated;
-  the cabin is small and the crew were strapped in.
+- The project requests seated `XR_REFERENCE_SPACE_TYPE_LOCAL` with
+  `xr/openxr/reference_space=0` in Godot 4.4.1. S4 checks the active
+  runtime's `get_play_area_mode()` for `XR_PLAY_AREA_SITTING` and monitors
+  origin drift. Session start, the runtime recenter gesture, B/Y and the
+  wrist menu recenter action align the tracked head with the command
+  pilot's design eye and the cabin's forward axis. Any saved eye-height
+  offset applies to that target.
 - Session: the simulation keeps running when the headset is doffed or the
   app loses focus (it is a mission clock, not a game loop); `player.xr_focus`
   tells the presentation layer to hold interactive input. The engine frame
@@ -69,26 +70,25 @@ Supported inputs, in priority order:
      joint dropout holds the menu where it was, and when tracking drops
      the menu returns to the controller. `present.menu.opened_by` records
      what opened it (`tracked_palm`, `palm`, `button` or `key`).
-3. Desktop: mouse pointer with click/drag, keyboard for attitude control
-   (the same action map, remapped).
+3. Desktop uses clicks and the mouse wheel for panel controls and the
+   keyboard for attitude and translation.
 
 ## 3. Interaction model for panel controls
 
-Every control has a **near-field affordance** (touch/pinch on the physical
-switch) and a **far-field affordance** (laser pointer + trigger) so that
-anything reachable in reality is reachable in VR even with imperfect
-tracking or a smaller play space.
+Use direct contact for the headset reach and interaction checks.
+An optical point-and-pinch can reach some distant controls. Record
+reach limitations separately even when a fallback works.
 
-| Control | Near action | Far action |
+| Control | Near action | Other input |
 |---|---|---|
-| Toggle switch | Push finger/hand through the lever; direction of travel selects position. Momentary switches spring back on release. Guarded switches require the guard to be flipped up first (separate interactable). Lever-lock switches require a pull then move. | Click cycles or, with drag, selects direction. |
-| Rotary switch | Grab and twist wrist; angle maps to detents with a snap and click. | Click to step CW, secondary click CCW. |
+| Toggle switch | Cross the lever in the desired direction. Momentary switches spring back on release. Guarded switches require lifting the guard first. Lever-lock switches require unlocking before movement. | Click cycles. Scroll for a directional step. |
+| Rotary switch | Grab and twist the wrist to step between detents. | Click cycles. Scroll for a directional step. |
 | Pushbutton | Push through the button face; haptic pulse + click audio. A guarded button (hinged flip cover) takes its first push to lift the cover and presses only with it up; a finger drawn across the face flips the cover shut. | Click lifts the cover, then presses; wheel-up closes the cover. |
-| Circuit breaker | Push to close; pinch-and-pull to open. | Click toggles. |
+| Push-pull circuit breaker (library only) | Push to close, pinch and pull to open. | Click toggles. |
 | Lever switch/breaker | Finger through the lever as a toggle, or pinch the lever and throw it up (ON) or down (OFF). | Click toggles. |
-| Attitude hand controller | Grab; controller orientation relative to the grab pose maps to pitch/yaw/roll with the documented ±10°-ish deflection and a breakout detent. Uses the right hand by default, matching the real mounting on the pedestal between crew. | Thumbstick + grip roll on the controller. |
-| Manoeuvre controller (T-handle) | Grab with the left hand; translation of the hand from the grab point maps to ±X/Y/Z with detents. | Thumbstick with modifier. |
-| Hatch handle, D-ring | Two-stage grab with confirmation for the D-ring (it is a one-way, mission-ending action: hold 1 s). | Not available far-field (deliberate). |
+| Attitude hand controller | Grip the stick. Move forward for nose down, right for right roll, twist clockwise for right yaw. | Right thumbstick for pitch/yaw, left thumbstick for roll. Desktop I/K, J/L, U/O. |
+| Manoeuvre controller (T-handle) | Grip with the left hand and move along the translation axes. | Desktop Alt with I/K, J/L, U/O. |
+| Hatch handle | Grip, pull 3 cm and hold for 1 s to unlatch. Push back to relatch. The hatch itself stays closed. | Direct grip only. |
 
 ### Grabbing the hand controllers
 
@@ -127,6 +127,10 @@ Both are built: the attitude hand controller
 
 **Manoeuvre T-handle:**
 
+- **Setup for A8** — The orbit preset starts at **ATT**. Select
+  **MANUVR & ATT** on the pedestal **OAMS CONTROL POWER** switch. Keep **OAMS PROP**
+  ON with the overhead **OAMS CNTL PROP** breaker closed. Return to **ATT**
+  after the six-direction test.
 - **Where:** at the command station, outboard of the command pilot's left
   knee and below the left instrument panel, for the left hand
   (`CabinDatum.maneuver_controller_mount`, `[estimated]`). COCKPIT_SPEC
@@ -137,8 +141,8 @@ Both are built: the attitude hand controller
   aft fires -x, push right +y, push left -y, push down +z (crew-down) and
   pull up toward the hatches fires -z. An axis switches on past 12 mm and
   off inside 8 mm, so hand wander neither fires nor chatters. Several
-  axes can fire at once. Letting go springs the handle back and stops
-  every jet.
+  axes can fire at once. Letting go springs the handle back and clears
+  translation commands. Attitude control remains independent.
 - **Flight systems:** `src/systems/maneuver_control.gd` sends each
   commanded direction to its OAMS translation TCAs (9 to 16) at full
   valve-open duty, on top of the ACE's attitude jets. Dynamics still gates
@@ -288,9 +292,9 @@ player is stationary in a chair. Mitigations:
   opens that phase's guide. Pad and orbit are the normal starts; retro prep
   and entry interface load the full-mission checkpoints
   (`assets/data/missions/gemini_4/checkpoints/`) on top. **QUIT** asks the
-  same way, then sends the close request, so the acceptance recorder writes
-  its record, and exits. Any other button, hiding the menu or 5 s cancels
-  the ask.
+  same way, then sends a close request that saves the record before exit.
+  S5 records an actual OpenXR `session_stopping` signal separately.
+  Any other button, hiding the menu or 5 s cancels the request.
 - A "checklist" mode that highlights the next switch in the current
   procedure with a subtle outline (optional, off in "authentic" mode).
   Implemented in `src/presentation/checklist_highlight.gd`.

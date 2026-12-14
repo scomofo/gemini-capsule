@@ -2,6 +2,10 @@
 ## number above [member threshold]).
 extends Node3D
 
+const TELELIGHT_FACE := preload("res://scenes/instruments/telelight_indicator.gd")
+
+## Estimated width for the spacing between controls on this panel.
+@export var bezel_width := 0.030
 @export var channel: String = ""
 @export var label: String = ""
 @export var colour: Color = Color(1.0, 0.6, 0.1)
@@ -16,6 +20,7 @@ var _test: bool = false
 
 @onready var _lens: MeshInstance3D = $Lens
 var _mat: StandardMaterial3D
+var _legend: Label3D
 
 
 func _ready() -> void:
@@ -27,7 +32,9 @@ func _ready() -> void:
 	var bezel := get_node_or_null("Bezel") as MeshInstance3D
 	if bezel:
 		bezel.material_override = CabinMaterials.get_material("bezel")
-	_add_face_legend()
+		_fit_width(bezel, bezel_width)
+	_fit_width(_lens, bezel_width - 0.004)
+	_legend = TELELIGHT_FACE.add_face_legend(self, _lens, label)
 	set_lit(false)
 	if channel != "":
 		Bus.subscribe(channel, _on_value)
@@ -35,22 +42,10 @@ func _ready() -> void:
 		Bus.subscribe(test_channel, _on_test)
 
 
-func _add_face_legend() -> void:
-	if label.strip_edges() == "":
-		return
-	var l := Label3D.new()
-	l.name = "FaceLegend"
-	l.text = label
-	l.font_size = 32
-	l.pixel_size = 0.00022
-	l.outline_size = 8
-	l.outline_modulate = Color(0.02, 0.02, 0.02)
-	l.modulate = CabinMaterials.lettering_colour()
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.double_sided = true
-	l.shaded = false
-	l.position = Vector3(0.0, 0.0, 0.01)
-	add_child(l)
+func _fit_width(part: MeshInstance3D, width: float) -> void:
+	var box := part.mesh.duplicate() as BoxMesh
+	box.size.x = width
+	part.mesh = box
 
 
 func _on_value(v: Variant) -> void:
@@ -65,6 +60,8 @@ func _on_test(v: Variant) -> void:
 
 func set_lit(value: bool) -> void:
 	lit = value
+	if _legend:
+		_legend.modulate = TELELIGHT_FACE.legend_colour(int(lit))
 	if _mat:
 		_mat.emission_energy_multiplier = 3.0 if lit else 0.0
 		_mat.albedo_color = colour if lit else colour.darkened(0.7)

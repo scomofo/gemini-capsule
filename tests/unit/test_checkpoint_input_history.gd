@@ -19,7 +19,7 @@ func _build() -> SimRuntime:
 	var result := SimRuntime.build(self, "", false)
 	autofree(result.dynamics)
 	autofree(result.sequencer)
-	for system in result.systems.values():
+	for system in result.systems.values() + result.displays.values():
 		autofree(system)
 	return result
 

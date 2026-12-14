@@ -3,6 +3,9 @@
 extends Node
 
 signal changed
+## The mission owns the effects. Only an explicit Continue on a designated
+## training step can request one, and the bus must confirm it before advancing.
+signal training_requested(step_data: Dictionary)
 
 const TITLES := {
 	"TUTORIAL-FIRST-RUN": "Cockpit familiarization",
@@ -130,6 +133,14 @@ func load_data(data: Dictionary) -> void:
 	_ensure_layout()
 	proc = data.duplicate(true)
 	step = 0
+	# When reopening a running exercise (including F9), resume at the active
+	# fault. Replaying its setup could require resetting a still-tripped breaker.
+	if proc.get("training", false):
+		var steps: Array = proc.get("steps", [])
+		for i in steps.size():
+			if steps[i].get("action") == "inject_fault" and _satisfied(steps[i]):
+				step = i
+				break
 	_preconditions_met = false
 	_enter_step()
 	_check_preconditions()
@@ -166,6 +177,8 @@ func status() -> String:
 	if current().is_empty(): return "complete"
 	var action := str(current().get("action", ""))
 	if action == "note": return "note"
+	if _training_step(current()):
+		return "action" if can_acknowledge() else "waiting"
 	if action in ["set_channel", "load_checkpoint"]: return "blocked"
 	if action in ["wait_until", "advance_time", "inject_mission_event"] or current().has("expect"):
 		return "waiting"
@@ -190,17 +203,37 @@ func get_rows() -> Array[Dictionary]:
 	return result
 
 
+func _training_step(st: Dictionary) -> bool:
+	return proc.get("training", false) and st.get("action") in ["inject_fault", "clear_fault"]
+
+
 func can_acknowledge() -> bool:
-	return enabled and warning().is_empty() and current().get("action", "") == "note"
+	if not enabled or not warning().is_empty():
+		return false
+	var st := current()
+	if _training_step(st):
+		return not SimClock.paused and not SimClock.controls_locked() and not _satisfied(st) \
+			and not training_requested.get_connections().is_empty()
+	return st.get("action", "") == "note"
 
 
-## Continue is only a reading acknowledgment. It cannot bypass physical checks.
+## Continue cannot bypass a physical check or an unconfirmed training request.
 func acknowledge() -> bool:
 	if not can_acknowledge():
 		return false
+	var st := current()
+	if _training_step(st):
+		training_requested.emit(st.duplicate(true))
+		if not _satisfied(st):
+			return false
 	step += 1
 	_enter_step()
-	_publish()
+	if _training_step(st):
+		# Resolve immediate confirmations (e.g. a gauge reset) before a
+		# following press/release can arrive between simulation ticks.
+		tick(0.0)
+	else:
+		_publish()
 	return true
 
 
@@ -278,6 +311,11 @@ func _hand_matches(st: Dictionary, released: bool = false) -> bool:
 
 
 func _satisfied(st: Dictionary) -> bool:
+	if _training_step(st):
+		if not Bus.has_channel("sim.faults.active"):
+			return false
+		var active: bool = st.get("target", "") in Bus.get_value("sim.faults.active")
+		return active == (st.action == "inject_fault")
 	if st.get("action", "") in ["load_checkpoint", "set_channel"]:
 		return false
 	if (not st.has("action") and st.has("expect")) or st.get("action", "") == "wait_until":
@@ -353,6 +391,8 @@ func step_text(index: int = -1) -> String:
 		if not warning().is_empty(): return warning()
 		var st := current()
 		if st.is_empty(): return "Checklist complete." if not proc.is_empty() else "Choose a checklist."
+		if _training_step(st) and (SimClock.paused or SimClock.controls_locked()):
+			return "Resume at 1× or 10× to run the training step."
 		if st.get("action", "") == "set_hand_controller" and _hand_hold_met:
 			return "Release the hand controller to neutral."
 		if st.get("action", "") == "advance_time":

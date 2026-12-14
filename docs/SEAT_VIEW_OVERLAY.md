@@ -5,6 +5,10 @@ the Gemini IV reference photographs in `reference/NASA-IMG/`
 (`docs/GEMINI4_SEAT_VIEW_REFERENCES.md`). The result is qualitative. None of the
 three photographs supports a metric overlay, and **no datum row changes**.
 
+> The images below record the original comparison. The current capture tool
+> keeps both hatches closed for the in-flight S65-30548 view. The two ground
+> views retain the open hatches. See [capture conditions](VISUAL_FIDELITY.md).
+
 ## Method
 
 1. `tools/screenshot.tscn` in `reference` mode renders the three reference views,

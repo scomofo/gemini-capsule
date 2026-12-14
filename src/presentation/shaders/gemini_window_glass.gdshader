@@ -1,74 +1,84 @@
-// Gemini multi-pane window glass.
-//
-// Dielectric, IOR 1.52. Screen-space refraction is an approximation: Godot's
-// spatial shaders have no true volumetric refraction, so the offset below
-// bends the background by the Snell direction without knowing the real path
-// length through the panes.
-//
-// Four things here are deliberate, because each is a mistake that is easy to
-// make and hard to see afterwards:
-//
-//  1. The refracted background goes to EMISSION, not ALBEDO. Anything written
-//     to ALBEDO is multiplied by scene lighting, so a view of the Earth
-//     through the window would darken whenever the cabin fell into shadow.
-//  2. SPECULAR is left at its default. It is Godot's dielectric specular
-//     intensity, not a Fresnel output: specular_schlick_ggx already applies
-//     Schlick in the BRDF, so assigning a Fresnel term there counts it twice
-//     and blows out the grazing angles.
-//  3. Clearcoat uses the CLEARCOAT and CLEARCOAT_ROUGHNESS built-ins rather
-//     than being folded into SPECULAR, which is the same double-count again.
-//  4. The imperfection map is hint_default_black and multiplies rather than
-//     adds. An unassigned sampler2D in Godot defaults to WHITE, so an added
-//     map would set ROUGHNESS to 1.0 and render polished glass as frosted
-//     plastic the moment nobody assigned a texture.
-//
-// Values: art/materials/window_glass/MEASUREMENT.json (declared_reflectance_v1).
+// The three air-spaced parallel panes return a distant ray to its original
+// direction. Blend with the current eye's background in place. This avoids a
+// screen copy and keeps the limb fixed even at an oblique angle in multiview.
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_schlick_ggx;
+render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
 
-uniform vec4 body_tint : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float ior : hint_range(1.0, 2.5) = 1.52;
 uniform float surface_roughness : hint_range(0.0, 1.0) = 0.01;
-
-// Transmission, not a colour multiply. 1.0 is a clear pane.
+// Provisional single-pane normal transmission, including both interfaces.
+// See art/materials/window_glass/MEASUREMENT.json and NASA TN D-3669.
 uniform float transmission : hint_range(0.0, 1.0) = 0.92;
-uniform float refraction_scale : hint_range(0.0, 0.5) = 0.05;
-
-uniform float clearcoat_amount : hint_range(0.0, 1.0) = 1.0;
-uniform float clearcoat_roughness : hint_range(0.0, 1.0) = 0.0;
-
-// Black default: with no texture assigned this contributes nothing.
-uniform sampler2D imperfection_map : hint_default_black, filter_linear_mipmap;
-uniform float imperfection_strength : hint_range(0.0, 1.0) = 0.35;
-uniform vec2 texture_scale = vec2(1.0, 1.0);
-
-uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
-
-// Re-entry plasma proxy. Presentation only; 0 is a clear pane.
+uniform float comfort_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 plasma_colour : source_color = vec3(1.0, 0.45, 0.15);
-uniform float plasma_amount : hint_range(0.0, 1.0) = 0.0;
+uniform float plasma_amount : hint_range(0.0, 3.0) = 0.0;
+uniform float flow_phase = 0.0;
+
+varying vec3 cabin_pos;
+
+void vertex() {
+	cabin_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// Tile only along the flow direction. Using an integral number of cells
+// per cycle keeps the moving layer continuous as its phase wraps.
+float cell(vec2 p, float period) {
+	p.y = mod(p.y, period);
+	vec3 q = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.x + q.y) * q.z);
+}
+
+float eddies(vec2 p, float period) {
+	p.y += period * flow_phase / TAU;
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0), vec2(1.0), fract(p));
+	return mix(mix(cell(i, period), cell(i + vec2(1.0, 0.0), period), f.x),
+			mix(cell(i + vec2(0.0, 1.0), period), cell(i + vec2(1.0), period), f.x), f.y);
+}
 
 void fragment() {
-	float smudge = texture(imperfection_map, UV * texture_scale).r;
-	ROUGHNESS = clamp(surface_roughness + smudge * imperfection_strength, 0.0, 1.0);
-	METALLIC = 0.0;
+	ALBEDO = vec3(0.0);
+	ROUGHNESS = surface_roughness;
+	float ratio = (ior - 1.0) / (ior + 1.0);
+	float f0 = ratio * ratio;
+	SPECULAR = clamp(sqrt(f0 / 0.16), 0.0, 1.0);
+	float cosine = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+	// The Schlick angular loss relative to normal incidence is 1 - (1-cos)^5.
+	// Apply it to six interfaces without counting normal reflectance twice.
+	float pass = 1.0 - pow(1.0 - cosine, 5.0);
+	float pane = transmission * pass * pass;
+	float through = pane * pane * pane;
 
-	// The glass body itself is near black; it tints what passes through.
-	ALBEDO = body_tint.rgb * 0.0;
-
-	vec3 refracted = refract(-VIEW, NORMAL, 1.0 / ior);
-	vec2 offset = refracted.xy * refraction_scale;
-	vec3 behind = texture(screen_texture, SCREEN_UV + offset).rgb;
-
-	// Fresnel decides how much is transmitted, so the pane goes mirror-like at
-	// grazing angles without the reflection being added twice.
-	float f0 = pow((1.0 - ior) / (1.0 + ior), 2.0);
-	float fresnel = f0 + (1.0 - f0) * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
-
-	vec3 transmitted = behind * body_tint.rgb * transmission * (1.0 - fresnel);
-	EMISSION = mix(transmitted, plasma_colour * 2.0, plasma_amount);
-	ALPHA = 1.0;
-
-	CLEARCOAT = clearcoat_amount;
-	CLEARCOAT_ROUGHNESS = clearcoat_roughness;
+	// Angular distance from this eye's optical axis. Leave the cabin intact.
+	float radius = length(VIEW.xy) / max(abs(VIEW.z), 0.001);
+	float fade = comfort_amount * smoothstep(mix(0.25, 0.06, comfort_amount),
+			mix(0.95, 0.5, comfort_amount), radius);
+	vec3 glow = vec3(0.0);
+	if (plasma_amount > 0.0) {
+		// Estimated optical depth, not a temperature or radio blackout model.
+		// A broad moving sheet follows the fore/aft axis. Sample in cabin
+		// metres so eyes agree and the two hatches see different parts of it.
+		float heat = plasma_amount / 3.0;
+		vec2 p = cabin_pos.xz;
+		// Flow from the aft shield towards the nose (-Z). Warp the
+		// smaller structures with the same broad shear layer in each eye.
+		float bend = eddies(p * vec2(14.0, 9.0), 8.0) - 0.5;
+		p.x += 0.036 * bend;
+		float sheet = eddies(p * vec2(24.0, 12.0), 11.0);
+		p.x += 0.016 * (sheet - 0.5);
+		float streaks = eddies(p * vec2(65.0, 19.0), 19.0);
+		float fine = eddies(p * vec2(168.0, 55.0), 51.0);
+		float flow = smoothstep(0.05, 0.95, 0.52 * sheet + 0.31 * streaks + 0.17 * fine + 0.17 * bend);
+		float depth = heat * heat * (0.5 + 1.45 * flow) / max(cosine, 0.4);
+		float clear = exp(-depth);
+		through *= clear;
+		vec3 hot = mix(plasma_colour, vec3(1.0, 0.54, 0.17), heat * flow);
+		glow = hot * (0.24 + heat * (0.36 + flow * 0.68)) * (1.0 - clear);
+	}
+	// blend_mix multiplies emission by alpha. Compensate for that factor
+	// so extinction and emitted radiance remain independent.
+	float opacity = 1.0 - through * (1.0 - fade);
+	EMISSION = glow * (1.0 - fade) / max(opacity, 0.001);
+	ALPHA = opacity;
 }

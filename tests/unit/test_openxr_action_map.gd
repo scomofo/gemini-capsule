@@ -62,4 +62,9 @@ func test_other_pc_vr_profiles_keep_recentre_and_sticks() -> void:
 
 func test_hand_tracking_extension_enabled_for_the_xr_elite() -> void:
 	assert_true(bool(ProjectSettings.get_setting("xr/openxr/extensions/hand_tracking", false)))
-	assert_eq(int(ProjectSettings.get_setting("xr/openxr/reference_space")), 1, "seated LOCAL")
+
+
+func test_openxr_requests_seated_local_reference_space() -> void:
+	# Godot 4.4.1 modules/openxr/openxr_api.cpp maps setting 0 to LOCAL,
+	# 1 to STAGE. The runtime PlayAreaMode enum has different values.
+	assert_eq(int(ProjectSettings.get_setting("xr/openxr/reference_space", -1)), 0)

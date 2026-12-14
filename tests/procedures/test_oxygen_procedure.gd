@@ -13,8 +13,8 @@ func before_each() -> void:
 	autofree(rt.dynamics)
 	autofree(rt.sequencer)
 	autofree(rt.cabin)
-	for k in rt.systems:
-		autofree(rt.systems[k])
+	for node in rt.systems.values() + rt.displays.values():
+		autofree(node)
 	rt.sequencer.start("orbit_coast")
 
 

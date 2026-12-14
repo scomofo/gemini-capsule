@@ -23,6 +23,12 @@ extends Node3D
 ## Provisional presentation; the bus binding and calibration stay identical.
 @export_enum("round", "vertical") var face_style: String = "round"
 @export var face_caption: String = ""
+## Estimated print intervals in display units. They do not change needle
+## calibration. A positive scale_step numbers each interval of a round dial.
+## A divisor shortens the printed values and requires a matching face legend.
+@export var scale_step := 0.0
+@export var minor_step := 0.0
+@export var scale_divisor := 1.0
 
 const VERTICAL_MIN_Y := -0.052
 const VERTICAL_MAX_Y := 0.052
@@ -53,7 +59,7 @@ func _ready() -> void:
 
 
 ## Provisional presentation of the existing display range, not a sourced
-## instrument-face drawing. One MultiMesh batches all eleven scale marks.
+## instrument-face drawing. Batch each weight of print in one MultiMesh.
 func _build_scale() -> void:
 	var bezel: MeshInstance3D = $Bezel
 	bezel.transform = Transform3D.IDENTITY
@@ -81,7 +87,7 @@ func _build_scale() -> void:
 	for i in marks.size():
 		var display: float = marks[i]
 		var angle := deg_to_rad(scale_angle_for(display))
-		var major := i % 5 == 0 or not scale_points.is_empty()
+		var major := scale_step > 0.0 or i % 5 == 0 or not scale_points.is_empty()
 		var length := 0.0036 if major else 0.0020
 		var radius := 0.025 - length / 2.0
 		var basis := Basis(Vector3.BACK, -angle) * Basis.from_scale(Vector3(0.0009, length, 0.0002))
@@ -90,7 +96,7 @@ func _build_scale() -> void:
 		if major:
 			var label := Label3D.new()
 			label.name = "N%d" % i
-			label.text = _format_tick(display)
+			label.text = _format_tick(display / scale_divisor)
 			label.font_size = 64
 			# Limit long ranges (e.g. 100000 ft) to the same face footprint.
 			label.pixel_size = minf(0.000085, 0.00038 / maxf(label.text.length(), 1)) * 48.0 / 64.0
@@ -101,6 +107,37 @@ func _build_scale() -> void:
 			label.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			label.position = Vector3(sin(angle) * 0.0165, cos(angle) * 0.0165, 0.0079)
 			numerals.add_child(label)
+	if minor_step > 0.0:
+		_add_minor_ticks(marks, mark)
+	if face_caption != "":
+		_face_label(self, "FaceCaption", face_caption, Vector3(0, -0.018, 0.0079), 0.000085)
+
+
+## Interpolate in display units so the descent dial's uneven spacing
+## follows its calibrated needle, even when that needle is parked.
+func _add_minor_ticks(marks: Array, mesh: Mesh) -> void:
+	var subdivisions := PackedFloat32Array()
+	for i in range(1, marks.size()):
+		var start := float(marks[i - 1])
+		var span := float(marks[i]) - start
+		for j in range(1, roundi(span / minor_step)):
+			subdivisions.append(start + j * minor_step)
+	if subdivisions.is_empty():
+		return
+	var instances := MultiMesh.new()
+	instances.transform_format = MultiMesh.TRANSFORM_3D
+	instances.mesh = mesh
+	instances.instance_count = subdivisions.size()
+	for i in subdivisions.size():
+		var angle := deg_to_rad(scale_angle_for(subdivisions[i]))
+		var basis := Basis(Vector3.BACK, -angle) * Basis.from_scale(Vector3(0.00055, 0.0019, 0.0002))
+		instances.set_instance_transform(i, Transform3D(basis,
+			Vector3(sin(angle) * 0.02405, cos(angle) * 0.02405, 0.0078)))
+	var ticks := MultiMeshInstance3D.new()
+	ticks.name = "MinorMarks"
+	ticks.multimesh = instances
+	ticks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ticks)
 
 
 ## Shared bezel, a hub, and a cheap cover glass. Estimated presentation
@@ -228,12 +265,12 @@ func _build_vertical_face() -> void:
 			Basis.from_scale(Vector3(length, 0.0007, 0.0002)),
 			Vector3(0.003 + length / 2.0, y, 0.012)))
 		if major:
-			_vertical_label(numerals, "N%d" % i, _format_tick(display), Vector3(0.017, y, 0.0122), 0.00011)
+			_face_label(numerals, "N%d" % i, _format_tick(display), Vector3(0.017, y, 0.0122), 0.00011)
 	if face_caption != "":
-		_vertical_label(self, "FaceCaption", face_caption, Vector3(0, -0.063, 0.0122), 0.00009)
+		_face_label(self, "FaceCaption", face_caption, Vector3(0, -0.063, 0.0122), 0.00009)
 
 
-func _vertical_label(parent: Node3D, node_name: String, text: String, at: Vector3, pixel_size: float) -> void:
+func _face_label(parent: Node3D, node_name: String, text: String, at: Vector3, pixel_size: float) -> void:
 	var label := Label3D.new()
 	label.name = node_name
 	label.text = text
@@ -337,7 +374,8 @@ func scale_position_for(display_value: float) -> float:
 	return lerpf(VERTICAL_MIN_Y, VERTICAL_MAX_Y, _scale_fraction_for(display_value))
 
 
-## Values carrying a scale mark: the drawn points, or eleven even steps.
+## Prefer the transcribed scale, then a configured print interval.
+## Standalone gauges keep their original eleven evenly spaced marks.
 func _mark_values() -> Array:
 	var out := []
 	var points := _points()
@@ -345,8 +383,10 @@ func _mark_values() -> Array:
 		for p in points:
 			out.append(p.x)
 		return out
-	for i in range(11):
-		out.append(lerpf(min_value, max_value, i / 10.0))
+	var steps := roundi((max_value - min_value) / scale_step) if scale_step > 0.0 else 10
+	steps = maxi(steps, 1)
+	for i in range(steps + 1):
+		out.append(lerpf(min_value, max_value, float(i) / steps))
 	return out
 
 

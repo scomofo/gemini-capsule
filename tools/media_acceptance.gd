@@ -42,6 +42,9 @@ func _ready() -> void:
 	# stays at the design eye; only flight attitude changes for the Earth view.
 	var dyn: Dynamics = main.get_node("Dynamics")
 	Mission.load_file("res://assets/data/missions/gemini_4/mission.json").start_in_orbit(dyn)
+	# Move the observer with the clock. Advancing only GET leaves the
+	# direct-start position deep in eclipse and makes both views black.
+	dyn.orbit.propagate(2400.0 - SimClock.get_seconds, 1.0)
 	SimClock.get_seconds = 2400.0
 	dyn.align_lvlh()
 	dyn.attitude.q = (dyn.attitude.q * Quaternion(Vector3.RIGHT, PI)).normalized()
@@ -49,16 +52,48 @@ func _ready() -> void:
 	camera.rotation.x = deg_to_rad(52.0)
 	main.get_node("Hud").visible = false
 	guide.set_capture_visible(false)
-	world._process(0.0)
-	if DisplayServer.get_name() != "headless":
-		for i in 5:
-			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(output.path_join("earth_through_window.png"))
-		dyn.attitude.q = (dyn.attitude.q * Quaternion(Vector3.RIGHT, PI)).normalized()
+	var pane: Node3D = main.get_node("CabinBlockout/HatchL/Plate/Window")
+	var ray := camera.global_position.direction_to(pane.global_position)
+	var day_level := 0.0
+	for view in ["earth", "sky"]:
 		world._process(0.0)
-		for i in 5:
-			await get_tree().process_frame
-		get_viewport().get_texture().get_image().save_png(output.path_join("sky_through_window.png"))
+		var centre: Vector3 = world.earth_centre_cabin
+		var hits_earth := ray.dot(centre) > 0.0 and ray.cross(centre).length() < Orbit.RE / 1000.0
+		if hits_earth != (view == "earth") or world.solar_visibility < 0.99:
+			push_error("Media fixture needs a sunlit orbit and the expected sightline: " + view)
+			get_tree().quit(1)
+			return
+		if DisplayServer.get_name() != "headless":
+			for i in 5:
+				await RenderingServer.frame_post_draw
+			var image := get_viewport().get_texture().get_image()
+			var level := _aperture_level(image, camera.unproject_position(pane.global_position))
+			print("Window %s, GET %.2f, FOV %.1f, Sun %.3f, level %.4f, %s" % [
+				view, SimClock.get_seconds, camera.fov, world.solar_visibility, level,
+				RenderingServer.get_current_rendering_method()])
+			if view == "earth":
+				day_level = level
+			var path := output.path_join(view + "_through_window.png")
+			if image.save_png(path) != OK or level < 0.0 or day_level < 0.05 or (view == "sky" and level >= day_level * 0.8):
+				push_error("Missing or indistinguishable Earth/sky capture: " + view)
+				get_tree().quit(1)
+				return
+		if view == "earth":
+			dyn.attitude.q = (dyn.attitude.q * Quaternion(Vector3.RIGHT, PI)).normalized()
 	main.queue_free()
 	await get_tree().process_frame
 	get_tree().quit(0)
+
+
+## Sample a small central area inside the projected aperture at any resolution.
+## Relative display-code check only. No calibration or exact GPU hash required.
+func _aperture_level(image: Image, centre: Vector2) -> float:
+	var offset := maxf(1.0, image.get_height() * 0.006)
+	var total := 0.0
+	for x in range(-4, 5):
+		for y in range(-3, 4):
+			var point := Vector2i(centre + Vector2(x, y) * offset)
+			if not Rect2i(Vector2i.ZERO, image.get_size()).has_point(point):
+				return -1.0
+			total += image.get_pixelv(point).get_luminance()
+	return total / 63.0

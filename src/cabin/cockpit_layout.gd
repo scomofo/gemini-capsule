@@ -267,10 +267,45 @@ func build(cabin: Node3D) -> Dictionary:
 		node.rotation.z = deg_to_rad(float(r["rot_deg"]))
 		node.set_meta("row", r)
 		node.set_meta("cockpit_id", r["id"])
+		if r["type"] == "rotary":
+			node.set("detent_ink", _panel_ink(panel))
+			node.set("bank_detents", r["panel"] == "OverheadPanel")
 		panel.add_child(node)
 		_add_lettering(panel, node, r)
 		made[r["id"]] = node
 	return made
+
+
+static func _panel_ink(panel: Node3D) -> Color:
+	# The NASM fascia is pale painted metal with dark printed legends. The
+	# dark fallback/QA plates still need light ink; instrument faces retain
+	# their own light lettering independently of this panel-caption role.
+	var plate := panel.get_parent() as MeshInstance3D
+	var material := plate.material_override as StandardMaterial3D if plate != null else null
+	var pale := material != null and material.albedo_color.get_luminance() > 0.3
+	return Color(0.025, 0.028, 0.024) if pale else CabinMaterials.lettering_colour()
+
+
+## SEDR 300 Fig. 3-5 sheet 3. As in ToggleSwitch, index zero is down.
+## Keep the centre legend beside the bushing. Labels follow the installed
+## detents, independently of the electrical values they publish.
+func _add_switch_legends(node: Node3D, ink: Color) -> void:
+	var labels: PackedStringArray = node.get("labels")
+	for i in labels.size():
+		var l := Label3D.new()
+		l.name = "Detent%d" % i
+		l.text = labels[i]
+		l.font = ThemeDB.fallback_font
+		l.font_size = 64
+		l.pixel_size = SIDE_LETTER_HEIGHT / l.font_size
+		l.outline_size = 0
+		l.modulate = ink
+		l.shaded = true
+		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l.position = Vector3(0.0, -0.0205 if i == 0 else 0.0205, 0.006)
+		if labels.size() == 3 and i == 1:
+			l.position = Vector3(-0.0175, 0.0, 0.006)
+		node.add_child(l)
 
 
 func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
@@ -289,27 +324,25 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	if r["type"] == "pushbutton" and bool(node.get("face_legend")):
 		return # Legend is printed on the cap.
 	var side: bool = CabinSideEquipment.SIDE_PANELS.has(r["panel"])
+	var pedestal: bool = r["panel"] == "Pedestal"
+	var meter_selector: bool = r["id"] in ["MeterSel", "AmpSel"]
+	var lower_wing: bool = r["id"] in ["TimerSetMin", "TimerSetSec", "IviFwdAft", "IviLeftRight", "IviDnUp"]
+	var compact := side or pedestal or meter_selector or lower_wing
 	var l := Label3D.new()
 	l.name = r["id"] + "Label"
-	l.pixel_size = (SIDE_LETTER_HEIGHT if side else letter_height) / 64.0
+	l.pixel_size = (SIDE_LETTER_HEIGHT if compact else letter_height) / 64.0
 	l.font_size = 64
 	l.font = ThemeDB.fallback_font
-	var width := _caption_width(r)
+	var width := 0.015 if meter_selector else _caption_width(r)
 	l.text = _wrap_caption(r["label"], width / l.pixel_size, l.font, l.font_size)
 	l.outline_size = 0
-	# The NASM fascia is pale painted metal with dark printed legends. The
-	# dark fallback/QA plates still need light ink; instrument faces retain
-	# their own light lettering independently of this panel-caption role.
-	var plate := panel.get_parent() as MeshInstance3D
-	var material := plate.material_override as StandardMaterial3D if plate != null else null
-	var pale := material != null and material.albedo_color.get_luminance() > 0.3
-	l.modulate = Color(0.025, 0.028, 0.024) if pale else CabinMaterials.lettering_colour()
+	l.modulate = _panel_ink(panel)
 	l.set_meta("lettering_role", "panel_caption")
 	l.set_meta("base_ink", l.modulate)
 	l.set_meta("source_text", r["label"])
 	l.set_meta("caption_width_m", width)
-	# Unshaded and double-sided (M5A readability): the caption reads the same from either eye.
-	l.shaded = false
+	# Printed ink receives the same lighting as the surrounding fascia.
+	l.shaded = true
 	l.double_sided = true
 	l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -318,17 +351,52 @@ func _add_lettering(panel: Node3D, node: Node3D, r: Dictionary) -> void:
 	if r["type"] == "pushbutton":
 		below = 0.012 # 10 mm bezel half-height plus a 2 mm print gap.
 	if r["type"] == "fdai":
-		below = 0.06
+		below = -0.088 # Above the protruding rim, away from the IVI case.
+	if r["id"] == "TimerDir":
+		below = -0.033 # Above the bat's projected throw.
+	if r["id"] in ["TimerSetMin", "TimerSetSec"]:
+		below = 0.017 # Keep the setting legends inside the lower lip.
 	if r["type"] == "switch_breaker" and side:
 		below = SWITCH_BREAKER_CAPTION_BELOW
 	if r["type"] == "toggle" and side:
 		below = SIDE_TOGGLE_CAPTION_BELOW
+	if pedestal:
+		# Estimated print offsets for the tapered pedestal. Keep the
+		# power titles between the two rows of switch positions.
+		if r["type"] == "toggle":
+			_add_switch_legends(node, l.modulate)
+			if int(node.get("positions")) == 3:
+				below = -0.037
+			else:
+				below = -0.035 if node.position.y > 0.05 else 0.026
+		if r["type"] == "rotary":
+			below = 0.014 if int(node.get("positions")) == 5 else 0.018
+		if r["type"] == "pushbutton":
+			below = 0.014 # Clear the guard, including the hinge.
 	# Captions clear both the panel and the thin equipment-group subplates.
 	l.position = node.position + Vector3(0.0, -below, 0.006)
+	# The two full-circle meter selectors sit only 18 mm from the
+	# lower edge. Letter their sides and put each meter title above.
+	if meter_selector:
+		l.position = node.position + Vector3(0.026, 0.0055, 0.006)
+	elif r["id"] in ["MainBusAmps", "MainBusVolts"]:
+		l.position.y = node.position.y + 0.042
+	elif r["type"] == "ivi":
+		# Print the title in the free strip between the bottom direction
+		# lamps, above the dark housing surface rather than coplanar.
+		l.position = node.position + Vector3(0.0, -0.011, 0.0064)
+		l.modulate = CabinMaterials.lettering_colour()
+		l.set_meta("base_ink", l.modulate)
+	elif lower_wing and r["type"] == "toggle":
+		l.position = node.position + Vector3(-0.013, -0.012, 0.006)
 	panel.add_child(l)
 
 
 func _caption_width(row: Dictionary) -> float:
+	if row["id"] == "TimerDir":
+		# UP/DOWN is a single word. The two-line timer title leaves 8 mm
+		# to the nearest glyph here despite the small centre pitch.
+		return 0.030
 	var width := 0.054
 	if CabinSideEquipment.SIDE_PANELS.has(row.get("panel", "")):
 		return _side_caption_width(row)

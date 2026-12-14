@@ -22,7 +22,7 @@ const PROVENANCE := {
 	"hose": {"basis": "Grey-green oxygen supply hose draping the command-pilot couch in S65-29642 and the Gemini 8 seat/hose photograph at the Neil Armstrong museum. Diameter and drape are estimated presentation, not a plumbing drawing", "confidence": "estimated"},
 	"cable": {"basis": "Darker comm / biomedical line running with the oxygen hose in the same seat-view photographs. Gauge and path are estimated", "confidence": "estimated"},
 	"hatch": {"basis": "Hatch interior a lighter grey than the walls, with the window frame darker (S65-30548)", "confidence": "estimated"},
-	"glass": {"basis": "Declared dielectric window (IOR 1.52, transmission 0.92) in art/materials/window_glass/MEASUREMENT.json; runtime is src/presentation/shaders/gemini_window_glass.gdshader rather than a three-map PBR set", "confidence": "measured"},
+	"glass": {"basis": "Three panes per NASA TN D-3669. Provisional IOR 1.52 and single-pane transmission 0.92 from art/materials/window_glass/MEASUREMENT.json", "confidence": "estimated"},
 	"instrument_glass": {"basis": "Thin cover glass over gauges and the FDAI. A cheap alpha plate, not the hull dielectric: instrument covers are millimetres across and must not pay refraction in VR", "confidence": "estimated"},
 	"bezel": {"basis": "Satin dark-grey bezels on lamps and gauges (S65-29642 close-up)", "confidence": "estimated"},
 	"lettering": {"basis": "White engraved lettering on black panels, warm under cabin lighting (SC4_PANEL_EVIDENCE.md)", "confidence": "estimated"},
@@ -81,15 +81,25 @@ static func _apply_delivered(m: StandardMaterial3D, role: String) -> bool:
 		return false
 	m.albedo_color = Color.WHITE          # see DELIVERED: texture, not tint
 	m.albedo_texture = albedo
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.roughness = 1.0                     # scalar multiplies the map
 	m.roughness_texture = rough
 	m.normal_enabled = true
 	m.normal_texture = normal
+	# Differentiate fine finishes without altering the photo-sampled albedo.
+	# Relief amplitudes and cloth tile proportions remain visual estimates.
+	match role:
+		"panel_face":
+			m.normal_scale = 0.25
+		"wall", "bulkhead":
+			m.normal_scale = 0.55
+		"restraint_webbing":
+			m.normal_scale = 1.2
 	if role in ["seat_covering", "restraint_webbing"]:
 		# The existing profile/ribbon meshes have no authored UVs. Seat-local
 		# triplanar projection gives them real variation without changing fit.
 		m.uv1_triplanar = true
-		m.uv1_scale = Vector3(4, 4, 4) # provisional visual tile size, not weave pitch
+		m.uv1_scale = Vector3(12, 6, 12) if role == "restraint_webbing" else Vector3(4, 4, 4)
 	return true
 
 
@@ -176,12 +186,12 @@ static func _built(role: String) -> Material:
 
 static func _instrument_glass() -> StandardMaterial3D:
 	var g := StandardMaterial3D.new()
-	g.albedo_color = Color(0.78, 0.84, 0.88, 0.10)
+	g.albedo_color = Color(0.17, 0.20, 0.22, 0.06)
 	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	g.roughness = 0.05
 	g.metallic = 0.0
-	g.specular = 0.7
-	g.cull_mode = BaseMaterial3D.CULL_DISABLED
+	g.metallic_specular = 0.7
+	g.cull_mode = BaseMaterial3D.CULL_BACK
 	return g
 
 
@@ -193,11 +203,11 @@ static func _window_material() -> Material:
 		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		g.roughness = 0.05
 		g.metallic = 0.0
-		g.specular = 0.8
+		g.metallic_specular = 0.8
 		g.rim_enabled = true
 		g.rim = 0.7
 		g.rim_tint = 0.2
-		g.cull_mode = BaseMaterial3D.CULL_DISABLED
+		g.cull_mode = BaseMaterial3D.CULL_BACK
 		return g
 	var sm := ShaderMaterial.new()
 	sm.shader = sh

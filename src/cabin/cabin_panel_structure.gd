@@ -172,15 +172,27 @@ static func contains(p: Dictionary, point: Vector2) -> bool:
 static func _triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 	# Godot's visible winding is clockwise. Supply flat normals explicitly.
 	var normal := (c - a).cross(b - a).normalized()
-	for v in [a, b, c]:
+	# Preserve the 0.5 m tile on the face. On a return, map U along the
+	# edge and V along depth so the two sides of the extrusion have distinct UVs.
+	var u := Vector3(-normal.y, normal.x, 0.0).normalized()
+	if absf(normal.z) > 0.0001:
+		u = Vector3.RIGHT.slide(normal).normalized()
+	var v := normal.cross(u)
+	for point: Vector3 in [a, b, c]:
 		st.set_normal(normal)
-		st.set_uv(Vector2(v.x, v.y) * 2.0)
-		st.add_vertex(v)
+		st.set_uv(Vector2(point.dot(u), point.dot(v)) * 2.0)
+		st.add_vertex(point)
 
 
 static func _quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3) -> void:
 	_triangle(st, a, b, c)
 	_triangle(st, a, c, d)
+
+
+static func _finish(st: SurfaceTool) -> ArrayMesh:
+	st.generate_tangents()
+	st.index()
+	return st.commit()
 
 
 static func plate_mesh(p: Dictionary) -> ArrayMesh:
@@ -190,6 +202,9 @@ static func plate_mesh(p: Dictionary) -> ArrayMesh:
 
 
 static func _prism_mesh(poly: PackedVector2Array, front: float = 0.0, back: float = -DEPTH) -> ArrayMesh:
+	if Geometry2D.is_polygon_clockwise(poly):
+		poly = poly.duplicate()
+		poly.reverse()
 	var indices := Geometry2D.triangulate_polygon(poly)
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -204,8 +219,7 @@ static func _prism_mesh(poly: PackedVector2Array, front: float = 0.0, back: floa
 		var b := poly[(i + 1) % poly.size()]
 		_quad(st, Vector3(a.x, a.y, front), Vector3(b.x, b.y, front),
 			Vector3(b.x, b.y, back), Vector3(a.x, a.y, back))
-	st.index()
-	return st.commit()
+	return _finish(st)
 
 
 ## Keep the lower operational face planar. Only the short ledge above the
@@ -218,6 +232,52 @@ static func _centre_front_z(y: float) -> float:
 static func _centre_half_width(y: float) -> float:
 	return lerpf(CENTRE_EXTENT.x / 2.0, centre_face(Vector2(0.17, 0.0)).x,
 		clampf((y - CENTRE_SHOULDER) / (CENTRE_HEADER_TOP - CENTRE_SHOULDER), 0.0, 1.0))
+
+
+## Sweep a mitred trim strip around the plate, following every fold of
+## the centre header. The open inner side seats against the plate edge.
+## Width and depth are presentation estimates. The control plane stays clear.
+static func lip_mesh(p: Dictionary, width: float, depth: float) -> ArrayMesh:
+	var centre: bool = p["name"] == "CentreInstrumentPanel"
+	var path := PackedVector3Array()
+	if centre:
+		for y: float in CENTRE_BANDS:
+			var corner := Vector3(_centre_half_width(y), y, _centre_front_z(y))
+			path.append(corner)
+			path.insert(0, Vector3(-corner.x, y, corner.z))
+	else:
+		var poly := outline(p)
+		if Geometry2D.is_polygon_clockwise(poly):
+			poly.reverse()
+		for point in poly:
+			path.append(Vector3(point.x, point.y, 0))
+	var bevel := minf(depth, width) * 0.5
+	var profile := PackedVector2Array([Vector2.ZERO, Vector2(0, depth - bevel),
+		Vector2(bevel, depth), Vector2(width - bevel, depth),
+		Vector2(width, depth - bevel), Vector2(width, -bevel), Vector2(0, -bevel)])
+	var sections: Array[PackedVector3Array] = []
+	for i in path.size():
+		var before := path[i] - path[i - 1]
+		var after := path[(i + 1) % path.size()] - path[i]
+		var a := Vector2(before.x, before.y).normalized()
+		var b := Vector2(after.x, after.y).normalized()
+		# Intersection of the two outward offset lines, per metre of width.
+		var miter := Vector2(a.y + b.y, -a.x - b.x) / (1.0 + a.dot(b))
+		# Narrow the top return to the trim depth to clear the fixed hatch rims.
+		if centre and is_equal_approx(path[i].y, CENTRE_HEADER_TOP):
+			miter *= depth / width
+		var section := PackedVector3Array()
+		for point in profile:
+			section.append(path[i] + Vector3(miter.x * point.x, miter.y * point.x, point.y))
+		sections.append(section)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in sections.size():
+		var a := sections[i]
+		var b := sections[(i + 1) % sections.size()]
+		for j in profile.size() - 1:
+			_quad(st, a[j], b[j], b[j + 1], a[j + 1])
+	return _finish(st)
 
 
 static func _centre_back_z(y: float) -> float:
@@ -264,8 +324,7 @@ static func _centre_plate_mesh() -> ArrayMesh:
 			_quad(st, Vector3(-w, y, front), Vector3(-w, y, back), Vector3(w, y, back), Vector3(w, y, front))
 		else:
 			_quad(st, Vector3(-w, y, back), Vector3(-w, y, front), Vector3(w, y, front), Vector3(w, y, back))
-	st.index()
-	return st.commit()
+	return _finish(st)
 
 
 static func _centre_carrier_mesh() -> ArrayMesh:
@@ -291,7 +350,7 @@ static func _centre_carrier_mesh() -> ArrayMesh:
 			_quad(st, Vector3(-w, y, front), Vector3(-w, y, back), Vector3(w, y, back), Vector3(w, y, front))
 		else:
 			_quad(st, Vector3(-w, y, back), Vector3(-w, y, front), Vector3(w, y, front), Vector3(w, y, back))
-	return st.commit()
+	return _finish(st)
 
 
 static func _mesh(parent: Node3D, mesh_name: String, mesh: Mesh, xf: Transform3D, material: Material) -> MeshInstance3D:
@@ -320,7 +379,7 @@ static func _bridge(parent: Node3D, mesh_name: String, front_a: Vector3, front_b
 	var d := front_b + Vector3(-width_b, 0, 0)
 	_quad(st, a, d, c, b)
 	_quad(st, a, b, c, d)
-	_mesh(parent, mesh_name, st.commit(), Transform3D.IDENTITY, material)
+	_mesh(parent, mesh_name, _finish(st), Transform3D.IDENTITY, material)
 
 
 static func build(cabin: Node3D, datum: CabinDatum) -> void:
@@ -346,9 +405,9 @@ static func build(cabin: Node3D, datum: CabinDatum) -> void:
 			for i in range(profile.size()):
 				var a := profile[i]
 				var b := profile[(i + 1) % profile.size()]
-				_quad(st, Vector3(a.x, a.y, -0.008), Vector3(b.x, b.y, -0.008),
+				_quad(st, Vector3(a.x, a.y, -DEPTH), Vector3(b.x, b.y, -DEPTH),
 					Vector3(b.x, b.y, -0.12), Vector3(a.x, a.y, -0.12))
-			_mesh(root, str(p["name"]) + "Carrier", st.commit(), mount, hatch)
+			_mesh(root, str(p["name"]) + "Carrier", _finish(st), mount, hatch)
 	var centre: Transform3D = CabinDatum.panel_transform(by_name["CentreInstrumentPanel"])
 	var overhead: Transform3D = CabinDatum.panel_transform(by_name["OverheadPanel"])
 	var pedestal: Transform3D = CabinDatum.panel_transform(by_name["Pedestal"])

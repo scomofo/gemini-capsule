@@ -120,11 +120,14 @@ func ascent_state(t: float) -> Dictionary:
 	var v_rot := Vec3d.new(cg * v_ecef.x - sg * v_ecef.y, sg * v_ecef.x + cg * v_ecef.y, v_ecef.z)
 	var w := Frames.EARTH_ROTATION_RATE
 	var v_eci := v_rot.add(Vec3d.new(-w * r_eci.y, w * r_eci.x, 0.0))
-	# Attitude.
-	var x_axis := (v_rot if v > 1.0 else Vec3d.new(cg * up.x - sg * up.y, sg * up.x + cg * up.y, up.z)).normalized().to_v3()
-	var nadir := r_eci.normalized().mul(-1.0).to_v3()
-	var z_axis := (nadir - x_axis * nadir.dot(x_axis)).normalized()
-	if z_axis.length() < 0.5:
-		z_axis = Vector3(0, 0, -1)
+	# Pitch in the plane spanned by local up and the launch heading. This is
+	# equivalent to projecting nadir off the flight path away from vertical,
+	# but also defines roll at zero speed and straight up. Estimated until a
+	# measured launch roll program is available.
+	var heading := east.mul(sin(az)).add(north.mul(cos(az)))
+	var track := Vector3(cg * heading.x - sg * heading.y, sg * heading.x + cg * heading.y, heading.z)
+	var radial := r_eci.normalized().to_v3()
+	var x_axis := track * cos(fpa) + radial * sin(fpa)
+	var z_axis := track * sin(fpa) - radial * cos(fpa)
 	var basis := Basis(x_axis, z_axis.cross(x_axis), z_axis)
 	return {"r": r_eci, "v": v_eci, "q": basis.orthonormalized().get_rotation_quaternion(), "accel_g": float(row["accel_g"]), "alt_m": alt}

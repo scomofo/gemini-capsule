@@ -20,7 +20,7 @@ func _build() -> SimRuntime:
 	var result := SimRuntime.build(self, "", false)
 	autofree(result.dynamics)
 	autofree(result.sequencer)
-	for system in result.systems.values():
+	for system in result.systems.values() + result.displays.values():
 		autofree(system)
 	return result
 
@@ -172,7 +172,7 @@ func test_invalid_held_samples_rejected_before_mutation() -> void:
 
 func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	# Remove headless fixture before constructing the installed cockpit.
-	for system in rt.systems.values():
+	for system in rt.systems.values() + rt.displays.values():
 		remove_child(system)
 	remove_child(rt.dynamics)
 	remove_child(rt.sequencer)
@@ -182,7 +182,7 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	autofree(rt.dynamics)
 	autofree(rt.sequencer)
 	autofree(rt.cabin)
-	for system in rt.systems.values():
+	for system in rt.systems.values() + rt.displays.values():
 		autofree(system)
 	rt.sequencer.start("orbit_coast")
 	rt.controls.MainBatt1.set_position_index(2)
@@ -209,3 +209,36 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	assert_eq(rt.controls.AttIndCmd.position_index, 1, "OFF restored from the bus")
 	assert_true(flag.shown)
 	_assert_held(held)
+
+
+func test_installed_balls_agree_relative_to_their_indices() -> void:
+	var carrier := Node3D.new()
+	carrier.rotation_degrees = Vector3(3, 19, -7)
+	add_child_autofree(carrier)
+	var cases: Array[Node3D] = []
+	for panel in CabinDatum.new().panels:
+		if panel.name in ["LeftInstrumentPanel", "RightInstrumentPanel"]:
+			var instrument: Node3D = FDAI.instantiate()
+			instrument.transform = CabinDatum.panel_transform(panel)
+			carrier.add_child(instrument)
+			cases.append(instrument)
+	assert_eq(cases.size(), 2)
+	for q in [Quaternion.IDENTITY, Quaternion(Vector3.UP, deg_to_rad(25)),
+			Quaternion(Vector3.UP, deg_to_rad(-25)), Quaternion(Vector3.RIGHT, deg_to_rad(15)),
+			Quaternion(Vector3.RIGHT, deg_to_rad(-15)), Quaternion(Vector3.BACK, deg_to_rad(20))]:
+		Bus.set_value("guid.indicator.attitude", q)
+		var axes := Frames.BODY_TO_GODOT
+		var expected := axes * Basis(q).inverse() * axes.inverse()
+		for instrument in cases:
+			var ball: Node3D = instrument.get_node("Ball")
+			var relative := instrument.global_basis.inverse() * ball.global_basis
+			assert_true(relative.is_equal_approx(expected), str(q))
+			assert_true(instrument.get_node("Aircraft").basis.is_equal_approx(Basis.IDENTITY))
+
+
+func test_attitude_scale_lighting_has_its_own_circuit() -> void:
+	var fdai: Node3D = add_child_autofree(FDAI.instantiate())
+	var material: ShaderMaterial = fdai.get_node("Ball").material_override
+	for powered in [true, false, true]:
+		Bus.set_value("elec.load.att_ind_light.powered", powered)
+		assert_eq(material.get_shader_parameter("scale_lit"), powered)

@@ -445,3 +445,29 @@ func test_audio_button_explains_availability_and_delegates_without_advancing_che
 	guide.refresh()
 	assert_true(guide._preview_button.disabled)
 	assert_string_contains(guide._audio_status.text, "Recording missing")
+
+
+func test_step_only_keeps_the_target_clear_and_does_not_advance_the_guide() -> void:
+	_build()
+	await get_tree().process_frame
+	var previous: int = assist.step
+	var width: float = guide._panel.size.x
+	var height: float = guide._panel.size.y
+	guide._density.pressed.emit()
+	await get_tree().process_frame
+	assert_lt(guide._panel.size.x, width)
+	assert_lt(guide._panel.size.y, height)
+	assert_true(guide._current_card.visible)
+	assert_false(guide._details.visible)
+	assert_false(guide._resize_handle.visible)
+	assert_eq(assist.step, previous)
+	guide.read_control("MainBatt1")
+	assert_false(guide._current_card.visible)
+	assert_true(guide._reader_box.visible)
+	guide._return_to_step()
+	guide._density.pressed.emit()
+	assert_true(guide._details.visible)
+	assert_true(guide._current_card.visible)
+	assert_eq(guide._panel.size.x, width)
+	for line in guide._rows.get_children():
+		assert_false(line.text.begins_with("NOW"))

@@ -68,6 +68,50 @@ func test_eye_point_inside_vessel() -> void:
 	assert_lt(Vector2(e.x, e.y).length(), _datum.radius_at(e.z))
 
 
+func test_wing_carriers_start_at_the_back_of_the_plate() -> void:
+	for side in ["Left", "Right"]:
+		var panel_name: String = side + "InstrumentPanel"
+		var plate: MeshInstance3D = _cabin.panel_mesh(panel_name)
+		var carrier := _cabin.get_node("PanelStructure/" + panel_name + "Carrier") as MeshInstance3D
+		assert_true(plate.global_transform.is_equal_approx(carrier.global_transform))
+		var back := plate.mesh.get_aabb().position.z
+		assert_almost_eq(carrier.mesh.get_aabb().end.z, back, 0.000001, panel_name)
+		var support: PackedVector3Array = carrier.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var face: PackedVector3Array = plate.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for point in face:
+			if is_equal_approx(point.z, back):
+				assert_true(support.has(point), panel_name + ": carrier meets back edge")
+
+
+func test_panel_uvs_preserve_texel_density_and_tangents_on_returns() -> void:
+	var failures: Array[String] = []
+	for panel in _datum.panels:
+		var plate: MeshInstance3D = _cabin.panel_mesh(panel["name"])
+		for mesh in [plate, plate.get_node("Lip")]:
+			var arrays: Array = mesh.mesh.surface_get_arrays(0)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var tangents: PackedFloat32Array = arrays[Mesh.ARRAY_TANGENT]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			assert_eq(tangents.size(), vertices.size() * 4)
+			for i in vertices.size():
+				var t := Vector3(tangents[4*i], tangents[4*i + 1], tangents[4*i + 2])
+				if not t.is_normalized() or absf(t.dot(normals[i])) > 0.001:
+					failures.append(str(mesh.get_path()) + ": invalid tangent")
+					break
+			for i in range(0, indices.size(), 3):
+				var a := indices[i]
+				var b := indices[i + 1]
+				var c := indices[i + 2]
+				var area := (vertices[b] - vertices[a]).cross(vertices[c] - vertices[a]).length()
+				var uv_area := absf((uvs[b] - uvs[a]).cross(uvs[c] - uvs[a]))
+				if area <= 0.0 or absf(uv_area / area - 4.0) > 0.01:
+					failures.append(str(mesh.get_path()) + ": collapsed or stretched UV triangle")
+					break
+	assert_true(failures.is_empty(), str(failures))
+
+
 func test_closest_point_on_panel() -> void:
 	var p := {"name": "t", "centre": Vector3(0, 0, -1), "size": Vector2(1, 1), "tilt_deg": 0.0, "toe_deg": 0.0, "reachable": true}
 	var c := CabinDatum.closest_point_on_panel(p, Vector3(2, 0, 0))

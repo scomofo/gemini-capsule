@@ -1,117 +1,124 @@
-## Fault Injection system (ROADMAP M5B / Training Sim).
-## Manages live spacecraft malfunctions and failures for astronaut training scenarios.
-## Injects dynamic system faults (thruster runaway, electrical bus overload, ECS cabin leak,
-## rate gyro drift) and supports checkpoint serialization and procedure runner integration.
+## Opt-in training faults. Publish on injection so even a synchronous
+## procedure's first simulation step sees the disturbance.
 class_name FaultInjection
 extends Node
 
 signal fault_injected(fault_id: String)
 signal fault_cleared(fault_id: String)
 
-var active_faults: Dictionary = {} # fault_id -> Dictionary of parameters
-var flight_evaluation: Node = null
+const PARAMS := {
+	"oams_thruster_runaway": ["tca", "pitch_nm", "yaw_nm", "roll_nm"],
+	"electrical_bus_overload": ["extra_amps"],
+	"ecs_cabin_leak": ["leak_psi_s"],
+	"rate_gyro_drift": ["pitch_deg_s"],
+}
+## Synthetic drill gauge, independent of the ECS routing model.
+const NOMINAL_PRESSURE_PSIA := 5.0
+
+var active_faults: Dictionary = {}
+var flight_evaluation: Node
+var _cabin_pressure_psia := NOMINAL_PRESSURE_PSIA
+
+
+static func valid_fault(fault_id: String, params: Dictionary) -> bool:
+	if not PARAMS.has(fault_id):
+		return false
+	for key in params:
+		var value: Variant = params[key]
+		if key not in PARAMS[fault_id] or not (value is int or value is float) or not is_finite(float(value)):
+			return false
+		if key in ["leak_psi_s", "extra_amps"] and value < 0:
+			return false
+		if key == "tca" and (value < 1 or value > 16 or floorf(value) != value):
+			return false
+	return true
 
 
 func _ready() -> void:
-	_publish()
+	SimClock.add_ticker(tick, SimClock.Stage.INPUT)
+	publish_state()
 
 
-func tick(_dt: float) -> void:
-	# Continuous effects of active faults
-	if active_faults.has("oams_thruster_runaway"):
-		var tca: int = int(active_faults["oams_thruster_runaway"].get("tca", 1))
-		# Apply uncommanded roll/yaw disturbance torque through command channel
-		Bus.set_value("ctl.fault.uncommanded_torque_pitch", float(active_faults["oams_thruster_runaway"].get("pitch_nm", 0.0)))
-		Bus.set_value("ctl.fault.uncommanded_torque_yaw", float(active_faults["oams_thruster_runaway"].get("yaw_nm", 150.0)))
-		Bus.set_value("ctl.fault.uncommanded_torque_roll", float(active_faults["oams_thruster_runaway"].get("roll_nm", 100.0)))
+func _exit_tree() -> void:
+	SimClock.remove_ticker(tick)
 
-	if active_faults.has("electrical_bus_overload"):
-		var amps: float = float(active_faults["electrical_bus_overload"].get("extra_amps", 25.0))
-		Bus.set_value("ctl.elec.fault.ace.extra_amps", amps)
 
+func tick(dt: float) -> void:
 	if active_faults.has("ecs_cabin_leak"):
-		var leak_rate: float = float(active_faults["ecs_cabin_leak"].get("leak_psi_s", 0.05))
-		Bus.set_value("ctl.ecs.fault.cabin_leak_psi_s", leak_rate)
-
-	if active_faults.has("rate_gyro_drift"):
-		var pitch_drift: float = float(active_faults["rate_gyro_drift"].get("pitch_deg_s", 1.5))
-		Bus.set_value("ctl.fault.gyro_drift_pitch", pitch_drift)
+		var rate := float(active_faults["ecs_cabin_leak"].get("leak_psi_s", 0.05))
+		_cabin_pressure_psia = maxf(0.0, _cabin_pressure_psia - rate * dt)
+		Bus.set_value("sim.faults.cabin_pressure_psia", _cabin_pressure_psia)
 
 
 func inject_fault(fault_id: String, params: Dictionary = {}) -> bool:
+	if not valid_fault(fault_id, params) or active_faults.has(fault_id):
+		return false
 	active_faults[fault_id] = params.duplicate()
-	_apply_fault_onset(fault_id, params)
-	_publish()
+	publish_state()
+	if flight_evaluation:
+		flight_evaluation.record_fault_injected(fault_id)
 	fault_injected.emit(fault_id)
-	if flight_evaluation and flight_evaluation.has_method("record_fault_injected"):
-		flight_evaluation.call("record_fault_injected", fault_id)
 	return true
 
 
 func clear_fault(fault_id: String) -> bool:
-	if not active_faults.has(fault_id):
+	if not active_faults.erase(fault_id):
 		return false
-	var params: Dictionary = active_faults[fault_id]
-	active_faults.erase(fault_id)
-	_apply_fault_removal(fault_id, params)
-	_publish()
+	_apply(fault_id, {}, false)
+	publish_state()
+	if flight_evaluation:
+		flight_evaluation.record_fault_cleared(fault_id)
 	fault_cleared.emit(fault_id)
-	if flight_evaluation and flight_evaluation.has_method("record_fault_cleared"):
-		flight_evaluation.call("record_fault_cleared", fault_id)
 	return true
 
 
 func clear_all_faults() -> void:
-	var keys := active_faults.keys()
-	for k in keys:
-		clear_fault(k)
+	for key in active_faults.keys():
+		clear_fault(key)
 
 
 func is_fault_active(fault_id: String) -> bool:
 	return active_faults.has(fault_id)
 
 
-func _apply_fault_onset(fault_id: String, params: Dictionary) -> void:
+func _apply(fault_id: String, params: Dictionary, active: bool) -> void:
 	match fault_id:
 		"oams_thruster_runaway":
-			Bus.set_value("ctl.fault.thruster_runaway_active", true)
+			Bus.set_value("ctl.fault.thruster_runaway_active", active)
+			Bus.set_value("ctl.fault.uncommanded_torque_pitch", float(params.get("pitch_nm", 0.0)) if active else 0.0)
+			Bus.set_value("ctl.fault.uncommanded_torque_yaw", float(params.get("yaw_nm", 150.0)) if active else 0.0)
+			Bus.set_value("ctl.fault.uncommanded_torque_roll", float(params.get("roll_nm", 100.0)) if active else 0.0)
 		"electrical_bus_overload":
-			Bus.set_value("ctl.elec.fault.ace.extra_amps", float(params.get("extra_amps", 25.0)))
+			Bus.set_value("ctl.elec.fault.ace.extra_amps", float(params.get("extra_amps", 25.0)) if active else 0.0)
 		"ecs_cabin_leak":
-			Bus.set_value("ctl.ecs.fault.cabin_leak_psi_s", float(params.get("leak_psi_s", 0.05)))
+			Bus.set_value("ctl.ecs.fault.cabin_leak_psi_s", float(params.get("leak_psi_s", 0.05)) if active else 0.0)
+			if not active:
+				_cabin_pressure_psia = NOMINAL_PRESSURE_PSIA
 		"rate_gyro_drift":
-			Bus.set_value("ctl.fault.gyro_drift_pitch", float(params.get("pitch_deg_s", 1.5)))
+			Bus.set_value("ctl.fault.gyro_drift_pitch", float(params.get("pitch_deg_s", 1.5)) if active else 0.0)
 
 
-func _apply_fault_removal(fault_id: String, _params: Dictionary) -> void:
-	match fault_id:
-		"oams_thruster_runaway":
-			Bus.set_value("ctl.fault.thruster_runaway_active", false)
-			Bus.set_value("ctl.fault.uncommanded_torque_pitch", 0.0)
-			Bus.set_value("ctl.fault.uncommanded_torque_yaw", 0.0)
-			Bus.set_value("ctl.fault.uncommanded_torque_roll", 0.0)
-		"electrical_bus_overload":
-			Bus.set_value("ctl.elec.fault.ace.extra_amps", 0.0)
-		"ecs_cabin_leak":
-			Bus.set_value("ctl.ecs.fault.cabin_leak_psi_s", 0.0)
-		"rate_gyro_drift":
-			Bus.set_value("ctl.fault.gyro_drift_pitch", 0.0)
-
-
-func _publish() -> void:
-	var active_list := PackedStringArray(active_faults.keys())
-	Bus.set_value("sim.faults.active", active_list)
-	Bus.set_value("sim.faults.count", active_list.size())
+func publish_state() -> void:
+	for key in active_faults:
+		_apply(key, active_faults[key], true)
+	Bus.set_value("sim.faults.active", PackedStringArray(active_faults.keys()))
+	Bus.set_value("sim.faults.count", active_faults.size())
+	Bus.set_value("sim.faults.cabin_pressure_psia", _cabin_pressure_psia)
 
 
 func snapshot() -> Dictionary:
-	return {
-		"active_faults": active_faults.duplicate(true)
-	}
+	return {"active_faults": active_faults.duplicate(true), "cabin_pressure_psia": _cabin_pressure_psia}
 
 
-func restore(data: Dictionary) -> void:
-	clear_all_faults()
-	var restored: Dictionary = data.get("active_faults", {})
-	for k in restored:
-		inject_fault(k, Dictionary(restored[k]))
+func restore(data: Dictionary, timed_faults: Dictionary = {}) -> void:
+	active_faults = Dictionary(data.get("active_faults", {})).duplicate(true)
+	# A partial save can retain the command and its response timer but lose
+	# the fault owner. Cancel only those effects, preserving independent
+	# breaker fixtures and avoiding live fault callbacks during restoration.
+	for id in timed_faults:
+		if not active_faults.has(id):
+			_apply(id, {}, false)
+	_cabin_pressure_psia = NOMINAL_PRESSURE_PSIA
+	if active_faults.has("ecs_cabin_leak"):
+		_cabin_pressure_psia = float(data.get("cabin_pressure_psia", NOMINAL_PRESSURE_PSIA))
+	publish_state()

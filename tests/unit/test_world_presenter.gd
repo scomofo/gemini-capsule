@@ -94,3 +94,97 @@ func test_sky_uses_delivered_images_and_actual_ephemeris_and_attitude() -> void:
 	assert_almost_eq(fixed * Vector3.RIGHT, Frames.eci_to_ecef(Vector3.RIGHT, SimClock.julian_date()), Vector3.ONE * 1e-5)
 	assert_almost_eq(mat.get_shader_parameter("sun_eci"), Ephemeris.sun_direction(SimClock.julian_date()), Vector3.ONE * 1e-5)
 	assert_eq(Bus.command_epoch, epoch, "view updates never issue flight commands")
+
+
+func test_launch_roll_keeps_the_pad_azimuth_through_vertical_flight() -> void:
+	var seq := MissionSequencer.new()
+	seq.dynamics = _dyn
+	add_child_autofree(seq)
+	seq.start("prelaunch", 0.0)
+	seq.inject_event("liftoff")
+	_world._process(0.0)
+	var sun := _world.get_node("Sun") as DirectionalLight3D
+	var body := _dyn.attitude.eci_from_body()
+	var radial := _dyn.orbit.r.to_v3().normalized()
+	var east := Vector3.BACK.cross(radial).normalized()
+	var north := radial.cross(east)
+	var az := deg_to_rad(float(seq.mission.ascent.launch_azimuth_deg))
+	assert_lt(rad_to_deg(body.x.angle_to(radial)), 0.001, "vertical nose on the pad")
+	assert_lt(rad_to_deg(body.z.angle_to(east * sin(az) + north * cos(az))), 0.001, "roll follows launch heading")
+	var worst_axis := 0.0
+	var worst_sun := 0.0
+	for step in 50:
+		var previous_sun := sun.basis.z
+		SimClock.advance(0.02)
+		_world._process(0.0)
+		var next := _dyn.attitude.eci_from_body()
+		for axis in 3:
+			worst_axis = maxf(worst_axis, rad_to_deg(next[axis].angle_to(body[axis])))
+		worst_sun = maxf(worst_sun, rad_to_deg(previous_sun.angle_to(sun.basis.z)))
+		body = next
+	assert_almost_eq(SimClock.get_seconds, 1.0, 1e-6)
+	assert_lt(worst_axis, 0.01, "no roll snap across the first 1 m/s")
+	assert_lt(worst_sun, 0.01, "no flash of the Sun across the cockpit")
+
+
+func test_direct_start_eclipse_and_observed_solar_disc_agree() -> void:
+	var sun := _world.get_node("Sun") as DirectionalLight3D
+	var full := sun.light_energy
+	assert_gt(full, 0.0)
+	_world._process(0.0)
+	assert_false(sun.shadow_enabled, "no direct shadow pass in eclipse")
+	assert_eq(sun.light_energy, 0.0)
+	sun.visible = false  # An inspection tool can hide the light independently.
+	var previous := 0.0
+	for t in range(642, 655):
+		_dyn.orbit.propagate(t - SimClock.get_seconds, 1.0)
+		SimClock.get_seconds = t
+		_world._process(0.0)
+		var visible: float = _world.solar_visibility
+		assert_gte(visible, previous, "sunrise must be monotone")
+		assert_lt(visible - previous, 0.15, "fraction changes continuously")
+		assert_almost_eq(sun.light_energy, full * visible, 1e-5)
+		assert_eq(sun.shadow_enabled, visible > 0.0)
+		assert_false(sun.visible, "preserve the inspection setting")
+		var shader: ShaderMaterial = _world.sky_material
+		assert_almost_eq(float(shader.get_shader_parameter("solar_visibility")), visible, 1e-5)
+		var expected := Frames.BODY_TO_GODOT * _dyn.attitude.body_from_eci() * Ephemeris.sun_direction(SimClock.julian_date())
+		assert_lt(rad_to_deg(sun.basis.z.angle_to(expected)), 0.001)
+		if t == 642:
+			assert_eq(visible, 0.0)
+		elif t == 648:
+			assert_almost_eq(visible, 0.516, 0.01)
+		elif t == 654:
+			assert_eq(visible, 1.0)
+		previous = visible
+
+
+func test_moon_is_relative_to_the_spacecraft() -> void:
+	_dyn.orbit.propagate(1455.0 - SimClock.get_seconds, 1.0)
+	SimClock.get_seconds = 1455.0
+	_world._process(0.0)
+	var moon := Ephemeris.moon(SimClock.julian_date())
+	var relative: Vector3 = moon.dir * moon.distance - _dyn.orbit.r.to_v3()
+	var shader: ShaderMaterial = _world.sky_material
+	var direction: Vector3 = shader.get_shader_parameter("moon_eci")
+	assert_almost_eq(rad_to_deg(direction.angle_to(moon.dir)), 0.998, 0.001)
+	assert_lt(rad_to_deg(direction.angle_to(relative)), 0.001)
+	assert_almost_eq(float(shader.get_shader_parameter("moon_angular_radius")), asin(1737400.0 / relative.length()), 1e-8)
+
+
+func test_sea_replays_at_the_same_earth_fixed_location_and_get() -> void:
+	var mission := Mission.load_default()
+	mission.start_on_pad(_dyn, 0.0)
+	_world._process(0.0)
+	var shader: ShaderMaterial = _world.sky_material
+	var start: Vector3 = shader.get_shader_parameter("wave_phase")
+	assert_almost_eq(float(shader.get_shader_parameter("altitude_km")), 0.002, 1e-6)
+	SimClock.get_seconds = 0.25
+	_world._process(0.0)
+	assert_ne(shader.get_shader_parameter("wave_phase"), start)
+	var restored: Vector3 = shader.get_shader_parameter("wave_phase")
+	_world._process(1.0)
+	assert_eq(shader.get_shader_parameter("wave_phase"), restored, "render frames cannot move the water")
+	SimClock.get_seconds = 0.0
+	_world._process(0.0)
+	assert_eq(shader.get_shader_parameter("wave_phase"), start)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://cgemini0main0000"]
+[gd_scene load_steps=23 format=3 uid="uid://cgemini0main0000"]
 
 [ext_resource type="Script" path="res://scenes/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/cabin/cabin_blockout.tscn" id="2_cabin"]
@@ -20,11 +20,12 @@
 [ext_resource type="Script" path="res://src/systems/comms.gd" id="18_hcomms"]
 [ext_resource type="Script" path="res://src/systems/sequence_control.gd" id="19_seqctl"]
 [ext_resource type="Script" path="res://src/systems/environmental_control.gd" id="20_ecs"]
+[ext_resource type="Script" path="res://src/presentation/recovery_visuals.gd" id="21_recovery_visuals"]
 
 [sub_resource type="Environment" id="env"]
 background_mode = 2
 ambient_light_source = 2
-ambient_light_energy = 0.45
+ambient_light_energy = 0.16
 tonemap_mode = 3
 tonemap_exposure = 1.0
 tonemap_white = 4.0
@@ -49,10 +50,11 @@ environment_path = NodePath("../WorldEnvironment")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.1)
 visible = false
 light_color = Color(1, 0.95, 0.85, 1)
-light_energy = 1.2
+light_energy = 0.42
 omni_range = 2.5
 
 [node name="CabinBlockout" parent="." instance=ExtResource("2_cabin")]
+preview_controllers = false
 
 [node name="Systems" type="Node" parent="."]
 
@@ -94,6 +96,9 @@ script = ExtResource("13_audio")
 [node name="CabinPresentation" type="Node3D" parent="Presentation"]
 script = ExtResource("14_present")
 cabin_path = NodePath("../../CabinBlockout")
+
+[node name="RecoveryVisuals" type="Node3D" parent="Presentation"]
+script = ExtResource("21_recovery_visuals")
 
 [node name="ChecklistAssist" type="Node" parent="Presentation"]
 script = ExtResource("16_checklist")

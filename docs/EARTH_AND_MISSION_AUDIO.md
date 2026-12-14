@@ -50,11 +50,15 @@ spacecraft or change the headset's camera/FOV.
 | Layer | Delivered source | Rendering |
 | --- | --- | --- |
 | Terrain/ocean | NASA Blue Marble Next Generation, June 2004 with topography | 8192×4096 texture derived from the 21600×10800 master; correct Earth-fixed longitude/latitude |
-| Clouds | NASA Blue Marble cloud composite, published 2002 | Separate 6 km shell using the unaltered 2048×1024 mask |
+| Clouds | NASA Blue Marble cloud composite, published 2002 | 6 km shell with shadowing and multiscale detail sampled from the same 2048×1024 mask |
 | Stars | NASA/Goddard SVS Deep Star Maps, entry 3895 (2012) | Unaltered 4096×2048 J2000 celestial map; inertially fixed with RA increasing left |
-| Atmosphere | Approximate eight-sample Rayleigh layer | Blue limb, day/night transition and a daylight sky near the surface |
+| Atmosphere | Approximate scattering with 8 samples, 16 on long limb paths and 4 in the radiance cubemap | Blue limb, day/night transition and a daylight sky near the surface |
 
-The atmosphere, cloud height, ocean-glint strength, Moon appearance and display
+Sunlight on the cabin follows the fraction of the solar disc above the
+spherical Earth limb. The Moon uses the vector from spacecraft to Moon.
+Near the surface, short waves vary with position and mission time. Water
+coverage is estimated from the Blue Marble colours and can misclassify
+coastlines. The atmosphere, cloud height, ocean-glint strength, Moon appearance and display
 exposure remain visual approximations. Modern imagery is not Gemini IV's
 historical weather. No modern city-light map is added. The sky uses the same
 spherical radius as the propagator; it is not surveyed launch-pad scenery.

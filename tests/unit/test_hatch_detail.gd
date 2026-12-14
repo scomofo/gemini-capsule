@@ -12,12 +12,49 @@ func _new_cabin() -> Node3D:
 
 
 func _hits_local(mesh: MeshInstance3D, start: Vector3, end: Vector3) -> bool:
-	var faces := mesh.mesh.get_faces()
+	return _hits_faces(mesh.mesh.get_faces(), start, end)
+
+
+func _hits_faces(faces: PackedVector3Array, start: Vector3, end: Vector3) -> bool:
 	for i in range(0, faces.size(), 3):
 		if Geometry3D.segment_intersects_triangle(start, end,
 				faces[i], faces[i + 1], faces[i + 2]) != null:
 			return true
 	return false
+
+
+func test_fixed_shell_clears_both_windows_from_stereo_and_lean_positions() -> void:
+	var cabin := _new_cabin()
+	var wall := cabin.get_node("PressureVessel/ConeWall") as MeshInstance3D
+	var faces := wall.mesh.get_faces()
+	var offsets := [Vector3.ZERO, Vector3(-0.032, 0, 0), Vector3(0.032, 0, 0),
+		Vector3(-0.10, 0.10, 0), Vector3(0.10, 0.10, 0), Vector3(0, 0.10, -0.10),
+		Vector3(0, -0.10, -0.10), Vector3(0, 0.10, 0.10)]
+	for pair in [["L", -1.0], ["R", 1.0]]:
+		var eye: Vector3 = cabin.datum.eye_point_cmd
+		eye.x = absf(eye.x) * pair[1]
+		var window: Node3D = cabin.get_node("Hatch" + pair[0] + "/Plate/Window")
+		var pane := wall.global_transform.affine_inverse() * window.global_transform
+		var outline := CabinWindowOutline.points(cabin.datum.window_size,
+			cabin.datum.window_narrow_sign(pair[1]))
+		for offset: Vector3 in offsets:
+			var start := wall.to_local(cabin.to_global(eye + offset))
+			var blocked := 0
+			for point in outline:
+				var target := pane * (Vector3(point.x, 0, point.y) * 0.99)
+				if _hits_faces(faces, start, start.lerp(target, 2.0)):
+					blocked += 1
+			assert_eq(blocked, 0, "%s at %s: shell and liner clear the pane" % [pair[0], offset])
+		# Verify that the hull remains solid immediately beyond the hatch sides.
+		for side in [-1.0, 1.0]:
+			var target := pane * Vector3(side * cabin.datum.hatch_size.x * 0.5, 0, 0)
+			var start := wall.to_local(cabin.to_global(eye))
+			assert_true(_hits_faces(faces, start, start.lerp(target, 2.0)))
+	cabin.datum.hatch_open_deg = 90.0
+	cabin.rebuild()
+	await get_tree().process_frame
+	var open_wall := cabin.get_node("PressureVessel/ConeWall") as MeshInstance3D
+	assert_eq(open_wall.mesh.get_faces(), faces, "open leaves retain both fixed cut-outs")
 
 
 func test_seal_has_a_real_channel_instead_of_a_coplanar_frame_face() -> void:
@@ -48,11 +85,12 @@ func test_window_trim_and_bezel_leave_the_whole_pane_clear() -> void:
 		var plate := cabin.get_node("Hatch" + pair[0] + "/Plate") as Node3D
 		var lip := plate.get_node("WindowStructuralLip") as MeshInstance3D
 		var bezel := plate.get_node("WindowBezel") as MeshInstance3D
+		var retainer := plate.get_node("WindowRetainer") as MeshInstance3D
 		var outline := CabinWindowOutline.points(cabin.datum.window_size,
 			cabin.datum.window_narrow_sign(pair[1]))
 		for p in outline:
 			var q: Vector2 = p * 0.99
-			for mesh in [lip, bezel]:
+			for mesh in [lip, bezel, retainer]:
 				assert_false(_hits_local(mesh, Vector3(q.x, -0.1, q.y), Vector3(q.x, 0.1, q.y)),
 					pair[0] + ": pane unobstructed at (%s, %s)" % [q.x, q.y])
 		# Just outside the pane the bezel closes the plate's rectangular hole.
@@ -62,6 +100,13 @@ func test_window_trim_and_bezel_leave_the_whole_pane_clear() -> void:
 				assert_true(_hits_local(bezel, Vector3(sx * corner.x, -0.1, sz * corner.y),
 					Vector3(sx * corner.x, 0.1, sz * corner.y)),
 					pair[0] + ": bezel fills the hole corner (%s, %s)" % [sx, sz])
+		for cap: MeshInstance3D in plate.get_node("Fasteners").get_children():
+			var foot := retainer.to_local(cap.to_global(Vector3(0, cap.mesh.get_aabb().position.y, 0)))
+			assert_almost_eq(foot.y, retainer.mesh.get_aabb().end.y, 0.00001)
+			# Test the footprint with a long ray; millimetre segments at these
+			# triangle sizes fall below Geometry3D's determinant tolerance.
+			assert_true(_hits_local(retainer, foot - Vector3.UP, foot + Vector3.UP),
+				pair[0] + ": fastener seats on the retainer")
 
 
 func test_formed_returns_keep_deep_support_local_to_the_outboard_sill() -> void:

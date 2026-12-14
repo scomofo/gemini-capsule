@@ -91,6 +91,7 @@ func _meshes_cross(a: PackedVector3Array, b: PackedVector3Array) -> bool:
 func test_centre_plate_carrier_and_bridge_clear_actual_closed_hatches() -> void:
 	var cabin := _cabin()
 	var targets: Array[MeshInstance3D] = [cabin.panel_mesh("CentreInstrumentPanel"),
+		cabin.panel_mesh("CentreInstrumentPanel").get_node("Lip"),
 		cabin.get_node("PanelStructure/CentreInstrumentPanelCarrier"),
 		cabin.get_node("PanelStructure/TowerToOverhead")]
 	var obstacles: Array[MeshInstance3D] = []

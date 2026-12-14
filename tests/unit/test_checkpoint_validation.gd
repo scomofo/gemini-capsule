@@ -14,6 +14,8 @@ func before_each() -> void:
 	autofree(rt.sequencer)
 	for system in rt.systems.values():
 		autofree(system)
+	for display in rt.displays.values():
+		autofree(display)
 	rt.sequencer.start("orbit_coast")
 	path = "user://checkpoint-validation-%s.json" % Time.get_ticks_usec()
 
@@ -125,6 +127,80 @@ func test_missing_required_owner_fields_are_rejected() -> void:
 			target = target[keys[i]]
 		target.erase(keys[-1])
 		_assert_rejected_without_mutation(checkpoint, str(keys))
+
+
+func _install_training() -> void:
+	rt.attach_training(self)
+	autofree(rt.systems.fault_injection)
+	autofree(rt.systems.flight_evaluation)
+
+
+func test_invalid_training_payloads_are_rejected_before_mutation() -> void:
+	_install_training()
+	rt.systems.fault_injection.inject_fault("electrical_bus_overload", {"extra_amps": 23.0})
+	var cases := [
+		["fault_injection", "active_faults", {"electrical_bus_overload": 23.0}],
+		["fault_injection", "active_faults", {"electrical_bus_overload": {"extra_amps": "bad"}}],
+		["fault_injection", "active_faults", {"electrical_bus_overload": {"extra_amps": NAN}}],
+		["fault_injection", "active_faults", {"unknown": {}}],
+		["fault_injection", "cabin_pressure_psia", -1.0],
+		["flight_evaluation", "active_faults", {"electrical_bus_overload": []}],
+		["flight_evaluation", "active_faults", {"electrical_bus_overload": 1.0}],
+		["flight_evaluation", "active_faults", {"ecs_cabin_leak": 0.0}],
+		["flight_evaluation", "fault_response_times", [0.1, INF]],
+		["flight_evaluation", "fault_response_times", [-1.0]],
+		["flight_evaluation", "debrief_notes", ["nominal", null]],
+		["flight_evaluation", "safety_violations", -1],
+	]
+	for item in cases:
+		var checkpoint := rt.snapshot()
+		checkpoint.systems[item[0]][item[1]] = item[2]
+		_assert_rejected_without_mutation(checkpoint, str(item))
+
+
+func test_missing_training_sections_reconcile_response_timers() -> void:
+	_install_training()
+	rt.systems.fault_injection.inject_fault("electrical_bus_overload", {"extra_amps": 23.0})
+	var saved := rt.snapshot()
+	var faults_only := saved.duplicate(true)
+	faults_only.systems.erase("flight_evaluation")
+	assert_true(rt.restore(faults_only), rt.last_checkpoint_error)
+	assert_eq(rt.systems.flight_evaluation.snapshot().active_faults, {"electrical_bus_overload": 0.0})
+	var evaluation_only := saved.duplicate(true)
+	evaluation_only.systems.erase("fault_injection")
+	assert_eq(evaluation_only.bus["ctl.elec.fault.ace.extra_amps"], 23.0)
+	assert_true(rt.restore(evaluation_only), rt.last_checkpoint_error)
+	assert_eq(rt.systems.flight_evaluation.snapshot().active_faults, {})
+	assert_eq(Bus.get_value("sim.faults.count"), 0)
+	assert_eq(Bus.get_value("ctl.elec.fault.ace.extra_amps", 0.0), 0.0)
+	assert_eq(saved.systems.flight_evaluation.active_faults, {"electrical_bus_overload": 0.0})
+
+
+func test_partial_save_cannot_leave_an_untracked_torque_or_leak() -> void:
+	_install_training()
+	rt.systems.fault_injection.inject_fault("oams_thruster_runaway")
+	rt.systems.fault_injection.inject_fault("ecs_cabin_leak")
+	SimClock.advance(0.1)
+	var saved := rt.snapshot()
+	saved.systems.erase("fault_injection")
+	assert_true(rt.restore(saved), rt.last_checkpoint_error)
+	SimClock.advance(0.02)
+	assert_eq(Bus.get_value("sim.faults.count"), 0)
+	assert_false(Bus.get_value("ctl.fault.thruster_runaway_active"))
+	assert_eq(Bus.get_value("ctl.fault.uncommanded_torque_yaw"), 0.0)
+	assert_eq(Bus.get_value("ctl.ecs.fault.cabin_leak_psi_s"), 0.0)
+	assert_eq(Bus.get_value("sim.faults.cabin_pressure_psia"), 5.0)
+	assert_eq(rt.systems.flight_evaluation.snapshot().active_faults, {})
+
+
+func test_legacy_breaker_fixture_command_survives_training_reset() -> void:
+	Bus.set_value("ctl.elec.fault.ace.extra_amps", 10.0)
+	var fixture := rt.snapshot()
+	_install_training()
+	rt.systems.fault_injection.inject_fault("electrical_bus_overload", {"extra_amps": 23.0})
+	assert_true(rt.restore(fixture), rt.last_checkpoint_error)
+	assert_eq(Bus.get_value("sim.faults.count"), 0)
+	assert_eq(Bus.get_value("ctl.elec.fault.ace.extra_amps"), 10.0)
 
 
 func test_versions_must_be_finite_integers() -> void:

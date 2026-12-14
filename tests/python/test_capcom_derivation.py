@@ -101,6 +101,39 @@ class CapcomDerivationTests(unittest.TestCase):
             self.assertEqual(errors, [], "\n".join(errors))
             self.assertEqual(stats, {"total": 1, "ready": 1})
 
+    def test_derived_clip_checks_both_pointer_ids_against_derivation(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            source, cues, acquisition = self._fixture(root)
+            with mock.patch.object(derive, "_run_ffmpeg", side_effect=self._fake_ffmpeg):
+                output, provenance = derive.derive_capcom_clip(
+                    root, cue_id="GT4_CRO_28", source_path=source, start_offset_s=252.375,
+                    anchor_note="Reviewed anchor", alignment="pass_aligned",
+                    acquisition_map=acquisition.relative_to(root),
+                )
+            asset = {
+                "id": "CAPCOM_TEST", "state": "runtime_ready", "cue_index": str(cues.relative_to(root)),
+                "runtime_root": "assets/audio/comms/gemini_4",
+            }
+            for path in (source, output):
+                payload = path.read_bytes()
+                path.write_text(
+                    "version https://git-lfs.github.com/spec/v1\n"
+                    f"oid sha256:{hashlib.sha256(payload).hexdigest()}\nsize {len(payload)}\n",
+                    encoding="ascii",
+                )
+                errors = []
+                validator._validate_capcom(root, asset, errors)
+                self.assertEqual(errors, [], errors)
+            manifest = json.loads(provenance.read_text(encoding="utf-8"))
+            for section in ("runtime_audio_source", "output"):
+                manifest[section]["sha256"] = "0" * 64
+            provenance.write_text(json.dumps(manifest), encoding="utf-8")
+            stats = validator._validate_capcom(root, asset, errors)
+            self.assertEqual(stats["ready"], 0)
+            for field in ("source", "output"):
+                self.assertTrue(any(f"derivation {field} SHA-256" in error for error in errors), errors)
+
     def test_derivation_rejects_rounded_window_without_explicit_anchor(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

@@ -84,8 +84,9 @@ func validate(proc: Dictionary) -> PackedStringArray:
 				if not str(step.get("target", "")).begins_with("ctl."):
 					errs.append("step %d: set_channel may only write ctl.* command channels" % i)
 			if step["action"] in ["inject_fault", "clear_fault"]:
-				if not step.has("target"):
-					errs.append("step %d: %s requires target fault id" % [i, step["action"]])
+				if not step.get("target") is String or not step.get("params", {}) is Dictionary \
+						or not FaultInjection.valid_fault(step["target"], step.get("params", {})):
+					errs.append("step %d: invalid fault or parameters" % i)
 		elif step.has("expect"):
 			if step["expect"] != "channel" and step["expect"] != "phase":
 				errs.append("step %d: unknown expectation %s" % [i, step["expect"]])
@@ -173,13 +174,15 @@ func _do(step: Dictionary, where: String) -> void:
 		"inject_fault":
 			var fi = runtime.systems.get("fault_injection", null)
 			if fi and fi.has_method("inject_fault"):
-				fi.inject_fault(step["target"], step.get("params", {}))
+				if not fi.inject_fault(step["target"], step.get("params", {})):
+					failures.append("%s: failed to inject %s" % [where, step["target"]])
 			else:
 				failures.append("%s: runtime FaultInjection system missing" % where)
 		"clear_fault":
 			var fi = runtime.systems.get("fault_injection", null)
 			if fi and fi.has_method("clear_fault"):
-				fi.clear_fault(step["target"])
+				if not fi.clear_fault(step["target"]):
+					failures.append("%s: failed to clear %s" % [where, step["target"]])
 			else:
 				failures.append("%s: runtime FaultInjection system missing" % where)
 		"set_channel":

@@ -31,11 +31,8 @@ extends ControlBase
 ## Deflection at which the stick passes its breakout (the ACE's default
 ## detent, ace.gd); crossing it outward pulses the holding controller.
 const BREAKOUT := 0.10
-const GRIP_Z := 0.13
-const BASE_RADIUS := 0.024
-const SHAFT_RADIUS := 0.008
-const GRIP_RADIUS := 0.017
-const GRIP_LENGTH := 0.09
+const VISUALS := preload("res://scenes/controls/controller_visuals.gd")
+const GRIP_Z := VISUALS.GRIP_Z
 
 var grabbed_by: Node = null
 var deflection := Vector3.ZERO   ## pitch, yaw, roll as published
@@ -49,35 +46,10 @@ var _grab_basis := Basis.IDENTITY
 func _ready() -> void:
 	super()
 	add_to_group(Grabber.GROUP)
-	var metal := CabinMaterials.get_material("hatch")
-	var grip_mat := CabinMaterials.get_material("seat")
-	var boot := CylinderMesh.new()
-	boot.top_radius = BASE_RADIUS * 0.7
-	boot.bottom_radius = BASE_RADIUS
-	boot.height = 0.02
-	_add_mesh(self, "Boot", boot, metal, Vector3(0, 0, 0.01))
-	var shaft := CylinderMesh.new()
-	shaft.top_radius = SHAFT_RADIUS
-	shaft.bottom_radius = SHAFT_RADIUS
-	shaft.height = GRIP_Z - GRIP_LENGTH * 0.5
-	_add_mesh(_stick, "Shaft", shaft, metal, Vector3(0, 0, shaft.height * 0.5))
-	var grip := CapsuleMesh.new()
-	grip.radius = GRIP_RADIUS
-	grip.height = GRIP_LENGTH
-	_add_mesh(_stick, "Grip", grip, grip_mat, Vector3(0, 0, GRIP_Z))
+	VISUALS.attitude(self, _stick)
 	# The touch volume sits on the grip so pointer and gaze helpers find it;
 	# a fingertip crossing it actuates nothing (_touch_direction).
 	_touch.position = Vector3(0, 0, GRIP_Z)
-
-
-static func _add_mesh(parent: Node3D, n: String, mesh: Mesh, mat: Material, pos: Vector3) -> void:
-	var mi := MeshInstance3D.new()
-	mi.name = n
-	mi.mesh = mesh
-	mi.material_override = mat
-	# Cylinder and capsule meshes run along +Y; the stick runs along +Z.
-	mi.transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), pos)
-	parent.add_child(mi)
 
 
 func _process(_delta: float) -> void:
