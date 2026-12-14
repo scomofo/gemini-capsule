@@ -116,6 +116,9 @@ static func _canopy_mesh() -> ArrayMesh:
 	# One surface for all fabric and suspension lines. The GPU interpolates
 	# matching vertices, so no mesh is rebuilt while the skirt opens.
 	var mesh := ArrayMesh.new()
+	# Both profiles contain absolute positions. Interpolate between them so
+	# opening the canopy does not add a second suspension-line length.
+	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	var reefed := _profile(false)
 	var opened := _profile(true)
 	var target := []

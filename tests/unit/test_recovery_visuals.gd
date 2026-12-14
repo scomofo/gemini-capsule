@@ -30,6 +30,8 @@ func test_canopy_follows_reefing_release_and_paused_rewind() -> void:
 	_at(102.0)
 	assert_true(_view.visible)
 	var canopy := _view.get_node("MainCanopy") as MeshInstance3D
+	assert_eq((canopy.mesh as ArrayMesh).blend_shape_mode, Mesh.BLEND_SHAPE_MODE_NORMALIZED,
+			"the opened canopy profile is an absolute target, not an offset from the reefed skirt")
 	assert_between(canopy.scale.x, 0.0, 1.0)
 	_at(109.0)
 	assert_almost_eq(canopy.scale.x, 1.0, 1e-6)
