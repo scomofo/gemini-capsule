@@ -180,7 +180,7 @@ static func _instrument_glass() -> StandardMaterial3D:
 	g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	g.roughness = 0.05
 	g.metallic = 0.0
-	g.specular = 0.7
+	g.metallic_specular = 0.7
 	g.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return g
 
@@ -193,7 +193,7 @@ static func _window_material() -> Material:
 		g.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		g.roughness = 0.05
 		g.metallic = 0.0
-		g.specular = 0.8
+		g.metallic_specular = 0.8
 		g.rim_enabled = true
 		g.rim = 0.7
 		g.rim_tint = 0.2

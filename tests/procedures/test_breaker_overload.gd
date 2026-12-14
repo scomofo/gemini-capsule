@@ -5,7 +5,7 @@ func test_overload_procedure_and_installed_rating_consistency() -> void:
 	Bus.reset()
 	SimClock.reset()
 	var rt := SimRuntime.build(self, "", true)
-	for node in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values():
+	for node in [rt.dynamics, rt.sequencer, rt.cabin] + rt.systems.values() + rt.displays.values():
 		autofree(node)
 	rt.sequencer.start("orbit_coast")
 	var ratings: Dictionary = rt.systems.electrical.config.protection.ratings_amps

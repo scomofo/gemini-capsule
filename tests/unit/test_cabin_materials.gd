@@ -43,6 +43,8 @@ func test_every_role_has_provenance_and_a_material() -> void:
 		assert_true(m == CabinMaterials.get_material(role), "%s: one shared instance" % role)
 	var unknown := CabinMaterials.get_material("no_such_role") as StandardMaterial3D
 	assert_almost_eq(unknown.albedo_color.r, 1.0, 1e-6, "unknown role is loud magenta")
+	var cover := CabinMaterials.get_material("instrument_glass") as StandardMaterial3D
+	assert_almost_eq(cover.metallic_specular, 0.7, 1e-6, "instrument cover uses Godot 4 specular")
 
 
 func test_delivered_soft_goods_are_used_by_both_installed_seats() -> void:

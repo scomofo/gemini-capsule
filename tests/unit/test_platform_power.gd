@@ -20,7 +20,7 @@ func _build() -> SimRuntime:
 	var result := SimRuntime.build(self, "", false)
 	autofree(result.dynamics)
 	autofree(result.sequencer)
-	for system in result.systems.values():
+	for system in result.systems.values() + result.displays.values():
 		autofree(system)
 	return result
 
@@ -172,7 +172,7 @@ func test_invalid_held_samples_rejected_before_mutation() -> void:
 
 func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	# Remove headless fixture before constructing the installed cockpit.
-	for system in rt.systems.values():
+	for system in rt.systems.values() + rt.displays.values():
 		remove_child(system)
 	remove_child(rt.dynamics)
 	remove_child(rt.sequencer)
@@ -182,7 +182,7 @@ func test_installed_controls_and_sparse_restore_match_held_instrument() -> void:
 	autofree(rt.dynamics)
 	autofree(rt.sequencer)
 	autofree(rt.cabin)
-	for system in rt.systems.values():
+	for system in rt.systems.values() + rt.displays.values():
 		autofree(system)
 	rt.sequencer.start("orbit_coast")
 	rt.controls.MainBatt1.set_position_index(2)
