@@ -225,6 +225,7 @@ func _run() -> void:
 	var full_size: Vector2 = guide._panel.size
 	await _click(guide._density)
 	if guide._details.visible or not guide._current_card.is_visible_in_tree() \
+			or guide._action.get_global_rect().end.y > guide._scroll.get_global_rect().end.y \
 			or guide._panel.size.y >= full_size.y or Bus.command_epoch != epoch:
 		push_error("Step only must reduce the guide and preserve the current instruction and controls")
 		get_tree().quit(1)

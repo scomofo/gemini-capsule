@@ -431,6 +431,7 @@ func _build_desktop() -> void:
 func _toggle_density() -> void:
 	_compact = not _compact
 	_density.text = "Full list" if _compact else "Step only"
+	_action.add_theme_font_size_override("font_size", 18 if _compact else 22)
 	_selector.visible = not _compact
 	_title.visible = not _compact
 	_details.visible = not _compact
