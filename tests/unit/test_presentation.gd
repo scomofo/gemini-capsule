@@ -73,9 +73,14 @@ func test_cabin_presentation_reads_plasma_and_backlight() -> void:
 	assert_almost_eq(Bus.get_value("present.plasma"), 1.5, 1e-9)
 	assert_gt(pres._plasma_light.light_energy, 0.0)
 	var glass := cabin.get_node("HatchL/Plate/Window") as MeshInstance3D
-	assert_true((glass.material_override as StandardMaterial3D).emission_enabled)
+	var pane := glass.material_override as ShaderMaterial
+	assert_not_null(pane, "the installed pane uses the dielectric window shader")
+	if pane == null:
+		return
+	assert_eq(pane.get_shader_parameter("plasma_amount"), 1.0, "the shader clamps the glow")
 	Bus.set_value("aero.plasma", 0.0)
-	assert_false((glass.material_override as StandardMaterial3D).emission_enabled)
+	assert_eq(pane.get_shader_parameter("plasma_amount"), 0.0)
+	assert_eq(pres._plasma_light.light_energy, 0.0)
 	Bus.set_value("prop.thruster.rcsa_5.on", true)
 	assert_true(Bus.get_value("present.thruster_flicker"))
 	# Presentation never wrote truth channels.
