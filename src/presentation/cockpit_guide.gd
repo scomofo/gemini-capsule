@@ -35,6 +35,7 @@ var _title: Label
 var _progress: Label
 var _action: Label
 var _state: Label
+var _wait_bar: ProgressBar
 var _warning: Label
 var _start_flight: Button
 var _start_confirmation: VBoxContainer
@@ -57,6 +58,7 @@ var _capture_visible := true
 ## open this checklist without changing comfort preferences or flight state.
 var _authentic_open := false
 var _reader_id := ""
+var _reader_step := -1
 var _width := 386.0
 var _resizing := false
 var _elapsed := 0.0
@@ -258,6 +260,7 @@ func read_control(id: String) -> void:
 			or not controls.has(id) or not is_instance_valid(controls[id]):
 		return
 	_reader_id = id
+	_reader_step = assist.step if assist != null else -1
 	_shown = true
 	_release_mouse_look()
 	if not xr_mode and rig != null and rig.has_method("focus_control") and controls[id] is ControlBase:
@@ -386,6 +389,19 @@ func _build_desktop() -> void:
 	_label(current_box, "CurrentCaption", 13, ACCENT).text = "CURRENT STEP"
 	_action = _label(current_box, "CurrentAction", 22)
 	_state = _label(current_box, "ControlState", 18, Color(0.81, 0.88, 0.95))
+	_wait_bar = ProgressBar.new()
+	_wait_bar.name = "WaitProgress"
+	_wait_bar.show_percentage = false
+	_wait_bar.max_value = 1.0
+	_wait_bar.step = 0.0
+	_wait_bar.custom_minimum_size.y = 7
+	_wait_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for part in ["background", "fill"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = ACCENT if part == "fill" else Color(0.18, 0.27, 0.32)
+		style.set_corner_radius_all(3)
+		_wait_bar.add_theme_stylebox_override(part, style)
+	current_box.add_child(_wait_bar)
 	_reader_box = VBoxContainer.new()
 	_reader_box.name = "ControlReader"
 	content.add_child(_reader_box)
@@ -573,7 +589,11 @@ func refresh() -> void:
 	if action.is_empty():
 		action = "Choose a checklist to begin."
 	var target := str(Bus.get_value("present.checklist.next_control", ""))
-	var state := "Current: " + _control_state(target) if controls.has(target) else ""
+	var wait: Dictionary = assist.wait_feedback()
+	# An inspection from a previous step can cover the wait in Step only or VR.
+	if not wait.is_empty() and _reader_step != assist.step and (_compact or xr_mode):
+		_reader_id = ""
+	var state := "Current: " + _control_state(target) if controls.has(target) else str(wait.get("text", ""))
 	if "ecs_cabin_leak" in Bus.get_value("sim.faults.active", PackedStringArray()):
 		if not state.is_empty():
 			state += "\n"
@@ -600,6 +620,8 @@ func refresh() -> void:
 		_action.text = action
 		_state.text = state
 		_state.visible = not state.is_empty()
+		_wait_bar.visible = wait.has("fraction")
+		_wait_bar.value = wait.get("fraction", 0.0)
 		_warning.text = warning
 		_warning.visible = not warning.is_empty() and warning != action
 		_start_flight.visible = not start_phase.is_empty() and not confirming

@@ -82,6 +82,55 @@ func test_elapsed_wait_starts_on_entry_and_uses_simulation_time() -> void:
 	assert_eq(guide.step, 2, "arriving at a note never auto-acknowledges it")
 
 
+func test_scheduled_waits_follow_mission_time_but_only_the_observation_advances() -> void:
+	Bus.set_value("mission.phase", "launch")
+	var guide := _guide([
+		{"action": "wait_until", "target": "mission.event.beco", "is_true": true, "timeout_s": 200.0},
+		{"action": "wait_until", "expect": "phase", "equals": "insertion", "timeout_s": 400.0},
+	])
+	guide.configure_waits(Mission.load_default(), {})
+	assert_eq(guide.wait_feedback().text, "02:36 remaining")
+	SimClock.rate = 10.0
+	SimClock.frame(1.0)
+	assert_eq(guide.wait_feedback().text, "02:26 remaining")
+	SimClock.paused = true
+	SimClock.frame(5.0)
+	assert_eq(guide.wait_feedback().text, "02:26 remaining · Paused")
+	SimClock.paused = false
+	SimClock.get_seconds = 156.0
+	guide.tick(146.0)
+	assert_eq(guide.wait_feedback(), {"text": "02:36 elapsed"})
+	assert_eq(guide.step, 0)
+	Bus.set_value("mission.event.beco", true)
+	guide.tick(0.0)
+	assert_eq(guide.wait_feedback(), {"text": "03:02 remaining", "fraction": 0.0})
+	Bus.set_value("mission.phase", "insertion")
+	guide.tick(0.0)
+	assert_true(guide.wait_feedback().is_empty())
+
+
+func test_descent_and_canopy_progress_use_the_current_step_and_deployment_event() -> void:
+	Bus.set_value("mission.phase", "main_descent")
+	Bus.set_value("dyn.alt_m", 3000.5)
+	var guide := _guide([
+		{"action": "wait_until", "target": "recovery.main_full_open", "is_true": true},
+		{"action": "wait_until", "expect": "phase", "equals": "splashdown"},
+	])
+	guide.configure_waits(Mission.load_default(), Aero.load_default().cfg)
+	guide.tick(2.0)
+	assert_eq(guide.wait_feedback(), {"text": "00:02 elapsed"}, "no assumed deployment time")
+	Bus.set_value("mission.event_get.main", 100.0)
+	SimClock.get_seconds = 109.5
+	assert_eq(guide.wait_feedback().text, "00:05 remaining")
+	Bus.set_value("recovery.main_full_open", true)
+	guide.tick(0.0)
+	Bus.set_value("dyn.alt_m", 1500.5)
+	assert_eq(guide.wait_feedback().fraction, 0.5)
+	assert_string_contains(guide.wait_feedback().text, "1500 m to go")
+	guide.enabled = false
+	assert_true(guide.wait_feedback().is_empty())
+
+
 func test_mission_event_waits_for_real_event_without_injection() -> void:
 	var guide := _guide([{"action": "inject_mission_event", "event": "liftoff"}])
 	assert_true(guide.step_text().contains("T"))
@@ -143,13 +192,16 @@ func test_hand_controller_requires_matching_input_uninterrupted_hold_and_release
 	assert_eq(guide.step, 0, "full input is not the requested ten-percent command")
 	Bus.set_value("ctl.hand_controller.pitch", 0.1)
 	SimClock.advance(0.1)
+	assert_almost_eq(guide.wait_feedback().fraction, 0.5, 1e-6)
 	Bus.set_value("ctl.hand_controller.pitch", 0.0)
+	assert_eq(guide.wait_feedback().fraction, 0.0)
 	Bus.set_value("ctl.hand_controller.pitch", 0.1)  # Release/reapply entirely between ticks.
 	SimClock.advance(0.1)
 	assert_eq(guide.step_text(), "Hold Shift+K (or pitch +10%) for 0.2 s; then release.", "interrupted holds do not accumulate")
 	SimClock.advance(0.1)
 	assert_eq(guide.step, 0, "user must release; assist never clears their input")
 	assert_eq(guide.step_text(), "Release the hand controller to neutral.")
+	assert_true(guide.wait_feedback().is_empty())
 	assert_eq(Bus.get_value("ctl.hand_controller.pitch"), 0.1)
 	Bus.set_value("ctl.hand_controller.roll", 1.0)
 	Bus.set_value("ctl.hand_controller.pitch", 0.0)

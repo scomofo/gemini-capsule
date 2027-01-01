@@ -191,6 +191,7 @@ func _ready() -> void:
 	_guide.name = "CockpitGuide"
 	$Presentation.add_child(_guide)
 	_guide.start_flight_requested.connect(_request_checklist_flight)
+	$Presentation/ChecklistAssist.configure_waits(mission, _dynamics.aero.cfg)
 	$Presentation/ChecklistAssist.training_requested.connect(_request_training_action)
 	_guide.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)

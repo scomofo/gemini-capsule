@@ -122,14 +122,17 @@ func test_jett_retro_is_crew_action_after_45_second_cue() -> void:
 	SimClock.get_seconds = 1044.8
 	_advance(0.1)
 	assert_eq(Bus.get_value("seq.ind.jett_retro"), 0)
+	assert_almost_eq(Bus.get_value("seq.jett_retro_remaining_s"), 0.1, 1e-6)
 	_pulse("ctl.seq.jett_retro")
 	assert_false(Bus.get_value("seq.cmd.sep_retro", false), "cannot jettison before cue")
 	SimClock.get_seconds = 1044.9
 	_advance(0.2)
 	assert_eq(Bus.get_value("seq.ind.jett_retro"), 1)
+	assert_eq(Bus.get_value("seq.jett_retro_remaining_s"), 0.0)
 	_pulse("ctl.seq.jett_retro")
 	assert_true(Bus.get_value("seq.cmd.sep_retro"))
 	assert_eq(Bus.get_value("seq.ind.jett_retro"), 0, "pressed jettison extinguishes cue")
+	assert_null(Bus.get_value("seq.jett_retro_remaining_s"))
 
 
 func test_landing_barostats_are_cues_and_never_auto_deploy() -> void:

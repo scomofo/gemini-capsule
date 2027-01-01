@@ -138,6 +138,7 @@ seq.ind.sep_elec,int,state,sequence_control,SEP ELECT 0 dark / 1 amber / 2 green
 seq.ind.sep_adapt,int,state,sequence_control,SEP ADAPT 0 dark / 1 amber / 2 green
 seq.ind.arm_auto_retro,int,state,sequence_control,ARM AUTO RETRO 0 dark / 1 amber / 2 green
 seq.ind.jett_retro,int,state,sequence_control,JETT RETRO 0 dark / 1 amber
+seq.jett_retro_remaining_s,float,s,sequence_control,Simulation seconds until JETT RETRO amber or null without an active sequence
 seq.ind.40k,bool,-,sequence_control,40K FT landing cue only
 seq.ind.10_6k,bool,-,sequence_control,10.6K FT landing cue only
 seq.retro_bias_selected,bool,-,sequence_control,IND RETRO ATT crew selection latched

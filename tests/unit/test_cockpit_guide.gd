@@ -108,6 +108,70 @@ func test_live_state_and_find_do_not_actuate_or_advance_the_clock() -> void:
 	assert_string_contains(guide._reader.text, "Current: ON", "reader follows the physical control")
 
 
+func test_blackout_meter_tracks_heating_then_follows_the_next_wait_in_step_only() -> void:
+	_build()
+	assist.configure_waits(Mission.load_default(), {"blackout_heating_proxy": 200.0})
+	assist.load_data({"steps": [
+		{"action": "wait_until", "target": "aero.blackout", "is_true": true, "timeout_s": 600.0},
+		{"action": "wait_until", "target": "dyn.accel_g", "gt": 1.0},
+		{"action": "wait_until", "target": "dyn.alt_m", "lt": 15240.0},
+		{"action": "note", "text": "End"},
+	]})
+	assert_false(guide._wait_bar.visible, "no invented progress without a heating sample")
+	Bus.set_value("aero.heating_proxy", 100.0)
+	guide._process(0.1)
+	assert_true(guide._wait_bar.visible)
+	assert_eq(guide._wait_bar.value, 0.5)
+	assert_string_contains(guide._state.text, "50%")
+	guide._toggle_density()
+	Bus.set_value("aero.heating_proxy", 160.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "80%")
+	assert_true(guide._wait_bar.is_visible_in_tree())
+	assert_eq(assist.step, 0)
+	Bus.set_value("dyn.accel_g", 0.25)
+	Bus.set_value("aero.blackout", true)
+	assist.tick(0.02)
+	assert_eq(guide._wait_bar.value, 0.25)
+	SimClock.advance(3.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "Radio blackout · 00:03 elapsed")
+	Bus.set_value("dyn.alt_m", 60000.0)
+	Bus.set_value("dyn.accel_g", 1.1)
+	SimClock.advance(2.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "Radio blackout · 00:05 elapsed")
+	assert_eq(guide._wait_bar.value, 0.0, "the altitude bar starts fresh")
+	Bus.set_value("aero.blackout", false)
+	guide._process(0.1)
+	assert_false(guide._state.text.contains("blackout"))
+	Bus.set_value("dyn.alt_m", 15239.0)
+	assist.tick(0.02)
+	assert_false(guide._wait_bar.visible)
+	assert_false(guide._state.visible)
+
+
+func test_xr_wait_replaces_previous_control_reading_and_fits_card_during_blackout() -> void:
+	_build(true)
+	guide.catalog[0].title = "Entry and parachutes"
+	Bus.set_value("dyn.alt_m", 61500.0)
+	Bus.set_value("aero.blackout", true)
+	assist.load_data({"steps": [
+		{"action": "set_control", "target": "MainBatt1", "value": "ON"},
+		{"action": "wait_until", "target": "dyn.alt_m", "lt": 15240.0},
+	]})
+	guide.inspect_current()
+	assert_string_contains(guide._xr_text.text, "CONTROL READER")
+	control.set_position_index(1)
+	assist.tick(0.02)
+	assert_string_contains(guide._xr_text.text, "46260 m to go")
+	assert_string_contains(guide._xr_text.text, "Radio blackout active")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475)
+	guide.read_control("MainBatt1")
+	assert_string_contains(guide._xr_text.text, "CONTROL READER", "reading during the wait still works")
+
+
 func test_reader_only_describes_a_guard_when_the_control_has_one() -> void:
 	_build()
 	# MAIN BATT 1 uses the normal toggle prefab, whose dormant guard_open

@@ -92,6 +92,14 @@ The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges a note or the displayed training prompt. It cannot bypass a physical step.
 
+During a wait, check **Current step** on desktop or the reading card in VR.
+Scheduled events show time remaining in simulation minutes and seconds.
+For events that depend on the flight, the guide shows a live measurement or
+elapsed time. The desktop bar tracks progress toward the current target.
+For example, before radio blackout the percentage measures heating relative
+to the blackout threshold. Once blackout begins, the guide tracks how long
+it has lasted alongside the acceleration and altitude checks.
+
 If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
 click **Checklist [C]** at the bottom right. An explicit request opens the
 checklist even in Authentic mode; the other comfort aids stay disabled.
