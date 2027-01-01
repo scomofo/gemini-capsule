@@ -92,8 +92,14 @@ Follow the same checklist through parachute release.
 The **Flight guide** opens in **Assisted** mode by default. Choose **Guided**
 for automatic hints and 10× during eligible waits, or **Authentic** to hide
 the aids. The first menu switches between **Checklist**, **Timeline**,
-**Systems**, **Debrief** and **Audio**. Debrief includes checkpoint retry,
+**Systems**, **Debrief**, **Audio** and **Retrofire**. Debrief includes checkpoint retry,
 an optional surprise drill in orbit and a comparison with Gemini IV.
+
+During retro preparation, **RETROFIRE INHIBITED** names the first electrical
+blocker. Select **Checks** to see the four squibs and locate the affected
+control. **HOLD** flags unfinished crew checks. **READY** means the manual
+circuit and checks are clear. An armed automatic timer shows its countdown.
+See [Flying with the checklist](docs/FLYING_WITH_CHECKLISTS.md).
 
 | Input | Action |
 |---|---|

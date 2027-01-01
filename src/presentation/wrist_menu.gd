@@ -29,7 +29,7 @@ const PAGES := {
 		"previous", "next", "next_retry", "retry",
 		"phase", "jump", "recenter", "hide"],
 	"assistance": [
-		"guided", "assisted", "authentic", "highlight",
+		"guided", "assisted", "authentic", "retrofire",
 		"checklist", "next_guide", "continue", "read",
 		"hint", "locate", "previous", "next",
 		"start_flight", "cancel_start", "surprise", "hide"],
@@ -39,7 +39,7 @@ const PAGES := {
 const BUTTONS := [
 	["flight", "FLIGHT"], ["assistance", "ASSISTANCE"], ["audio", "AUDIO"], ["settings", "SETTINGS"],
 	["guided", "GUIDED"], ["assisted", "ASSISTED"], ["fast_forward", "WAIT"],
-	["timeline", "TIMELINE"], ["systems", "SYSTEMS"], ["debrief", "DEBRIEF"],
+	["retrofire", "RETRO\nCHECKS"], ["timeline", "TIMELINE"], ["systems", "SYSTEMS"], ["debrief", "DEBRIEF"],
 	["previous", "< PREV"], ["next", "NEXT >"], ["retry", "RETRY"], ["surprise", "SURPRISE\nFAULT"],
 	["next_retry", "SAVE >"],
 	["hint", "HINT"], ["locate", "LOCATE"], ["subtitles", "SUBTITLES"], ["replay", "REPLAY"],
@@ -355,7 +355,7 @@ func _on_button(id: String) -> void:
 			SimClock.faster()
 		"pause":
 			SimClock.paused = not SimClock.paused
-		"fast_forward", "timeline", "systems", "debrief", "previous", "next", "hint", "locate", "surprise", "next_retry":
+		"fast_forward", "timeline", "systems", "debrief", "retrofire", "previous", "next", "hint", "locate", "surprise", "next_retry":
 			if guide:
 				guide.menu_action(id)
 		"retry":

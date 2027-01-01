@@ -22,6 +22,7 @@ var _alignment: Variant
 var _surprise_at := -1.0
 var _interrupted: Dictionary = {}
 var _drill := ""
+var _drill_progress: Dictionary = {}
 var _random := RandomNumberGenerator.new()
 var _notice := ""
 var _notice_until := 0
@@ -52,7 +53,7 @@ func _path(phase: String) -> String:
 
 
 func timeline() -> String:
-	return REPORT.timeline(_rt)
+	return REPORT.timeline(_rt, _assist)
 
 
 func debrief() -> String:
@@ -103,6 +104,8 @@ func save(path: String) -> bool:
 	state.alignment = _alignment
 	state.interrupted = _interrupted
 	state.drill = _drill
+	state.drill_progress = _drill_progress
+	state.surprise_at = _surprise_at
 	state.fast_wait = _assist.fast_forwarding
 	if not _rt.save_checkpoint(path, "simulation_checkpoint", state):
 		notify("Save failed · " + _rt.last_checkpoint_error)
@@ -121,13 +124,18 @@ func restored() -> void:
 	_surprise_at = -1
 	_interrupted = state.interrupted if state.get("interrupted") is Dictionary else {}
 	_drill = str(state.get("drill", ""))
+	_drill_progress = state.drill_progress if state.get("drill_progress") is Dictionary else {}
 	if not DRILLS.has(_drill):
 		_drill = ""
+		_drill_progress = {}
+		var due = state.get("surprise_at")
+		if _phase == "orbit_coast" and (due is float or due is int) and SimClock.get_seconds <= due and due <= SimClock.get_seconds + 120.0:
+			_surprise_at = due
 	if state.get("fast_wait", false) == true:
 		SimClock.rate = 1.0
 	if not _resume(state):
 		_guide.restart()
-	notify("Flight restored · " + REPORT.phase_name(_phase))
+	notify("Flight restored · " + REPORT.phase_name(_phase) + (" · Surprise fault armed" if _surprise_at >= 0 else ""))
 
 
 func _after_tick(_dt: float) -> void:
@@ -147,14 +155,23 @@ func _after_tick(_dt: float) -> void:
 			_surprise_at = -1
 	if _surprise_at >= 0 and SimClock.get_seconds >= _surprise_at:
 		_trigger_surprise()
-	if not _drill.is_empty() and not _rt.systems.fault_injection.is_fault_active(_drill):
-		if _assist.proc.get("id") != DRILLS[_drill] or _assist.status() == "complete":
-			var resume: bool = _assist.proc.get("id") == DRILLS[_drill]
-			_drill = ""
-			if resume:
-				_resume(_interrupted)
-			_interrupted = {}
-			notify("Emergency drill complete")
+	if _drill.is_empty():
+		return
+	# Clearing a fault can leave recovery steps to perform. Retain the
+	# drill while the crew consults a different procedure.
+	var in_drill: bool = _assist.proc.get("id") == DRILLS[_drill]
+	if in_drill:
+		_drill_progress = _assist.guide_state()
+	if _rt.systems.fault_injection.is_fault_active(_drill):
+		return
+	if in_drill and _assist.status() == "complete":
+		_resume(_interrupted)
+		notify("Emergency drill complete")
+	elif _phase == "orbit_coast":
+		return
+	_drill = ""
+	_drill_progress = {}
+	_interrupted = {}
 
 
 func can_retry() -> bool:
@@ -204,7 +221,10 @@ func toggle_surprise() -> void:
 func _open_drill(id: String) -> void:
 	for i in _guide.catalog.size():
 		if _guide.catalog[i].path.get_file().get_basename() == DRILLS[id]:
-			_guide.select_index(i)
+			if _assist.proc.get("id") != DRILLS[id]:
+				_guide.select_index(i)
+				if not _drill_progress.is_empty():
+					_assist.resume_guide(_drill_progress)
 			_guide.show_view("checklist")
 			return
 

@@ -16,6 +16,15 @@ func test_captioned_clips_and_replay_use_audio_position_without_flying_the_ship(
 	add_child_autofree(audio)
 	var epoch := Bus.command_epoch
 	assert_false(audio.can_replay())
+	var radio := preload("res://src/systems/comms.gd").new()
+	autofree(radio)
+	radio.load_cues(radio.DEFAULT_CUES_PATH)
+	assert_eq(radio.cues.size(), 26)
+	for cue in radio.cues:
+		var cues: Array = audio._captions.get(cue.id, [])
+		assert_false(cues.is_empty(), cue.id)
+		if not cues.is_empty():
+			assert_lte(float(cues.back()[1]), float(cue.duration_s), cue.id)
 	for key in audio._captions:
 		if key == "source":
 			continue
@@ -26,8 +35,7 @@ func test_captioned_clips_and_replay_use_audio_position_without_flying_the_ship(
 			assert_string_contains(audio._caption_at(key, (line[0] + line[1]) / 2), line[3])
 			ends = line[1]
 	for clip in audio.action_clips:
-		var parent: String = clip.id.left(10)
-		var lines: Array = audio._captions[parent]
+		var lines: Array = audio._captions[clip.pass_id]
 		var has_speech := false
 		for line in lines:
 			if line[0] >= clip.start_s and line[1] <= clip.end_s:
@@ -43,6 +51,7 @@ func test_captioned_clips_and_replay_use_audio_position_without_flying_the_ship(
 	audio.subtitles_enabled = false
 	assert_eq(audio.subtitle_text(), "")
 	audio.toggle_action_clip(0)
+	assert_true(audio.can_replay())
 	audio.replay_last()
 	assert_true(audio._action.playing)
 	assert_eq(audio.action_title, "Computer power check")
@@ -55,9 +64,54 @@ func test_captioned_clips_and_replay_use_audio_position_without_flying_the_ship(
 	audio.listen_for_actions = true
 	Bus.set_value("comms.capcom.text", "Radio check")
 	Bus.set_value("comms.capcom.get_s", 10.0)
+	audio._message_until = 0
+	assert_false(audio.can_replay())
+	audio.replay_last()
+	assert_false(audio.subtitles_enabled)
+	assert_eq(audio.subtitle_text(), "")
+	audio.subtitles_enabled = true
+	assert_eq(audio.subtitle_text(), "")
+	assert_true(audio.can_replay())
 	audio.replay_last()
 	assert_string_contains(audio.subtitle_text(), "Radio check")
 	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, 0.0)
+
+
+func test_replay_retains_speech_in_gaps_and_follows_seeks() -> void:
+	var audio := DIRECTOR.new()
+	add_child_autofree(audio)
+	var epoch := Bus.command_epoch
+	audio._remember_pass("GT4_CRO_28", audio.preview_path, 135.0)
+	audio._remember_pass("GT4_CRO_28", audio.preview_path, 190.0)
+	audio.replay_last()
+	assert_eq(audio._current_action.id, "GT4_CRO_28_THRUSTER_CHECK")
+	audio._action.finished.emit()
+	audio._remember_pass("GT4_CRO_28", audio.preview_path, 215.0)
+	assert_eq(audio._last_call.from_s, 198.0)
+	assert_eq(audio._last_call.until_s, 202.5)
+	audio._remember_pass("GT4_CRO_28", audio.preview_path, 20.0)
+	assert_eq(audio._last_call.until_s, 19.0)
+	assert_gte(audio._last_call.from_s, 7.0)
+	audio._remember_pass("GT4_CRO_28", audio.preview_path, 2.3)
+	assert_eq(audio._last_call.id, "GT4_CRO_28_CHECKLIST")
+	audio._remember_pass("UNKNOWN", audio.preview_path, 30.0)
+	assert_eq(audio._last_call.from_s, 18.0)
+	assert_eq(audio._last_call.until_s, 30.0)
+	assert_eq(Bus.command_epoch, epoch)
+	assert_eq(SimClock.get_seconds, 0.0)
+
+
+func test_pass_replay_uses_the_full_network_id_and_original_audio_offset() -> void:
+	var audio := DIRECTOR.new()
+	add_child_autofree(audio)
+	var path := "res://assets/audio/comms/gemini_4/GT4_NET_03A.mp3"
+	audio._remember_pass("GT4_NET_03A", path, 70.0)
+	audio.replay_last()
+	assert_eq(audio._current_action.pass_id, "GT4_NET_03A")
+	assert_eq(audio._current_action.from_s, 35.23)
+	assert_eq(audio._current_action.until_s, 38.02)
+	assert_string_contains(audio.subtitle_text(), "Hawaii")
 	assert_eq(SimClock.get_seconds, 0.0)
 
 
@@ -94,6 +148,10 @@ func test_report_compares_flight_to_the_historical_record_and_handles_dateline()
 	var report := REPORT.debrief(rt, ["Try again"], 1.25)
 	for label in ["6.10 g", "1.25°", "Try again", "0.0 km", "97:56:12", "46.3 s"]:
 		assert_string_contains(report, label)
+	Bus.set_value("mission.event.splashdown", true)
+	Bus.set_value("dyn.accel_g", 9.2)
+	rt.systems.flight_evaluation.tick(30.0)
+	assert_eq(REPORT.debrief(rt, ["Try again"], 1.25), report, "Reading the report must not change the result")
 
 
 func test_real_flight_autosave_retry_manual_bookmark_and_surprise_drill() -> void:
@@ -146,6 +204,12 @@ func test_real_flight_autosave_retry_manual_bookmark_and_surprise_drill() -> voi
 	assert_lt(tools._surprise_at, 0.0)
 	assert_eq(Bus.get_value("sim.faults.count"), 0)
 	tools.toggle_surprise()
+	var armed_path := path + ".armed"
+	var armed_at: float = tools._surprise_at
+	assert_true(tools.save(armed_path))
+	tools.toggle_surprise()
+	assert_true(main._load_flight(armed_path))
+	assert_almost_eq(tools._surprise_at, armed_at, 0.0001)
 	# Choose the thruster drill reproducibly without depending on a
 	# particular engine version's random sequence.
 	var rng: RandomNumberGenerator = tools._random
@@ -165,6 +229,16 @@ func test_real_flight_autosave_retry_manual_bookmark_and_surprise_drill() -> voi
 	SimClock.advance(SimClock.FIXED_DT)
 	assert_true(guide.assist.can_acknowledge())
 	guide.acknowledge()
+	SimClock.advance(SimClock.FIXED_DT)
+	assert_eq(guide.assist.current().target, "AttControl")
+	var recovery_step: int = guide.assist.step
+	tools.toggle_surprise()
+	assert_eq(guide.assist.step, recovery_step)
+	guide.select_index(0)
+	SimClock.advance(SimClock.FIXED_DT)
+	assert_eq(tools.surprise_label(), "Resume emergency drill")
+	tools.toggle_surprise()
+	assert_eq(guide.assist.step, recovery_step, "Keep the recovery step after fault clearance")
 	main._controls.AttControl.set_position_index(1) # RATE CMD
 	SimClock.advance(SimClock.FIXED_DT)
 	assert_eq(tools._drill, "")
@@ -174,5 +248,6 @@ func test_real_flight_autosave_retry_manual_bookmark_and_surprise_drill() -> voi
 	assert_true(main._load_flight(path))
 	assert_eq(Bus.get_value("sim.faults.count"), 0)
 	assert_eq(guide.selected_index, 0)
-	for file in [path, tools._path("retro_prep")]:
+	for file in [path, armed_path, tools._path("retro_prep")]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+	await get_tree().process_frame # Flush the main scene's queued UI replacements.

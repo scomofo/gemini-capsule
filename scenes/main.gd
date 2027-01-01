@@ -517,6 +517,7 @@ func show_shortcuts() -> void:
 func _update_messages(delta: float) -> void:
 	var mode: String = _menu.comfort.mode
 	var assist: Node = _guide.assist
+	_guide.telemetry_visible = _show_telemetry
 	assist.wait_controls_visible = _guide.is_shown() and _guide.is_checklist_page() and mode != "authentic"
 	# Keep real-time communications intelligible when an action leads into a wait.
 	assist.auto_advance_waits = mode == "guided" and not Bus.get_value("sim.faults.count", 0) \

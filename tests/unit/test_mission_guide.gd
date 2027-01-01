@@ -1,6 +1,7 @@
 extends GutTest
 
 const ASSIST := preload("res://src/mission/checklist_assist.gd")
+const REPORT := preload("res://src/mission/flight_report.gd")
 const ROOT := "res://assets/data/missions/gemini_4/"
 const FULL := ROOT + "full_flight.json"
 
@@ -13,9 +14,11 @@ func before_each() -> void:
 	guide = add_child_autofree(ASSIST.new())
 
 
-func _runtime() -> SimRuntime:
-	var rt := SimRuntime.build(self)
-	for n in [rt.cabin, rt.sequencer, rt.dynamics] + rt.systems.values() + rt.displays.values():
+func _runtime(with_cabin := true) -> SimRuntime:
+	var rt := SimRuntime.build(self, "", with_cabin)
+	if rt.cabin:
+		autofree(rt.cabin)
+	for n in [rt.sequencer, rt.dynamics] + rt.systems.values() + rt.displays.values():
 		autofree(n)
 	# Match the cockpit's dependent-stage registration order.
 	SimClock.remove_ticker(guide.tick)
@@ -108,6 +111,143 @@ func test_return_to_entry_uses_observed_blackout_and_g_load_in_this_flight_only(
 			Bus.set_value("mission.phase", "reentry")
 		else:
 			assert_eq(guide.current().target, "aero.blackout", "do not carry previous entry history")
+
+
+func test_blackout_timeline_survives_guide_changes_and_resume_without_mutating_mission_history() -> void:
+	var rt := _runtime(false)
+	rt.sequencer.phase = "reentry"
+	rt.sequencer.fired = {"entry_interface": 1000.0}
+	Bus.set_value("mission.phase", "reentry")
+	SimClock.get_seconds = 1200.0
+	var wait := {"id": "G", "steps": [{"action": "wait_until", "target": "dyn.accel_g", "gt": 1.0}]}
+	guide.load_data(wait)
+	Bus.set_value("aero.heating_proxy", rt.dynamics.aero.cfg.blackout_heating_proxy * 0.75)
+	assert_string_contains(REPORT.timeline(rt, guide), "Heating at 75% of threshold")
+	Bus.set_value("aero.blackout", true)
+	Bus.set_value("aero.heating_proxy", rt.dynamics.aero.cfg.blackout_heating_proxy * 1.25)
+	SimClock.get_seconds += 32.0
+	guide.load(FULL)
+	guide.load_data(wait)
+	assert_string_contains(guide.wait_feedback().text, "Radio blackout · 00:32 elapsed")
+	var live := REPORT.timeline(rt, guide)
+	assert_string_contains(live, "125% of threshold")
+	assert_string_contains(live, "00:32 elapsed")
+	assert_string_contains(live, "00:20:00   Radio blackout")
+	var active: Dictionary = JSON.parse_string(JSON.stringify(guide.guide_state()))
+	SimClock.get_seconds += 10.0
+	Bus.set_value("aero.blackout", false)
+	var cleared: Dictionary = JSON.parse_string(JSON.stringify(guide.guide_state()))
+	Bus.set_value("mission.phase", "orbit_coast")
+	assert_eq(guide.blackout_events(), {})
+	Bus.set_value("mission.phase", "reentry")
+	Bus.set_value("aero.blackout", true)
+	assert_true(guide.resume_guide(active))
+	assert_string_contains(REPORT.timeline(rt, guide), "00:42 elapsed")
+	Bus.set_value("aero.blackout", false)
+	SimClock.get_seconds += 100.0
+	assert_true(guide.resume_guide(cleared))
+	assert_string_contains(REPORT.timeline(rt, guide), "Next   HI ALT DROGUE")
+	Bus.set_value("mission.phase", "chute_descent")
+	rt.sequencer.phase = "chute_descent"
+	var history := REPORT.timeline(rt, guide)
+	assert_string_contains(history, "00:20:42   Blackout ended")
+	assert_string_contains(history, "Blackout duration   00:00:42")
+	assert_eq(rt.sequencer.fired, {"entry_interface": 1000.0})
+	Bus.reset_values_only()
+	Bus.set_value("mission.phase", "chute_descent")
+	assert_eq(guide.blackout_events(), {}, "no old history after restoring a legacy checkpoint")
+
+
+func test_timeline_uses_scheduled_ignition_order_and_the_live_jettison_cue() -> void:
+	var rt := _runtime(false)
+	rt.sequencer.phase = "retrofire"
+	rt.sequencer.phase_entry_get = 400.0
+	rt.sequencer.fired = {"retro_1": 400.0}
+	SimClock.get_seconds = 405.4
+	Bus.set_value("seq.jett_retro_remaining_s", 39.6)
+	var current := REPORT.timeline(rt, guide)
+	assert_string_contains(current, "Next   Retro motor 3 · 00:00:01 remaining")
+	assert_string_contains(current, "JETT RETRO cue · 00:00:40 remaining")
+	rt.sequencer.fired.retro_3 = 405.5
+	SimClock.get_seconds = 405.5
+	assert_string_contains(REPORT.timeline(rt, guide), "Next   Retro motor 2 · 00:00:06 remaining")
+
+
+func test_auto_retro_arming_waits_for_ignition_across_coarse_coast_steps() -> void:
+	var rt := _runtime(false)
+	rt.sequencer.start("orbit_coast")
+	var due := SimClock.get_seconds + 5.4
+	rt.mission.data.retrofire_get_s = due
+	for n in range(1, 4):
+		Bus.set_value("ctl.elec.squib_batt_%d" % n, 1 if n == 3 else 2)
+	for n in range(1, 5):
+		Bus.set_value("ctl.seq.retro_squib_%d" % n, 1)
+	Bus.set_value("ctl.seq.retro_power_arm", 1)
+	SimClock.advance(0.04)
+	Bus.set_value("ctl.seq.sep_adapt", true)
+	SimClock.advance(0.04)
+	Bus.set_value("ctl.seq.sep_adapt", false)
+	guide.load(FULL)
+	assert_eq(guide.current().target, "ManFireRetro")
+	var fire_step: int = guide.step
+	Bus.set_value("ctl.seq.arm_auto_retro", true)
+	SimClock.advance(0.02)
+	Bus.set_value("ctl.seq.arm_auto_retro", false)
+	assert_true(Bus.get_value("seq.auto_retro_armed"))
+	assert_eq(guide.status(), "waiting")
+	assert_eq(guide.step, fire_step)
+	assert_eq(Bus.get_value("present.checklist.next_control"), "")
+	assert_string_contains(guide.wait_feedback().text, "00:06 remaining")
+	assert_true(guide.can_fast_forward())
+	Bus.set_value("ctl.elec.cb.retro_auto", false)
+	SimClock.advance(0.02)
+	assert_eq(guide.current().target, "ManFireRetro", "a broken timer feed restores the manual prompt")
+	Bus.set_value("ctl.elec.cb.retro_auto", true)
+	SimClock.advance(0.02)
+	SimClock.rate = 1000.0
+	assert_eq(SimClock.step_dt(), SimClock.COAST_DT)
+	SimClock.advance(5.0)
+	assert_eq(guide.step, fire_step)
+	assert_eq(rt.sequencer.phase, "retro_prep")
+	SimClock.advance(0.4)
+	assert_eq(rt.sequencer.phase, "retrofire")
+	assert_almost_eq(Bus.get_value("mission.event_get.retro_1"), due, 0.021)
+	assert_false(Bus.get_value("seq.cmd.retro_fire"))
+	assert_eq(guide.current().target, "retro.complete")
+	assert_eq(guide.get_rows()[fire_step].text, "Automatic ignition")
+
+
+func test_timeline_distinguishes_scheduled_canopy_from_live_descent_projection() -> void:
+	var rt := _runtime(false)
+	rt.sequencer.phase = "main_descent"
+	rt.sequencer.fired = {"main": 100.0}
+	SimClock.get_seconds = 109.0
+	Bus.set_value("dyn.alt_m", 600.5)
+	Bus.set_value("dyn.descent_mps", 10.0)
+	assert_string_contains(REPORT.timeline(rt, guide), "Main fully open · 00:00:05 remaining")
+	Bus.set_value("recovery.main_full_open", true)
+	assert_string_contains(REPORT.timeline(rt, guide), "Landing attitude · Crew command")
+	rt.sequencer.fired.landing_att = 115.0
+	SimClock.get_seconds = 115.0
+	assert_string_contains(REPORT.timeline(rt, guide), "About 00:01:00 at 10.0 m/s descent")
+	Bus.set_value("dyn.descent_mps", 5.0)
+	assert_string_contains(REPORT.timeline(rt, guide), "About 00:02:00 at 5.0 m/s descent")
+	for value in [0.0, -1.0, INF, null]:
+		Bus.set_value("dyn.descent_mps", value)
+		assert_false(REPORT.timeline(rt, guide).contains("About"))
+
+
+func test_debrief_compares_ignitions_with_historical_motor_sequence() -> void:
+	var rt := _runtime(false)
+	rt.attach_training(self)
+	autofree(rt.systems.fault_injection)
+	autofree(rt.systems.flight_evaluation)
+	rt.sequencer.fired = {"retro_1": 320.0, "retro_3": 325.4, "retro_2": 330.9, "retro_4": 336.5, "splashdown": 1900.0}
+	var report := REPORT.debrief(rt, [], null)
+	assert_string_contains(report, "Motor 3   5.4 s / 5.5 s")
+	assert_string_contains(report, "Motor 2   10.9 s / 10.7 s")
+	assert_string_contains(report, "Motor 4   16.5 s / 16.5 s")
+	assert_false(report.contains("km from reference"), "do not invent a landing position without telemetry")
 
 
 func test_insertion_resume_honours_remaining_seco_wait_without_missing_false_flag() -> void:

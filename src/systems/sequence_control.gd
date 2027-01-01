@@ -92,15 +92,6 @@ func _landing_powered() -> bool:
 	return FEEDS.either("landing_seq")
 
 
-func _retro_rockets_armed() -> bool:
-	if not FEEDS.retro_squib():
-		return false
-	for i in range(1, 5):
-		if int(Bus.get_value("ctl.seq.retro_squib_%d" % i, 0)) != 1:
-			return false
-	return true
-
-
 func _all_main_batteries_on() -> bool:
 	for i in range(1, 5):
 		# MAIN BATTERIES: 0 OFF / 1 ON / 2 TEST. Only ON counts for BTRY PWR.
@@ -150,9 +141,9 @@ func tick(_dt: float) -> void:
 		latched["sep_elec"] = true
 	if _edge("ctl.seq.sep_adapt") and _retro_sequence_powered():
 		latched["sep_adapt"] = true
-	if _edge("ctl.seq.arm_auto_retro") and FEEDS.powered("retro_auto") and _retro_rockets_armed():
+	if _edge("ctl.seq.arm_auto_retro") and FEEDS.retro_ready("retro_auto"):
 		latched["arm_auto_retro"] = true
-	if _edge("ctl.seq.man_fire_retro") and FEEDS.powered("retro_man") and _retro_rockets_armed():
+	if _edge("ctl.seq.man_fire_retro") and FEEDS.retro_ready("retro_man"):
 		latched["retro_fire"] = true
 
 	# AUTO retrofire timing belongs to the Time Reference/MissionSequencer:
@@ -248,7 +239,7 @@ func publish_state() -> void:
 	# Retro jettison removes the retro bias (SEDR 300 p. 4-21).
 	Bus.set_value("seq.retro_bias_selected", bool(latched["ind_retro_att"]) and not retro_jett_done)
 	Bus.set_value("seq.rcs_activated", rcs_isolation_open)
-	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and FEEDS.powered("retro_auto") and _retro_rockets_armed())
+	Bus.set_value("seq.auto_retro_armed", bool(latched["arm_auto_retro"]) and FEEDS.retro_ready("retro_auto"))
 
 	# JETT RETRO removes the retro-bias/separation indications (FAM IV 4-56).
 	Bus.set_value("seq.ind.ind_retro_att", OFF if retro_jett_done else _telelight("ind_retro_att", tr5))

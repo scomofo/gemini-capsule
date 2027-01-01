@@ -8,15 +8,17 @@ button stops it. In VR, open **Audio** on the wrist, cycle with **CLIP >** and s
 **PLAY CLIP**. Open **CHECKLIST** to see the title.
 
 **Subtitles** shows timed CAPCOM and Gemini 4 dialogue on desktop or in the
-headset. All nine clips have cues. Their parent passes (23, 26 and 28) and
-the early EVA clearance on pass 3 have captions for selected exchanges.
-Other archive passages have no captions. The cues in
+headset. Captions cover selected exchanges on all 26 scheduled recordings,
+including all nine action clips. The [listening guide](RADIO_CAPTIONS.md)
+lists the times and transcript pages. Other passages have no captions. The cues in
 `assets/data/missions/gemini_4/radio_captions.json` are edited for reading
 speed and aligned approximately to the recordings using the
 [Gemini IV technical transcript](https://www.nasa.gov/wp-content/uploads/2026/01/gt04-tec.pdf).
 
-**Replay last** (wrist **REPLAY**) repeats the indexed clip or up to 12 seconds
-of recent pass audio. Scripted text-only CAPCOM messages reappear as text.
+**Replay last** (wrist **REPLAY**) repeats the latest clip or captioned
+exchange, even during a quiet gap. Before the first indexed exchange it
+uses up to 12 seconds of recent pass audio. Scripted text-only CAPCOM
+messages can be replayed with subtitles on.
 Replaying a call leaves your flight and checklist untouched. **Authentic**
 suppresses automatic action clips. You can still play the recordings yourself.
 

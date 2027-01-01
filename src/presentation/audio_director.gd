@@ -33,6 +33,7 @@ const DEFAULT_LAYERS := {
 }
 ## Presentation tolerance, not a historical sample-alignment claim.
 const ARCHIVE_SEEK_TOLERANCE_S := 0.25
+const REPLAY_WINDOW_S := 12.0
 
 ## Every mission event id has a sound or is listed as deliberately silent
 ## (test_presentation.gd checks mission.json against these two tables).
@@ -132,6 +133,11 @@ func _ready() -> void:
 		for clip in manifest:
 			if clip is Dictionary and clip.has_all(["id", "title", "trigger", "file"]) \
 					and RECORDINGS.stream_for(ACTION_DIR + clip.file) != null:
+				# Clip IDs append a label to the parent ID. Pass IDs vary in length.
+				clip.pass_id = ""
+				for pass_id in _captions:
+					if clip.id.begins_with(pass_id + "_") and pass_id.length() > clip.pass_id.length():
+						clip.pass_id = pass_id
 				action_clips.append(clip)
 	_publish_preview()
 	if enabled:
@@ -326,12 +332,19 @@ func _can_receive_action() -> bool:
 
 ## Positions in archival recordings are independent of current flight GET.
 ## Short clips and their parent passes share one set of caption boundaries.
+func _last_caption_index(lines: Array, seconds: float) -> int:
+	for index in lines.size():
+		if seconds < lines[index][0]:
+			return index - 1
+	return lines.size() - 1
+
+
 func _caption_at(pass_id: String, seconds: float) -> String:
-	for line in _captions.get(pass_id, []):
-		if seconds < line[0]:
-			break
-		if seconds < line[1]:
-			return "Archive · %s   %s" % [line[2], line[3]]
+	var lines: Array = _captions.get(pass_id, [])
+	var index := _last_caption_index(lines, seconds)
+	if index >= 0 and seconds < lines[index][1]:
+		var line: Array = lines[index]
+		return "Archive · %s   %s" % [line[2], line[3]]
 	return ""
 
 
@@ -339,7 +352,7 @@ func subtitle_text() -> String:
 	if not subtitles_enabled:
 		return ""
 	if not _current_action.is_empty():
-		return _caption_at(_current_action.id.left(10), _current_action.start_s + _action.get_playback_position())
+		return _caption_at(_current_action.pass_id, _current_action.start_s + _action.get_playback_position())
 	if _preview.playing:
 		return _caption_at(preview_path.get_file().get_basename(), _preview.get_playback_position())
 	if not _archive_cue_id.is_empty():
@@ -350,31 +363,43 @@ func subtitle_text() -> String:
 
 
 func can_replay() -> bool:
-	return not _last_call.is_empty()
+	return not _last_call.is_empty() and (subtitles_enabled or not _last_call.has("message"))
 
 
 func replay_last() -> void:
-	if _last_call.has("file"):
-		_play_action(_last_call, false)
-	elif _last_call.has("message"):
+	if not can_replay():
+		return
+	if _last_call.has("message"):
 		# Scripted ground messages have no corresponding sound file.
 		_message = _last_call.message
 		_message_until = Time.get_ticks_msec() + 8000
-		subtitles_enabled = true
-	elif _last_call.has("recording"):
+	else:
 		_play_action(_last_call, false)
 
 
-## Last actual exchange when indexed. Otherwise retain a short rolling
-## excerpt of the current pass without claiming dialogue or speaker IDs.
+## Resolve from playback position so a seek also resets the replay target.
+## In a gap retain the latest indexed exchange until new speech begins.
 func _remember_pass(pass_id: String, path: String, pos: float) -> void:
+	var lines: Array = _captions.get(pass_id, [])
+	var index := _last_caption_index(lines, pos)
+	var latest: Dictionary = {}
 	for clip in action_clips:
-		if clip.id.begins_with(pass_id + "_") and pos >= clip.start_s and pos < clip.end_s:
-			_last_call = clip
-			return
-	var start := maxf(0.0, pos - 12.0)
-	_last_call = {"id": pass_id, "title": "Recent transmission", "recording": path,
-		"start_s": 0.0, "from_s": start, "until_s": maxf(pos, 2.0)}
+		if clip.pass_id == pass_id and clip.start_s <= pos and (latest.is_empty() or clip.start_s > latest.start_s):
+			latest = clip
+	if not latest.is_empty() and (pos < latest.end_s or index < 0 or lines[index][0] < latest.end_s):
+		_last_call = latest
+		return
+	var start := maxf(0.0, pos - REPLAY_WINDOW_S)
+	var end := maxf(pos, 2.0)
+	if index >= 0:
+		# Replay complete adjacent lines, ending on speech rather than silence.
+		start = lines[index][0]
+		end = lines[index][1]
+		while index > 0 and end - lines[index - 1][0] <= REPLAY_WINDOW_S and start - lines[index - 1][1] <= 2.0:
+			index -= 1
+			start = lines[index][0]
+	_last_call = {"id": pass_id, "pass_id": pass_id, "title": "Recent transmission", "recording": path,
+		"start_s": 0.0, "from_s": start, "until_s": end}
 
 
 func toggle_action_audio() -> void:

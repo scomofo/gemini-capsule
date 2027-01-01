@@ -10,6 +10,13 @@ const RETRO := "G4-RETRO-FIRE-001"
 const ENTRY := "G4-ENTRY-CHUTE-001"
 const PROCEDURES := "res://assets/data/missions/gemini_4/procedures/"
 
+const PHASE_NAMES := {
+	"prelaunch": "Prelaunch", "launch": "Launch", "insertion": "Orbital insertion",
+	"orbit_coast": "Orbital coast", "retro_prep": "Retro preparation", "retrofire": "Retrofire",
+	"coast_to_entry": "Coast to re-entry", "reentry": "Re-entry",
+	"chute_descent": "Drogue descent", "main_descent": "Main parachute descent", "splashdown": "Splashdown",
+}
+
 
 static func _index(steps: Array, target: String) -> int:
 	for i in steps.size():

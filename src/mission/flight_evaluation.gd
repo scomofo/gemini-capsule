@@ -60,7 +60,8 @@ func reset() -> void:
 
 
 func tick(dt: float) -> void:
-	if not _active or dt <= 0.0:
+	# Leave the landing result stable while the crew reads the debrief.
+	if not _active or dt <= 0.0 or Bus.get_value("mission.event.splashdown", false):
 		return
 	_total_time_s += dt
 

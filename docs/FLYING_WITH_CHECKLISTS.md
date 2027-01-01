@@ -22,6 +22,29 @@ missing prerequisite. For example, a rejected retrofire can lead you to the
 specific unarmed squib. The reader and tooltips flag controls whose hardware
 effects are unmodeled. **Help [F1]** restores the fading shortcut line.
 
+## Checking retrofire
+
+In Guided and Assisted modes, look at the upper left during retro preparation
+or above the reading card in VR. The status stays visible when you hide the
+guide. Open **Checks** or **C → Retrofire** for the full list. On the wrist,
+use **Assistance → RETRO CHECKS** and **PREV / NEXT**.
+
+| Status | Crew action |
+|---|---|
+| **RETROFIRE INHIBITED** | Check the named electrical condition. **Locate** points to the switch or breaker. All four squibs must be armed. |
+| **RETROFIRE HOLD** | Review the unfinished crew checks, including RCS power, alignment and separation. The manual circuit is live and the button can still fire. |
+| **RETROFIRE READY** | Follow the current checklist step. For manual firing, lift the guard and press **MAN FIRE RETRO**. |
+| **AUTO RETRO ARMED** | Watch the scheduled ignition countdown. An active timer can fire with the manual breaker open. Review any amber crew warning. |
+
+At the manual firing step, **Find control** follows the missing check and
+returns to **MAN FIRE RETRO** when it clears. Opening the report or locating
+a control leaves that control untouched. If automatic power fails before
+ignition, check the manual prompt again.
+
+The automatic timer follows the historical mission clock at about
+**GET 97:40:01**. A short training flight can reach retro preparation
+many hours earlier. The normal full-flight checklist uses manual firing.
+
 ## Starting on the launch pad
 
 1. In the practice orbit, save with **F5** if you want to keep this flight.
@@ -132,12 +155,14 @@ Switch views with the first menu. **Back to checklist** returns to your step.
 
 - **Timeline** shows completed events with their Ground Elapsed Time (GET),
   the next condition or scheduled countdown, and remaining milestones.
+  It records the start, end and duration of radio blackout. Descent estimates
+  use the current descent rate and can change as the capsule slows.
 - **Systems** shows live electrical, oxygen and propulsion paths. Green
   indicates active parts. Click a marked box to inspect the corresponding
   cockpit control. The diagram never operates a switch.
 - **Debrief** shows fuel use, peak acceleration, attitude rates, measured
   retro alignment, fault response and up to 32 recent rejected commands.
-  Compare ignition, retro jettison and splashdown with Gemini IV. The landing
+  Compare ignition, motor intervals, retro jettison and splashdown with Gemini IV. The landing
   distance uses the mission file’s approximate reference point. Practice
   flights follow a different ground track from the historical mission.
 
@@ -156,7 +181,9 @@ normal orbital coast, or **SURPRISE FAULT** on the **Assistance** wrist tab.
 The option starts off. It schedules one eligible fault after 30–120 seconds
 of mission time. Press the same button to cancel before it starts. When the
 fault occurs the clock returns to 1× and the emergency checklist opens.
-Finish the recovery steps to resume the interrupted guide.
+F5 also saves an armed surprise. If you open another guide during recovery,
+choose **Resume emergency drill** in Debrief. Finish the recovery steps to
+resume the interrupted guide.
 
 Start from powered orbital coast and save with **F5** if you want to return
 to your current flight. Select an emergency from the list. At 1× or 10×,
@@ -228,6 +255,15 @@ The harness also checks cancelling and confirming a pad start, checkpoint
 preservation, completion of the prelaunch checklist, keyboard liftoff, and
 starting a fresh orbit flight through the wrist-menu callbacks.
 
+For a complete flight after importing the project, run the optional scenario
+below. It drives the current crew actions, checks 10× waits and 1× handoffs,
+restores a launch save and retries reentry. It uses separate temporary saves
+and disables automatic radio clips for this headless run.
+
+```sh
+godot --headless --xr-mode off --path . -s addons/gut/gut_cmdln.gd -gdir= -gtest=res://tools/test_guided_flight.gd -gexit
+```
+
 ## Mission audio
 
 Open **C → Audio** to toggle **Subtitles** or **Replay last**. Pick a
@@ -235,6 +271,9 @@ Open **C → Audio** to toggle **Subtitles** or **Replay last**. Pick a
 shows what triggers that exchange. Automatic playback starts enabled and
 requires a powered UHF radio at 1× outside blackout. You can switch it off
 and still play any clip manually.
+
+Selected exchanges on all 26 recordings have timed captions, including all
+nine clips. See the [listening guide](RADIO_CAPTIONS.md) for timestamps.
 
 In VR, use **CALLS** to toggle automatic playback, **CLIP >** to cycle through
 the exchanges and **PLAY CLIP** to listen. The checklist card shows the title.

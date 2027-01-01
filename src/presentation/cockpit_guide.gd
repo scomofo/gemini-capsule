@@ -9,7 +9,7 @@ signal start_flight_requested(phase: String, checklist_path: String)
 const INK := Color(0.92, 0.95, 0.98)
 const MUTED := Color(0.64, 0.72, 0.80)
 const ACCENT := Color(0.48, 0.87, 0.73)
-const VIEWS := ["checklist", "timeline", "systems", "debrief", "audio"]
+const VIEWS := ["checklist", "timeline", "systems", "debrief", "audio", "retrofire"]
 const SYSTEMS := ["Electrical", "Oxygen", "Propulsion"]
 const DIAGRAM := preload("res://src/presentation/systems_diagram.gd")
 const FULL_FLIGHT := "G4-FULL-FLIGHT-001"
@@ -44,6 +44,9 @@ var _report: VBoxContainer
 var _report_body: Label
 var _system_selector: OptionButton
 var _diagram: Control
+var telemetry_visible := false
+var _retro := preload("res://src/presentation/retro_monitor.gd").new()
+var _retro_locate: Button
 var _retry: Button
 var _retry_cancel: Button
 var _previous_save: Button
@@ -101,6 +104,7 @@ var _capture_visible := true
 ## open this checklist without changing comfort preferences or flight state.
 var _authentic_open := false
 var _reader_id := ""
+var _retro_reader := ""
 var _reader_step := -1
 var _width := 386.0
 var _resizing := false
@@ -132,6 +136,8 @@ func setup(assist_node: Node, control_nodes: Dictionary, rig_node: Node3D,
 
 func _exit_tree() -> void:
 	Bus.unsubscribe("present.comfort.authentic", _authentic_changed)
+	if is_instance_valid(_retro.xr):
+		_retro.xr.queue_free()
 	if is_instance_valid(_xr_card):
 		_xr_card.queue_free()
 
@@ -146,7 +152,7 @@ func _process(delta: float) -> void:
 func _authentic_changed(_value: Variant) -> void:
 	_authentic_open = false
 	_hint_step = -1
-	_sync_visibility()
+	refresh()
 
 
 func is_shown() -> bool:
@@ -202,7 +208,7 @@ func _release_mouse_look() -> void:
 ## Screenshots can suppress helpers without changing the crew's selection.
 func set_capture_visible(value: bool) -> void:
 	_capture_visible = value
-	_sync_visibility()
+	refresh()
 
 
 func select_index(index: int) -> void:
@@ -281,7 +287,7 @@ func menu_action(id: String) -> void:
 		"fast_forward":
 			if is_shown() and is_checklist_page() and (assist.fast_forwarding or assist.can_fast_forward()):
 				assist.toggle_fast_forward()
-		"checklist", "timeline", "systems", "debrief":
+		"checklist", "timeline", "systems", "debrief", "retrofire":
 			if id == "systems" and _view == "systems" and is_shown() and _xr_paths:
 				_diagram.selected_control(true)
 				refresh()
@@ -300,7 +306,11 @@ func menu_action(id: String) -> void:
 				show_view("checklist")
 				return
 		"locate":
-			if flight:
+			if _view == "retrofire" and _retro.state:
+				read_control(_retro.state.target)
+			elif _correcting_retro():
+				inspect_current()
+			elif flight:
 				read_control(str(flight.hint().get("target", "")))
 				return
 		"next_retry":
@@ -438,12 +448,18 @@ func inspect_current() -> void:
 	read_control(str(Bus.get_value("present.checklist.next_control", "")))
 
 
+func _correcting_retro() -> bool:
+	return assist != null and assist.current().get("target") == "ManFireRetro" and assist.warning().is_empty() \
+			and Bus.get_value("present.checklist.next_control", "") != "ManFireRetro"
+
+
 func read_control(id: String) -> void:
 	if not _capture_visible or (bool(Bus.get_value("present.comfort.authentic", false)) and not _authentic_open) \
 			or not controls.has(id) or not is_instance_valid(controls[id]):
 		return
 	_view = "checklist"
 	_reader_id = id
+	_retro_reader = id if _correcting_retro() and id == Bus.get_value("present.checklist.next_control") else ""
 	_reader_step = assist.step if assist != null else -1
 	if _scroll:
 		_scroll.scroll_vertical = 0
@@ -452,12 +468,21 @@ func read_control(id: String) -> void:
 	if not xr_mode and rig != null and rig.has_method("focus_control") and controls[id] is ControlBase:
 		rig.focus_control(controls[id])
 	refresh()
-	if _scroll:
-		_scroll.ensure_control_visible.call_deferred(_reader_box)
+	if _scroll and is_inside_tree() and not get_tree().process_frame.is_connected(_scroll_to_reader):
+		get_tree().process_frame.connect(_scroll_to_reader, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
+
+
+func _scroll_to_reader() -> void:
+	# Switching from a long report can leave the previous scroll range in
+	# place until Godot lays out the newly visible checklist.
+	if is_inside_tree() and _reader_box.is_visible_in_tree():
+		_scroll.ensure_control_visible(_reader_box)
 
 
 func _return_to_step() -> void:
 	_reader_id = ""
+	if _scroll:
+		_scroll.scroll_vertical = 0
 	refresh()
 
 
@@ -531,6 +556,7 @@ func _build_desktop() -> void:
 	_layer.name = "ChecklistLayer"
 	_layer.layer = 12
 	add_child(_layer)
+	_retro.build_desktop(self, _layer)
 	_panel = PanelContainer.new()
 	_panel.name = "ChecklistPanel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -705,6 +731,7 @@ func _build_report(scroll: ScrollContainer) -> void:
 	_retry_cancel = _button(_report, "CancelRetry", "Keep current flight", show_view.bind("debrief"))
 	_previous_save = _button(_report, "PreviousSave", "Previous save", menu_action.bind("next_retry"))
 	_surprise = _button(_report, "Surprise", "Surprise fault", menu_action.bind("surprise"))
+	_retro_locate = _button(_report, "LocateRetro", "Locate control", menu_action.bind("locate"))
 	_report_body = _label(_report, "ReportText", 17)
 
 
@@ -750,6 +777,7 @@ func _resize_input(event: InputEvent) -> void:
 func _build_xr() -> void:
 	if camera == null:
 		return
+	_retro.build_xr(camera)
 	_xr_card = Node3D.new()
 	_xr_card.name = "ChecklistReadingCard"
 	_xr_card.position = Vector3(0.12, -0.04, -0.80)
@@ -895,6 +923,10 @@ func _refresh_view() -> void:
 	_system_selector.visible = systems
 	_diagram.visible = systems
 	_system_selector.select(_system_index)
+	_retro_locate.visible = _view == "retrofire" and _retro.state != null and controls.has(_retro.state.target) \
+			and not Bus.get_value("present.comfort.authentic", false)
+	if _retro_locate.visible:
+		_retro_locate.text = "Locate " + _control_name(_retro.state.target)
 	_report_body.text = _report_text()
 	var debrief := _view == "debrief"
 	_retry.visible = debrief
@@ -910,6 +942,7 @@ func _refresh_view() -> void:
 
 func _report_text() -> String:
 	match _view:
+		"retrofire": return _retro.state.report()
 		"timeline": return flight.timeline()
 		"systems": return "Select a component to find its control."
 		"debrief": return flight.debrief()
@@ -937,6 +970,8 @@ func _xr_report() -> void:
 		_page = mini(_page, _pages.size() - 1)
 	var heading: String = _view.capitalize()
 	var footer := "PREV / NEXT · %d of %d" % [_page + 1, _pages.size()]
+	if _view == "retrofire" and controls.has(_retro.state.target) and not Bus.get_value("present.comfort.authentic", false):
+		footer += "\nLOCATE · " + _control_name(_retro.state.target)
 	if _view == "debrief" and flight.can_retry():
 		footer += "\n" + str(flight.retry_label())
 	_xr_text.font_size = 38
@@ -947,6 +982,7 @@ func refresh() -> void:
 	_sync_visibility()
 	if assist == null or not assist.has_method("progress"):
 		return
+	_retro.update(self, _capture_visible and not Bus.get_value("present.comfort.authentic", false))
 	var progress: Dictionary = assist.progress()
 	var done := bool(progress.get("done", false))
 	var title := str(catalog[selected_index].get("title", "")) if selected_index >= 0 else str(assist.title())
@@ -960,6 +996,11 @@ func refresh() -> void:
 	if action.is_empty():
 		action = "Choose a checklist to begin."
 	var target := str(Bus.get_value("present.checklist.next_control", ""))
+	if not _retro_reader.is_empty() and _reader_id == _retro_reader and target != _retro_reader:
+		_reader_id = ""
+		_retro_reader = ""
+		if _scroll:
+			_scroll.scroll_vertical = 0
 	var wait: Dictionary = assist.wait_feedback()
 	var speed := "%d×" % assist.WAIT_RATE
 	if _hint_step != assist.step:
@@ -968,6 +1009,10 @@ func refresh() -> void:
 	var guided: bool = Bus.get_value("present.comfort.mode", "assisted") == "guided"
 	var aids: bool = not Bus.get_value("present.comfort.authentic", false)
 	var tip: Dictionary = flight.hint() if aids and flight and is_checklist_page() else {}
+	if _correcting_retro():
+		action = str(Bus.get_value("present.checklist.text", action))
+		if not tip.get("rejected", false) or tip.get("target") == "ManFireRetro":
+			tip = {"detail": "Open Retrofire for the firing circuit and crew checks.", "target": target}
 	var help := str(tip.get("text", ""))
 	if help == action:
 		help = ""

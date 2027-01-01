@@ -287,6 +287,9 @@ player is stationary in a chair. Mitigations:
   **RETRY** twice replaces the current flight with it.
 - **Assistance** selects Guided, Assisted or Authentic mode and provides the
   checklist reader, instructor, liftoff prompt and optional surprise training.
+  **RETRO CHECKS** opens the firing circuit and crew checks. **LOCATE** reads
+  the first affected control. During retro preparation in Guided or Assisted,
+  a status above the card stays visible even with the card closed.
   **Audio** groups the clip, archive, subtitle and replay controls.
   **Settings** groups eye height, comfort preferences, recenter and quit.
 - A wrist/palm menu (left hand) for: recentre, comfort settings, time
