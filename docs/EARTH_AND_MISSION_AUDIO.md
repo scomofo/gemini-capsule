@@ -2,10 +2,23 @@
 
 ## Listen inside the simulator
 
-Open **C** and scroll down to **MISSION AUDIO** in the full guide. Select
+Open the guide with **C** and choose **Audio** in the first menu. Select
 one of nine historical radio exchanges and press **Play clip**. The same
-button stops it. In VR, cycle with **CLIP >** on the wrist menu and select
+button stops it. In VR, open **Audio** on the wrist, cycle with **CLIP >** and select
 **PLAY CLIP**. Open **CHECKLIST** to see the title.
+
+**Subtitles** shows timed CAPCOM and Gemini 4 dialogue on desktop or in the
+headset. All nine clips have cues. Their parent passes (23, 26 and 28) and
+the early EVA clearance on pass 3 have captions for selected exchanges.
+Other archive passages have no captions. The cues in
+`assets/data/missions/gemini_4/radio_captions.json` are edited for reading
+speed and aligned approximately to the recordings using the
+[Gemini IV technical transcript](https://www.nasa.gov/wp-content/uploads/2026/01/gt04-tec.pdf).
+
+**Replay last** (wrist **REPLAY**) repeats the indexed clip or up to 12 seconds
+of recent pass audio. Scripted text-only CAPCOM messages reappear as text.
+Replaying a call leaves your flight and checklist untouched. **Authentic**
+suppresses automatic action clips. You can still play the recordings yourself.
 
 **Auto-play on flight events** (**CALLS** on the wrist) starts on. The
 following actions play related Gemini IV recordings. Treat the voices and

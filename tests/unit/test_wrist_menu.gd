@@ -56,6 +56,45 @@ func test_controller_menu_button_toggles_and_pins() -> void:
 	assert_false(_menu.is_shown())
 
 
+func test_tabs_only_enable_touch_for_the_selected_group() -> void:
+	_menu._set_shown(true)
+	for page in WristMenu.TABS:
+		_menu.activate(page)
+		assert_eq(_menu.page, page)
+		var occupied := []
+		for id in _menu._buttons:
+			var button: Node3D = _menu._buttons[id]
+			var active: bool = id in WristMenu.TABS or id in WristMenu.PAGES[page]
+			assert_eq(button.is_visible_in_tree(), active, page + " visibility " + id)
+			assert_eq(button.get_node("Touch").collision_layer != 0, active, page + " touch " + id)
+			if active:
+				assert_false(occupied.has(button.position), "each active button has a unique position")
+				occupied.append(button.position)
+	_menu.get_node("pause").actuate_far(0)
+	assert_false(SimClock.paused, "the inactive Flight tab cannot receive a stray press")
+
+
+func test_guidance_modes_persist_and_restore_the_legacy_authentic_flag() -> void:
+	_menu._set_shown(true)
+	_menu.activate("assistance")
+	_menu.activate("guided")
+	assert_eq(_comfort.mode, "guided")
+	assert_eq(Bus.get_value("present.comfort.mode"), "guided")
+	assert_false(_comfort.authentic)
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SETTINGS))
+	assert_eq(saved.mode, "guided")
+	_menu.activate("assisted")
+	assert_eq(_comfort.mode, "assisted")
+	_menu.apply_preferences({"authentic": true})
+	assert_eq(_comfort.mode, "authentic")
+	assert_true(_comfort.authentic)
+	assert_false(_menu._buttons.hint.visible)
+	assert_eq(_menu._buttons.locate.get_node("Touch").collision_layer, 0)
+	_menu.apply_preferences(saved)
+	assert_eq(_comfort.mode, "guided")
+	assert_true(_menu._buttons.hint.visible)
+
+
 func test_dismissal_survives_palm_facing_frames_and_rearms_after_turning_away() -> void:
 	var hand := Node3D.new()
 	_rig.add_child(hand)
@@ -118,6 +157,7 @@ func test_new_flight_buttons_delegate_and_preferences_carry_without_a_file_write
 	var preferences := {"authentic": true, "vignette": false, "horizon": true,
 		"highlight": false, "eye_height_offset_m": 0.06}
 	_menu.apply_preferences(preferences)
+	preferences["mode"] = "authentic"
 	assert_eq(_menu.settings(), preferences)
 	assert_eq(Bus.command_epoch, epoch)
 	assert_false(FileAccess.file_exists(SETTINGS), "a new flight carries current choices without overwriting the saved file")

@@ -9,6 +9,8 @@
 class_name GazeTooltip
 extends Node3D
 
+const FEEDBACK := preload("res://src/mission/command_feedback.gd")
+
 @export var reach: float = 1.5
 @export var dwell_s: float = 0.4
 @export var sample_s: float = 0.1
@@ -107,7 +109,9 @@ static func state_text(c: ControlBase) -> String:
 static func text_for(c: ControlBase) -> String:
 	var name_text: String = c.label if c.label != "" else c.name
 	var state := state_text(c)
-	return "%s\n%s" % [name_text, state] if state != "" else name_text
+	var text := "%s\n%s" % [name_text, state] if state != "" else name_text
+	var note := FEEDBACK.control_note(c.name)
+	return text if note.is_empty() else text + "\n" + note
 
 
 func _show(c: ControlBase) -> void:

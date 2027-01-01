@@ -18,6 +18,9 @@ var cabin: Node3D
 ## republish from the restored bus, the IVI with blank counters.
 var displays: Dictionary = {}
 var last_checkpoint_error: String = ""
+## Optional crew bookmarks travel in the same atomic save as the spacecraft.
+## They never affect the deterministic snapshot or checkpoint validation.
+var restored_guidance: Dictionary = {}
 
 
 ## Use the same fault, evaluation and checkpoint owners in the cockpit and
@@ -262,6 +265,7 @@ func restore(value: Variant) -> bool:
 	for k in displays:
 		displays[k].publish_state()
 	SimClock.paused = was_paused
+	restored_guidance = d.guidance if d.get("guidance") is Dictionary else {}
 	return _checkpoint_succeeded()
 
 
@@ -273,13 +277,15 @@ static func from_json(text: String) -> Variant:
 	return JSON.parse_string(text)
 
 
-func save_checkpoint(path: String, provenance: String = "simulation_checkpoint") -> bool:
+func save_checkpoint(path: String, provenance: String = "simulation_checkpoint", guidance: Dictionary = {}) -> bool:
 	# A preceding interrupted save may have left only the backup. Recover it
 	# before touching any transaction files, including on a subsequent save.
 	if not _recover_checkpoint(path):
 		return false
 	var d := snapshot()
 	d["provenance"] = provenance
+	if not guidance.is_empty():
+		d["guidance"] = guidance
 	var text := to_json(d)
 	var temp_path := path + ".tmp"
 	var backup_path := path + ".bak"

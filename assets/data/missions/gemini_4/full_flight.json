@@ -1,0 +1,14 @@
+{
+  "id": "G4-FULL-FLIGHT-001",
+  "mission": "gemini_4",
+  "title": "Full flight",
+  "start": "prelaunch",
+  "preconditions": [{"expect": "phase", "equals": "prelaunch"}],
+  "sections": [
+    {"title": "Prelaunch", "procedure": "prelaunch_power"},
+    {"title": "Launch and insertion", "procedure": "launch_insertion"},
+    {"title": "Retro preparation", "procedure": "retro_prep"},
+    {"title": "Retrofire", "procedure": "retrofire", "from": "ManFireRetro", "through": "JettRetro"},
+    {"title": "Entry and landing", "procedure": "entry_chutes", "after": "JettRetro"}
+  ]
+}

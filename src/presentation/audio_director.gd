@@ -71,6 +71,11 @@ var _action: AudioStreamPlayer
 ## exchange until the clip ends, is interrupted or is explicitly stopped.
 var _current_action: Dictionary = {}
 var _automatic := false
+var subtitles_enabled := true
+var _captions: Dictionary = {}
+var _last_call: Dictionary = {}
+var _message := ""
+var _message_until := 0
 var action_clips: Array[Dictionary] = []
 var action_enabled := true
 var action_index := 0
@@ -119,6 +124,9 @@ func _ready() -> void:
 	_action.name = "ActionClip"
 	_action.finished.connect(_stop_action)
 	add_child(_action)
+	var captions = JSON.parse_string(FileAccess.get_file_as_string(ACTION_CLIPS.get_base_dir().path_join("radio_captions.json")))
+	if captions is Dictionary:
+		_captions = captions
 	var manifest = JSON.parse_string(FileAccess.get_file_as_string(ACTION_CLIPS))
 	if manifest is Array:
 		for clip in manifest:
@@ -256,6 +264,11 @@ func _on_bus(channel: String, value: Variant) -> void:
 	elif channel == "comms.capcom.text" and str(value) != _last_capcom and str(value) != "":
 		_last_capcom = str(value)
 		_play("quindar")
+	elif channel == "comms.capcom.get_s" and listen_for_actions and SimClock.rate == 1.0:
+		_message = "%s   %s" % [Bus.get_value("comms.capcom.who", "CAPCOM"), Bus.get_value("comms.capcom.text", "")]
+		_message_until = Time.get_ticks_msec() + 8000
+		if _current_action.is_empty() and not _preview.playing and _archive_cue_id.is_empty():
+			_last_call = {"message": _message}
 	elif channel == "comms.cue.active" and bool(value) != _cue_active:
 		_cue_active = bool(value)
 		# Keep the existing synthetic squelch at un-ingested pass boundaries.
@@ -306,9 +319,62 @@ func _on_flight_action(channel: String, value: Variant) -> void:
 
 
 func _can_receive_action() -> bool:
-	return SimClock.rate == 1.0 and not Bus.get_value("aero.blackout", false) \
+	return SimClock.rate == 1.0 and not Bus.get_value("aero.blackout", false) and not Bus.get_value("present.comfort.authentic", false) \
 		and (Bus.get_value("elec.load.uhf_1.powered", false) or Bus.get_value("elec.load.uhf_2.powered", false)) \
 		and not (Bus.get_value("comms.cue.active", false) and Bus.get_value("comms.cue.asset_ready", false))
+
+
+## Positions in archival recordings are independent of current flight GET.
+## Short clips and their parent passes share one set of caption boundaries.
+func _caption_at(pass_id: String, seconds: float) -> String:
+	for line in _captions.get(pass_id, []):
+		if seconds < line[0]:
+			break
+		if seconds < line[1]:
+			return "Archive · %s   %s" % [line[2], line[3]]
+	return ""
+
+
+func subtitle_text() -> String:
+	if not subtitles_enabled:
+		return ""
+	if not _current_action.is_empty():
+		return _caption_at(_current_action.id.left(10), _current_action.start_s + _action.get_playback_position())
+	if _preview.playing:
+		return _caption_at(preview_path.get_file().get_basename(), _preview.get_playback_position())
+	if not _archive_cue_id.is_empty():
+		return _caption_at(_archive_cue_id, _archive.get_playback_position())
+	if Time.get_ticks_msec() < _message_until:
+		return _message
+	return ""
+
+
+func can_replay() -> bool:
+	return not _last_call.is_empty()
+
+
+func replay_last() -> void:
+	if _last_call.has("file"):
+		_play_action(_last_call, false)
+	elif _last_call.has("message"):
+		# Scripted ground messages have no corresponding sound file.
+		_message = _last_call.message
+		_message_until = Time.get_ticks_msec() + 8000
+		subtitles_enabled = true
+	elif _last_call.has("recording"):
+		_play_action(_last_call, false)
+
+
+## Last actual exchange when indexed. Otherwise retain a short rolling
+## excerpt of the current pass without claiming dialogue or speaker IDs.
+func _remember_pass(pass_id: String, path: String, pos: float) -> void:
+	for clip in action_clips:
+		if clip.id.begins_with(pass_id + "_") and pos >= clip.start_s and pos < clip.end_s:
+			_last_call = clip
+			return
+	var start := maxf(0.0, pos - 12.0)
+	_last_call = {"id": pass_id, "title": "Recent transmission", "recording": path,
+		"start_s": 0.0, "from_s": start, "until_s": maxf(pos, 2.0)}
 
 
 func toggle_action_audio() -> void:
@@ -325,7 +391,7 @@ func toggle_action_clip(index: int) -> void:
 
 
 func _play_action(clip: Dictionary, automatic: bool) -> void:
-	var stream := RECORDINGS.stream_for(ACTION_DIR + clip.file)
+	var stream := RECORDINGS.stream_for(clip.recording if clip.has("recording") else ACTION_DIR + clip.file)
 	if stream == null:
 		return
 	if _preview.playing:
@@ -334,7 +400,8 @@ func _play_action(clip: Dictionary, automatic: bool) -> void:
 	_action.stop()
 	_action.stream_paused = false
 	_action.stream = stream
-	_action.play()
+	_action.play(clip.get("from_s", 0.0))
+	_last_call = clip
 	_automatic = automatic
 	_current_action = clip
 
@@ -348,6 +415,8 @@ func _stop_action() -> void:
 
 
 func flight_restored() -> void:
+	_last_call = {}
+	_message_until = 0
 	_stop_action()
 	_publish_preview()
 
@@ -446,6 +515,12 @@ func _sync_archive() -> void:
 ## Continuous layers: thruster hiss, retro rumble, ascent g, aero noise.
 func _process(_delta: float) -> void:
 	_sync_archive()
+	if _current_action.has("until_s") and _action.get_playback_position() >= _current_action.until_s:
+		_stop_action()
+	elif _preview.playing:
+		_remember_pass(preview_path.get_file().get_basename(), preview_path, _preview.get_playback_position())
+	elif _archive.playing:
+		_remember_pass(_archive_cue_id, _archive_asset_path, _archive.get_playback_position())
 	var thrust := float(Bus.get_value("retro.thrust_n", 0.0))
 	var g := float(Bus.get_value("dyn.accel_g", 0.0))
 	var q := float(Bus.get_value("aero.q_dyn_pa", 0.0))

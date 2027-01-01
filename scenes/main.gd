@@ -20,6 +20,8 @@ const CHECKLIST_HIGHLIGHT := preload("res://src/presentation/checklist_highlight
 const COCKPIT_GUIDE := preload("res://src/presentation/cockpit_guide.gd")
 const VR_ACCEPTANCE := preload("res://src/presentation/vr_acceptance_recorder.gd")
 const COMFORT := preload("res://src/presentation/comfort.gd")
+const FLIGHT_TOOLS := preload("res://src/presentation/flight_tools.gd")
+const FULL_FLIGHT := "res://assets/data/missions/gemini_4/full_flight.json"
 const TUTORIAL_PATH := "res://assets/data/tutorials/first_run.json"
 const PROCEDURES := ["prelaunch_power", "launch_insertion", "orbit_rate_command", "retro_prep", "retrofire", "entry_chutes"]
 ## The guide offers named procedures; C opens it and Shift+C selects the next.
@@ -34,11 +36,11 @@ const CHECKLISTS := [TUTORIAL_PATH,
 	"res://assets/data/missions/gemini_4/procedures/computer_orbit_adjust.json",
 	"res://assets/data/missions/gemini_4/procedures/emergency_thruster_runaway.json",
 	"res://assets/data/missions/gemini_4/procedures/emergency_bus_overload.json",
-	"res://assets/data/missions/gemini_4/procedures/emergency_ecs_cabin_leak.json"]
+	"res://assets/data/missions/gemini_4/procedures/emergency_ecs_cabin_leak.json", FULL_FLIGHT]
 const CHECKLIST_TITLES := ["Start here: cockpit familiarization", "Prelaunch: electrical power",
 	"Launch and insertion", "Orbit: rate-command practice", "Retro preparation",
 	"Retrofire", "Entry and parachutes", "Oxygen high-rate check", "Computer: orbit adjustment",
-	"Emergency: OAMS thruster runaway", "Emergency: Main bus overload", "Emergency: Cabin pressure leak"]
+	"Emergency: OAMS thruster runaway", "Emergency: Main bus overload", "Emergency: Cabin pressure leak", "Full flight · Pad to splashdown"]
 
 ## Wrist-menu phase jumps (WristMenu.PHASES): phase id -> fresh start phase,
 ## the mission checkpoint to load on top of it ("" for none) and the guide
@@ -49,8 +51,8 @@ const PROCEDURE_DIR := "res://assets/data/missions/gemini_4/procedures/"
 const PHASE_JUMPS := {
 	"prelaunch": ["prelaunch", "", PROCEDURE_DIR + "prelaunch_power.json"],
 	"orbit_coast": ["orbit_coast", "", PROCEDURE_DIR + "orbit_rate_command.json"],
-	"retro_prep": ["orbit_coast", CHECKPOINT_DIR + "retro_prep.json", PROCEDURE_DIR + "retro_prep.json"],
-	"entry_interface": ["orbit_coast", CHECKPOINT_DIR + "entry_interface.json", PROCEDURE_DIR + "entry_chutes.json"],
+	"retro_prep": ["orbit_coast", CHECKPOINT_DIR + "retro_prep.json", FULL_FLIGHT],
+	"entry_interface": ["orbit_coast", CHECKPOINT_DIR + "entry_interface.json", FULL_FLIGHT],
 }
 
 ## Phase to start in: "orbit_coast" (direct orbit) or "prelaunch" (on the pad;
@@ -70,7 +72,12 @@ var _controls: Dictionary = {}
 
 var _xr_interface: XRInterface
 var _rig: Node3D
+var _flight: FLIGHT_TOOLS
 var _guide: Node
+var _help_left := 12.0
+var _help: Label
+var _caption: Label
+var _xr_caption: Label3D
 var _menu: WristMenu
 var _show_telemetry := false
 var _restart_pending := false
@@ -196,6 +203,14 @@ func _ready() -> void:
 	$Presentation/ChecklistAssist.training_requested.connect(_request_training_action)
 	_guide.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
 	_guide.action_audio = $Presentation/AudioDirector
+	_flight = FLIGHT_TOOLS.new()
+	_flight.name = "FlightTools"
+	$Presentation.add_child(_flight)
+	_flight.setup(self, _guide, $Presentation/ChecklistAssist)
+	_guide.flight = _flight
+	_guide.menu = menu
+	menu.guide = _guide
+	_setup_messages(cam)
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
 	if CHECKLISTS.has(_starting_checklist_path):
 		_guide.select_index(CHECKLISTS.find(_starting_checklist_path))
@@ -285,8 +300,15 @@ func _continue_checklist() -> void:
 
 
 func _start_checklist_flight_prompt() -> void:
-	if _guide:
-		_guide.start_or_confirm_flight()
+	if not _guide:
+		return
+	var assist: Node = _guide.assist
+	if _guide.is_shown() and _guide.is_checklist_page() and assist.current().get("event") == "liftoff" \
+			and assist.status() == "waiting" and _sequencer.phase == "prelaunch":
+		if not SimClock.paused and not SimClock.controls_locked():
+			_sequencer.inject_event("liftoff")
+		return
+	_guide.start_or_confirm_flight()
 
 
 func _cancel_checklist_flight_prompt() -> void:
@@ -341,24 +363,28 @@ func _load_flight(path: String) -> bool:
 	for c in SESSION_CHANNELS:
 		if Bus.has_channel(c):
 			session[c] = Bus.get_value(c)
-	var audio := $Presentation/AudioDirector
-	audio.listen_for_actions = false
+	var audio := get_node_or_null("Presentation/AudioDirector")
+	if audio:
+		audio.listen_for_actions = false
 	var restored := _runtime.load_checkpoint(path)
-	audio.listen_for_actions = true
+	if audio:
+		audio.listen_for_actions = true
 	if not restored:
 		push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
 		return false
-	audio.flight_restored()
+	if audio:
+		audio.flight_restored()
 	# A checkpoint carries flight truth, not the headset session; the restore
 	# cleared the bus, so republish the session the runtime will not repeat.
 	for c in session:
 		if not Bus.has_channel(c):
 			Bus.set_value(c, session[c])
-	$Presentation/CabinPresentation.reset_reflections()
-	# Checklist progress is presentation state, not flight-save truth.
-	# Re-evaluate it from the restored controls and prerequisites.
-	if _guide:
-		_guide.restart()
+	var cabin := get_node_or_null("Presentation/CabinPresentation")
+	if cabin:
+		cabin.reset_reflections()
+	# Legacy checkpoints still infer the guide from actual crew/phase state.
+	if _flight:
+		_flight.restored()
 	if _menu:
 		_menu.publish_state()
 	if _rig and _rig.has_method("zoom_factor"):
@@ -373,7 +399,9 @@ func _replace_flight(phase: String, checklist_path: String, checkpoint: String =
 	replacement._starting_checkpoint = checkpoint
 	replacement._starting_phase_index = _menu.phase_index
 	replacement._starting_preferences = _menu.settings()
-	replacement.get_node("Presentation/AudioDirector").action_enabled = $Presentation/AudioDirector.action_enabled
+	var audio := replacement.get_node("Presentation/AudioDirector")
+	audio.action_enabled = $Presentation/AudioDirector.action_enabled
+	audio.subtitles_enabled = $Presentation/AudioDirector.subtitles_enabled
 	replacement._checkpoint_path = _checkpoint_path
 	var rec := get_node_or_null("Presentation/VrAcceptanceRecorder")
 	if rec:
@@ -441,11 +469,84 @@ func _on_xr_session_stopping() -> void:
 	Bus.set_value("player.xr_focus", false)
 
 
-func _process(_delta: float) -> void:
+func _setup_messages(camera: Node3D) -> void:
+	if _xr_interface:
+		_xr_caption = Label3D.new()
+		_xr_caption.name = "RadioCaptions"
+		_xr_caption.position = Vector3(0, -0.34, -0.86)
+		_xr_caption.font_size = 36
+		_xr_caption.pixel_size = 0.00059
+		_xr_caption.width = 1230
+		_xr_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_xr_caption.no_depth_test = true
+		_xr_caption.render_priority = 103
+		_xr_caption.outline_size = 10
+		camera.add_child(_xr_caption)
+		return
+	_help = Label.new()
+	if _menu.comfort.authentic:
+		_help_left = 0
+	Bus.subscribe("present.comfort.authentic", _on_authentic)
+	_help.text = "P pause   [ / ] speed   C guide   F2 telemetry   F5 save   F9 load"
+	_caption = Label.new()
+	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_caption.add_theme_font_size_override("font_size", 18)
+	var backdrop := StyleBoxFlat.new()
+	backdrop.bg_color = Color(0.02, 0.05, 0.07, 0.89)
+	backdrop.set_content_margin_all(9)
+	backdrop.set_corner_radius_all(6)
+	_caption.add_theme_stylebox_override("normal", backdrop)
+	for label in [_caption, _help]:
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		label.add_theme_constant_override("outline_size", 4)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		$Hud.add_child(label)
+
+
+func _on_authentic(active: bool) -> void:
+	if active:
+		_help_left = 0
+
+
+func show_shortcuts() -> void:
+	_show_telemetry = false
+	_help_left = 12.0
+
+
+func _update_messages(delta: float) -> void:
+	var mode: String = _menu.comfort.mode
+	var assist: Node = _guide.assist
+	assist.wait_controls_visible = _guide.is_shown() and _guide.is_checklist_page() and mode != "authentic"
+	# Keep real-time communications intelligible when an action leads into a wait.
+	assist.auto_advance_waits = mode == "guided" and not Bus.get_value("sim.faults.count", 0) \
+			and $Presentation/AudioDirector.action_title.is_empty()
+	var message: String = $Presentation/AudioDirector.subtitle_text()
+	if message.is_empty() and (mode != "authentic" or _guide.is_shown()):
+		message = _flight.notice()
+	if _xr_caption:
+		_xr_caption.text = message
+		return
+	var screen := get_viewport().get_visible_rect().size
+	_help_left = maxf(0, _help_left - delta)
+	_help.modulate.a = clampf(_help_left, 0.0, 1.0)
+	_help.visible = not _show_telemetry and _help_left > 0.0
+	_help.position = Vector2(12, screen.y - 26)
+	_hud.visible = mode != "authentic" or _show_telemetry or _help.visible or SimClock.paused
+	_caption.visible = not message.is_empty()
+	if _caption.visible:
+		var space: float = screen.x - (_guide._panel.size.x + 28.0 if _guide.is_shown() else 0.0)
+		_caption.text = message
+		_caption.size = Vector2(clampf(space - 32, 180, 690), 0.0)
+		_caption.position = Vector2(maxf(6, (space - _caption.size.x) * 0.5), maxf(10, screen.y - 112 - _caption.size.y))
+
+
+func _process(delta: float) -> void:
+	_update_messages(delta)
 	if not _show_telemetry:
 		_hud.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		_hud.position = Vector2(12.0, get_viewport().get_visible_rect().size.y - 72.0)
-		_hud.text = "GET %s   %s   %sx%s\nPitch %.2f   Yaw %.2f   Roll %.2f deg/s   ACE %s\nP pause   [ / ] time rate   F2 telemetry   F5 save / F9 load" % [
+		_hud.position = Vector2(12.0, get_viewport().get_visible_rect().size.y - (76.0 if _help.visible else 51.0))
+		_hud.text = "GET %s   %s   %sx%s\nPitch %.2f   Yaw %.2f   Roll %.2f deg/s   ACE %s" % [
 			SimClock.get_display(), str(Bus.get_value("mission.phase", "?")).replace("_", " ").capitalize(),
 			SimClock.rate, "  PAUSED" if SimClock.paused else ("  CONTROLS LOCKED >10x" if SimClock.controls_locked() else ""),
 			Bus.get_value("guid.rate.pitch", 0.0), Bus.get_value("guid.rate.yaw", 0.0), Bus.get_value("guid.rate.roll", 0.0),
@@ -493,6 +594,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_rig.recenter()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_F1:
+				show_shortcuts()
 			KEY_F2:
 				_show_telemetry = not _show_telemetry
 			KEY_V:
@@ -506,7 +609,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_T:
 				_sequencer.inject_event("liftoff")
 			KEY_F5:
-				if _runtime.save_checkpoint(_checkpoint_path):
+				_guide.assist.cancel_fast_forward()
+				if _flight.save(_checkpoint_path):
+					_flight.notify("Flight saved · F9 to restore")
 					print("Main: checkpoint saved to ", _checkpoint_path)
 				else:
 					push_error("Main: checkpoint save failed: " + _runtime.last_checkpoint_error)
