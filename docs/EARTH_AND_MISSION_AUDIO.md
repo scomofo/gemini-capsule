@@ -2,37 +2,56 @@
 
 ## Listen inside the simulator
 
-Press **C**, then choose **Listen to mission recording (3:57)** in the guide's
-**MISSION AUDIO** section. Press the same button to stop. In VR, the wrist
-menu's **ARCHIVE** button starts or stops the same sample.
+Open **C** and scroll down to **MISSION AUDIO** in the full guide. Select
+one of nine historical radio exchanges and press **Play clip**. The same
+button stops it. In VR, cycle with **CLIP >** on the wrist menu and select
+**PLAY CLIP**. Open **CHECKLIST** to see the title.
 
-This is an optional archive sample from Gemini IV GET **097:00:09**. It plays
-independently of the current flight, without changing the clock, spacecraft,
-radio power or checklist. Stopping it, or reaching its end, returns to normal
-mission-time communications. It does not loop or play over another recording.
+**Auto-play on flight events** (**CALLS** on the wrist) starts on. The
+following actions play related Gemini IV recordings. Treat the voices and
+times as historical examples. Follow the live checklist for your own flight.
 
-Only this one pass is currently bundled. The other 25 indexed passes retain
-their timing and transcript information but do not contain playable recordings.
-The guide now explains that distinction instead of silently implying that
-speech should be audible throughout the flight. The default orbit start and
-prelaunch are outside the bundled pass.
+| In the simulator | Archive exchange |
+| --- | --- |
+| Computer receives power with COMPUTER ON | Computer and AC power check |
+| C RNTY moves to CONT or ANT SEL moves to RNTY | Reentry tracking configuration |
+| Both aft thrusters fire together | Thrusters 9 and 10 check |
+| SEP ADAPT separates the equipment section during retro preparation | Pre-retro checklist report |
+| START begins a powered event timer run | Timer setup and entry data |
+| JETT RETRO separates the retro section after normal retrofire | Planned blackout, chute and splashdown times |
 
-Normal scheduled playback still requires the UHF power feed and GET inside
-097:00:09–097:04:06. It pauses with the flight and is muted above 1x speed;
-returning to 1x or restoring a checkpoint seeks to the current GET. Archive
-sample listening remains independent of those simulation-clock controls.
+The computer shutdown anomaly, malfunction report and Revolution 62 map
+update are manual selections only. Automatic playback requires a powered
+UHF at 1×. It pauses with the flight and stops on radio power loss,
+blackout or time acceleration. A new event can replace an earlier clip.
+A scheduled radio pass takes priority over automatic clips. Starting or
+loading a flight does not replay earlier actions.
 
-The recording now ships as an ordinary Git blob, so normal clones and GitHub
-ZIP downloads receive its actual bytes. The loader rejects LFS pointer text,
-checks for a decodable stream, and handles stale failed-import metadata from
-older checkouts. Other large project assets can still require Git LFS.
+**Listen to mission recording (3:57)** or wrist **ARCHIVE** plays the full
+GET **097:00:09** sample. Manual playback of a clip or the full sample works
+independently of the flight, radio settings and clock. Only one recording
+plays at once. Stopping or finishing manual playback rejoins any scheduled
+pass at the current mission time.
 
-The clip was recreated using the existing, reviewed 296.35-second source
-offset and 237-second duration from the complete NASA/JSC reel `1330.flac`.
-The downloaded master matched its recorded SHA-256. The pass-level alignment
-claim is unchanged; this work does not claim new line/sample-level alignment.
-The updated Ogg hash and exact transform are in
-`art/audio/provenance/GT4_CRO_28.json`.
+## Recordings and source timing
+
+All 26 scheduled Carnarvon passes are bundled. Scheduled audio follows
+mission time with a powered UHF at 1×. It pauses with the flight and seeks
+to current GET on return to 1× or checkpoint restore.
+
+The action files in `assets/audio/comms/gemini_4/actions/` ship with
+ordinary Git clones. To rebuild them with FFmpeg, hydrate the JSC masters
+`1322.flac` and `1330.flac` and run `python3 tools/build_action_clips.py`.
+The builder uses the pass offsets from `art/audio/provenance/`, isolates the
+speech channel and adjusts levels on the reel excerpts. For pass 26 it
+copies MP3 frames from the existing Carnarvon file without re-encoding.
+See the [owner's Carnarvon source review](../reference/OWNER_DECISION-20260923-carnarvon-audio-rights.md).
+
+`assets/data/missions/gemini_4/action_clips.json` links the nine
+`audio_lines.csv` IDs to their cut points in seconds from the start of the
+recorded pass. These approximate speech boundaries can differ substantially
+from transcript GET offsets, especially in pass 23. The original recordings,
+scheduled pass times and transcript alignment remain unchanged.
 
 ## Look through the windows
 

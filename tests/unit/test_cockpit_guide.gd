@@ -17,6 +17,19 @@ class ReadingRig extends Node3D:
 	func release_mouse_look() -> void:
 		releases += 1
 
+class RadioClips extends Node:
+	var action_clips := [
+		{"title": "Liftoff and vehicle status", "trigger": "On liftoff"},
+		{"title": "Radio check with the ground station", "trigger": "Manual only"},
+	]
+	var action_index := 0
+	var action_enabled := true
+	var action_title := ""
+	func toggle_action_audio() -> void:
+		action_enabled = not action_enabled
+	func toggle_action_clip(index: int) -> void:
+		action_title = action_clips[index].title if action_title.is_empty() else ""
+
 var viewport: SubViewport
 var rig: ReadingRig
 var camera: Camera3D
@@ -509,6 +522,75 @@ func test_audio_button_explains_availability_and_delegates_without_advancing_che
 	guide.refresh()
 	assert_true(guide._preview_button.disabled)
 	assert_string_contains(guide._audio_status.text, "Recording missing")
+
+
+func test_radio_clip_controls_work_independently_of_automatic_play_and_checklist() -> void:
+	_build()
+	assert_false(guide._clip_controls.visible)
+	var audio := RadioClips.new()
+	viewport.add_child(audio)
+	guide.action_audio = audio
+	guide.refresh()
+	var epoch := Bus.command_epoch
+	guide._action_toggle.pressed.emit()
+	assert_false(audio.action_enabled)
+	assert_string_contains(guide._action_toggle.text, "OFF")
+	assert_eq(guide._clip_selector.item_count, 2)
+	guide._clip_selector.item_selected.emit(1)
+	assert_eq(audio.action_index, 1)
+	assert_eq(guide._clip_trigger.text, "Manual only")
+	guide._clip_button.pressed.emit()
+	assert_eq(audio.action_title, audio.action_clips[1].title)
+	assert_eq(guide._clip_button.text, "Stop clip")
+	guide._width = 320.0
+	guide._layout_desktop()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_lte(guide._panel.size.x, 320.0)
+	guide._toggle_density()
+	assert_false(guide._clip_button.is_visible_in_tree())
+	assert_true(guide._now_playing.is_visible_in_tree())
+	assert_string_contains(guide._now_playing.text, "Radio check")
+	guide._toggle_density()
+	guide._clip_button.pressed.emit()
+	assert_false(guide._now_playing.visible)
+	assert_eq(audio.action_title, "")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.command_epoch, epoch)
+
+
+func test_wrist_clip_selection_and_playback_share_the_xr_checklist() -> void:
+	_build(true)
+	var audio := RadioClips.new()
+	viewport.add_child(audio)
+	guide.action_audio = audio
+	guide.catalog[0].title = "Start here: cockpit familiarization"
+	assist.load("res://assets/data/tutorials/first_run.json")
+	var menu := WristMenu.new()
+	menu.action_audio = audio
+	camera.add_child(menu)
+	menu._set_shown(true)
+	var epoch := Bus.command_epoch
+	assert_eq(menu._labels.calls.text, "CALLS ON")
+	menu.activate("calls")
+	assert_eq(menu._labels.calls.text, "CALLS OFF")
+	menu.activate("next_clip")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "Clip 2 · Radio check")
+	menu.activate("play_clip")
+	assert_eq(menu._labels.play_clip.text, "STOP CLIP")
+	menu.activate("next_clip")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "Clip 1 · Liftoff")
+	assert_string_contains(guide._xr_text.text, "Archive · Radio check")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475)
+	menu._set_shown(false)
+	guide.refresh()
+	assert_false(guide._xr_text.text.contains("Liftoff"))
+	assert_string_contains(guide._xr_text.text, "Archive · Radio check")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.command_epoch, epoch)
 
 
 func test_step_only_keeps_the_target_clear_and_does_not_advance_the_guide() -> void:

@@ -18,6 +18,7 @@ var xr_mode := false
 var catalog: Array = []
 var selected_index := -1
 var archive_toggle: Callable
+var action_audio: Node
 
 var _layer: CanvasLayer
 var _panel: PanelContainer
@@ -50,6 +51,12 @@ var _reader: Label
 var _reader_box: VBoxContainer
 var _audio_status: Label
 var _preview_button: Button
+var _now_playing: Label
+var _clip_controls: VBoxContainer
+var _action_toggle: Button
+var _clip_selector: OptionButton
+var _clip_trigger: Label
+var _clip_button: Button
 var _xr_card: Node3D
 var _xr_text: Label3D
 var _shown := true
@@ -187,15 +194,53 @@ func toggle_archive_audio() -> void:
 	refresh()
 
 
+func _toggle_action_audio() -> void:
+	if is_instance_valid(action_audio):
+		action_audio.toggle_action_audio()
+		refresh()
+
+
+func _select_clip(index: int) -> void:
+	if is_instance_valid(action_audio):
+		action_audio.action_index = index
+		refresh()
+
+
+func _toggle_clip() -> void:
+	if is_instance_valid(action_audio):
+		action_audio.toggle_action_clip(action_audio.action_index)
+		refresh()
+
+
+func _refresh_clips(playing: String) -> void:
+	_now_playing.visible = not playing.is_empty()
+	_now_playing.text = playing
+	_clip_controls.visible = is_instance_valid(action_audio) and not action_audio.action_clips.is_empty()
+	if not _clip_controls.visible:
+		return
+	# The wrist menu can change either setting while the guide is open.
+	_action_toggle.text = "Auto-play on flight events · " + ("ON" if action_audio.action_enabled else "OFF")
+	if _clip_selector.item_count != action_audio.action_clips.size():
+		_clip_selector.clear()
+		for clip in action_audio.action_clips:
+			_clip_selector.add_item(clip.title)
+	var index: int = action_audio.action_index
+	_clip_selector.select(index)
+	_clip_trigger.text = action_audio.action_clips[index].trigger
+	_clip_button.text = "Play clip" if playing.is_empty() else "Stop clip"
+
+
 func audio_status_text() -> String:
 	if bool(Bus.get_value("audio.archive.preview", false)):
 		return "Playing archive sample: GET 097:00:09 (3:57). Independent of this flight."
+	if is_instance_valid(action_audio) and not action_audio.action_title.is_empty():
+		return "Starting the archive sample will stop the current clip."
 	if not bool(Bus.get_value("audio.archive.available", false)):
 		return "Recording missing. Update the simulator to install the bundled mission audio."
 	if SimClock.rate != 1.0:
 		return "Mission radio waits for 1x speed. You can listen to the archive sample at any time."
 	if not bool(Bus.get_value("comms.pass.in_window", false)):
-		return "No recording at this mission time. Listen to the available archive sample below."
+		return "No recording at this mission time. You can play the full pass below."
 	if not bool(Bus.get_value("comms.cue.asset_ready", false)):
 		return "This pass has a transcript but no recording installed. One archive sample is available below."
 	if not bool(Bus.get_value("comms.cue.active", false)):
@@ -308,6 +353,19 @@ func _button(parent: Node, node_name: String, text: String, callback: Callable) 
 	return button
 
 
+func _option(parent: Node, node_name: String, callback: Callable) -> OptionButton:
+	var option := OptionButton.new()
+	option.name = node_name
+	option.focus_mode = Control.FOCUS_NONE
+	option.mouse_force_pass_scroll_events = false
+	option.custom_minimum_size.y = 38
+	option.fit_to_longest_item = false
+	option.item_selected.connect(callback)
+	option.get_popup().popup_hide.connect(option.release_focus)
+	parent.add_child(option)
+	return option
+
+
 func _style(colour: Color, border: Color = Color(0.21, 0.30, 0.36)) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
 	box.bg_color = colour
@@ -347,18 +405,11 @@ func _build_desktop() -> void:
 	_density = _button(header, "Density", "Step only", _toggle_density)
 	_density.size_flags_horizontal = Control.SIZE_SHRINK_END
 	_button(header, "Collapse", "Hide [C]", toggle).size_flags_horizontal = Control.SIZE_SHRINK_END
-	_selector = OptionButton.new()
-	_selector.name = "ProcedureSelector"
-	_selector.focus_mode = Control.FOCUS_NONE
-	_selector.mouse_force_pass_scroll_events = false
-	_selector.custom_minimum_size.y = 38
-	_selector.fit_to_longest_item = false
+	_selector = _option(body, "ProcedureSelector", select_index)
 	for item in catalog:
 		_selector.add_item(str(item.get("title", "Checklist")))
-	_selector.item_selected.connect(select_index)
-	_selector.get_popup().popup_hide.connect(func(): _selector.release_focus())
-	body.add_child(_selector)
 	_progress = _label(body, "Progress", 15, MUTED)
+	_now_playing = _label(body, "NowPlaying", 15, ACCENT)
 	var scroll := ScrollContainer.new()
 	_scroll = scroll
 	scroll.name = "ContentScroll"
@@ -410,13 +461,23 @@ func _build_desktop() -> void:
 	_details = VBoxContainer.new()
 	_details.add_theme_constant_override("separation", 11)
 	content.add_child(_details)
-	_label(_details, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
-	_audio_status = _label(_details, "AudioStatus", 15, MUTED)
-	_preview_button = _button(_details, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
 	_rows = VBoxContainer.new()
 	_rows.name = "NearbySteps"
 	_rows.add_theme_constant_override("separation", 10)
 	_details.add_child(_rows)
+	_label(_details, "AudioCaption", 13, ACCENT).text = "MISSION AUDIO"
+	_clip_controls = VBoxContainer.new()
+	_clip_controls.add_theme_constant_override("separation", 7)
+	_details.add_child(_clip_controls)
+	_action_toggle = _button(_clip_controls, "ActionAudio", "", _toggle_action_audio)
+	_label(_clip_controls, "ClipCaption", 15).text = "Historical radio clip · Auto needs UHF at 1×"
+	_clip_selector = _option(_clip_controls, "ClipSelector", _select_clip)
+	_clip_selector.clip_text = true
+	_clip_selector.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_clip_trigger = _label(_clip_controls, "ClipTrigger", 15, MUTED)
+	_clip_button = _button(_clip_controls, "PlayClip", "Play clip", _toggle_clip)
+	_audio_status = _label(_details, "AudioStatus", 15, MUTED)
+	_preview_button = _button(_details, "ArchivePreview", "Listen to mission recording", toggle_archive_audio)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 8)
 	body.add_child(actions)
@@ -585,6 +646,9 @@ func refresh() -> void:
 	var done := bool(progress.get("done", false))
 	var title := str(catalog[selected_index].get("title", "")) if selected_index >= 0 else str(assist.title())
 	var summary := "%d of %d complete" % [int(progress.get("completed", 0)), int(progress.get("total", 0))]
+	var playing := ""
+	if is_instance_valid(action_audio) and not action_audio.action_title.is_empty():
+		playing = "Archive · " + action_audio.action_title
 	var action := "Checklist complete" if done else str(assist.step_text())
 	if action.is_empty():
 		action = "Choose a checklist to begin."
@@ -638,6 +702,7 @@ func refresh() -> void:
 		_current_card.visible = not _compact or (_reader_id.is_empty() and not confirming)
 		_reader_box.visible = not _reader_id.is_empty() and not confirming
 		_reader.text = _read_text(_reader_id)
+		_refresh_clips(playing)
 		_audio_status.text = audio_status_text()
 		_preview_button.disabled = not archive_toggle.is_valid() or not bool(Bus.get_value("audio.archive.available", false))
 		_preview_button.text = "Stop archive sample" if bool(Bus.get_value("audio.archive.preview", false)) else "Listen to mission recording (3:57)"
@@ -652,6 +717,13 @@ func refresh() -> void:
 				var line := _label(_rows, "Step%d" % int(row["number"]), 16, MUTED)
 				line.text = "%s  %d. %s" % [tag, int(row["number"]), str(row["text"])]
 	if _xr_text != null:
+		var clip_info := playing
+		if bool(Bus.get_value("present.menu.visible", false)) and is_instance_valid(action_audio) \
+				and not action_audio.action_clips.is_empty():
+			var index: int = action_audio.action_index
+			var selected: String = action_audio.action_clips[index].title
+			if selected != action_audio.action_title:
+				clip_info += ("" if playing.is_empty() else "\n") + "Clip %d · %s" % [index + 1, selected]
 		if confirming:
 			_xr_text.font_size = 42
 			_xr_text.text = "NEW FLIGHT\n\n" + start_message + "\n\nWrist START FLT confirms.\nCANCEL keeps the current flight."
@@ -660,13 +732,21 @@ func refresh() -> void:
 			_xr_text.text = title + "\n\n" + warning + "\n\nWrist START FLT offers a fresh start " + destination + "."
 		elif not _reader_id.is_empty():
 			_xr_text.font_size = 54
-			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id) + "\n\nWrist CHECKLIST hides this reading aid"
+			_xr_text.text = "CONTROL READER\n\n" + _read_text(_reader_id)
+			if clip_info.is_empty():
+				_xr_text.text += "\n\nWrist CHECKLIST hides this reading aid"
 		else:
 			_xr_text.font_size = 42
 			_xr_text.text = title + "\n" + summary + "\n\n" + action
 			if not state.is_empty():
 				_xr_text.text += "\n\n" + state
-			_xr_text.text += "\n\n" + ("Wrist CONTINUE when ready" if assist.can_acknowledge() else "Follow the current step in the cockpit")
-			_xr_text.text += "\nWrist READ enlarges a control's text"
+			if assist.can_acknowledge():
+				_xr_text.text += "\n\nWrist CONTINUE when ready"
+			elif clip_info.is_empty():
+				_xr_text.text += "\n\nFollow the current step in the cockpit"
+			if clip_info.is_empty():
+				_xr_text.text += "\nWrist READ enlarges a control's text"
 			if bool(Bus.get_value("audio.archive.preview", false)):
 				_xr_text.text += "\nArchive sample playing · ARCHIVE stops"
+		if not clip_info.is_empty():
+			_xr_text.text += "\n" + clip_info

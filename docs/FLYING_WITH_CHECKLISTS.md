@@ -180,9 +180,14 @@ starting a fresh orbit flight through the wrist-menu callbacks.
 
 ## Mission audio
 
-In the **C** guide, the **MISSION AUDIO** section explains whether a recording
-exists at the current mission time. **Listen to mission recording (3:57)** plays
-the bundled Gemini IV archive sample without changing your flight or checklist;
-the same button stops it. In VR, use wrist **ARCHIVE**. Only the GET 097:00:09
-pass is bundled so far. See [Earth view and mission audio](EARTH_AND_MISSION_AUDIO.md)
-for scheduled-playback behavior and the porthole view.
+Open **C** and scroll to **MISSION AUDIO** in the full guide. Pick a
+**Historical radio clip** and press **Play clip** or **Stop clip**. The guide
+shows what triggers that exchange. Automatic playback starts enabled and
+requires a powered UHF radio at 1× outside blackout. You can switch it off
+and still play any clip manually.
+
+In VR, use **CALLS** to toggle automatic playback, **CLIP >** to cycle through
+the exchanges and **PLAY CLIP** to listen. The checklist card shows the title.
+The separate **ARCHIVE** button plays the 3:57 sample. See
+[Earth view and mission audio](EARTH_AND_MISSION_AUDIO.md) for the trigger
+list and scheduled playback.

@@ -27,17 +27,45 @@ func _ready() -> void:
 	main._menu.activate("archive")
 	assert(not audio._preview.playing)
 	assert(Bus.command_epoch == epoch and SimClock.get_seconds == get_s)
+	# Use the orbit preset's powered UHF and the installed cockpit controls.
+	# Keep headless playback enabled only for these synchronous checks.
+	assert(Bus.get_value("elec.load.uhf_1.powered", false))
+	audio.enabled = true
+	guide.refresh()
+	assert(audio.action_enabled and not audio._action.playing)
+	assert(guide._clip_selector.item_count == audio.action_clips.size() and audio.action_clips.size() > 1)
+	guide._action_toggle.pressed.emit()
+	assert(not audio.action_enabled)
+	main._menu.activate("next_clip")
+	guide.refresh()
+	assert(guide._clip_selector.selected == 1)
+	guide._clip_button.pressed.emit()
+	assert(audio._action.playing and audio.action_title == audio.action_clips[1].title)
+	main._menu.activate("play_clip")
+	main._menu.activate("calls")
+	assert(audio.action_enabled and not audio._action.playing)
+	assert(Bus.command_epoch == epoch and SimClock.get_seconds == get_s)
+	var calls := {"ComputerOn": "Computer power check", "TimerStart": "Event timer and entry data"}
+	for id in calls:
+		main._controls[id].actuate_far(1)
+		SimClock.advance(SimClock.FIXED_DT)
+		main._controls[id].release()
+		guide.refresh()
+		assert(audio._action.playing and audio.action_title == calls[id], id)
+		assert(guide._now_playing.text.contains(audio.action_title))
+		guide._clip_button.pressed.emit()
+		assert(not audio._action.playing)
+	assert(Bus.get_value("elec.load.computer.powered", false))
+	assert(Bus.get_value("time.event_timer_running", false))
 	# Check the actual archived pass at 1x with the real radio power feed.
 	SimClock.get_seconds = 349219.0
-	Bus.set_value("elec.load.uhf_1.powered", true)
 	main.get_node("Systems/HistoricalComms").publish_state()
-	audio.enabled = true
 	audio._sync_archive()
 	assert(audio._archive.playing)
 	assert(absf(audio._archive.get_playback_position() - 10.0) < 0.25)
 	audio.enabled = DisplayServer.get_name() != "headless"
 	audio._stop_archive()
-	print("Main scene: delivered audio, guide/wrist playback, live pass seek and sky wiring passed")
+	print("Main scene: delivered audio, guide/wrist playback, cockpit clips, live pass seek and sky wiring passed")
 	# These are explicit review poses, not a new mission scenario. The camera
 	# stays at the design eye; only flight attitude changes for the Earth view.
 	var dyn: Dynamics = main.get_node("Dynamics")

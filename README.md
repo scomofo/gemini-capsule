@@ -154,10 +154,11 @@ The portholes now show NASA photographic Earth terrain, a separate cloud layer,
 a blue atmospheric limb and a catalogued star field. The view follows the flight;
 the default heads-up attitude can point the hatch windows toward space.
 
-Press **C** and choose **Listen to mission recording (3:57)** in **MISSION AUDIO**,
-or use wrist **ARCHIVE** in VR. This optional archive sample plays independently
-of your flight; normal mission radio remains tied to GET and UHF power. One
-historical pass is bundled so far. [Usage, sources and limits](docs/EARTH_AND_MISSION_AUDIO.md).
+Press **C** and scroll to **MISSION AUDIO** to play nine action-labeled
+Gemini IV clips or the full 3:57 sample. Six clips also play automatically
+on matching flight events with UHF powered at 1× outside blackout. Use
+**Auto-play on flight events** or wrist **CALLS** to toggle them. Scheduled
+passes still follow mission time. [Controls and sources](docs/EARTH_AND_MISSION_AUDIO.md).
 
 ## License
 

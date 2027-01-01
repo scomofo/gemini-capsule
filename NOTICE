@@ -42,3 +42,12 @@ from Internet Archive item Gemini4 (Public Domain Mark 1.0). It retains the
 existing reviewed pass alignment. Source and output hashes and the transform
 are in art/audio/provenance/GT4_CRO_28.json. It is an authentic archived
 recording, not newly synthesized astronaut speech.
+
+The action excerpts in assets/audio/comms/gemini_4/actions/ use NASA/JSC
+Gemini IV reels 1322 and 1330 (Internet Archive item Gemini4, Public Domain
+Mark 1.0) and the Carnarvon station recording of pass 26 published by
+honeysucklecreek.net. The two pass 26 excerpts copy frames from the bundled
+MP3. See reference/OWNER_DECISION-20260923-carnarvon-audio-rights.md for
+the owner's review of NASA communications and the station recording.
+Cut points and processing are in assets/data/missions/gemini_4/action_clips.json
+and tools/build_action_clips.py.

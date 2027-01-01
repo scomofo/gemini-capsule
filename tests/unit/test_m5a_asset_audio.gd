@@ -354,3 +354,148 @@ func test_preview_suppresses_overlapping_speech_and_rejoins_live_get_on_finish()
 	assert_false(Bus.get_value("audio.archive.preview", true))
 	assert_true(director._archive.playing)
 	assert_almost_eq(director._archive.get_playback_position(), 65.0, 0.25)
+
+
+func _action_director() -> Node:
+	var director := AUDIO_DIRECTOR.new()
+	add_child_autofree(director)
+	director.enabled = true
+	director.set_process(false)
+	director.listen_for_actions = true
+	Bus.set_value("elec.load.uhf_1.powered", true)
+	return director
+
+
+func test_action_clips_are_individual_playable_excerpts_of_indexed_exchanges() -> void:
+	var director := _action_director()
+	var history := HISTORICAL_COMMS.new()
+	autofree(history)
+	history.load_cues(CUES)
+	history.load_lines(HISTORICAL_COMMS.DEFAULT_LINES_PATH)
+	var ids := []
+	for line in history.lines:
+		ids.append(line.id)
+	assert_eq(director.action_clips.size(), 9)
+	var epoch := Bus.command_epoch
+	for index in director.action_clips.size():
+		var clip: Dictionary = director.action_clips[index]
+		assert_has(ids, clip.id)
+		ids.erase(clip.id)
+		director.toggle_action_clip(index)
+		assert_true(director._action.playing, clip.title)
+		assert_eq(director.action_title, clip.title)
+		assert_almost_eq(director._action.stream.get_length(), clip.end_s - clip.start_s, 0.1, clip.file)
+		director._action.finished.emit()
+		assert_eq(director.action_title, "")
+	assert_eq(ids.size(), 0)
+	assert_eq(Bus.command_epoch, epoch)
+
+
+func test_clips_follow_accepted_effects_and_normal_separations_only() -> void:
+	var director := _action_director()
+	Bus.set_value("ctl.comp.on", 1)
+	Bus.set_value("ctl.timer.start", true)
+	Bus.set_value("prop.thruster.oams_9.on", true)
+	Bus.set_value("mission.phase", "launch_shutdown")
+	Bus.set_value("mission.event.sep_equip", true)
+	Bus.set_value("mission.phase", "abort_retrofire")
+	Bus.set_value("mission.event.sep_retro", true)
+	assert_false(director._action.playing, "unpowered presses, a single valve and abort history")
+	Bus.set_value("elec.load.computer.powered", true)
+	assert_eq(director.action_title, "Computer power check")
+	Bus.set_value("time.event_timer_running", true)
+	assert_eq(director.action_title, "Event timer and entry data")
+	Bus.set_value("prop.thruster.oams_10.on", true)
+	assert_eq(director.action_title, "Check thrusters 9 and 10")
+	Bus.set_value("mission.event.sep_equip", false)
+	Bus.set_value("mission.phase", "retro_prep")
+	Bus.set_value("mission.event.sep_equip", true)
+	assert_eq(director.action_title, "Pre-retro checklist complete")
+	Bus.set_value("mission.event.sep_retro", false)
+	Bus.set_value("mission.phase", "retrofire")
+	Bus.set_value("mission.event.sep_retro", true)
+	assert_eq(director.action_title, "Blackout and landing times")
+	director.toggle_action_audio()
+	assert_false(director._action.playing)
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	assert_false(director._action.playing)
+
+
+func test_automatic_clips_obey_radio_blackout_clock_and_restore() -> void:
+	var director := _action_director()
+	Bus.set_value("elec.load.uhf_1.powered", false)
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	Bus.set_value("elec.load.uhf_2.powered", true)
+	Bus.set_value("time.event_timer_running", true)
+	assert_false(director._action.playing, "no late action on radio power or automatic timer start")
+	Bus.set_value("ctl.comms.beacon.c_rnty", 1)
+	assert_eq(director.action_title, "Reentry beacon and antenna")
+	SimClock.paused = true
+	director._sync_archive()
+	assert_true(director._action.stream_paused, "pause the current clip")
+	SimClock.paused = false
+	director._sync_archive()
+	assert_false(director._action.stream_paused, "resume after pause")
+	Bus.set_value("aero.blackout", true)
+	director._sync_archive()
+	assert_false(director._action.playing, "stop at blackout onset")
+	Bus.set_value("ctl.comms.ant_sel", 0)
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	assert_false(director._action.playing, "stay muted in blackout")
+	Bus.set_value("aero.blackout", false)
+	director.listen_for_actions = false
+	Bus.set_value("ctl.comp.on", 1)
+	Bus.set_value("elec.load.computer.powered", true)
+	assert_false(director._action.playing, "checkpoint publication is silent")
+	director.flight_restored()
+	director.listen_for_actions = true
+	assert_false(director._action.playing, "silent on restore")
+	Bus.set_value("ctl.comms.ant_sel", 0)
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	assert_true(director._action.playing, "new input after restore")
+	SimClock.rate = 10.0
+	director._sync_archive()
+	assert_false(director._action.playing, "no speech while accelerated")
+
+
+func test_radio_loss_and_an_incoming_pass_preempt_automatic_clips() -> void:
+	var director := _action_director()
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	assert_true(director._action.playing)
+	Bus.set_value("elec.load.uhf_1.powered", false)
+	director._sync_archive()
+	assert_eq(director.action_title, "")
+	Bus.set_value("elec.load.uhf_1.powered", true)
+	Bus.set_value("ctl.comms.beacon.c_rnty", 1)
+	assert_true(director._action.playing)
+	Bus.set_value("comms.cue.asset_ready", true)
+	Bus.set_value("comms.cue.asset_path", archive_clip)
+	Bus.set_value("comms.cue.id", "GT4_CRO_28")
+	Bus.set_value("comms.cue.active", true)
+	director._sync_archive()
+	assert_false(director._action.playing)
+	assert_true(director._archive.playing)
+
+
+func test_manual_clips_and_preview_take_priority_and_rejoin_current_pass() -> void:
+	var director := _archive_director()
+	director.listen_for_actions = true
+	Bus.set_value("elec.load.uhf_2.powered", true)
+	Bus.set_value("ctl.comms.ant_sel", 1)
+	assert_true(director._archive.playing)
+	assert_false(director._action.playing)
+	director.toggle_action_clip(0)
+	director._sync_archive()
+	assert_false(director._archive.playing)
+	assert_true(director._action.playing)
+	director.toggle_archive_preview()
+	assert_false(director._action.playing)
+	assert_true(director._preview.playing)
+	director.toggle_action_clip(1)
+	assert_false(director._preview.playing)
+	assert_false(Bus.get_value("audio.archive.preview"))
+	Bus.set_value("comms.cue.offset_s", 72.0)
+	director._action.finished.emit()
+	director._sync_archive()
+	assert_true(director._archive.playing)
+	assert_almost_eq(director._archive.get_playback_position(), 72.0, 0.25)
