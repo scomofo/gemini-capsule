@@ -9,8 +9,19 @@ extends Node3D
 
 @export var cabin_path: NodePath
 @export var plasma_colour: Color = Color(1.0, 0.45, 0.15)
+@export_range(0.0, 1.0) var visual_level := 1.0:
+	set(amount):
+		var level := clampf(amount, 0.0, 1.0)
+		if is_equal_approx(level, visual_level):
+			return
+		visual_level = level
+		if is_node_ready():
+			_apply_level()
 
 var _cabin: Node3D
+var _world: Node3D
+var _recovery: Node3D
+var _gauges: Array[Node] = []
 var _windows: Array = []
 var _labels: Array = []
 var _plasma_lights: Array[SpotLight3D] = []
@@ -20,6 +31,7 @@ var _thrusters_on: int = 0
 var _sun: DirectionalLight3D
 var _probe_state := -1
 var _hot := false
+var _heat := 0.0
 
 
 func _ready() -> void:
@@ -27,6 +39,8 @@ func _ready() -> void:
 	# Small, localised floods below and the bus-driven centre lamp in Main
 	# supply task lighting. Leave the rest of the cabin to ambient bounce.
 	_sun = get_node_or_null("../../World/Sun") as DirectionalLight3D
+	_world = get_node_or_null("../../World") as Node3D
+	_recovery = get_node_or_null("../RecoveryVisuals") as Node3D
 	reset_reflections()
 	# Panel floods: two warm spots above the instrument panels, on with the
 	# instrument-lighting load. Cheap (no shadows) and the reason the
@@ -54,6 +68,8 @@ func _ready() -> void:
 ## cubemap is partway through its six faces. Discard the previous flight's
 ## reflections immediately. Ordinary lighting changes can refresh in place.
 func reset_reflections() -> void:
+	for gauge in _gauges:
+		gauge.set_needle_response(0.12 * visual_level)
 	if _probe != null:
 		remove_child(_probe)
 		_probe.queue_free()
@@ -78,6 +94,11 @@ func _collect() -> void:
 	for node in get_tree().get_nodes_in_group(&"window"):
 		if node is MeshInstance3D and _cabin.is_ancestor_of(node):
 			_windows.append(node)
+			var pane := node.material_override as ShaderMaterial
+			if pane != null and "datum" in _cabin:
+				var side := signf(node.global_position.x - _cabin.global_position.x)
+				pane.set_shader_parameter(&"pane_size", _cabin.datum.window_size)
+				pane.set_shader_parameter(&"narrow_end", _cabin.datum.window_narrow_sign(side))
 	# One inward cone per aperture. The faces of the hatches lie in XZ
 	# and cabin-down is local -Y. Cone width and intensity are estimates.
 	while _plasma_lights.size() < _windows.size():
@@ -95,6 +116,23 @@ func _collect() -> void:
 	for n in _cabin.find_children("*Label", "Label3D", true, false):
 		_labels.append(n)
 	_on_backlight(Bus.get_value("elec.load.instr.powered", false))
+	_gauges.clear()
+	for n in _cabin.find_children("*", "Node3D", true, false):
+		if n.has_method("set_needle_response"):
+			_gauges.append(n)
+	_apply_level()
+
+
+func _apply_level() -> void:
+	if _recovery != null:
+		_recovery.visual_level = visual_level
+	for gauge in _gauges:
+		gauge.set_needle_response(0.12 * visual_level)
+	for w in _windows:
+		var pane := (w as MeshInstance3D).material_override as ShaderMaterial
+		if pane:
+			pane.set_shader_parameter(&"visual_level", visual_level)
+	_window_light()
 
 
 func _on_backlight(v: Variant) -> void:
@@ -114,10 +152,7 @@ func _on_backlight(v: Variant) -> void:
 func _on_plasma(v: Variant) -> void:
 	var p := clampf(float(v), 0.0, 3.0)
 	_hot = p > 0.0
-	for i in _plasma_lights.size():
-		var lit := _hot and i < _windows.size()
-		_plasma_lights[i].visible = lit
-		_plasma_lights[i].light_energy = 0.06 * p * p if lit else 0.0
+	_heat = p
 	for w in _windows:
 		var mat: Material = (w as MeshInstance3D).material_override
 		if mat is ShaderMaterial:
@@ -130,20 +165,57 @@ func _on_plasma(v: Variant) -> void:
 			stm.emission_enabled = p > 0.05
 			stm.emission = plasma_colour
 			stm.emission_energy_multiplier = p * 2.0
+	_window_light()
 	Bus.set_value("present.plasma", p)
 
 
-func _process(_delta: float) -> void:
-	if _hot:
-		# Mission time also freezes on pause and seeks with the flight.
-		var phase := fposmod(SimClock.get_seconds * 0.75, TAU)
-		for i in _windows.size():
-			var w: MeshInstance3D = _windows[i]
-			_plasma_lights[i].global_transform = w.global_transform * Transform3D(
-				Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, -0.025, 0))
-			var mat := w.material_override as ShaderMaterial
-			if mat:
+## World owns direct Sun, eclipse and sky. Reuse the two inward spill lights
+## for estimated diffuse bounce from each aperture. Earth and Sun directions
+## are both rendered in the cabin frame. A cold rim in deep shadow and a
+## little mist near the water are visual cues, not a measured humidity model.
+func _window_light() -> void:
+	if _windows.is_empty():
+		return
+	var phase := fposmod(SimClock.get_seconds * 0.75, TAU)
+	var sun := Vector3.ZERO
+	var earth := Vector3.ZERO
+	var exposure := 0.0
+	var reflectance := 0.0
+	var mist := 0.0
+	if visual_level > 0 and _world != null and _sun != null:
+		sun = _sun.basis.z
+		earth = _world.earth_centre_cabin.normalized()
+		exposure = _world.solar_visibility
+		var elevation := -earth.dot(sun)
+		reflectance = smoothstep(-0.12, 0.75, elevation)
+		mist = (1.0 - exposure) * smoothstep(0.20, 0.65, -elevation)
+		if Bus.get_value("recovery.main_stage", "") in ["open", "released"]:
+			mist = maxf(mist, 0.65 * (1.0 - smoothstep(0.0, 1800.0, Bus.get_value("dyn.alt_m", 1800.0))))
+		mist *= visual_level * (1.0 - smoothstep(0.0, 0.5, _heat))
+	for i in _windows.size():
+		var w: MeshInstance3D = _windows[i]
+		var normal := w.global_basis.y
+		var warm := maxf(0.0, normal.dot(sun)) * exposure * 0.22
+		var cool := smoothstep(-0.65, 0.85, normal.dot(earth)) * reflectance * 0.14
+		var bounce := (warm + cool) * visual_level
+		var shade := Color(0.55, 0.76, 1.0).lerp(Color(1.0, 0.92, 0.8), warm / maxf(warm + cool, 0.0001))
+		var glow := 0.06 * _heat * _heat * visual_level
+		var lamp := _plasma_lights[i]
+		lamp.light_energy = bounce + glow
+		lamp.visible = lamp.light_energy > 0.001
+		if lamp.visible:
+			lamp.light_color = shade.lerp(plasma_colour, glow / (bounce + glow))
+			lamp.global_transform = w.global_transform * Transform3D(
+					Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, -0.025, 0))
+		var mat := w.material_override as ShaderMaterial
+		if mat:
+			mat.set_shader_parameter(&"condensation", mist)
+			if _hot:
 				mat.set_shader_parameter(&"flow_phase", phase)
+
+
+func _process(_delta: float) -> void:
+	_window_light()
 	# Invalidate the interior cubemap once per lighting transition, never for
 	# every physics tick or every change to the continuously moving Sun.
 	var state := int(Bus.get_value("ctl.elec.cabin_lights", 1))
@@ -153,8 +225,11 @@ func _process(_delta: float) -> void:
 		state |= 4
 	if _sun != null and _sun.light_energy > 0.0:
 		state |= 8
-	if not _plasma_lights.is_empty() and _plasma_lights[0].light_energy > 0.1:
+	if _heat > 1.25 and visual_level > 0:
 		state |= 16
+	for i in _plasma_lights.size():
+		if _plasma_lights[i].light_energy > 0.1:
+			state |= 32 << i
 	if state != _probe_state:
 		_probe_state = state
 		_probe.update_mode = ReflectionProbe.UPDATE_ONCE

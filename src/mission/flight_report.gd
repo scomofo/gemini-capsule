@@ -79,6 +79,8 @@ static func _upcoming(rt: SimRuntime, events: Dictionary) -> String:
 				if heat != null and limit > 0.0:
 					cue += "\nHeating at %d%% of threshold" % roundi(100.0 * heat / limit)
 				return cue
+			if FaultInjection.engaged("drogue_circuit"):
+				return _descent("Emergency drogue · Watch the 10.6K lamp", 10600.0 * 0.3048)
 			return _descent("HI ALT DROGUE · Below 15240 m", 15240.0)
 		"chute_descent": return _descent("PARA · Watch the 10.6K lamp", 10600.0 * 0.3048)
 		"main_descent", "emergency_main_descent":
@@ -104,6 +106,8 @@ static func timeline(rt: SimRuntime, assist: Node = null) -> String:
 		"GET %s · %s" % [SimClock.get_display(), phase_name(seq.phase)],
 		"Next   " + _upcoming(rt, events),
 	])
+	if assist and assist.has_method("coast_pending") and assist.coast_pending():
+		lines[1] = "Next   " + _due("Retro preparation", assist.coast_until)
 	if assist and Bus.get_value("aero.blackout", false):
 		lines.append(assist.blackout_status())
 	elif events.has("blackout_start") and events.has("blackout_end"):
@@ -125,7 +129,10 @@ static func timeline(rt: SimRuntime, assist: Node = null) -> String:
 	for id in history:
 		if preset and events[id] == 0:
 			continue
-		lines.append("%s   %s" % [stamp(events[id]), EVENTS.get(id, id.capitalize())])
+		var label: String = EVENTS.get(id, id.capitalize())
+		if id == "retro_3" and (FaultInjection.engaged("retro_3_out") or FaultInjection.engaged("retro_3_partial")):
+			label += " · No thrust" if FaultInjection.engaged("retro_3_out") else " · Half thrust"
+		lines.append("%s   %s" % [stamp(events[id]), label])
 	if preset:
 		lines.insert(lines.find("Flight log · GET") + 1, "Practice orbit start")
 	elif history.is_empty():
@@ -172,6 +179,11 @@ static func debrief(rt: SimRuntime, mistakes: Array, alignment: Variant) -> Stri
 		"Propellant used",
 		"OAMS   %.2f kg     RCS   %.2f kg" % [stats.prop_used_oams_kg, stats.prop_used_rcs_kg],
 	])
+	if fired.has("retro_1") and Bus.get_value("retro.complete", false):
+		var dv := float(Bus.get_value("retro.delta_v_mps", 0.0))
+		lines.append("Measured retro Δv   %.1f m/s" % dv)
+		if not fired.has("abort_salvo") and (dv < 100 or dv > 112):
+			lines.append("Outside the nominal 100–112 m/s band. Motor times below show commands only.")
 	if not stats.fault_response_times.is_empty():
 		lines.append("Last fault resolved in %.1f s" % stats.fault_response_times.back())
 	lines.append("")

@@ -25,7 +25,7 @@ const TABS := ["flight", "assistance", "audio", "settings"]
 const PAGES := {
 	"flight": [
 		"pause", "slower", "faster", "fast_forward",
-		"checklist", "timeline", "systems", "debrief",
+		"operations", "checklist", "timeline", "debrief",
 		"previous", "next", "next_retry", "retry",
 		"phase", "jump", "recenter", "hide"],
 	"assistance": [
@@ -34,7 +34,7 @@ const PAGES := {
 		"hint", "locate", "previous", "next",
 		"start_flight", "cancel_start", "surprise", "hide"],
 	"audio": ["calls", "next_clip", "play_clip", "archive", "subtitles", "replay", "checklist", "hide"],
-	"settings": ["recenter", "eye_up", "eye_down", "hide", "vignette", "horizon", "highlight", "quit"],
+	"settings": ["recenter", "eye_up", "eye_down", "hide", "vignette", "horizon", "highlight", "quit", "systems", "operations"],
 }
 const BUTTONS := [
 	["flight", "FLIGHT"], ["assistance", "ASSISTANCE"], ["audio", "AUDIO"], ["settings", "SETTINGS"],
@@ -43,7 +43,7 @@ const BUTTONS := [
 	["previous", "< PREV"], ["next", "NEXT >"], ["retry", "RETRY"], ["surprise", "SURPRISE\nFAULT"],
 	["next_retry", "SAVE >"],
 	["hint", "HINT"], ["locate", "LOCATE"], ["subtitles", "SUBTITLES"], ["replay", "REPLAY"],
-	["recenter", "RECENTRE"], ["eye_up", "EYE +1cm"], ["eye_down", "EYE -1cm"],
+	["operations", "FLIGHT OPS"], ["recenter", "RECENTRE"], ["eye_up", "EYE +1cm"], ["eye_down", "EYE -1cm"],
 	["vignette", "VIGNETTE"], ["horizon", "HORIZON"], ["authentic", "AUTHENTIC"],
 	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
 	["pause", "PAUSE"], ["checklist", "CHECKLIST"], ["hide", "HIDE"],
@@ -92,6 +92,7 @@ var guide_cancel_start: Callable
 var archive_toggle: Callable
 var action_audio: Node
 var guide: Node
+var operations: Callable
 var page := "flight"
 ## phase_jump(phase_id) replaces the flight; quit_app() ends the session.
 var phase_jump: Callable
@@ -171,6 +172,8 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 
 func _process(_delta: float) -> void:
 	_process_confirm_timeout()
+	if get_tree().get_first_node_in_group("operations_modal"):
+		return
 	if _shown:
 		_refresh_status()
 	if head == null:
@@ -232,7 +235,9 @@ func _ride_tracked_palm(on: bool) -> void:
 ## Controller toggle, independent of the palm gesture.
 func _on_hand_button(action: String) -> void:
 	if action == TOGGLE_ACTION:
-		if _shown:
+		if is_inside_tree() and get_tree().get_first_node_in_group("operations_modal") and operations.is_valid():
+			operations.call()
+		elif _shown:
 			_dismiss()
 		else:
 			_pinned = true
@@ -325,6 +330,9 @@ func _on_button(id: String) -> void:
 		_set_shown(_shown)
 		return
 	match id:
+		"operations":
+			if operations.is_valid():
+				operations.call()
 		"recenter":
 			if rig and rig.has_method("recenter"):
 				rig.recenter()

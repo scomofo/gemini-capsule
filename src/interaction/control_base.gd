@@ -143,6 +143,8 @@ func actuate_hold(dir: int) -> bool:
 ## Shared near/far policy. Hidden in-tree controls cannot receive physical
 ## input; direct actuate() remains available to procedure automation.
 func _interaction_allowed() -> bool:
+	if is_inside_tree() and get_tree().get_first_node_in_group("operations_modal"):
+		return false
 	if is_inside_tree() and not is_visible_in_tree():
 		return false
 	return not SimClock.controls_locked() or (presentation_only and channel.is_empty())

@@ -9,6 +9,7 @@ const NOTICE_MS := 8000
 const HISTORY_LIMIT := 32
 const SUPPLIES := {
 	"ctl.seq.sep_spcft": "boost_insert",
+	"ctl.seq.jett_fairing": "boost_insert",
 	"ctl.seq.ind_retro_att": "att_ind_retro",
 	"ctl.seq.o2_hi_rate": "o2_hi_rate",
 	"ctl.seq.rcs_activate": "rcs_squib",
@@ -184,7 +185,12 @@ func _command_issue(channel: String) -> Dictionary:
 		"ctl.seq.o2_hi_rate":
 			if Bus.get_value("ctl.ecs.o2_recock", false):
 				return _help("Release RECOCK before selecting O2 HI RATE.", "O2Recock")
+		"ctl.seq.hi_alt_drogue":
+			if FaultInjection.engaged("drogue_circuit"):
+				return _help("Primary drogue circuit is open.", "EmergDrogue", "Check LANDING power. Wait for the 10.6K indication before using the emergency path.")
 		"ctl.comp.start":
+			if FaultInjection.engaged("computer_halt"):
+				return _help("Computer halted.", "ComputerOn", "Switch COMPUTER off, restore power and press START COMP.")
 			if Bus.get_value("ctl.comp.on", 0) != 1:
 				return _help("Set COMPUTER to ON before START COMP.", "ComputerOn")
 			if not FEEDS.bus("main"):

@@ -158,7 +158,7 @@ func tick(_dt: float) -> void:
 		latched["jett_retro"] = true
 
 	# Landing buses must be armed before the crew chute controls can fire.
-	if _edge("ctl.seq.hi_alt_drogue") and _landing_powered():
+	if _edge("ctl.seq.hi_alt_drogue") and _landing_powered() and not FaultInjection.engaged("drogue_circuit"):
 		latched["drogue"] = true
 	if _edge("ctl.seq.para") and _landing_powered():
 		latched["para"] = true
@@ -179,7 +179,7 @@ func _abort_controls() -> void:
 	var phase := str(Bus.get_value("mission.phase", ""))
 	var handle := int(Bus.get_value("ctl.seq.abort_handle", 0))
 	# Ideal maintained shutdown contact through the ABORT detent. No restart.
-	if phase == "launch" and handle >= 1 and FEEDS.either("boost_cutoff"):
+	if phase == "launch" and ((handle >= 1 and FEEDS.either("boost_cutoff")) or FaultInjection.engaged("booster_cutoff")):
 		latched["boost_shutdown"] = true
 	if phase not in ["launch", "launch_shutdown", "insertion", "abort_retrofire"] or not FEEDS.abort_contact():
 		return

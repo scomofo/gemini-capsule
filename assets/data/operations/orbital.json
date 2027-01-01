@@ -1,0 +1,50 @@
+[
+  {
+    "id":"g3", "title":"Gemini III · Orbit change", "date":"23 MAR 1965",
+    "objective":"Lower the high point of the orbit with a retrograde impulse. Aim for an apogee of 169 km.",
+    "duration":"1–2 min", "kind":"burn", "target":"OAMS", "perigee_km":161.0, "apogee_km":225.0,
+    "goals_km":[169.0], "tolerance_km":4.0, "large_pulse":5.0, "small_pulse":0.5, "budget":25.0,
+    "history":"Gemini III demonstrated a crewed orbital change with its own manoeuvring engines."
+  },
+  {
+    "id":"g4", "title":"Gemini IV · First US EVA", "date":"03 JUN 1965",
+    "objective":"Open the hatch, leave the capsule, take an external photograph and return under tether.",
+    "duration":"1–3 min", "kind":"eva", "target":"CAMERA ZONE", "rails":false,
+    "tether_m":7.6, "work_m":3.8, "oxygen_s":180.0, "budget":3.5,
+    "history":"Gemini IV carried the first American spacewalker on a 25-foot umbilical. The camera zone is a training target."
+  },
+  {
+    "id":"g5", "title":"Gemini V · Eight days", "date":"21 AUG 1965",
+    "objective":"Manage oxygen pressure and battery charge through eight compressed days. Collect four days of experiment data.",
+    "duration":"1–2 min", "kind":"endurance", "target":"FUEL CELLS", "days":8.0, "seconds_per_day":10.0, "science_goal":4.0,
+    "history":"Gemini V experienced low oxygen supply pressure in its new fuel-cell system. This drill uses illustrative load and pressure curves."
+  },
+  {
+    "id":"g6", "title":"Gemini VI-A / VII · Rendezvous", "date":"15 DEC 1965",
+    "objective":"Acquire Gemini VII, trim the approach and stay 2–4 m apart for five seconds. No contact.",
+    "duration":"1–3 min", "kind":"approach", "target":"GEMINI VII", "docking":false,
+    "orbit_km":300.0, "start_m":[2.2,35.0,-1.1], "velocity_mps":[0.0,-0.4,0.0], "budget":4.0,
+    "history":"Gemini VI-A and VII performed the first crewed rendezvous. These spacecraft had no docking mechanism."
+  },
+  {
+    "id":"g8", "title":"Gemini VIII · Docking and roll", "date":"16 MAR 1966",
+    "objective":"Dock with Agena below 0.20 m/s. Respond to a stuck thruster, separate, isolate OAMS and arrest the roll.",
+    "duration":"1–3 min", "kind":"approach", "target":"AGENA", "docking":true,
+    "orbit_km":295.0, "start_m":[0.8,9.0,0.45], "velocity_mps":[0.0,-0.16,0.0], "budget":3.0,
+    "history":"After the first orbital docking, an OAMS thruster stuck on. Separating reduced the rolling pair’s inertia and the roll accelerated."
+  },
+  {
+    "id":"g11", "title":"Gemini XI · High orbit", "date":"14 SEP 1966",
+    "objective":"Use the docked Agena to raise apogee to 1,374 km. Coast a revolution and lower apogee again.",
+    "duration":"1–3 min", "kind":"burn", "target":"AGENA", "perigee_km":289.0, "apogee_km":297.0,
+    "goals_km":[1374.0,297.0], "tolerance_km":12.0, "large_pulse":50.0, "small_pulse":2.0, "budget":650.0,
+    "history":"Gemini XI used the Agena engine to reach a record high Earth orbit. The exercise compresses each coast to 12 seconds."
+  },
+  {
+    "id":"g12", "title":"Gemini XII · Worksite EVA", "date":"13 NOV 1966",
+    "objective":"Move along the handholds, secure the worksite fitting, then return and close the hatch.",
+    "duration":"1–3 min", "kind":"eva", "target":"WORKSITE", "rails":true,
+    "tether_m":6.0, "work_m":4.0, "oxygen_s":180.0, "budget":0.0,
+    "history":"Gemini XII demonstrated productive work outside a spacecraft using handholds and foot restraints. This traverse is schematic."
+  }
+]

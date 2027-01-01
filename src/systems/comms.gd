@@ -199,7 +199,12 @@ func tick(_dt: float) -> void:
 
 
 func _radio_powered() -> bool:
-	return bool(Bus.get_value("elec.load.uhf_1.powered", false)) or bool(Bus.get_value("elec.load.uhf_2.powered", false))
+	return receiver_available()
+
+
+static func receiver_available(default_one := false) -> bool:
+	return (not FaultInjection.engaged("uhf_1_loss") and bool(Bus.get_value("elec.load.uhf_1.powered", default_one))) \
+			or bool(Bus.get_value("elec.load.uhf_2.powered", false))
 
 
 func _empty_state() -> Dictionary:

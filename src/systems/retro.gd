@@ -40,8 +40,16 @@ func tick(dt: float) -> void:
 				all_done = false
 		else:
 			all_done = false
+		# The sequencer records the ignition command. A failed grain leaves
+		# the event intact but contributes no thrust or propellant flow.
+		var scale := 1.0
+		if on and m.id == "retro_3":
+			if FaultInjection.engaged("retro_3_out"):
+				on = false
+			elif FaultInjection.engaged("retro_3_partial"):
+				scale = 0.5
 		if on:
-			thrust += float(m["thrust_n"])
+			thrust += float(m["thrust_n"]) * scale
 		Bus.set_value("retro.motor.%s.on" % m["id"], on)
 	var dir: Array = config["direction_body"]
 	var force := Vector3(float(dir[0]), float(dir[1]), float(dir[2])) * thrust

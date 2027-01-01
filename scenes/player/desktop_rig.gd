@@ -233,7 +233,7 @@ func _control_at(screen_pos: Vector2) -> ControlBase:
 
 
 func _process(delta: float) -> void:
-	if not _window_focused or get_viewport().gui_get_focus_owner() != null:
+	if not _window_focused or get_tree().get_first_node_in_group("operations_modal") or get_viewport().gui_get_focus_owner() != null:
 		_movement_keys.clear()
 		return
 	var dir := Vector3.ZERO

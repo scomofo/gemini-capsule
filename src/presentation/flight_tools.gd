@@ -57,7 +57,12 @@ func timeline() -> String:
 
 
 func debrief() -> String:
-	return REPORT.debrief(_rt, instructor.get_mistakes(), _alignment)
+	var report := REPORT.debrief(_rt, instructor.get_mistakes(), _alignment)
+	if _main.get("_ops") != null:
+		var result: String = _main._ops.pages.Emergencies.last
+		if not result.is_empty():
+			report += "\n\nEmergency training\n" + result
+	return report
 
 
 func hint() -> Dictionary:
@@ -98,7 +103,7 @@ func _resume(bookmark: Dictionary) -> bool:
 	return false
 
 
-func save(path: String) -> bool:
+func checkpoint_guidance() -> Dictionary:
 	var state := _bookmark()
 	state.mistakes = instructor.get_mistakes()
 	state.alignment = _alignment
@@ -107,6 +112,15 @@ func save(path: String) -> bool:
 	state.drill_progress = _drill_progress
 	state.surprise_at = _surprise_at
 	state.fast_wait = _assist.fast_forwarding
+	if _main.get("_ops") != null:
+		state.operations = _main._ops.snapshot()
+	if _main.get("_ancillary") != null:
+		state.ancillary = _main._ancillary.snapshot()
+	return state
+
+
+func save(path: String) -> bool:
+	var state := checkpoint_guidance()
 	if not _rt.save_checkpoint(path, "simulation_checkpoint", state):
 		notify("Save failed · " + _rt.last_checkpoint_error)
 		return false
@@ -206,6 +220,11 @@ func surprise_label() -> String:
 
 
 func toggle_surprise() -> void:
+	if _main.get("_ops") != null:
+		var drill: Node = _main._ops.pages.Emergencies
+		if drill.current != "" or drill.pending != "":
+			_main._ops.open("Emergencies")
+			return
 	if not _drill.is_empty():
 		_open_drill(_drill)
 	elif _surprise_at >= 0:

@@ -24,7 +24,7 @@ static func relevant(assist: Node) -> bool:
 	var phase: String = Bus.get_value("mission.phase", "")
 	if phase == "retro_prep":
 		return true
-	if phase != "orbit_coast":
+	if phase != "orbit_coast" or (assist.has_method("coast_pending") and assist.coast_pending()):
 		return false
 	if assist.proc.get("id") in [FLIGHT.PREP, FLIGHT.RETRO, FLIGHT.ENTRY]:
 		return true

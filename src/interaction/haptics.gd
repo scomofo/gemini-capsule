@@ -23,6 +23,7 @@ const PULSES := {
 
 ## False turns every pulse off (tests; a future comfort setting).
 static var enabled := true
+static var intensity := 1.0
 
 
 ## The controller [param source] rides on, or null (tracked hand, desktop).
@@ -37,13 +38,13 @@ static func controller_of(source: Node) -> XRController3D:
 
 ## Pulse the controller behind [param source]; true when one was sent.
 static func pulse(source: Node, kind: StringName) -> bool:
-	if not enabled or source == null or not PULSES.has(kind):
+	if not enabled or intensity <= 0.0 or source == null or not PULSES.has(kind):
 		return false
 	var c := controller_of(source)
 	if c == null:
 		return false
 	var p: Array = PULSES[kind]
-	c.trigger_haptic_pulse(ACTION, 0.0, float(p[0]), float(p[1]), 0.0)
+	c.trigger_haptic_pulse(ACTION, 0.0, float(p[0]) * intensity, float(p[1]), 0.0)
 	Bus.set_value("player.haptic_pulses", int(Bus.get_value("player.haptic_pulses", 0)) + 1)
 	var per_kind := "player.haptic." + String(kind)
 	Bus.set_value(per_kind, int(Bus.get_value(per_kind, 0)) + 1)

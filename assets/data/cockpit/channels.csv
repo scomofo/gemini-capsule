@@ -71,18 +71,20 @@ ctl.seq.lights_test,int,position,control,SEQ LIGHTS TEST 0 AMBER / 1 OFF / 2 RED
 ctl.seq.lights_bright,int,position,control,SEQ LIGHTS 0 DIM / 1 BRIGHT
 ctl.seq.boost_insert_arm,int,position,control,BOOST-INSERT 0 SAFE / 1 ARM
 ctl.seq.sep_spcft,bool,-,control,SEP SPCFT green-only telelight/switch press
-ctl.seq.jett_fairing,bool,-,control,JETT FAIRING guarded pushbutton; channel only (no nose fairing or scanner cover is modelled)
-ctl.guid.sec_guidance,int,position,control,SEC GUIDANCE guarded switch 0 centre / 1 RGS (momentary) / 2 IGS; stand-in: nothing models secondary guidance
+ctl.seq.jett_fairing,bool,-,control,JETT FAIRING guarded pushbutton
+ctl.guid.sec_guidance,int,position,control,SEC GUIDANCE guarded switch 0 centre / 1 RGS (momentary) / 2 IGS
+seq.fairing_jettisoned,bool,-,ancillary,Nose fairing and scanner cover jettison latch
+guid.booster.source,string,-,ancillary,Effective booster guidance selection RGS / IGS / Separated
 ctl.oams.reg_pulse_squib,int,position,control,OAMS REG 0 SQUIB / 1 PULSE; starts at SQUIB as flown (NASM); function unsourced: drawn and inert (nothing consumes it)
-ctl.comms.beacon.resc,int,position,control,RESC beacon 0 W/O LT / 1 OFF / 2 ON; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.comms.beacon.c_adpt,int,position,control,C-ADPT beacon 0 CMD / 1 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.comms.beacon.c_rnty,int,position,control,C RNTY beacon 0 CMD / 1 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.tm.calib,int,position,control,TM CALIB 0 NO 2 / 1 NO 1; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.tm.stby,int,position,control,STBY TM 0 D/T / 1 OFF / 2 R/T; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.tm.mode,int,position,control,T/M 0 R/T & D/T / 1 CMD / 2 R/T & AC; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.tm.tape_plybk,int,position,control,TAPE PLYBK 0 RESET / 1 CMD / 2 CONT; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.comms.ant_sel,int,position,control,ANT SEL 0 ADPT / 1 RNTY; flown S/C 4 legends; drawn and inert (nothing consumes it)
-ctl.comms.hf_ant,int,position,control,HF ANT 0 RET / 1 OFF / 2 EXT; flown S/C 4 legends; drawn and inert (nothing consumes it)
+ctl.comms.beacon.resc,int,position,control,RESC beacon 0 W/O LT / 1 OFF / 2 ON (S/C 4)
+ctl.comms.beacon.c_adpt,int,position,control,C-ADPT beacon 0 CMD / 1 CONT (S/C 4)
+ctl.comms.beacon.c_rnty,int,position,control,C RNTY beacon 0 CMD / 1 CONT (S/C 4)
+ctl.tm.calib,int,position,control,TM CALIB 0 NO 2 / 1 NO 1 (S/C 4)
+ctl.tm.stby,int,position,control,STBY TM 0 D/T / 1 OFF / 2 R/T (S/C 4)
+ctl.tm.mode,int,position,control,T/M 0 R/T & D/T / 1 CMD / 2 R/T & AC (S/C 4)
+ctl.tm.tape_plybk,int,position,control,TAPE PLYBK 0 RESET / 1 CMD / 2 CONT (S/C 4)
+ctl.comms.ant_sel,int,position,control,ANT SEL 0 ADPT / 1 RNTY (S/C 4)
+ctl.comms.hf_ant,int,position,control,HF ANT 0 RET / 1 OFF / 2 EXT (S/C 4)
 ctl.seq.retro_power_arm,int,position,control,RETRO PWR 0 SAFE / 1 ARM
 ctl.seq.retro_jett_arm,int,position,control,RETRO JETT 0 SAFE / 1 ARM
 ctl.seq.landing_arm,int,position,control,LANDING 0 SAFE / 1 ARM
@@ -183,7 +185,7 @@ elec.load.*.powered,bool,-,electrical,Load connected and bus above minimum
 elec.load.cabin_fan.powered,bool,-,electrical,Cabin fan running (CABIN FAN breaker closed and no O2 HI RATE equipment disconnect); adds to the fan hum
 elec.load.att_ind_light.powered,bool,-,electrical,Attitude-indicator lighting powered (LIGHTS ATT IND); no per-instrument lighting is rendered yet so nothing consumes it
 elec.cabin_lights.on,bool,-,electrical,Cabin floodlight proxy energized
-elec.dcdc.powered,bool,-,electrical,DC-DC converter regulated output present (+5 / +24 / -24 VDC to the instrumentation system); no modelled consumer yet
+elec.dcdc.powered,bool,-,electrical,DC-DC converter regulated output present (+5 / +24 / -24 VDC to the instrumentation system)
 elec.dcdc.converter,int,-,electrical,DC-DC converter supplying the output 0 none / 1 PRI / 2 SEC
 elec.meter.volts,float,V,electrical,Selected voltmeter reading
 elec.meter.amps,float,A,electrical,Selected ammeter reading
@@ -324,6 +326,24 @@ comms.line.id,string,-,comms,Current transcript-aligned exchange
 comms.line.event,string,-,comms,Exchange event tag
 comms.line.alignment,string,-,comms,Exchange alignment confidence
 comms.station,string,-,comms,Ground station in view
+# --- S/C 4 communications and PCM tape (SEDR 300 IX-X) ---
+comms.uhf.antenna,string,-,ancillary,Selected communications and live telemetry path
+comms.beacon.c_adpt,bool,-,ancillary,Adapter C-band beacon energized
+comms.beacon.c_rnty,bool,-,ancillary,Reentry C-band beacon energized
+comms.beacon.tracking,bool,-,ancillary,Powered C-band beacon in station range outside blackout
+comms.beacon.rescue,bool,-,ancillary,Recovery UHF beacon radiating
+comms.beacon.light,bool,-,ancillary,Recovery light extended and powered
+comms.hf.extension,float,0..1,ancillary,HF whip extension fraction
+tm.realtime,bool,-,ancillary,Live telemetry transmission
+tm.delayed,bool,-,ancillary,Delayed telemetry transmitter enabled
+tm.standby,string,-,ancillary,Standby transmitter route
+tm.acquisition,bool,-,ancillary,Acquisition aid transmission
+tm.ma22,bool,-,ancillary,PCM calibration marker
+tm.rt_received,bool,-,ancillary,Ground receiving real-time data
+tm.dt_received,bool,-,ancillary,Ground receiving PCM playback
+tm.tape.mode,string,-,ancillary,PCM tape transport state
+tm.tape.position_s,float,s,ancillary,Tape head position at record speed
+tm.tape.frame,array,-,ancillary,Current reverse playback frame [GET / altitude / speed / g / calibration]
 comms.in_coverage,bool,-,comms,Ground station above mask
 comms.capcom.text,string,-,comms,Last CAPCOM call text
 comms.capcom.who,string,-,comms,Last CAPCOM speaker

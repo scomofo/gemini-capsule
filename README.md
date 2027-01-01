@@ -12,7 +12,13 @@ Repository: [scomofo/gemini-capsule](https://github.com/scomofo/gemini-capsule).
 > checklist captures are in CI's `seat-views` artifact. Crew-station geometry
 > still includes provisional dimensions. Regenerate with `tools/screenshot.tscn`.
 
-Start with the master plan: **[docs/PLAN.md](docs/PLAN.md)**.
+Press **F3** or select **Flight Ops** on the wrist menu to start or resume a flight.
+[Flight operations](docs/OPERATIONS.md) covers time warp, readiness, Earth tracking,
+landing estimates, radio, replay, emergency training and comfort controls.
+[Orbital lab](docs/ORBITAL_LAB.md) includes seven mission exercises for one
+or two people, including rendezvous, docking and EVA.
+
+See [the project plan](docs/PLAN.md) for the longer-term development goals.
 
 **Current product gates** (do these before more physics): headset
 acceptance in [docs/VR_ACCEPTANCE.md](docs/VR_ACCEPTANCE.md) and M1C cabin
@@ -120,6 +126,8 @@ See [Flying with the checklist](docs/FLYING_WITH_CHECKLISTS.md).
 | Point at a switch (desktop) / look at it (VR) | Tooltip with its name and position after half a second |
 | F2 | Toggle full telemetry; the default readout shows mission time, phase and attitude rates |
 | F1 | Show the shortcut line again |
+| F3 | Open or close flight operations. Use Pause to hold the live flight while reviewing it |
+| F4 | Warp to the next orbital event or speed up the current eligible checklist wait. Press again to cancel |
 | F5, F9 | Save / load your flight and checklist position. Automatic saves are separate |
 
 The checklist opens by default. If a saved **AUTHENTIC** preference hides

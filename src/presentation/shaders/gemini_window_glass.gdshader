@@ -13,11 +13,17 @@ uniform float comfort_amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec3 plasma_colour : source_color = vec3(1.0, 0.45, 0.15);
 uniform float plasma_amount : hint_range(0.0, 3.0) = 0.0;
 uniform float flow_phase = 0.0;
+uniform float visual_level : hint_range(0.0, 1.0) = 1.0;
+uniform float condensation : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 pane_size = vec2(0.356, 0.203);
+uniform float narrow_end = 1.0;
 
 varying vec3 cabin_pos;
+varying vec2 pane_pos;
 
 void vertex() {
 	cabin_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	pane_pos = VERTEX.xz;
 }
 
 // Tile only along the flow direction. Using an integral number of cells
@@ -37,6 +43,23 @@ float eddies(vec2 p, float period) {
 			mix(cell(i + vec2(0.0, 1.0), period), cell(i + vec2(1.0), period), f.x), f.y);
 }
 
+// Sparse, fixed droplets on the colder rim. Work in the pane plane, so the
+// pattern moves with its hatch and has the same depth for both eyes.
+float film(vec2 p) {
+	vec2 uv = p / pane_size;
+	float oval = length(vec2((uv.x + 0.10 * narrow_end) / 0.60, uv.y * 2.0));
+	float cut = -uv.x * 2.0 * narrow_end;
+	float rim = smoothstep(0.63, 1.0, max(oval, cut));
+	vec2 grid = p * 176.0;
+	vec2 tile = floor(grid);
+	vec2 centre = vec2(cell(tile, 97.0), cell(tile + 31.0, 97.0)) * 0.58 + 0.21;
+	float r = cell(tile + 7.4, 97.0) * 0.17;
+	float pixel = max(0.025, length(fwidth(grid)) * 0.38);
+	float d = length(fract(grid) - centre);
+	float drop = (1.0 - smoothstep(r, r + pixel, d)) * (1.0 - smoothstep(0.1, 0.4, pixel));
+	return rim * (0.47 + 0.53 * drop);
+}
+
 void fragment() {
 	ALBEDO = vec3(0.0);
 	ROUGHNESS = surface_roughness;
@@ -49,6 +72,12 @@ void fragment() {
 	float pass = 1.0 - pow(1.0 - cosine, 5.0);
 	float pane = transmission * pass * pass;
 	float through = pane * pane * pane;
+	if (condensation > 0.0) {
+		float wet = condensation * film(pane_pos);
+		through *= 1.0 - 0.20 * wet;
+		ROUGHNESS = mix(surface_roughness, 0.55, wet);
+		ALBEDO = vec3(0.44, 0.57, 0.68) * wet;
+	}
 
 	// Angular distance from this eye's optical axis. Leave the cabin intact.
 	float radius = length(VIEW.xy) / max(abs(VIEW.z), 0.001);
@@ -70,6 +99,8 @@ void fragment() {
 		float streaks = eddies(p * vec2(65.0, 19.0), 19.0);
 		float fine = eddies(p * vec2(168.0, 55.0), 51.0);
 		float flow = smoothstep(0.05, 0.95, 0.52 * sheet + 0.31 * streaks + 0.17 * fine + 0.17 * bend);
+		// Keep the heating cue at minimum detail while removing moving streaks.
+		flow = mix(0.5, flow, visual_level);
 		float depth = heat * heat * (0.5 + 1.45 * flow) / max(cosine, 0.4);
 		float clear = exp(-depth);
 		through *= clear;

@@ -11,6 +11,13 @@ const PARAMS := {
 	"electrical_bus_overload": ["extra_amps"],
 	"ecs_cabin_leak": ["leak_psi_s"],
 	"rate_gyro_drift": ["pitch_deg_s"],
+	"retro_3_out": [],
+	"retro_3_partial": [],
+	"platform_loss": [],
+	"computer_halt": [],
+	"uhf_1_loss": [],
+	"drogue_circuit": [],
+	"booster_cutoff": [],
 }
 ## Synthetic drill gauge, independent of the ECS routing model.
 const NOMINAL_PRESSURE_PSIA := 5.0
@@ -18,6 +25,10 @@ const NOMINAL_PRESSURE_PSIA := 5.0
 var active_faults: Dictionary = {}
 var flight_evaluation: Node
 var _cabin_pressure_psia := NOMINAL_PRESSURE_PSIA
+
+
+static func engaged(id: String) -> bool:
+	return Bus.get_value("sim.faults.count", 0) > 0 and id in Bus.get_value("sim.faults.active", [])
 
 
 static func valid_fault(fault_id: String, params: Dictionary) -> bool:

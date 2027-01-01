@@ -74,6 +74,9 @@ var _xr_interface: XRInterface
 var _rig: Node3D
 var _flight: FLIGHT_TOOLS
 var _guide: Node
+var _ops: Node
+var _ancillary: Node
+var _starting_duration := 0
 var _help_left := 12.0
 var _help: Label
 var _caption: Label
@@ -222,6 +225,13 @@ func _ready() -> void:
 	# CTR LIGHT WHT / OFF / RED (FAM III 3-20): the floodlight carries both bulbs.
 	var white := _cabin_light.light_color
 	Bus.subscribe("ctl.elec.cabin_lights", func(v): _cabin_light.light_color = Color(1.0, 0.18, 0.12) if int(v) == 2 else white)
+	_ancillary = preload("res://src/systems/ancillary.gd").new()
+	$Systems.add_child(_ancillary)
+	_ancillary.setup(self)
+	_ops = preload("res://src/operations/console.gd").new()
+	_ops.name = "Operations"
+	$Presentation.add_child(_ops)
+	_ops.setup(self, _starting_duration)
 	if _starting_checkpoint != "":
 		_load_flight(_starting_checkpoint)
 	$Presentation/AudioDirector.listen_for_actions = true
@@ -366,10 +376,18 @@ func _load_flight(path: String) -> bool:
 	var audio := get_node_or_null("Presentation/AudioDirector")
 	if audio:
 		audio.listen_for_actions = false
+	if _ops:
+		_ops.begin_restore()
+	if _ancillary:
+		_ancillary.begin_restore()
 	var restored := _runtime.load_checkpoint(path)
 	if audio:
 		audio.listen_for_actions = true
 	if not restored:
+		if _ops:
+			_ops.cancel_restore()
+		if _ancillary:
+			_ancillary.cancel_restore()
 		push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
 		return false
 	if audio:
@@ -385,6 +403,10 @@ func _load_flight(path: String) -> bool:
 	# Legacy checkpoints still infer the guide from actual crew/phase state.
 	if _flight:
 		_flight.restored()
+	if _ancillary:
+		_ancillary.restored()
+	if _ops:
+		_ops.restored()
 	if _menu:
 		_menu.publish_state()
 	if _rig and _rig.has_method("zoom_factor"):
@@ -392,15 +414,21 @@ func _load_flight(path: String) -> bool:
 	return true
 
 
-func _replace_flight(phase: String, checklist_path: String, checkpoint: String = "") -> void:
+func _replace_flight(phase: String, checklist_path: String, checkpoint: String = "", duration := 0) -> void:
 	var replacement: Node = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	replacement.start_phase = phase
 	replacement._starting_checklist_path = checklist_path
 	replacement._starting_checkpoint = checkpoint
+	replacement._starting_duration = duration
 	replacement._starting_phase_index = _menu.phase_index
 	replacement._starting_preferences = _menu.settings()
+	replacement._starting_preferences.capcom = _ops.pages.Radio.mode
+	var original: String = _ops.pages.Emergencies._original_mode
+	if not original.is_empty():
+		replacement._starting_preferences.mode = original
 	var audio := replacement.get_node("Presentation/AudioDirector")
 	audio.action_enabled = $Presentation/AudioDirector.action_enabled
+	audio.scheduled_archive = $Presentation/AudioDirector.scheduled_archive
 	audio.subtitles_enabled = $Presentation/AudioDirector.subtitles_enabled
 	replacement._checkpoint_path = _checkpoint_path
 	var rec := get_node_or_null("Presentation/VrAcceptanceRecorder")
@@ -487,7 +515,7 @@ func _setup_messages(camera: Node3D) -> void:
 	if _menu.comfort.authentic:
 		_help_left = 0
 	Bus.subscribe("present.comfort.authentic", _on_authentic)
-	_help.text = "P pause   [ / ] speed   C guide   F2 telemetry   F5 save   F9 load"
+	_help.text = "P pause   [ / ] speed   C guide   F3 ops   F4 warp   F5 save   F9 load"
 	_caption = Label.new()
 	_caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -525,15 +553,20 @@ func _update_messages(delta: float) -> void:
 	var message: String = $Presentation/AudioDirector.subtitle_text()
 	if message.is_empty() and (mode != "authentic" or _guide.is_shown()):
 		message = _flight.notice()
+		if message.is_empty() and _ops:
+			message = _ops.pages.Radio.live_text()
+	if _ops and _ops.panel.visible:
+		message = ""
 	if _xr_caption:
 		_xr_caption.text = message
 		return
 	var screen := get_viewport().get_visible_rect().size
 	_help_left = maxf(0, _help_left - delta)
 	_help.modulate.a = clampf(_help_left, 0.0, 1.0)
-	_help.visible = not _show_telemetry and _help_left > 0.0
+	var ops_open: bool = _ops and _ops.panel.visible
+	_help.visible = not ops_open and not _show_telemetry and _help_left > 0.0
 	_help.position = Vector2(12, screen.y - 26)
-	_hud.visible = mode != "authentic" or _show_telemetry or _help.visible or SimClock.paused
+	_hud.visible = not ops_open and (mode != "authentic" or _show_telemetry or _help.visible or SimClock.paused)
 	_caption.visible = not message.is_empty()
 	if _caption.visible:
 		var space: float = screen.x - (_guide._panel.size.x + 28.0 if _guide.is_shown() else 0.0)
