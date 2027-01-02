@@ -1,11 +1,20 @@
-## Read-only crew guidance over procedure data. Observes controls and simulation
-## conditions; never runs ProcedureRunner actions or writes command/truth state.
+## Crew guidance observes controls and simulation conditions. It may adjust
+## playback speed, but never runs ProcedureRunner actions or writes flight truth.
 extends Node
 
 signal changed
 ## The mission owns the effects. Only an explicit Continue on a designated
 ## training step can request one, and the bus must confirm it before advancing.
 signal training_requested(step_data: Dictionary)
+
+const FLIGHT := preload("res://src/mission/mission_guide.gd")
+const RETRO := preload("res://src/mission/retro_readiness.gd")
+const COMMAND := preload("res://src/mission/command_feedback.gd")
+const AUTO_WAIT := {"action": "wait_until", "target": "mission.event.retro_1", "is_true": true,
+	"text": "AUTO RETRO armed · Wait for ignition"}
+const WAIT_RATE := SimClock.INTERACTIVE_MAX_RATE
+const FLIGHT_AXES := ["ctl.hand_controller.pitch", "ctl.hand_controller.yaw", "ctl.hand_controller.roll",
+	"ctl.maneuver.x", "ctl.maneuver.y", "ctl.maneuver.z"]
 
 const TITLES := {
 	"TUTORIAL-FIRST-RUN": "Cockpit familiarization",
@@ -74,29 +83,38 @@ var proc: Dictionary = {}
 var path: String = ""
 var layout: CockpitLayout
 var step: int = 0  # Next step, zero based; completion is exactly steps.size().
+var fast_forwarding := false
+var auto_advance_waits := false:
+	set(value):
+		if auto_advance_waits and not value:
+			cancel_fast_forward()
+		auto_advance_waits = value
+var wait_controls_visible := true:
+	set(value):
+		if wait_controls_visible and not value:
+			cancel_fast_forward()
+		wait_controls_visible = value
 var enabled: bool = true:
 	set(value):
 		if enabled == value:
 			return
 		enabled = value
 		if is_node_ready():
+			cancel_fast_forward()
 			# A disabled guide observes no actions. Resume starts a fresh
 			# observation window rather than reusing stale edges or holds.
 			_enter_step()
 			_publish()
-
-const PHASE_NAMES := {
-	"prelaunch": "Prelaunch", "launch": "Launch", "insertion": "Orbital insertion",
-	"orbit_coast": "Orbital coast", "retro_prep": "Retro preparation", "retrofire": "Retrofire",
-	"coast_to_entry": "Coast to re-entry", "reentry": "Re-entry",
-	"chute_descent": "Drogue descent", "main_descent": "Main parachute descent", "splashdown": "Splashdown",
-}
 
 var _rows: Dictionary = {}
 var _entered_step: int = -1
 var _elapsed: float = 0.0
 var _start_altitude: Variant
 var _blackout_start_get: Variant
+var _blackout_end_get: Variant
+var _pad_lights_verified := false
+var _entry_blackout_seen := false
+var _entry_peak_g := 0.0
 var _phases: Dictionary = {}
 var _aero: Dictionary = {}
 var _hand_held: float = 0.0
@@ -105,6 +123,8 @@ var _press_seen := false
 var _released_since_entry := false
 var _preconditions_met := false
 var _published: Dictionary = {}
+var _wait_cancelled := false
+var _changing_rate := false
 
 
 func configure_waits(mission: Mission, aero_config: Dictionary) -> void:
@@ -115,10 +135,15 @@ func configure_waits(mission: Mission, aero_config: Dictionary) -> void:
 func _ready() -> void:
 	_ensure_layout()
 	Bus.value_changed.connect(_on_bus_value_changed)
+	SimClock.rate_changed.connect(_on_rate_changed)
+	SimClock.paused_changed.connect(_on_pause_changed)
 	SimClock.add_ticker(tick, SimClock.Stage.DEPENDENT)
 
 
 func _exit_tree() -> void:
+	cancel_fast_forward()
+	SimClock.rate_changed.disconnect(_on_rate_changed)
+	SimClock.paused_changed.disconnect(_on_pause_changed)
 	SimClock.remove_ticker(tick)
 	if Bus.value_changed.is_connected(_on_bus_value_changed):
 		Bus.value_changed.disconnect(_on_bus_value_changed)
@@ -139,10 +164,11 @@ func load(file_path: String) -> void:
 
 ## Also useful for a caller's in-memory guide; this does not execute its actions.
 func load_data(data: Dictionary) -> void:
+	cancel_fast_forward()
+	_wait_cancelled = false
 	_ensure_layout()
 	proc = data.duplicate(true)
-	_blackout_start_get = null
-	step = 0
+	step = FLIGHT.prepare(proc)
 	# When reopening a running exercise (including F9), resume at the active
 	# fault. Replaying its setup could require resetting a still-tripped breaker.
 	if proc.get("training", false):
@@ -159,10 +185,59 @@ func load_data(data: Dictionary) -> void:
 
 func current() -> Dictionary:
 	var steps: Array = proc.get("steps", [])
-	return steps[step] if step >= 0 and step < steps.size() else {}
+	return _crew_step(steps[step]) if step >= 0 and step < steps.size() else {}
+
+
+## An effective AUTO circuit temporarily replaces the manual prompt. If
+## power is lost before ignition the original step becomes available again.
+func _crew_step(st: Dictionary) -> Dictionary:
+	if st.get("target") == "ManFireRetro" and proc.get("mission") == "gemini_4" \
+			and not Bus.get_value("seq.cmd.retro_fire", false):
+		if Bus.get_value("mission.phase") == "retro_prep" and Bus.get_value("seq.auto_retro_armed", false):
+			return AUTO_WAIT
+		if Bus.get_value("mission.event.retro_1", false) and not Bus.get_value("mission.event.abort_salvo", false):
+			return {"expect": "channel", "target": "mission.event.retro_1", "is_true": true, "text": "Automatic ignition"}
+	return st
+
+
+## Companion to a flight save. Never replay button edges, commands, held
+## inputs or clock acceleration when the flight is restored.
+func guide_state() -> Dictionary:
+	return {"id": proc.get("id", ""), "step": step, "elapsed": _elapsed,
+		"phase": Bus.get_value("mission.phase", ""), "started": _preconditions_met,
+		"altitude": _start_altitude, "blackout_get": _blackout_start_get, "blackout_end_get": _blackout_end_get,
+		"blackout_seen": _entry_blackout_seen, "peak_g": _entry_peak_g, "lights_verified": _pad_lights_verified}
+
+
+func resume_guide(state: Dictionary) -> bool:
+	if state.get("id") != proc.get("id") or state.get("phase") != Bus.get_value("mission.phase", "") \
+			or state.get("started") != true:
+		return false
+	for key in ["step", "elapsed", "altitude", "blackout_get", "blackout_end_get", "peak_g"]:
+		if key in ["altitude", "blackout_get", "blackout_end_get"] and state.get(key) == null:
+			continue
+		if not (state.get(key) is int or state.get(key) is float) or not is_finite(float(state[key])):
+			return false
+	if state.step != int(state.step) or state.step < 0 or state.step > proc.steps.size() or state.elapsed < 0:
+		return false
+	cancel_fast_forward()
+	step = int(state.step)
+	_preconditions_met = true
+	_enter_step()
+	_elapsed = float(state.elapsed)
+	_start_altitude = state.get("altitude")
+	_blackout_start_get = state.get("blackout_get")
+	_blackout_end_get = state.get("blackout_end_get")
+	_pad_lights_verified = state.get("lights_verified") == true
+	_entry_blackout_seen = state.get("blackout_seen") == true
+	_entry_peak_g = float(state.peak_g)
+	_publish()
+	return true
 
 
 func title() -> String:
+	if proc.get("id") == FLIGHT.FULL and current().has("section"):
+		return "%s · %s" % [proc.title, current().section]
 	return str(proc.get("title", TITLES.get(proc.get("id", ""), _humanize(str(proc.get("id", "Checklist"))))))
 
 
@@ -175,7 +250,7 @@ func warning() -> String:
 				var required := str(condition["equals"])
 				var actual := str(Bus.get_value("mission.phase", "unknown"))
 				return "Before starting: this checklist needs %s; current phase is %s." % [
-					PHASE_NAMES.get(required, _humanize(required)), PHASE_NAMES.get(actual, _humanize(actual))]
+					FLIGHT.PHASE_NAMES.get(required, _humanize(required)), FLIGHT.PHASE_NAMES.get(actual, _humanize(actual))]
 			return "Before starting: " + describe_step(condition)
 	return ""
 
@@ -207,8 +282,9 @@ func get_rows() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var steps: Array = proc.get("steps", [])
 	for i in steps.size():
-		result.append({"index": i, "number": i + 1, "text": describe_step(steps[i]),
-			"target": _control_target(steps[i]), "action": steps[i].get("action", "expect"),
+		var st := _crew_step(steps[i])
+		result.append({"index": i, "number": i + 1, "text": describe_step(st),
+			"target": _control_target(st), "action": st.get("action", "expect"),
 			"state": "completed" if i < step else ("current" if i == step else "upcoming")})
 	return result
 
@@ -251,6 +327,10 @@ func _enter_step() -> void:
 	step = clampi(step, 0, proc.get("steps", []).size())
 	_entered_step = step
 	_elapsed = 0.0
+	if current().has("from_event"):
+		var fired = Bus.get_value("mission.event_get." + current().from_event)
+		if fired != null:
+			_elapsed = maxf(0.0, SimClock.get_seconds - float(fired))
 	_start_altitude = Bus.get_value("dyn.alt_m")
 	_hand_held = 0.0
 	_hand_hold_met = false
@@ -270,9 +350,31 @@ func _check_preconditions() -> void:
 
 
 func _on_bus_value_changed(channel: String, value: Variant) -> void:
-	# One blackout can span several checklist steps. Only time an onset we saw.
-	if channel == "aero.blackout":
-		_blackout_start_get = SimClock.get_seconds if value else null
+	# Transient checks can pass while the crew is setting up controls or
+	# consulting another checklist. Keep only this flight's observations.
+	if channel == "mission.phase":
+		_pad_lights_verified = false
+		# Entry observations belong to the flight. Keep them in the log
+		# through landing, including when the crew changes guides.
+		# A restore clears flight channels before republishing the phase.
+		# Only a saved bookmark can bring history across that reset.
+		if not Bus.has_channel("aero.blackout") or value not in ["chute_descent", "main_descent", "emergency_main_descent", "splashdown"]:
+			_entry_blackout_seen = false
+			_entry_peak_g = 0.0
+			_blackout_start_get = null
+			_blackout_end_get = null
+	elif channel == "aero.blackout":
+		if value:
+			_blackout_start_get = SimClock.get_seconds
+			_blackout_end_get = null
+			if Bus.get_value("mission.phase") == "reentry":
+				_entry_blackout_seen = true
+		elif _blackout_start_get != null:
+			_blackout_end_get = SimClock.get_seconds
+	elif channel == "dyn.accel_g" and value != null and Bus.get_value("mission.phase") == "reentry":
+		_entry_peak_g = maxf(_entry_peak_g, float(value))
+	if fast_forwarding and channel == "sim.faults.active" and not value.is_empty():
+		cancel_fast_forward()
 	if not enabled or not _preconditions_met or _entered_step != step:
 		return
 	var st := current()
@@ -332,6 +434,17 @@ func _satisfied(st: Dictionary) -> bool:
 		return active == (st.action == "inject_fault")
 	if st.get("action", "") in ["load_checkpoint", "set_channel"]:
 		return false
+	if _pad_lights_verified and proc.get("id") in [FLIGHT.FULL, FLIGHT.POWER]:
+		# The switch returns to OFF after the test. Still check OFF below.
+		if st.get("target") == "SeqLightsTest" and st.get("value") == "AMBER":
+			return true
+		if st.get("target") == "ctl.seq.lights_test" and st.get("equals") == 0:
+			return true
+	if proc.get("id") in [FLIGHT.FULL, FLIGHT.ENTRY] and st.get("action") == "wait_until":
+		if st.get("target") == "aero.blackout" and _entry_blackout_seen:
+			return true
+		if st.get("target") == "dyn.accel_g" and st.has("gt") and _entry_peak_g > st.gt:
+			return true
 	if (not st.has("action") and st.has("expect")) or st.get("action", "") == "wait_until":
 		return _condition_holds(st)
 	match st.get("action", ""):
@@ -352,6 +465,21 @@ func _satisfied(st: Dictionary) -> bool:
 				return int(value) == expected
 			return value == wanted
 		"press_control", "pull_control":
+			# The live mission also requires the powered command to latch.
+			# A rejected press stays on the control for another attempt.
+			if proc.get("mission") == "gemini_4" and _rows.has(st.target):
+				var channel: String = _rows[st.target].channel
+				if COMMAND.CONFIRMATIONS.has(channel):
+					if proc.get("id") in [FLIGHT.FULL, FLIGHT.LAUNCH, FLIGHT.PREP, FLIGHT.RETRO, FLIGHT.ENTRY]:
+						# AUTO arming is reversible. Only normal first-motor
+						# ignition satisfies the manual step without a press.
+						if channel == "ctl.seq.man_fire_retro" and Bus.get_value("mission.phase") == "retrofire" \
+								and Bus.get_value("mission.event.retro_1", false):
+							return true
+						# Already-latched commands survive a guide change or F9.
+						return COMMAND.accepted(channel)
+					if _press_seen and Bus.has_channel(COMMAND.CONFIRMATIONS[channel]):
+						_press_seen = COMMAND.accepted(channel)
 			# hold_s is the automation runner's hold. Real pointer clicks use a
 			# wall-clock spring return, so an observed fresh edge is the action.
 			return _press_seen
@@ -391,13 +519,111 @@ func tick(dt: float) -> void:
 		_hand_hold_met = _hand_held + 1e-9 >= maxf(0.0, float(st["for_s"]))
 	var steps: Array = proc.get("steps", [])
 	while step < steps.size() and _satisfied(steps[step]):
+		if steps[step].get("target") == "ctl.seq.lights_test" and proc.get("id") in [FLIGHT.FULL, FLIGHT.POWER]:
+			_pad_lights_verified = true
 		step += 1
 		_enter_step()
+	_update_fast_forward()
 	_publish()
 
 
 func _control_target(st: Dictionary) -> String:
 	return str(st.get("target", "")) if st.get("action", "") in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"] else ""
+
+
+## Only passive waits are eligible. A verification, note, hand-controller
+## hold or liftoff request may require input and must keep control available.
+func can_fast_forward() -> bool:
+	if not enabled or not wait_controls_visible or not _preconditions_met or SimClock.paused or SimClock.controls_locked() \
+			or proc.get("training", false) or not Bus.get_value("sim.faults.active", []).is_empty():
+		return false
+	var st := current()
+	if st.get("action") not in ["wait_until", "advance_time"]:
+		return false
+	for axis in FLIGHT_AXES:
+		if absf(float(Bus.get_value(axis, 0.0))) > 0.025:
+			return false
+	if st.get("action") == "advance_time":
+		return float(st.get("seconds", 0.0)) >= 1.0
+	if st.get("target") == "mission.event.retro_1":
+		return Bus.get_value("seq.auto_retro_armed", false) and Bus.get_value("mission.retrofire_get_s", -1.0) > SimClock.get_seconds
+	if _elapsed >= float(st.get("timeout_s", 1500.0)):
+		return false
+	var phase := str(Bus.get_value("mission.phase", ""))
+	if st.get("expect") == "phase":
+		return (phase == "launch" and st.equals == "insertion") \
+			or (phase == "coast_to_entry" and st.equals == "reentry") \
+			or (phase == "main_descent" and st.equals == "splashdown")
+	match st.get("target"):
+		"mission.event.beco": return phase == "launch"
+		"guid.retro_att_ok": return phase == "retro_prep" and Bus.get_value("guid.att_error_deg") != null
+		"retro.complete", "seq.ind.jett_retro": return phase == "retrofire"
+		"aero.blackout", "dyn.accel_g": return phase == "reentry"
+		"dyn.alt_m": return phase in ["reentry", "chute_descent"] and st.has("lt")
+		"recovery.main_full_open": return phase == "main_descent"
+	return false
+
+
+func _set_wait_rate(active: bool) -> void:
+	_changing_rate = true
+	fast_forwarding = active
+	SimClock.rate = WAIT_RATE if active else 1.0
+	_changing_rate = false
+
+
+func toggle_fast_forward() -> void:
+	if fast_forwarding:
+		cancel_fast_forward()
+	elif can_fast_forward():
+		_wait_cancelled = false
+		_set_wait_rate(true)
+
+
+func cancel_fast_forward() -> void:
+	if fast_forwarding:
+		_wait_cancelled = true
+		_set_wait_rate(false)
+
+
+func _on_rate_changed(_rate: float) -> void:
+	# A manual override has priority for the rest of this chain of waits.
+	if not _changing_rate and (fast_forwarding or auto_advance_waits):
+		fast_forwarding = false
+		_wait_cancelled = true
+
+
+func _on_pause_changed(paused: bool) -> void:
+	if paused:
+		cancel_fast_forward()
+
+
+func _update_fast_forward() -> void:
+	if current().get("action") not in ["wait_until", "advance_time"]:
+		cancel_fast_forward()
+		_wait_cancelled = false
+	elif fast_forwarding and not can_fast_forward():
+		cancel_fast_forward()
+	elif auto_advance_waits and not fast_forwarding and not _wait_cancelled and SimClock.rate == 1.0 and can_fast_forward():
+		_set_wait_rate(true)
+
+
+## Available to the timeline even when another checklist is selected.
+## These are observed GET stamps, independent of radio power and coverage.
+func blackout_events() -> Dictionary:
+	var events := {}
+	if _entry_blackout_seen and _blackout_start_get != null:
+		events.blackout_start = _blackout_start_get
+	if _entry_blackout_seen and _blackout_end_get != null:
+		events.blackout_end = _blackout_end_get
+	return events
+
+
+func blackout_status() -> String:
+	if not Bus.get_value("aero.blackout", false):
+		return ""
+	if _blackout_start_get == null or SimClock.get_seconds - _blackout_start_get < 1.0:
+		return "Radio blackout active"
+	return "Radio blackout · %s elapsed" % _minutes_seconds(floori(SimClock.get_seconds - _blackout_start_get + 1e-9))
 
 
 ## Sampled at the guide's refresh rate. Changing telemetry must not emit
@@ -410,11 +636,8 @@ func wait_feedback() -> Dictionary:
 	match st.get("action", ""):
 		"wait_until":
 			feedback = _condition_feedback(st)
-			if bool(Bus.get_value("aero.blackout", false)):
-				var blackout := "Radio blackout active"
-				if _blackout_start_get != null:
-					var seconds := floori(SimClock.get_seconds - float(_blackout_start_get) + 1e-9)
-					blackout = "Radio blackout · %s elapsed" % _minutes_seconds(maxi(0, seconds))
+			var blackout := blackout_status()
+			if not blackout.is_empty():
 				feedback.text += "\n" + blackout
 		"set_hand_controller":
 			if not st.has("for_s") or _hand_hold_met:
@@ -441,6 +664,10 @@ func _condition_feedback(st: Dictionary) -> Dictionary:
 		if transition.get("channel") == "dyn.alt_m" and transition.has("lt"):
 			return _altitude_feedback(float(transition.lt))
 	match target:
+		"mission.event.retro_1":
+			var due := float(Bus.get_value("mission.retrofire_get_s", -1.0))
+			if due >= 0.0:
+				return _countdown(due - SimClock.get_seconds, _elapsed)
 		"mission.event.beco":
 			if st.get("is_true", false) and phase.get("events", {}).has("beco"):
 				return _countdown(float(phase.events.beco) - SimClock.get_seconds, _elapsed)
@@ -505,6 +732,8 @@ func _countdown(remaining: float, elapsed: float) -> Dictionary:
 
 
 func _minutes_seconds(seconds: int) -> String:
+	if seconds >= 3600:
+		return "%02d:%02d:%02d" % [floori(seconds / 3600.0), floori(seconds / 60.0) % 60, seconds % 60]
 	return "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 
@@ -545,8 +774,8 @@ func describe_step(st: Dictionary) -> String:
 			"pull_breaker": return "%s — %s" % [label, "OFF" if lever else "PULL"]
 			"push_breaker": return "%s — %s" % [label, "ON" if lever else "PUSH"]
 	if action == "wait_until":
-		if st.get("expect") == "phase" and PHASE_NAMES.has(st.get("equals")):
-			return "Wait for " + str(PHASE_NAMES[st.equals]).to_lower()
+		if st.get("expect") == "phase" and FLIGHT.PHASE_NAMES.has(st.get("equals")):
+			return "Wait for " + str(FLIGHT.PHASE_NAMES[st.equals]).to_lower()
 		if st.get("is_true", false):
 			match st.get("target"):
 				"aero.blackout": return "Wait for radio blackout to begin"
@@ -562,7 +791,7 @@ func describe_step(st: Dictionary) -> String:
 		"advance_time": return "Wait %s simulation seconds" % _number(st.get("seconds", 0.0))
 		"inject_mission_event":
 			var event := str(st.get("event", ""))
-			return "Start liftoff with T; wait for launch." if event == "liftoff" else "Wait for " + str(EVENT_NAMES.get(event, _humanize(event)))
+			return "Press T or wrist START FLT for liftoff." if event == "liftoff" else "Wait for " + str(EVENT_NAMES.get(event, _humanize(event)))
 		"set_hand_controller":
 			var parts := PackedStringArray()
 			for axis in ["pitch", "yaw", "roll"]:
@@ -625,7 +854,7 @@ func _condition_text(st: Dictionary) -> String:
 	if st.has("is_true"): return "%s: %s" % [name, "yes" if ProcedureRunner._truthy(st["is_true"]) else "no"]
 	if st.has("equals"):
 		var value: Variant = st["equals"]
-		if channel == "mission.phase": return "%s: %s" % [name, PHASE_NAMES.get(value, _humanize(str(value)))]
+		if channel == "mission.phase": return "%s: %s" % [name, FLIGHT.PHASE_NAMES.get(value, _humanize(str(value)))]
 		for row in _rows.values():
 			if row.get("channel", "") == channel: return "%s: %s" % [name, _control_value(row, value)]
 		if channel.begins_with("seq.ind.") and (value is int or value is float):
@@ -649,9 +878,17 @@ func _number(value: Variant) -> String:
 func _publish() -> void:
 	var info := progress()
 	var next_control := _control_target(current()) if enabled and warning().is_empty() else ""
+	# Point the reader and ring at the failed check without changing the
+	# actual step. Only a flight command or real ignition can satisfy it.
+	var text := step_text() if enabled else ""
+	if next_control == "ManFireRetro" and proc.get("mission") == "gemini_4" and RETRO.relevant(self):
+		var check := RETRO.new({})
+		if not check.ready or check.automatic:
+			next_control = check.target
+			text = check.instruction if not check.instruction.is_empty() else check.reason
 	var values := {"id": proc.get("id", ""), "title": title(), "step": info["current"],
 		"current": info["current"], "total": info["total"], "done": info["done"],
-		"next_control": next_control, "text": step_text() if enabled else "",
+		"next_control": next_control, "text": text,
 		"status": status(), "can_acknowledge": can_acknowledge()}
 	for key in values:
 		Bus.set_value("present.checklist." + key, values[key])

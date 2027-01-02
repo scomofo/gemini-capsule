@@ -24,11 +24,49 @@ class RadioClips extends Node:
 	]
 	var action_index := 0
 	var action_enabled := true
+	var subtitles_enabled := true
+	var replay_available := false
+	var replays := 0
 	var action_title := ""
 	func toggle_action_audio() -> void:
 		action_enabled = not action_enabled
 	func toggle_action_clip(index: int) -> void:
 		action_title = action_clips[index].title if action_title.is_empty() else ""
+	func replay_last() -> void:
+		replays += 1
+	func can_replay() -> bool:
+		return replay_available
+
+class PracticeFlight extends Node:
+	var rejected := false
+	var retries := 0
+	var selected := 0
+	var armed := false
+	var shortcuts := false
+	func show_help() -> void:
+		shortcuts = true
+	func timeline() -> String:
+		return "Launch\n" + "Flight log entry\n".repeat(16) + "Splashdown"
+	func debrief() -> String:
+		return "Peak load 4 g"
+	func retry_count() -> int:
+		return 2
+	func retry_label() -> String:
+		return "Retry %d" % selected
+	func can_retry() -> bool:
+		return true
+	func next_retry() -> void:
+		selected = 1 - selected
+	func retry() -> void:
+		retries += 1
+	func surprise_label() -> String:
+		return "Disarm" if armed else "Arm surprise fault"
+	func toggle_surprise() -> void:
+		armed = not armed
+	func hint() -> Dictionary:
+		return {"text": "Main bus off", "target": "MainBatt1", "detail": "Select ON.", "rejected": rejected}
+	func control_note(_id: String) -> String:
+		return "Control note"
 
 var viewport: SubViewport
 var rig: ReadingRig
@@ -530,7 +568,16 @@ func test_radio_clip_controls_work_independently_of_automatic_play_and_checklist
 	var audio := RadioClips.new()
 	viewport.add_child(audio)
 	guide.action_audio = audio
+	guide.show_view("audio")
+	assert_true(guide._clip_button.is_visible_in_tree())
+	guide._subtitles.pressed.emit()
+	assert_false(audio.subtitles_enabled)
+	assert_true(guide._replay.disabled)
+	audio.replay_available = true
 	guide.refresh()
+	assert_false(guide._replay.disabled)
+	guide._replay.pressed.emit()
+	assert_eq(audio.replays, 1)
 	var epoch := Bus.command_epoch
 	guide._action_toggle.pressed.emit()
 	assert_false(audio.action_enabled)
@@ -547,6 +594,7 @@ func test_radio_clip_controls_work_independently_of_automatic_play_and_checklist
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_lte(guide._panel.size.x, 320.0)
+	guide._back.pressed.emit()
 	guide._toggle_density()
 	assert_false(guide._clip_button.is_visible_in_tree())
 	assert_true(guide._now_playing.is_visible_in_tree())
@@ -562,6 +610,7 @@ func test_radio_clip_controls_work_independently_of_automatic_play_and_checklist
 func test_wrist_clip_selection_and_playback_share_the_xr_checklist() -> void:
 	_build(true)
 	var audio := RadioClips.new()
+	audio.replay_available = true
 	viewport.add_child(audio)
 	guide.action_audio = audio
 	guide.catalog[0].title = "Start here: cockpit familiarization"
@@ -570,6 +619,11 @@ func test_wrist_clip_selection_and_playback_share_the_xr_checklist() -> void:
 	menu.action_audio = audio
 	camera.add_child(menu)
 	menu._set_shown(true)
+	menu.activate("audio")
+	menu.activate("subtitles")
+	menu.activate("replay")
+	assert_false(audio.subtitles_enabled)
+	assert_eq(audio.replays, 1)
 	var epoch := Bus.command_epoch
 	assert_eq(menu._labels.calls.text, "CALLS ON")
 	menu.activate("calls")
@@ -591,6 +645,111 @@ func test_wrist_clip_selection_and_playback_share_the_xr_checklist() -> void:
 	assert_string_contains(guide._xr_text.text, "Archive · Radio check")
 	assert_eq(assist.step, 0)
 	assert_eq(Bus.command_epoch, epoch)
+
+
+func test_desktop_help_and_reports_keep_commands_and_confirmation_separate() -> void:
+	_build()
+	var flight := PracticeFlight.new()
+	viewport.add_child(flight)
+	guide.flight = flight
+	guide.refresh()
+	var epoch := Bus.command_epoch
+	guide._shortcuts.pressed.emit()
+	assert_true(flight.shortcuts)
+	assert_false(guide._help_text.visible)
+	flight.rejected = true
+	guide.refresh()
+	assert_true(guide._help_text.visible)
+	assert_string_contains(guide._help_text.text, "Main bus off")
+	assert_false(guide._help_text.text.contains("Select ON"))
+	flight.rejected = false
+	guide._help_button.pressed.emit()
+	assert_string_contains(guide._help_text.text, "Select ON")
+	guide._locate.pressed.emit()
+	assert_same(rig.focused, control)
+	assert_string_contains(guide._reader.text, "Control note")
+	guide._help_button.pressed.emit()
+	Bus.set_value("present.comfort.mode", "guided")
+	guide.refresh()
+	assert_true(guide._help_text.visible)
+	assert_string_contains(guide._help_text.text, "Main bus off")
+	guide._view_selector.item_selected.emit(GUIDE.VIEWS.find("timeline"))
+	assert_string_contains(guide._report_body.text, "Splashdown")
+	guide.acknowledge()
+	assert_eq(assist.step, 0, "report pages cannot skip a hidden checklist prompt")
+	guide.show_view("systems")
+	guide._system_selector.item_selected.emit(2)
+	assert_eq(guide._diagram.system_index, 2)
+	guide._diagram.locate.emit("MainBatt1")
+	assert_true(guide.is_checklist_page())
+	assert_true(guide._reader_box.is_visible_in_tree())
+	guide.show_view("debrief")
+	guide._surprise.pressed.emit()
+	assert_true(flight.armed)
+	guide._previous_save.pressed.emit()
+	assert_eq(guide._retry.text, "Retry 1")
+	guide._retry.pressed.emit()
+	guide._retry_cancel.pressed.emit()
+	assert_eq(flight.retries, 0)
+	guide._retry.pressed.emit()
+	guide._retry.pressed.emit()
+	assert_eq(flight.retries, 1)
+	assert_eq(Bus.command_epoch, epoch)
+
+
+func test_wrist_can_page_the_flight_log_and_review_a_save_before_retry() -> void:
+	_build(true)
+	var flight := PracticeFlight.new()
+	viewport.add_child(flight)
+	guide.flight = flight
+	var menu := WristMenu.new()
+	menu.guide = guide
+	camera.add_child(menu)
+	menu.activate("timeline")
+	assert_string_contains(guide._xr_text.text, "Launch")
+	assert_false(guide._xr_text.text.contains("Splashdown"))
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475)
+	menu.activate("next")
+	assert_string_contains(guide._xr_text.text, "Splashdown")
+	menu.activate("previous")
+	assert_string_contains(guide._xr_text.text, "Launch")
+	var epoch := Bus.command_epoch
+	menu.activate("systems")
+	assert_true(guide._xr_paths.visible)
+	assert_eq(guide._diagram.selected_control(), "MainBatt1")
+	menu.activate("systems")
+	assert_eq(guide._diagram.selected_control(), "Stack1A")
+	menu.activate("next")
+	assert_string_contains(guide._xr_text.text, "Oxygen")
+	assert_eq(guide._diagram.selected_control(), "O2HiRate")
+	assert_eq(Bus.command_epoch, epoch)
+	menu.activate("next_retry")
+	assert_false(guide._xr_paths.visible)
+	assert_string_contains(guide._xr_text.text, "Retry 1")
+	menu.activate("retry")
+	assert_eq(flight.retries, 0)
+	menu.activate("retry")
+	assert_eq(flight.retries, 1)
+	menu.activate("checklist")
+	assert_true(guide.is_checklist_page())
+
+
+func test_fast_forward_replaces_find_and_allows_a_manual_stop() -> void:
+	_build()
+	assist.load_data({"steps": [{"action": "advance_time", "seconds": 10.0}]})
+	assert_false(guide._find.visible)
+	assert_true(guide._fast_forward.visible)
+	guide._fast_forward.pressed.emit()
+	assert_true(assist.fast_forwarding)
+	assert_string_contains(guide._fast_forward.text, "Cancel")
+	guide._fast_forward.pressed.emit()
+	assert_eq(SimClock.rate, 1.0)
+	assert_eq(assist.step, 0)
+	Bus.set_value("present.comfort.authentic", true)
+	guide.toggle()
+	assert_true(guide.is_shown())
+	assert_false(guide._fast_forward.visible)
 
 
 func test_step_only_keeps_the_target_clear_and_does_not_advance_the_guide() -> void:

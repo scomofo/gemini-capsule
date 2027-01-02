@@ -20,6 +20,8 @@ func _ready() -> void:
 	assert(bool(Bus.get_value("audio.archive.available", false)))
 	var epoch := Bus.command_epoch
 	var get_s := SimClock.get_seconds
+	guide.show_view("audio")
+	assert(guide._preview_button.is_visible_in_tree())
 	guide._preview_button.pressed.emit()
 	assert(audio._preview.playing)
 	assert(not audio._archive.playing)
@@ -42,19 +44,26 @@ func _ready() -> void:
 	guide._clip_button.pressed.emit()
 	assert(audio._action.playing and audio.action_title == audio.action_clips[1].title)
 	main._menu.activate("play_clip")
+	guide.refresh()
+	assert(guide._replay.is_visible_in_tree() and not guide._replay.disabled)
+	guide._replay.pressed.emit()
+	assert(audio._action.playing and audio.action_title == audio.action_clips[1].title)
+	main._menu.activate("play_clip")
 	main._menu.activate("calls")
 	assert(audio.action_enabled and not audio._action.playing)
 	assert(Bus.command_epoch == epoch and SimClock.get_seconds == get_s)
 	var calls := {"ComputerOn": "Computer power check", "TimerStart": "Event timer and entry data"}
 	for id in calls:
+		guide.show_view("checklist")
 		main._controls[id].actuate_far(1)
 		SimClock.advance(SimClock.FIXED_DT)
 		main._controls[id].release()
-		guide.refresh()
+		guide.show_view("audio")
 		assert(audio._action.playing and audio.action_title == calls[id], id)
 		assert(guide._now_playing.text.contains(audio.action_title))
 		guide._clip_button.pressed.emit()
 		assert(not audio._action.playing)
+	guide.show_view("checklist")
 	assert(Bus.get_value("elec.load.computer.powered", false))
 	assert(Bus.get_value("time.event_timer_running", false))
 	# Check the actual archived pass at 1x with the real radio power feed.

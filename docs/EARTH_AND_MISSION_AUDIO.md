@@ -2,10 +2,25 @@
 
 ## Listen inside the simulator
 
-Open **C** and scroll down to **MISSION AUDIO** in the full guide. Select
+Open the guide with **C** and choose **Audio** in the first menu. Select
 one of nine historical radio exchanges and press **Play clip**. The same
-button stops it. In VR, cycle with **CLIP >** on the wrist menu and select
+button stops it. In VR, open **Audio** on the wrist, cycle with **CLIP >** and select
 **PLAY CLIP**. Open **CHECKLIST** to see the title.
+
+**Subtitles** shows timed CAPCOM and Gemini 4 dialogue on desktop or in the
+headset. Captions cover selected exchanges on all 26 scheduled recordings,
+including all nine action clips. The [listening guide](RADIO_CAPTIONS.md)
+lists the times and transcript pages. Other passages have no captions. The cues in
+`assets/data/missions/gemini_4/radio_captions.json` are edited for reading
+speed and aligned approximately to the recordings using the
+[Gemini IV technical transcript](https://www.nasa.gov/wp-content/uploads/2026/01/gt04-tec.pdf).
+
+**Replay last** (wrist **REPLAY**) repeats the latest clip or captioned
+exchange, even during a quiet gap. Before the first indexed exchange it
+uses up to 12 seconds of recent pass audio. Scripted text-only CAPCOM
+messages can be replayed with subtitles on.
+Replaying a call leaves your flight and checklist untouched. **Authentic**
+suppresses automatic action clips. You can still play the recordings yourself.
 
 **Auto-play on flight events** (**CALLS** on the wrist) starts on. The
 following actions play related Gemini IV recordings. Treat the voices and

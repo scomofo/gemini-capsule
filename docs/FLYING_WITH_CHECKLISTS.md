@@ -2,26 +2,59 @@
 
 You start in a practice orbit with the spacecraft powered. On desktop,
 **Step only** keeps the current instruction visible while you look for a
-control. Choose **Full list** to bring the checklist and audio controls back.
-The **Flight checklist** panel opens on the right. Start with **Cockpit
-familiarization** to learn the controls without starting a retrofire sequence.
-The checklist observes what you do; choosing a checklist does not operate the
-spacecraft or change its mission phase.
+control. Choose **Full list** to bring the menus back. Start with **Cockpit
+familiarization** in the **Flight guide** panel on the right. Selecting a
+checklist leaves the spacecraft controls and mission phase unchanged.
+
+## Choose your assistance level
+
+Use the right-hand menu at the top of the guide or the **Assistance** wrist tab.
+
+| Mode | How it works |
+|---|---|
+| **Guided** | Mission Control offers hints and accelerates eligible waits to 10×. It returns to 1× for the next crew action. |
+| **Assisted** | The default. Choose **Hint** or **10× until next step** as needed. |
+| **Authentic** | Hides automatic aids and suppresses action-triggered clips. Press **C** to open the guide yourself. |
+
+Mission Control reads the local spacecraft state. If a command fails, look for
+an amber explanation on the current step. **Locate control** points out a
+missing prerequisite. For example, a rejected retrofire can lead you to the
+specific unarmed squib. The reader and tooltips flag controls whose hardware
+effects are unmodeled. **Help [F1]** restores the fading shortcut line.
+
+## Checking retrofire
+
+In Guided and Assisted modes, look at the upper left during retro preparation
+or above the reading card in VR. The status stays visible when you hide the
+guide. Open **Checks** or **C → Retrofire** for the full list. On the wrist,
+use **Assistance → RETRO CHECKS** and **PREV / NEXT**.
+
+| Status | Crew action |
+|---|---|
+| **RETROFIRE INHIBITED** | Check the named electrical condition. **Locate** points to the switch or breaker. All four squibs must be armed. |
+| **RETROFIRE HOLD** | Review the unfinished crew checks, including RCS power, alignment and separation. The manual circuit is live and the button can still fire. |
+| **RETROFIRE READY** | Follow the current checklist step. For manual firing, lift the guard and press **MAN FIRE RETRO**. |
+| **AUTO RETRO ARMED** | Watch the scheduled ignition countdown. An active timer can fire with the manual breaker open. Review any amber crew warning. |
+
+At the manual firing step, **Find control** follows the missing check and
+returns to **MAN FIRE RETRO** when it clears. Opening the report or locating
+a control leaves that control untouched. If automatic power fails before
+ignition, check the manual prompt again.
+
+The automatic timer follows the historical mission clock at about
+**GET 97:40:01**. A short training flight can reach retro preparation
+many hours earlier. The normal full-flight checklist uses manual firing.
 
 ## Starting on the launch pad
 
-The normal start is already in orbit. If you select **Prelaunch: electrical
-power** there, the phase warning means you need a different starting scenario;
-it is not a check you can acknowledge with Continue.
-
-1. Press **C** and choose **Prelaunch: electrical power**.
-2. Choose **Start on launch pad**. Save with **F5** first if you want to keep
-   the current flight.
-3. Confirm **Start new flight**, or choose **Keep current flight** to cancel.
-4. The spacecraft restarts on the pad with power off and the checklist open.
-   Begin with **SECT 1 PWR — ON**, using **Find control** as needed.
-5. Finish that checklist, then choose **Launch and insertion** in the same
-   flight. Follow its steps and press **T** when instructed to start liftoff.
+1. In the practice orbit, save with **F5** if you want to keep this flight.
+2. Open **C → Checklist** and choose **Full flight · Pad to splashdown**.
+3. Choose **Start on launch pad** and confirm **Start new flight**, or choose
+   **Keep current flight** to cancel.
+4. Begin with **SECT 1 PWR — ON**. Use **Find control** as needed.
+5. Press **T** or wrist **START FLT** when prompted for liftoff. Stay on this
+   guide through launch, separation, retro preparation, retrofire, reentry,
+   splashdown and parachute release. This is a short practice flight.
 
 A new flight resets spacecraft systems, fuel and event history. It preserves
 your saved checkpoint and comfort preferences. **Restart this checklist**
@@ -74,6 +107,7 @@ it. Use **Hide** when you need the full view.
 
 | Guide | Starting point and purpose |
 |---|---|
+| Full flight · Pad to splashdown | Start on the pad or resume a flown mission at its current phase |
 | Cockpit familiarization | Default powered orbit start; learn navigation, zoom, switches and attitude input |
 | Prelaunch: electrical power | Cold pad start; choose **Start on launch pad** and confirm if your flight is already in orbit |
 | Launch and insertion | Pad, after configuring electrical power; press **T** when the guide requests liftoff |
@@ -85,9 +119,11 @@ it. Use **Hide** when you need the full view.
 | Computer orbit adjustment | Orbit coast with a powered guidance computer |
 | Emergency drills | Orbit coast with an explicit start for each simulated fault |
 
-These are individually selectable simulator procedures. In particular,
-**Retrofire** and **Entry and parachutes** include their own orbit preparation;
-they are not continuation pages for a flight that has already reached reentry.
+Standalone practice guides remain available. From practice orbit, **Retrofire**
+and **Entry and parachutes** include the necessary preparation. Later in flight
+they use the live phase and recorded one-shot events to join the sequence.
+The retro preparation jump starts at **MAN FIRE RETRO**. The entry jump
+starts with **RETRO PWR — SAFE**.
 The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges a note or the displayed training prompt. It cannot bypass a physical step.
@@ -107,12 +143,47 @@ checklist even in Authentic mode; the other comfort aids stay disabled.
 checklist is visible. Click inside the running game first if keyboard focus
 is still in the editor or another window.
 
-**P** pauses; **[ / ]** changes the time rate. Flight controls lock above 10×,
-but the wrist menu remains usable to reduce the rate. **F5** saves the flight;
-**F9** loads it and restarts the selected guide against the restored state.
-Guide progress is not part of the flight checkpoint.
+**P** pauses. **[ / ]** changes the time rate. **Cancel 10×** or wrist
+**WAIT** stops a guided fast-forward. Pausing, hiding the checklist or taking
+the sticks also interrupts it. Guided waits respect action audio, manual rate
+changes and active faults. Flight controls lock above 10×, and the wrist menu
+remains available to slow down.
+
+## Follow the mission and retry a phase
+
+Switch views with the first menu. **Back to checklist** returns to your step.
+
+- **Timeline** shows completed events with their Ground Elapsed Time (GET),
+  the next condition or scheduled countdown, and remaining milestones.
+  It records the start, end and duration of radio blackout. Descent estimates
+  use the current descent rate and can change as the capsule slows.
+- **Systems** shows live electrical, oxygen and propulsion paths. Green
+  indicates active parts. Click a marked box to inspect the corresponding
+  cockpit control. The diagram never operates a switch.
+- **Debrief** shows fuel use, peak acceleration, attitude rates, measured
+  retro alignment, fault response and up to 32 recent rejected commands.
+  Compare ignition, motor intervals, retro jettison and splashdown with Gemini IV. The landing
+  distance uses the mission file’s approximate reference point. Practice
+  flights follow a different ground track from the historical mission.
+
+**F5** saves the flight and guide position. **F9** restores them together.
+Older saves use the restored spacecraft state to determine the current step.
+Separate automatic checkpoints capture launch, orbital coast, retro preparation,
+coast to entry, reentry, drogue descent and main parachute descent. There is
+one slot per phase. In **Debrief**, cycle through **Previous save**, choose
+**Retry** for the named phase and confirm to replace the current flight.
+The manual save stays available.
 
 ## Emergency drills
+
+For a surprise exercise, choose **Arm surprise fault** in **Debrief** during
+normal orbital coast, or **SURPRISE FAULT** on the **Assistance** wrist tab.
+The option starts off. It schedules one eligible fault after 30–120 seconds
+of mission time. Press the same button to cancel before it starts. When the
+fault occurs the clock returns to 1× and the emergency checklist opens.
+F5 also saves an armed surprise. If you open another guide during recovery,
+choose **Resume emergency drill** in Debrief. Finish the recovery steps to
+resume the interrupted guide.
 
 Start from powered orbital coast and save with **F5** if you want to return
 to your current flight. Select an emergency from the list. At 1× or 10×,
@@ -136,7 +207,13 @@ The response timer follows mission time and freezes while paused.
 ## In a headset
 
 The checklist appears as a large reading card. Open the left wrist menu with
-the controller's **Menu** button or the palm-facing gesture:
+the controller's **Menu** button or the palm-facing gesture. **Flight** holds
+time, phase, report and retry controls. **PREV / NEXT** pages through the
+timeline and debrief or switches between systems diagrams. Press **SYSTEMS**
+again to highlight the next component and read its cockpit setting. **SAVE >** cycles
+checkpoints and two presses of **RETRY** restore one. **Assistance** holds
+guide and training controls, **Audio** holds radio controls, and **Settings**
+holds comfort controls and quit.
 
 - **CHECKLIST** shows or hides the card.
 - **NEXT GUIDE** selects the next named checklist.
@@ -178,13 +255,25 @@ The harness also checks cancelling and confirming a pad start, checkpoint
 preservation, completion of the prelaunch checklist, keyboard liftoff, and
 starting a fresh orbit flight through the wrist-menu callbacks.
 
+For a complete flight after importing the project, run the optional scenario
+below. It drives the current crew actions, checks 10× waits and 1× handoffs,
+restores a launch save and retries reentry. It uses separate temporary saves
+and disables automatic radio clips for this headless run.
+
+```sh
+godot --headless --xr-mode off --path . -s addons/gut/gut_cmdln.gd -gdir= -gtest=res://tools/test_guided_flight.gd -gexit
+```
+
 ## Mission audio
 
-Open **C** and scroll to **MISSION AUDIO** in the full guide. Pick a
+Open **C → Audio** to toggle **Subtitles** or **Replay last**. Pick a
 **Historical radio clip** and press **Play clip** or **Stop clip**. The guide
 shows what triggers that exchange. Automatic playback starts enabled and
 requires a powered UHF radio at 1× outside blackout. You can switch it off
 and still play any clip manually.
+
+Selected exchanges on all 26 recordings have timed captions, including all
+nine clips. See the [listening guide](RADIO_CAPTIONS.md) for timestamps.
 
 In VR, use **CALLS** to toggle automatic playback, **CLIP >** to cycle through
 the exchanges and **PLAY CLIP** to listen. The checklist card shows the title.

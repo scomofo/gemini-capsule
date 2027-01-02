@@ -46,6 +46,17 @@ static func retro_squib() -> bool:
 	return armed("retro") and (bus("oams_squib_1") or bus("oams_squib_2"))
 
 
+## Normal firing circuits only. The emergency salvo has individual motor
+## contacts. Guidance and separation checks are crew procedure, not wiring.
+static func retro_ready(feed: String) -> bool:
+	if not powered(feed) or not retro_squib():
+		return false
+	for i in range(1, 5):
+		if int(Bus.get_value("ctl.seq.retro_squib_%d" % i, 0)) != 1:
+			return false
+	return true
+
+
 static func publish() -> void:
 	for id in definitions():
 		Bus.set_value("elec.feed.%s.powered" % id, powered(id))

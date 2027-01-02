@@ -36,6 +36,7 @@ var liftoff_jd: float = 2438915.136099537
 var rate: float = 1.0:
 	set(value):
 		rate = value
+		_rate_index = maxi(RATES.find(rate), 0)
 		rate_changed.emit(rate)
 		Bus.set_value("sys.controls_locked", rate > INTERACTIVE_MAX_RATE)
 
@@ -87,6 +88,7 @@ func frame(delta: float) -> void:
 ## advances run every step.
 func advance(sim_seconds: float, max_steps: int = -1) -> void:
 	_accumulator += sim_seconds
+	var frame_rate := rate
 	var steps := 0
 	# Small epsilon so that e.g. advance(1.0) yields exactly 50 steps despite
 	# float rounding in the repeated subtraction.
@@ -97,6 +99,11 @@ func advance(sim_seconds: float, max_steps: int = -1) -> void:
 		_step(dt)
 		_accumulator -= dt
 		steps += 1
+		# A guide may return control during this frame. Discard only its
+		# unused accelerated frame budget, never a scripted advance().
+		if max_steps >= 0 and rate < frame_rate:
+			_accumulator = 0.0
+			break
 	if max_steps >= 0 and steps >= max_steps and _accumulator >= FIXED_DT:
 		push_warning("SimClock: dropped %.2f s of simulation time" % _accumulator)
 		_accumulator = 0.0
@@ -200,6 +207,5 @@ func restore(d: Dictionary) -> void:
 	get_seconds = float(d["get_s"])
 	liftoff_jd = float(d["liftoff_jd"])
 	rate = float(d.get("rate", 1.0))
-	_rate_index = maxi(RATES.find(rate), 0)
 	paused = bool(d.get("paused", false))
 	_accumulator = 0.0

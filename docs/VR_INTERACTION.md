@@ -280,6 +280,18 @@ player is stationary in a chair. Mitigations:
 
 ## 5. Menus and helpers
 
+- **Flight** opens the timeline, systems diagrams and debrief. Use **PREV**
+  and **NEXT** to page through a report or change systems. Press **SYSTEMS**
+  again to inspect the next marked component. **WAIT** accelerates
+  an eligible checklist wait. **SAVE >** selects a checkpoint and pressing
+  **RETRY** twice replaces the current flight with it.
+- **Assistance** selects Guided, Assisted or Authentic mode and provides the
+  checklist reader, instructor, liftoff prompt and optional surprise training.
+  **RETRO CHECKS** opens the firing circuit and crew checks. **LOCATE** reads
+  the first affected control. During retro preparation in Guided or Assisted,
+  a status above the card stays visible even with the card closed.
+  **Audio** groups the clip, archive, subtitle and replay controls.
+  **Settings** groups eye height, comfort preferences, recenter and quit.
 - A wrist/palm menu (left hand) for: recentre, comfort settings, time
   acceleration, mission phase jump, checklist toggle, quit.
   Implemented in `src/presentation/wrist_menu.gd`: shows when the palm

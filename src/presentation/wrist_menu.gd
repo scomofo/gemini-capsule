@@ -3,11 +3,9 @@
 ## faces the head; on the desktop it rides on the camera and toggles with
 ## M. With optical hand tracking on the left hand the menu rides the
 ## tracked palm instead, and the palm gesture reads the palm joint; a fist
-## never opens it (a fist is a grab). Buttons: recentre, eye height up/down (seated-height calibration),
-## vignette, horizon aid, authentic mode, checklist highlight, time
-## slower/faster, pause, next checklist, phase jump (PHASE > picks the
-## destination, JUMP asks and a second JUMP confirms) and quit (QUIT, then
-## QUIT again to confirm). Comfort settings persist in
+## never opens it (a fist is a grab). Four tabs share one physical grid.
+## A second deliberate press confirms a phase jump, retry or quit.
+## Comfort settings persist in
 ## user://comfort.json. Presentation only: it never writes a ctl.* channel
 ## and never moves the camera.
 ##
@@ -22,8 +20,29 @@ const SETTINGS_PATH := "user://comfort.json"
 const HEIGHT_STEP := 0.01
 const HEIGHT_LIMIT := 0.15
 
-## Button id -> label, in layout order (3 columns).
+const MODES := ["guided", "assisted", "authentic"]
+const TABS := ["flight", "assistance", "audio", "settings"]
+const PAGES := {
+	"flight": [
+		"pause", "slower", "faster", "fast_forward",
+		"checklist", "timeline", "systems", "debrief",
+		"previous", "next", "next_retry", "retry",
+		"phase", "jump", "recenter", "hide"],
+	"assistance": [
+		"guided", "assisted", "authentic", "retrofire",
+		"checklist", "next_guide", "continue", "read",
+		"hint", "locate", "previous", "next",
+		"start_flight", "cancel_start", "surprise", "hide"],
+	"audio": ["calls", "next_clip", "play_clip", "archive", "subtitles", "replay", "checklist", "hide"],
+	"settings": ["recenter", "eye_up", "eye_down", "hide", "vignette", "horizon", "highlight", "quit"],
+}
 const BUTTONS := [
+	["flight", "FLIGHT"], ["assistance", "ASSISTANCE"], ["audio", "AUDIO"], ["settings", "SETTINGS"],
+	["guided", "GUIDED"], ["assisted", "ASSISTED"], ["fast_forward", "WAIT"],
+	["retrofire", "RETRO\nCHECKS"], ["timeline", "TIMELINE"], ["systems", "SYSTEMS"], ["debrief", "DEBRIEF"],
+	["previous", "< PREV"], ["next", "NEXT >"], ["retry", "RETRY"], ["surprise", "SURPRISE\nFAULT"],
+	["next_retry", "SAVE >"],
+	["hint", "HINT"], ["locate", "LOCATE"], ["subtitles", "SUBTITLES"], ["replay", "REPLAY"],
 	["recenter", "RECENTRE"], ["eye_up", "EYE +1cm"], ["eye_down", "EYE -1cm"],
 	["vignette", "VIGNETTE"], ["horizon", "HORIZON"], ["authentic", "AUTHENTIC"],
 	["highlight", "HILITE"], ["slower", "RATE -"], ["faster", "RATE +"],
@@ -40,8 +59,9 @@ const PHASES := [["prelaunch", "PAD"], ["orbit_coast", "ORBIT"],
 ## A JUMP or QUIT waits this long for its confirming second press
 ## (real time: the sim clock may be paused).
 const CONFIRM_MS := 5000
-const COLS := 3
-const PITCH := Vector2(0.045, 0.03)
+const COLS := 4
+const PITCH := Vector2(0.048, 0.038)
+const ACCENT := Color(0.48, 0.87, 0.73)
 
 ## Hand-local axis that points out of the palm; the menu shows when it
 ## faces the head. XR controller poses put +X roughly through the palm of
@@ -71,6 +91,8 @@ var guide_start: Callable
 var guide_cancel_start: Callable
 var archive_toggle: Callable
 var action_audio: Node
+var guide: Node
+var page := "flight"
 ## phase_jump(phase_id) replaces the flight; quit_app() ends the session.
 var phase_jump: Callable
 var quit_app: Callable
@@ -79,8 +101,9 @@ var highlight_enabled := true
 var settings_path: String = SETTINGS_PATH
 var _buttons: Dictionary = {}
 var _labels: Dictionary = {}
-var _confirming := ""   # "", "jump" or "quit"
+var _confirming := ""
 var _confirm_at_ms := 0
+var _retry_label := ""
 var _touch_layers: Dictionary = {}
 var _shown := false
 var _pinned := false   # desktop: shown by key, not by palm
@@ -91,7 +114,7 @@ var _hand_local := Transform3D.IDENTITY   # pose on the controller
 func _ready() -> void:
 	var back := MeshInstance3D.new()
 	var bm := BoxMesh.new()
-	bm.size = Vector3(PITCH.x * COLS + 0.01, PITCH.y * ceili(BUTTONS.size() / float(COLS)) + 0.02, 0.004)
+	bm.size = Vector3(PITCH.x * COLS + 0.01, PITCH.y * 5 + 0.01, 0.004)
 	back.mesh = bm
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.12, 0.13, 0.15, 0.9)
@@ -105,17 +128,16 @@ func _ready() -> void:
 		b.name = id
 		b.label = BUTTONS[i][1]
 		b.presentation_only = true
-		@warning_ignore("integer_division")
-		var row := i / COLS
-		var col := i % COLS
-		b.position = Vector3((col - (COLS - 1) / 2.0) * PITCH.x, (ceili(BUTTONS.size() / float(COLS)) - 1) / 2.0 * PITCH.y - row * PITCH.y, 0.0)
 		add_child(b)
-		b.activated.connect(_on_button.bind(id))
+		# A fingertip may select a tab during a physics overlap callback.
+		# Defer changes to the active collision shapes until it has returned.
+		b.activated.connect(_on_button.bind(id), CONNECT_DEFERRED if id in TABS or id in MODES or id == "hide" else 0)
+		b.get_node("Touch").get_child(0).shape.size = Vector3(0.04, 0.032, 0.04)
 		var l := Label3D.new()
 		l.text = BUTTONS[i][1]
 		l.font_size = 24
-		l.pixel_size = 0.0004
-		l.position = Vector3(0, 0.012, 0.004)
+		l.pixel_size = 0.00029
+		l.position = Vector3(0, 0.016, 0.013)
 		b.add_child(l)
 		_labels[id] = l
 		_buttons[id] = b
@@ -150,7 +172,7 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 func _process(_delta: float) -> void:
 	_process_confirm_timeout()
 	if _shown:
-		_refresh_clip_labels()
+		_refresh_status()
 	if head == null:
 		return
 	var d := NAN
@@ -231,25 +253,37 @@ func _unhandled_input(event: InputEvent) -> void:
 func _set_shown(on: bool, source: String = "") -> void:
 	_shown = on
 	if on:
-		_refresh_clip_labels()
+		_refresh_status()
 	if on and source != "":
 		Bus.set_value("present.menu.opened_by", source)
 	visible = on
+	var slots: Array = TABS + PAGES[page]
 	for id in _buttons:
 		var b: Node3D = _buttons[id]
-		if not on:
+		var slot := slots.find(id)
+		var aid: bool = id in ["hint", "locate", "highlight", "fast_forward"]
+		b.visible = slot >= 0 and not (aid and comfort and comfort.authentic)
+		if b.visible:
+			@warning_ignore("integer_division")
+			b.position = Vector3((slot % COLS - 1.5) * PITCH.x, (2 - slot / COLS) * PITCH.y - 0.006, 0)
+		else:
+			# Off-page controls must also stay out of fingertip distance tests.
+			b.position = Vector3.DOWN
+		var active := on and b.visible
+		if not active:
 			# A hidden near-field button may never receive area_exited.
 			b._touching = null
 			b.release()
 		var t: Area3D = b.get_node_or_null("Touch")
 		if t:
-			t.monitoring = on
-			t.monitorable = on
+			t.monitoring = active
+			t.monitorable = active
 			# Invisible menu buttons must not intercept cabin pointer rays.
-			t.collision_layer = int(_touch_layers.get(id, 1)) if on else 0
+			t.collision_layer = int(_touch_layers.get(id, 1)) if active else 0
 	if not on:
 		_disarm()
 	Bus.set_value("present.menu.visible", on)
+	Bus.set_value("present.menu.page", page)
 
 
 func is_shown() -> bool:
@@ -260,6 +294,7 @@ func is_shown() -> bool:
 ## Loading flight truth must not revert the user's latest menu preferences.
 func publish_state() -> void:
 	Bus.set_value("present.menu.visible", _shown)
+	Bus.set_value("present.menu.page", page)
 	Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
 	if rig:
 		Bus.set_value("player.eye_height_offset_m", rig.height_offset)
@@ -272,10 +307,23 @@ func activate(id: String) -> void:
 	_on_button(id)
 
 
+func set_mode(mode: String) -> void:
+	if comfort == null or mode not in MODES:
+		return
+	comfort.mode = mode
+	comfort.update_from_bus()
+	save_settings()
+	_set_shown(_shown)
+
+
 func _on_button(id: String) -> void:
 	# Any other button cancels a pending JUMP/QUIT confirmation.
 	if id != _confirming:
 		_disarm()
+	if id in TABS:
+		page = id
+		_set_shown(_shown)
+		return
 	match id:
 		"recenter":
 			if rig and rig.has_method("recenter"):
@@ -295,10 +343,8 @@ func _on_button(id: String) -> void:
 			if comfort:
 				comfort.horizon_aid = not comfort.horizon_aid
 				save_settings()
-		"authentic":
-			if comfort:
-				comfort.authentic = not comfort.authentic
-				save_settings()
+		"guided", "assisted", "authentic":
+			set_mode("assisted" if id == "authentic" and comfort and comfort.authentic else id)
 		"highlight":
 			highlight_enabled = not highlight_enabled
 			Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
@@ -309,8 +355,22 @@ func _on_button(id: String) -> void:
 			SimClock.faster()
 		"pause":
 			SimClock.paused = not SimClock.paused
+		"fast_forward", "timeline", "systems", "debrief", "retrofire", "previous", "next", "hint", "locate", "surprise", "next_retry":
+			if guide:
+				guide.menu_action(id)
+		"retry":
+			if guide and guide.flight:
+				if _retry_label != guide.flight.retry_label():
+					_disarm()
+				_retry_label = guide.flight.retry_label()
+				if guide.flight.can_retry() and _confirmed(id):
+					guide.flight.retry()
+				else:
+					guide.show_view("debrief")
 		"checklist":
-			if checklist_next.is_valid():
+			if guide and not guide.is_checklist_page():
+				guide.show_view("checklist")
+			elif checklist_next.is_valid():
 				checklist_next.call()
 		"next_guide":
 			if guide_next.is_valid():
@@ -330,6 +390,12 @@ func _on_button(id: String) -> void:
 		"archive":
 			if archive_toggle.is_valid():
 				archive_toggle.call()
+		"subtitles":
+			if action_audio:
+				action_audio.subtitles_enabled = not action_audio.subtitles_enabled
+		"replay":
+			if action_audio:
+				action_audio.replay_last()
 		"calls", "next_clip", "play_clip":
 			if is_instance_valid(action_audio) and not action_audio.action_clips.is_empty():
 				match id:
@@ -361,6 +427,26 @@ func _refresh_clip_labels() -> void:
 	_labels["calls"].text = "CALLS ON" if action_audio.action_enabled else "CALLS OFF"
 	_labels["next_clip"].text = "CLIP >\n%d/%d" % [action_audio.action_index + 1, action_audio.action_clips.size()]
 	_labels["play_clip"].text = "PLAY CLIP" if action_audio.action_title.is_empty() else "STOP CLIP"
+
+
+func _refresh_status() -> void:
+	for id in TABS:
+		_labels[id].modulate = ACCENT if id == page else Color.WHITE
+	if comfort:
+		for id in MODES:
+			_labels[id].modulate = ACCENT if id == comfort.mode else Color.WHITE
+	_labels["pause"].text = "RESUME" if SimClock.paused else "PAUSE"
+	if guide and guide.assist:
+		var assist: Node = guide.assist
+		_labels["fast_forward"].text = ("CANCEL\n%d×" if assist.fast_forwarding else "%d× WAIT") % assist.WAIT_RATE
+		_labels["fast_forward"].modulate = Color.WHITE if assist.fast_forwarding or assist.can_fast_forward() else Color.GRAY
+	if guide and guide.flight:
+		_labels["retry"].modulate = Color.WHITE if guide.flight.can_retry() else Color.GRAY
+		_labels["next_retry"].modulate = Color.WHITE if guide.flight.retry_count() > 1 else Color.GRAY
+	if action_audio:
+		_labels["subtitles"].text = "SUBS ON" if action_audio.subtitles_enabled else "SUBS OFF"
+		_labels["replay"].modulate = Color.GRAY if action_audio.has_method("can_replay") and not action_audio.can_replay() else Color.WHITE
+	_refresh_clip_labels()
 
 
 ## The selected phase-jump destination id.
@@ -399,6 +485,8 @@ func _refresh_confirm_labels() -> void:
 		_labels["jump"].text = ("CONFIRM\n" if _confirming == "jump" else "JUMP\n") + dest
 	if _labels.has("quit"):
 		_labels["quit"].text = "CONFIRM\nQUIT" if _confirming == "quit" else "QUIT"
+	if _labels.has("retry"):
+		_labels["retry"].text = "CONFIRM\nRETRY" if _confirming == "retry" else "RETRY"
 	Bus.set_value("present.menu.phase_choice", phase_choice())
 	Bus.set_value("present.menu.confirming", _confirming)
 
@@ -408,6 +496,7 @@ func settings() -> Dictionary:
 		"vignette": comfort.vignette_enabled if comfort else true,
 		"horizon": comfort.horizon_aid if comfort else false,
 		"authentic": comfort.authentic if comfort else false,
+		"mode": comfort.mode if comfort else "assisted",
 		"highlight": highlight_enabled,
 		"eye_height_offset_m": rig.height_offset if rig and "height_offset" in rig else 0.0,
 	}
@@ -438,7 +527,9 @@ func apply_settings() -> void:
 	if comfort:
 		comfort.vignette_enabled = bool(_loaded.get("vignette", comfort.vignette_enabled))
 		comfort.horizon_aid = bool(_loaded.get("horizon", comfort.horizon_aid))
-		comfort.authentic = bool(_loaded.get("authentic", comfort.authentic))
+		var mode: String = str(_loaded.get("mode", "authentic" if _loaded.get("authentic", false) else "assisted"))
+		comfort.mode = mode if mode in MODES else "assisted"
+		comfort.update_from_bus()
 	highlight_enabled = bool(_loaded.get("highlight", highlight_enabled))
 	Bus.set_value("present.checklist.highlight_enabled", highlight_enabled)
 	if rig and "height_offset" in rig:
@@ -454,3 +545,5 @@ func apply_preferences(values: Dictionary) -> void:
 	_loaded = values.duplicate(true)
 	apply_settings()
 	publish_state()
+	if _shown:
+		_set_shown(true)

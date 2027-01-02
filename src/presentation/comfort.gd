@@ -4,7 +4,7 @@
 ##
 ## Reads:  guid.rate.*, aero.q_dyn_pa, guid.att.lvlh
 ## Writes: present.comfort.vignette (0..1), present.comfort.horizon (bool),
-##         present.comfort.authentic (bool)
+##         present.comfort.authentic (bool), present.comfort.mode
 extends Node3D
 
 ## Vignette starts at this body rate (deg/s) and is full at vignette_full.
@@ -13,8 +13,17 @@ extends Node3D
 @export var vignette_enabled: bool = true
 ## Stabilised horizon ring (inauthentic aid), off by default.
 @export var horizon_aid: bool = false
-## Authentic mode disables every aid regardless of the switches above.
-@export var authentic: bool = false
+@export_enum("guided", "assisted", "authentic") var mode := "assisted"
+## Existing saves and callers use this flag. Turning off the override
+## restores the normal assisted flight without switching out of Guided.
+var authentic: bool:
+	get:
+		return mode == "authentic"
+	set(value):
+		if value:
+			mode = "authentic"
+		elif mode == "authentic":
+			mode = "assisted"
 
 ## Presentation time constant in seconds, independent of the mission clock.
 const FADE_SECONDS := 0.12
@@ -86,3 +95,4 @@ func update_from_bus(delta: float = 0.0) -> void:
 	Bus.set_value("present.comfort.vignette", v)
 	Bus.set_value("present.comfort.horizon", horizon)
 	Bus.set_value("present.comfort.authentic", authentic)
+	Bus.set_value("present.comfort.mode", mode)

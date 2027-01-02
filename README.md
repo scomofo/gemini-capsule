@@ -84,10 +84,22 @@ checklist. **Find control** zooms in on the current target. For the first
 battery exercise, MAIN BATT 1 starts OFF, so the guide can advance straight
 to ON. Follow the requested setting shown in the guide.
 
-For a pad start, save your current flight with **F5** if you want to keep
-it. Select **Prelaunch: electrical power**, choose **Start on launch pad**,
-then confirm **Start new flight**. Complete that checklist, select
-**Launch and insertion** and press **T** when it requests liftoff.
+For a continuous flight, save your current flight with **F5** if you want to keep
+it. Select **Full flight · Pad to splashdown**, choose **Start on launch pad**
+and confirm **Start new flight**. Press **T** when the guide requests liftoff.
+Follow the same checklist through parachute release.
+
+The **Flight guide** opens in **Assisted** mode by default. Choose **Guided**
+for automatic hints and 10× during eligible waits, or **Authentic** to hide
+the aids. The first menu switches between **Checklist**, **Timeline**,
+**Systems**, **Debrief**, **Audio** and **Retrofire**. Debrief includes checkpoint retry,
+an optional surprise drill in orbit and a comparison with Gemini IV.
+
+During retro preparation, **RETROFIRE INHIBITED** names the first electrical
+blocker. Select **Checks** to see the four squibs and locate the affected
+control. **HOLD** flags unfinished crew checks. **READY** means the manual
+circuit and checks are clear. An armed automatic timer shows its countdown.
+See [Flying with the checklist](docs/FLYING_WITH_CHECKLISTS.md).
 
 | Input | Action |
 |---|---|
@@ -107,7 +119,8 @@ then confirm **Start new flight**. Complete that checklist, select
 | M | Wrist menu (recentre, eye height, comfort aids, time rate, checklist); in VR the left Menu button or the palm gesture |
 | Point at a switch (desktop) / look at it (VR) | Tooltip with its name and position after half a second |
 | F2 | Toggle full telemetry; the default readout shows mission time, phase and attitude rates |
-| F5, F9 | Save / load a flight checkpoint. Loading restarts the selected checklist |
+| F1 | Show the shortcut line again |
+| F5, F9 | Save / load your flight and checklist position. Automatic saves are separate |
 
 The checklist opens by default. If a saved **AUTHENTIC** preference hides
 it, press **C**. Switch and condition steps advance when the simulator
@@ -154,8 +167,9 @@ The portholes now show NASA photographic Earth terrain, a separate cloud layer,
 a blue atmospheric limb and a catalogued star field. The view follows the flight;
 the default heads-up attitude can point the hatch windows toward space.
 
-Press **C** and scroll to **MISSION AUDIO** to play nine action-labeled
-Gemini IV clips or the full 3:57 sample. Six clips also play automatically
+Open **C → Audio** to play nine action-labeled Gemini IV clips or the full
+3:57 sample, turn subtitles on or off and replay the last transmission.
+Six clips also play automatically in Assisted or Guided mode
 on matching flight events with UHF powered at 1× outside blackout. Use
 **Auto-play on flight events** or wrist **CALLS** to toggle them. Scheduled
 passes still follow mission time. [Controls and sources](docs/EARTH_AND_MISSION_AUDIO.md).
