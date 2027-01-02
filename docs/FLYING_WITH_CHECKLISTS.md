@@ -92,6 +92,14 @@ The panel displays unmet starting conditions instead of silently advancing.
 Waits require the actual indicated condition or elapsed simulation time.
 **Continue** acknowledges a note or the displayed training prompt. It cannot bypass a physical step.
 
+During a wait, check **Current step** on desktop or the reading card in VR.
+Scheduled events show time remaining in simulation minutes and seconds.
+For events that depend on the flight, the guide shows a live measurement or
+elapsed time. The desktop bar tracks progress toward the current target.
+For example, before radio blackout the percentage measures heating relative
+to the blackout threshold. Once blackout begins, the guide tracks how long
+it has lasted alongside the acceleration and altitude checks.
+
 If a saved **AUTHENTIC** setting hides the panel on startup, press **C** or
 click **Checklist [C]** at the bottom right. An explicit request opens the
 checklist even in Authentic mode; the other comfort aids stay disabled.
@@ -172,9 +180,14 @@ starting a fresh orbit flight through the wrist-menu callbacks.
 
 ## Mission audio
 
-In the **C** guide, the **MISSION AUDIO** section explains whether a recording
-exists at the current mission time. **Listen to mission recording (3:57)** plays
-the bundled Gemini IV archive sample without changing your flight or checklist;
-the same button stops it. In VR, use wrist **ARCHIVE**. Only the GET 097:00:09
-pass is bundled so far. See [Earth view and mission audio](EARTH_AND_MISSION_AUDIO.md)
-for scheduled-playback behavior and the porthole view.
+Open **C** and scroll to **MISSION AUDIO** in the full guide. Pick a
+**Historical radio clip** and press **Play clip** or **Stop clip**. The guide
+shows what triggers that exchange. Automatic playback starts enabled and
+requires a powered UHF radio at 1× outside blackout. You can switch it off
+and still play any clip manually.
+
+In VR, use **CALLS** to toggle automatic playback, **CLIP >** to cycle through
+the exchanges and **PLAY CLIP** to listen. The checklist card shows the title.
+The separate **ARCHIVE** button plays the 3:57 sample. See
+[Earth view and mission audio](EARTH_AND_MISSION_AUDIO.md) for the trigger
+list and scheduled playback.

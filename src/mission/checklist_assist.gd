@@ -95,12 +95,21 @@ const PHASE_NAMES := {
 var _rows: Dictionary = {}
 var _entered_step: int = -1
 var _elapsed: float = 0.0
+var _start_altitude: Variant
+var _blackout_start_get: Variant
+var _phases: Dictionary = {}
+var _aero: Dictionary = {}
 var _hand_held: float = 0.0
 var _hand_hold_met := false
 var _press_seen := false
 var _released_since_entry := false
 var _preconditions_met := false
 var _published: Dictionary = {}
+
+
+func configure_waits(mission: Mission, aero_config: Dictionary) -> void:
+	_phases = mission.phases()
+	_aero = aero_config
 
 
 func _ready() -> void:
@@ -132,6 +141,7 @@ func load(file_path: String) -> void:
 func load_data(data: Dictionary) -> void:
 	_ensure_layout()
 	proc = data.duplicate(true)
+	_blackout_start_get = null
 	step = 0
 	# When reopening a running exercise (including F9), resume at the active
 	# fault. Replaying its setup could require resetting a still-tripped breaker.
@@ -241,6 +251,7 @@ func _enter_step() -> void:
 	step = clampi(step, 0, proc.get("steps", []).size())
 	_entered_step = step
 	_elapsed = 0.0
+	_start_altitude = Bus.get_value("dyn.alt_m")
 	_hand_held = 0.0
 	_hand_hold_met = false
 	_press_seen = false
@@ -259,6 +270,9 @@ func _check_preconditions() -> void:
 
 
 func _on_bus_value_changed(channel: String, value: Variant) -> void:
+	# One blackout can span several checklist steps. Only time an onset we saw.
+	if channel == "aero.blackout":
+		_blackout_start_get = SimClock.get_seconds if value else null
 	if not enabled or not _preconditions_met or _entered_step != step:
 		return
 	var st := current()
@@ -386,6 +400,114 @@ func _control_target(st: Dictionary) -> String:
 	return str(st.get("target", "")) if st.get("action", "") in ["set_control", "press_control", "pull_control", "pull_breaker", "push_breaker"] else ""
 
 
+## Sampled at the guide's refresh rate. Changing telemetry must not emit
+## changed on every physics tick. A procedure timeout is never an event ETA.
+func wait_feedback() -> Dictionary:
+	if not enabled or not _preconditions_met or _entered_step != step:
+		return {}
+	var st := current()
+	var feedback: Dictionary
+	match st.get("action", ""):
+		"wait_until":
+			feedback = _condition_feedback(st)
+			if bool(Bus.get_value("aero.blackout", false)):
+				var blackout := "Radio blackout active"
+				if _blackout_start_get != null:
+					var seconds := floori(SimClock.get_seconds - float(_blackout_start_get) + 1e-9)
+					blackout = "Radio blackout · %s elapsed" % _minutes_seconds(maxi(0, seconds))
+				feedback.text += "\n" + blackout
+		"set_hand_controller":
+			if not st.has("for_s") or _hand_hold_met:
+				return {}
+			feedback = _countdown(float(st.for_s) - _hand_held, _hand_held)
+		"advance_time":
+			# step_text already includes the remaining seconds.
+			var duration := maxf(float(st.get("seconds", 0.0)), SimClock.FIXED_DT)
+			feedback = {"text": "", "fraction": _elapsed / duration}
+		_:
+			return {}
+	if SimClock.paused:
+		feedback.text = "Paused" if feedback.text.is_empty() else feedback.text + " · Paused"
+	return feedback
+
+
+func _condition_feedback(st: Dictionary) -> Dictionary:
+	var target := str(st.get("target", ""))
+	var phase: Dictionary = _phases.get(Bus.get_value("mission.phase", ""), {})
+	var transition: Dictionary = phase.get("on", {})
+	if st.get("expect") == "phase" and phase.get("next") == st.get("equals"):
+		if transition.has("get_s"):
+			return _countdown(float(transition.get_s) - SimClock.get_seconds, _elapsed)
+		if transition.get("channel") == "dyn.alt_m" and transition.has("lt"):
+			return _altitude_feedback(float(transition.lt))
+	match target:
+		"mission.event.beco":
+			if st.get("is_true", false) and phase.get("events", {}).has("beco"):
+				return _countdown(float(phase.events.beco) - SimClock.get_seconds, _elapsed)
+		"seq.ind.jett_retro":
+			var remaining = Bus.get_value("seq.jett_retro_remaining_s")
+			if remaining != null:
+				return _countdown(remaining, _elapsed)
+		"recovery.main_full_open":
+			var fired = Bus.get_value("mission.event_get.main")
+			if fired != null and _aero.has("chutes"):
+				var main: Dictionary = _aero.chutes.main
+				var opens := float(fired) + float(main.disreef_after_s) + float(main.inflate_s)
+				return _countdown(opens - SimClock.get_seconds, _elapsed)
+		"aero.blackout":
+			var heat = Bus.get_value("aero.heating_proxy")
+			var threshold := float(_aero.get("blackout_heating_proxy", 0.0))
+			if heat != null and st.get("is_true", false) and threshold > 0.0:
+				var fraction := clampf(float(heat) / threshold, 0.0, 1.0)
+				return {"text": "Heating at %d%% of threshold" % floori(fraction * 100.0), "fraction": fraction}
+		"dyn.alt_m":
+			if st.has("lt"):
+				return _altitude_feedback(float(st.lt))
+		"dyn.accel_g":
+			var accel = Bus.get_value(target)
+			if accel != null and float(st.get("gt", 0.0)) > 0.0:
+				return {"text": "Acceleration %.3f g" % accel,
+					"fraction": clampf(float(accel) / float(st.gt), 0.0, 1.0)}
+		"guid.retro_att_ok":
+			var error = Bus.get_value("guid.att_error_deg")
+			if error != null:
+				return {"text": "Attitude error %.1f°" % error}
+		"guid.rate.roll":
+			var roll = Bus.get_value(target)
+			if roll != null:
+				return {"text": "Roll rate %.1f°/s" % roll}
+		"retro.complete":
+			var delta_v = Bus.get_value("retro.delta_v_mps")
+			if delta_v != null:
+				return {"text": "Velocity change %.1f m/s" % delta_v}
+	return _elapsed_feedback()
+
+
+func _elapsed_feedback() -> Dictionary:
+	return {"text": "%s elapsed" % _minutes_seconds(floori(_elapsed + 1e-9))}
+
+
+func _altitude_feedback(goal: float) -> Dictionary:
+	var altitude = Bus.get_value("dyn.alt_m")
+	if altitude == null:
+		return _elapsed_feedback()
+	var result := {"text": "Altitude %.0f m · %.0f m to go" % [altitude, maxf(0.0, float(altitude) - goal)]}
+	if _start_altitude != null and _start_altitude > goal:
+		result.fraction = clampf(inverse_lerp(_start_altitude, goal, altitude), 0.0, 1.0)
+	return result
+
+
+func _countdown(remaining: float, elapsed: float) -> Dictionary:
+	if remaining <= 1e-9:
+		return _elapsed_feedback()
+	return {"text": "%s remaining" % _minutes_seconds(ceili(remaining - 1e-9)),
+		"fraction": elapsed / (elapsed + remaining)}
+
+
+func _minutes_seconds(seconds: int) -> String:
+	return "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
+
+
 func step_text(index: int = -1) -> String:
 	if index < 0 or index == step:
 		if not warning().is_empty(): return warning()
@@ -422,8 +544,19 @@ func describe_step(st: Dictionary) -> String:
 			"pull_control": return "%s — PULL" % label
 			"pull_breaker": return "%s — %s" % [label, "OFF" if lever else "PULL"]
 			"push_breaker": return "%s — %s" % [label, "ON" if lever else "PUSH"]
-	if st.has("expect") or action == "wait_until":
-		return ("Wait for " if action == "wait_until" else "Verify ") + _condition_text(st)
+	if action == "wait_until":
+		if st.get("expect") == "phase" and PHASE_NAMES.has(st.get("equals")):
+			return "Wait for " + str(PHASE_NAMES[st.equals]).to_lower()
+		if st.get("is_true", false):
+			match st.get("target"):
+				"aero.blackout": return "Wait for radio blackout to begin"
+				"guid.retro_att_ok": return "Wait for retro alignment"
+				"retro.complete": return "Wait for the retro burn to finish"
+				"recovery.main_full_open": return "Wait for the main parachute to open fully"
+			return "Wait for " + _channel_name(str(st.get("target", "")))
+		return "Wait for " + _condition_text(st)
+	if st.has("expect"):
+		return "Verify " + _condition_text(st)
 	match action:
 		"note": return "Read this step, then choose Continue."
 		"advance_time": return "Wait %s simulation seconds" % _number(st.get("seconds", 0.0))

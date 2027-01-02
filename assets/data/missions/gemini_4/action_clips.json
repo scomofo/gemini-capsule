@@ -1,0 +1,65 @@
+[
+  {
+    "id": "GT4_CRO_23_CONFIG",
+    "title": "Computer power check",
+    "trigger": "Auto · COMPUTER powers up",
+    "file": "computer_power_check.ogg",
+    "start_s": 45.96, "end_s": 60.5
+  },
+  {
+    "id": "GT4_CRO_26_TRACKING_CONFIG",
+    "title": "Reentry beacon and antenna",
+    "trigger": "Auto · C RNTY to CONT or ANT SEL to RNTY",
+    "file": "set_reentry_tracking.mp3",
+    "start_s": 18.15, "end_s": 38.9
+  },
+  {
+    "id": "GT4_CRO_28_THRUSTER_CHECK",
+    "title": "Check thrusters 9 and 10",
+    "trigger": "Auto · Both aft thrusters fire together",
+    "file": "check_thrusters_9_and_10.ogg",
+    "start_s": 128.35, "end_s": 138.6
+  },
+  {
+    "id": "GT4_CRO_28_CHECKLIST",
+    "title": "Pre-retro checklist complete",
+    "trigger": "Auto · SEP ADAPT separates the equipment section",
+    "file": "complete_pre_retro_checklist.ogg",
+    "start_s": 0.0, "end_s": 2.18
+  },
+  {
+    "id": "GT4_CRO_28_ENTRY_PARAMS",
+    "title": "Event timer and entry data",
+    "trigger": "Auto · START runs the event timer",
+    "file": "start_event_timer.ogg",
+    "start_s": 75.98, "end_s": 128.15
+  },
+  {
+    "id": "GT4_CRO_28_REENTRY_TIMES",
+    "title": "Blackout and landing times",
+    "trigger": "Auto · JETT RETRO separates the retro section",
+    "file": "brief_blackout_and_landing.ogg",
+    "start_s": 27.15, "end_s": 75.98
+  },
+  {
+    "id": "GT4_CRO_23_MODE_STATUS",
+    "title": "Check computer mode",
+    "trigger": "Manual only · Computer shutdown anomaly",
+    "file": "check_computer_mode.ogg",
+    "start_s": 63.9, "end_s": 104.15
+  },
+  {
+    "id": "GT4_CRO_23_FAILURE_REPORT",
+    "title": "Report computer malfunction",
+    "trigger": "Manual only · Malfunction light report",
+    "file": "report_computer_malfunction.ogg",
+    "start_s": 207.20, "end_s": 231.6
+  },
+  {
+    "id": "GT4_CRO_26_REV62_MAP",
+    "title": "Rev 62 map update",
+    "trigger": "Manual only · Map readback",
+    "file": "read_back_rev_62_map.mp3",
+    "start_s": 39.05, "end_s": 75.85
+  }
+]

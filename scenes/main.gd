@@ -121,6 +121,7 @@ func _ready() -> void:
 	var menu := WRIST_MENU.new()
 	_menu = menu
 	menu.name = "WristMenu"
+	menu.action_audio = $Presentation/AudioDirector
 	menu.setup(_rig, comfort, cam, _rig.get_node("LeftHand") if _xr_interface else null, _toggle_checklist)
 	if _xr_interface:
 		# A tracked left hand carries the menu on its palm (VR_INTERACTION.md §2).
@@ -191,8 +192,10 @@ func _ready() -> void:
 	_guide.name = "CockpitGuide"
 	$Presentation.add_child(_guide)
 	_guide.start_flight_requested.connect(_request_checklist_flight)
+	$Presentation/ChecklistAssist.configure_waits(mission, _dynamics.aero.cfg)
 	$Presentation/ChecklistAssist.training_requested.connect(_request_training_action)
 	_guide.archive_toggle = $Presentation/AudioDirector.toggle_archive_preview
+	_guide.action_audio = $Presentation/AudioDirector
 	_guide.setup($Presentation/ChecklistAssist, _controls, _rig, cam, _xr_interface != null, catalog)
 	if CHECKLISTS.has(_starting_checklist_path):
 		_guide.select_index(CHECKLISTS.find(_starting_checklist_path))
@@ -206,6 +209,7 @@ func _ready() -> void:
 	Bus.subscribe("ctl.elec.cabin_lights", func(v): _cabin_light.light_color = Color(1.0, 0.18, 0.12) if int(v) == 2 else white)
 	if _starting_checkpoint != "":
 		_load_flight(_starting_checkpoint)
+	$Presentation/AudioDirector.listen_for_actions = true
 
 
 ## A direct orbit start is a powered spacecraft: set the switches the
@@ -337,9 +341,14 @@ func _load_flight(path: String) -> bool:
 	for c in SESSION_CHANNELS:
 		if Bus.has_channel(c):
 			session[c] = Bus.get_value(c)
-	if not _runtime.load_checkpoint(path):
+	var audio := $Presentation/AudioDirector
+	audio.listen_for_actions = false
+	var restored := _runtime.load_checkpoint(path)
+	audio.listen_for_actions = true
+	if not restored:
 		push_error("Main: checkpoint restore failed: " + _runtime.last_checkpoint_error)
 		return false
+	audio.flight_restored()
 	# A checkpoint carries flight truth, not the headset session; the restore
 	# cleared the bus, so republish the session the runtime will not repeat.
 	for c in session:
@@ -364,6 +373,7 @@ func _replace_flight(phase: String, checklist_path: String, checkpoint: String =
 	replacement._starting_checkpoint = checkpoint
 	replacement._starting_phase_index = _menu.phase_index
 	replacement._starting_preferences = _menu.settings()
+	replacement.get_node("Presentation/AudioDirector").action_enabled = $Presentation/AudioDirector.action_enabled
 	replacement._checkpoint_path = _checkpoint_path
 	var rec := get_node_or_null("Presentation/VrAcceptanceRecorder")
 	if rec:

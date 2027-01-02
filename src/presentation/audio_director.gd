@@ -14,6 +14,8 @@ extends Node
 const SAMPLE_RATE := 22050.0
 const AUDIO_ASSET_REGISTRY_PATH := "res://assets/data/presentation/audio_assets.json"
 const RECORDINGS := preload("res://src/presentation/mission_recordings.gd")
+const ACTION_CLIPS := "res://assets/data/missions/gemini_4/action_clips.json"
+const ACTION_DIR := "res://assets/audio/comms/gemini_4/actions/"
 const GENERATED_FRAMES_META := &"_generated_audio_frames"
 ## Recovery defaults only. Editable working estimates live in the registry;
 ## these preserve sound when a row/field is absent or malformed.
@@ -64,6 +66,18 @@ var _fan: AudioStreamPlayer
 var _breath: AudioStreamPlayer
 var _archive: AudioStreamPlayer
 var _preview: AudioStreamPlayer
+var _action: AudioStreamPlayer
+## AudioStreamPlayer.playing is false while paused. Retain the active
+## exchange until the clip ends, is interrupted or is explicitly stopped.
+var _current_action: Dictionary = {}
+var _automatic := false
+var action_clips: Array[Dictionary] = []
+var action_enabled := true
+var action_index := 0
+var action_title: String:
+	get: return _current_action.get("title", "")
+## Initial control positions and checkpoint publication are not crew actions.
+var listen_for_actions := false
 var preview_path: String = RECORDINGS.SAMPLE_PATH
 var _archive_cue_id := ""
 var _archive_asset_path := ""
@@ -101,6 +115,16 @@ func _ready() -> void:
 	_preview.name = "ArchivePreview"
 	_preview.finished.connect(stop_archive_preview)
 	add_child(_preview)
+	_action = AudioStreamPlayer.new()
+	_action.name = "ActionClip"
+	_action.finished.connect(_stop_action)
+	add_child(_action)
+	var manifest = JSON.parse_string(FileAccess.get_file_as_string(ACTION_CLIPS))
+	if manifest is Array:
+		for clip in manifest:
+			if clip is Dictionary and clip.has_all(["id", "title", "trigger", "file"]) \
+					and RECORDINGS.stream_for(ACTION_DIR + clip.file) != null:
+				action_clips.append(clip)
 	_publish_preview()
 	if enabled:
 		_setup_continuous_layer(_rumble, "rumble")
@@ -204,6 +228,8 @@ func _on_bus(channel: String, value: Variant) -> void:
 	# scene leaves the tree but before its queued deletion disconnects Bus.
 	if not is_inside_tree():
 		return
+	if listen_for_actions and enabled and action_enabled:
+		_on_flight_action(channel, value)
 	if channel.begins_with("ctl."):
 		if channel.begins_with("ctl.hand_controller") or channel.begins_with("ctl.timer"):
 			return
@@ -241,6 +267,91 @@ func _on_bus(channel: String, value: Variant) -> void:
 		_queue_archive_sync()
 
 
+## These are historical illustrations, never a source of mission state.
+## Use accepted effects for interlocked controls, including actual valve
+## and timer operation. The two radio selectors have only switch positions.
+func _on_flight_action(channel: String, value: Variant) -> void:
+	var id := ""
+	match channel:
+		"elec.load.computer.powered":
+			if value and Bus.get_value("ctl.comp.on", 0) == 1:
+				id = "GT4_CRO_23_CONFIG"
+		"ctl.comms.beacon.c_rnty", "ctl.comms.ant_sel":
+			if value == 1:
+				id = "GT4_CRO_26_TRACKING_CONFIG"
+		"prop.thruster.oams_9.on", "prop.thruster.oams_10.on":
+			if value and Bus.get_value("prop.thruster.oams_9.on", false) and Bus.get_value("prop.thruster.oams_10.on", false):
+				id = "GT4_CRO_28_THRUSTER_CHECK"
+		"time.event_timer_running":
+			if value and Bus.get_value("ctl.timer.start", false):
+				id = "GT4_CRO_28_ENTRY_PARAMS"
+		"mission.event.sep_equip":
+			if value and Bus.get_value("mission.phase", "") == "retro_prep":
+				id = "GT4_CRO_28_CHECKLIST"
+		"mission.event.sep_retro":
+			if value and Bus.get_value("mission.phase", "") == "retrofire":
+				id = "GT4_CRO_28_REENTRY_TIMES"
+		_:
+			return
+	if id.is_empty() or SimClock.paused or not _can_receive_action() or _preview.playing:
+		return
+	# Never cut off a manual selection or restart the same call for two
+	# adjacent switches. A new event supersedes an older automatic call.
+	if not _current_action.is_empty() and (not _automatic or _current_action.id == id):
+		return
+	for clip in action_clips:
+		if clip.id == id:
+			_play_action(clip, true)
+			return
+
+
+func _can_receive_action() -> bool:
+	return SimClock.rate == 1.0 and not Bus.get_value("aero.blackout", false) \
+		and (Bus.get_value("elec.load.uhf_1.powered", false) or Bus.get_value("elec.load.uhf_2.powered", false)) \
+		and not (Bus.get_value("comms.cue.active", false) and Bus.get_value("comms.cue.asset_ready", false))
+
+
+func toggle_action_audio() -> void:
+	action_enabled = not action_enabled
+	if not action_enabled and _automatic:
+		_stop_action()
+
+
+func toggle_action_clip(index: int) -> void:
+	if not _current_action.is_empty():
+		_stop_action()
+	elif index >= 0 and index < action_clips.size():
+		_play_action(action_clips[index], false)
+
+
+func _play_action(clip: Dictionary, automatic: bool) -> void:
+	var stream := RECORDINGS.stream_for(ACTION_DIR + clip.file)
+	if stream == null:
+		return
+	if _preview.playing:
+		stop_archive_preview()
+	_stop_archive()
+	_action.stop()
+	_action.stream_paused = false
+	_action.stream = stream
+	_action.play()
+	_automatic = automatic
+	_current_action = clip
+
+
+func _stop_action() -> void:
+	_action.stop()
+	_action.stream_paused = false
+	_current_action = {}
+	_automatic = false
+	_queue_archive_sync()
+
+
+func flight_restored() -> void:
+	_stop_action()
+	_publish_preview()
+
+
 func _queue_archive_sync(_value: Variant = null) -> void:
 	if not _archive_sync_queued:
 		_archive_sync_queued = true
@@ -264,6 +375,7 @@ func toggle_archive_preview() -> void:
 	if stream == null:
 		_publish_preview()
 		return
+	_stop_action()
 	_stop_archive()
 	_preview.stream = stream
 	_preview.play()
@@ -291,6 +403,13 @@ func _sync_archive() -> void:
 	if _preview != null and _preview.playing:
 		_stop_archive()
 		return
+	if not _current_action.is_empty():
+		if not _automatic:
+			return
+		if _can_receive_action():
+			_action.stream_paused = SimClock.paused
+			return
+		_stop_action()
 	var active := bool(Bus.get_value("comms.cue.active", false))
 	var ready := bool(Bus.get_value("comms.cue.asset_ready", false))
 	var cue_id := String(Bus.get_value("comms.cue.id", ""))

@@ -163,7 +163,7 @@ func tick(_dt: float) -> void:
 	# JETT RETRO is a crew action after the 45 s cue, not an automatic event.
 	if _edge("ctl.seq.jett_retro") and _retro_sequence_powered() \
 			and int(Bus.get_value("ctl.seq.retro_jett_arm", 0)) == 1 \
-			and _jett_retro_cued():
+			and _jett_retro_remaining() == 0.0:
 		latched["jett_retro"] = true
 
 	# Landing buses must be armed before the crew chute controls can fire.
@@ -213,12 +213,12 @@ func _abort_controls() -> void:
 				latched["abort_retro_%d" % i] = true
 
 
-func _jett_retro_cued() -> bool:
+func _jett_retro_remaining() -> Variant:
 	var abort_at = Bus.get_value("mission.event_get.abort_salvo", null)
 	var retro_at = Bus.get_value("mission.event_get.retro_1", null)
 	var fired = retro_at if retro_at != null else abort_at
 	var delay := abort_jett_delay_s if abort_at != null else 45.0
-	return fired != null and SimClock.get_seconds - float(fired) >= delay
+	return maxf(0.0, delay - (SimClock.get_seconds - float(fired))) if fired != null else null
 
 
 func _telelight(name: String, cue: bool) -> int:
@@ -264,7 +264,9 @@ func publish_state() -> void:
 	Bus.set_value("seq.ind.sep_elec", OFF if retro_jett_done else _telelight("sep_elec", tr30))
 	Bus.set_value("seq.ind.sep_adapt", OFF if retro_jett_done else _telelight("sep_adapt", tr30))
 	Bus.set_value("seq.ind.arm_auto_retro", OFF if retro_jett_done else _telelight("arm_auto_retro", tr30))
-	Bus.set_value("seq.ind.jett_retro", OFF if retro_jett_done else (AMBER if _jett_retro_cued() else OFF))
+	var remaining = _jett_retro_remaining() if not retro_jett_done else null
+	Bus.set_value("seq.jett_retro_remaining_s", remaining)
+	Bus.set_value("seq.ind.jett_retro", AMBER if remaining == 0.0 else OFF)
 
 	for id in ["boost_shutdown", "abort_request", "abort_separation", "abort_salvo", "abort_retro_1", "abort_retro_2", "abort_retro_3", "abort_retro_4"]:
 		Bus.set_value("seq.cmd." + id, bool(latched[id]))

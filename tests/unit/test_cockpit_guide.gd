@@ -17,6 +17,19 @@ class ReadingRig extends Node3D:
 	func release_mouse_look() -> void:
 		releases += 1
 
+class RadioClips extends Node:
+	var action_clips := [
+		{"title": "Liftoff and vehicle status", "trigger": "On liftoff"},
+		{"title": "Radio check with the ground station", "trigger": "Manual only"},
+	]
+	var action_index := 0
+	var action_enabled := true
+	var action_title := ""
+	func toggle_action_audio() -> void:
+		action_enabled = not action_enabled
+	func toggle_action_clip(index: int) -> void:
+		action_title = action_clips[index].title if action_title.is_empty() else ""
+
 var viewport: SubViewport
 var rig: ReadingRig
 var camera: Camera3D
@@ -106,6 +119,70 @@ func test_live_state_and_find_do_not_actuate_or_advance_the_clock() -> void:
 	control.set_position_index(1)
 	guide.refresh()
 	assert_string_contains(guide._reader.text, "Current: ON", "reader follows the physical control")
+
+
+func test_blackout_meter_tracks_heating_then_follows_the_next_wait_in_step_only() -> void:
+	_build()
+	assist.configure_waits(Mission.load_default(), {"blackout_heating_proxy": 200.0})
+	assist.load_data({"steps": [
+		{"action": "wait_until", "target": "aero.blackout", "is_true": true, "timeout_s": 600.0},
+		{"action": "wait_until", "target": "dyn.accel_g", "gt": 1.0},
+		{"action": "wait_until", "target": "dyn.alt_m", "lt": 15240.0},
+		{"action": "note", "text": "End"},
+	]})
+	assert_false(guide._wait_bar.visible, "no invented progress without a heating sample")
+	Bus.set_value("aero.heating_proxy", 100.0)
+	guide._process(0.1)
+	assert_true(guide._wait_bar.visible)
+	assert_eq(guide._wait_bar.value, 0.5)
+	assert_string_contains(guide._state.text, "50%")
+	guide._toggle_density()
+	Bus.set_value("aero.heating_proxy", 160.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "80%")
+	assert_true(guide._wait_bar.is_visible_in_tree())
+	assert_eq(assist.step, 0)
+	Bus.set_value("dyn.accel_g", 0.25)
+	Bus.set_value("aero.blackout", true)
+	assist.tick(0.02)
+	assert_eq(guide._wait_bar.value, 0.25)
+	SimClock.advance(3.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "Radio blackout · 00:03 elapsed")
+	Bus.set_value("dyn.alt_m", 60000.0)
+	Bus.set_value("dyn.accel_g", 1.1)
+	SimClock.advance(2.0)
+	guide._process(0.1)
+	assert_string_contains(guide._state.text, "Radio blackout · 00:05 elapsed")
+	assert_eq(guide._wait_bar.value, 0.0, "the altitude bar starts fresh")
+	Bus.set_value("aero.blackout", false)
+	guide._process(0.1)
+	assert_false(guide._state.text.contains("blackout"))
+	Bus.set_value("dyn.alt_m", 15239.0)
+	assist.tick(0.02)
+	assert_false(guide._wait_bar.visible)
+	assert_false(guide._state.visible)
+
+
+func test_xr_wait_replaces_previous_control_reading_and_fits_card_during_blackout() -> void:
+	_build(true)
+	guide.catalog[0].title = "Entry and parachutes"
+	Bus.set_value("dyn.alt_m", 61500.0)
+	Bus.set_value("aero.blackout", true)
+	assist.load_data({"steps": [
+		{"action": "set_control", "target": "MainBatt1", "value": "ON"},
+		{"action": "wait_until", "target": "dyn.alt_m", "lt": 15240.0},
+	]})
+	guide.inspect_current()
+	assert_string_contains(guide._xr_text.text, "CONTROL READER")
+	control.set_position_index(1)
+	assist.tick(0.02)
+	assert_string_contains(guide._xr_text.text, "46260 m to go")
+	assert_string_contains(guide._xr_text.text, "Radio blackout active")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475)
+	guide.read_control("MainBatt1")
+	assert_string_contains(guide._xr_text.text, "CONTROL READER", "reading during the wait still works")
 
 
 func test_reader_only_describes_a_guard_when_the_control_has_one() -> void:
@@ -445,6 +522,75 @@ func test_audio_button_explains_availability_and_delegates_without_advancing_che
 	guide.refresh()
 	assert_true(guide._preview_button.disabled)
 	assert_string_contains(guide._audio_status.text, "Recording missing")
+
+
+func test_radio_clip_controls_work_independently_of_automatic_play_and_checklist() -> void:
+	_build()
+	assert_false(guide._clip_controls.visible)
+	var audio := RadioClips.new()
+	viewport.add_child(audio)
+	guide.action_audio = audio
+	guide.refresh()
+	var epoch := Bus.command_epoch
+	guide._action_toggle.pressed.emit()
+	assert_false(audio.action_enabled)
+	assert_string_contains(guide._action_toggle.text, "OFF")
+	assert_eq(guide._clip_selector.item_count, 2)
+	guide._clip_selector.item_selected.emit(1)
+	assert_eq(audio.action_index, 1)
+	assert_eq(guide._clip_trigger.text, "Manual only")
+	guide._clip_button.pressed.emit()
+	assert_eq(audio.action_title, audio.action_clips[1].title)
+	assert_eq(guide._clip_button.text, "Stop clip")
+	guide._width = 320.0
+	guide._layout_desktop()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_lte(guide._panel.size.x, 320.0)
+	guide._toggle_density()
+	assert_false(guide._clip_button.is_visible_in_tree())
+	assert_true(guide._now_playing.is_visible_in_tree())
+	assert_string_contains(guide._now_playing.text, "Radio check")
+	guide._toggle_density()
+	guide._clip_button.pressed.emit()
+	assert_false(guide._now_playing.visible)
+	assert_eq(audio.action_title, "")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.command_epoch, epoch)
+
+
+func test_wrist_clip_selection_and_playback_share_the_xr_checklist() -> void:
+	_build(true)
+	var audio := RadioClips.new()
+	viewport.add_child(audio)
+	guide.action_audio = audio
+	guide.catalog[0].title = "Start here: cockpit familiarization"
+	assist.load("res://assets/data/tutorials/first_run.json")
+	var menu := WristMenu.new()
+	menu.action_audio = audio
+	camera.add_child(menu)
+	menu._set_shown(true)
+	var epoch := Bus.command_epoch
+	assert_eq(menu._labels.calls.text, "CALLS ON")
+	menu.activate("calls")
+	assert_eq(menu._labels.calls.text, "CALLS OFF")
+	menu.activate("next_clip")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "Clip 2 · Radio check")
+	menu.activate("play_clip")
+	assert_eq(menu._labels.play_clip.text, "STOP CLIP")
+	menu.activate("next_clip")
+	guide.refresh()
+	assert_string_contains(guide._xr_text.text, "Clip 1 · Liftoff")
+	assert_string_contains(guide._xr_text.text, "Archive · Radio check")
+	await get_tree().process_frame
+	assert_lte(guide._xr_text.get_aabb().size.y, 0.475)
+	menu._set_shown(false)
+	guide.refresh()
+	assert_false(guide._xr_text.text.contains("Liftoff"))
+	assert_string_contains(guide._xr_text.text, "Archive · Radio check")
+	assert_eq(assist.step, 0)
+	assert_eq(Bus.command_epoch, epoch)
 
 
 func test_step_only_keeps_the_target_clear_and_does_not_advance_the_guide() -> void:

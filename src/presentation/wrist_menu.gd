@@ -31,6 +31,7 @@ const BUTTONS := [
 	["next_guide", "NEXT GUIDE"], ["continue", "CONTINUE"], ["read", "READ CTRL"],
 	["start_flight", "START FLT"], ["cancel_start", "CANCEL"], ["archive", "ARCHIVE"],
 	["phase", "PHASE >"], ["jump", "JUMP\nORBIT"], ["quit", "QUIT"],
+	["calls", "CALLS"], ["next_clip", "CLIP >"], ["play_clip", "PLAY CLIP"],
 ]
 ## Phase-jump destinations, in PHASE > order: id -> short label. main.gd
 ## maps each id to a fresh start (and a mission checkpoint where needed).
@@ -69,6 +70,7 @@ var guide_read: Callable
 var guide_start: Callable
 var guide_cancel_start: Callable
 var archive_toggle: Callable
+var action_audio: Node
 ## phase_jump(phase_id) replaces the flight; quit_app() ends the session.
 var phase_jump: Callable
 var quit_app: Callable
@@ -147,6 +149,8 @@ func setup(rig_node: Node3D, comfort_node: Node, head_node: Node3D, hand_node: N
 
 func _process(_delta: float) -> void:
 	_process_confirm_timeout()
+	if _shown:
+		_refresh_clip_labels()
 	if head == null:
 		return
 	var d := NAN
@@ -226,6 +230,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _set_shown(on: bool, source: String = "") -> void:
 	_shown = on
+	if on:
+		_refresh_clip_labels()
 	if on and source != "":
 		Bus.set_value("present.menu.opened_by", source)
 	visible = on
@@ -324,6 +330,16 @@ func _on_button(id: String) -> void:
 		"archive":
 			if archive_toggle.is_valid():
 				archive_toggle.call()
+		"calls", "next_clip", "play_clip":
+			if is_instance_valid(action_audio) and not action_audio.action_clips.is_empty():
+				match id:
+					"calls":
+						action_audio.toggle_action_audio()
+					"next_clip":
+						action_audio.action_index = (action_audio.action_index + 1) % action_audio.action_clips.size()
+					"play_clip":
+						action_audio.toggle_action_clip(action_audio.action_index)
+				_refresh_clip_labels()
 		"phase":
 			phase_index = (phase_index + 1) % PHASES.size()
 			_refresh_confirm_labels()
@@ -337,6 +353,14 @@ func _on_button(id: String) -> void:
 			_dismiss()
 	if comfort and comfort.has_method("update_from_bus"):
 		comfort.update_from_bus()
+
+
+func _refresh_clip_labels() -> void:
+	if not is_instance_valid(action_audio) or action_audio.action_clips.is_empty():
+		return
+	_labels["calls"].text = "CALLS ON" if action_audio.action_enabled else "CALLS OFF"
+	_labels["next_clip"].text = "CLIP >\n%d/%d" % [action_audio.action_index + 1, action_audio.action_clips.size()]
+	_labels["play_clip"].text = "PLAY CLIP" if action_audio.action_title.is_empty() else "STOP CLIP"
 
 
 ## The selected phase-jump destination id.
