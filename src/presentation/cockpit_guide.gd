@@ -25,6 +25,7 @@ var archive_toggle: Callable
 var action_audio: Node
 var menu: WristMenu
 var flight: Node
+var operations: Callable
 var _view := "checklist"
 var _system_index := 0
 var _page := 0
@@ -71,6 +72,12 @@ var _resize_handle: Control
 var _selector: OptionButton
 var _title: Label
 var _progress: Label
+var _phases: HBoxContainer
+const PHASES := {
+	"Pad": ["prelaunch"], "Boost": ["launch", "launch_shutdown", "insertion"],
+	"Orbit": ["orbit_coast"], "Retro": ["retro_prep", "retrofire", "abort_retrofire"],
+	"Entry": ["coast_to_entry", "reentry"], "Chutes": ["chute_descent", "main_descent", "emergency_main_descent"], "Sea": ["splashdown"]
+}
 var _action: Label
 var _state: Label
 var _wait_bar: ProgressBar
@@ -572,8 +579,10 @@ func _build_desktop() -> void:
 	_panel.add_child(body)
 	var header := HBoxContainer.new()
 	body.add_child(header)
-	var caption := _label(header, "Caption", 14, ACCENT)
-	caption.text = "FLIGHT GUIDE"
+	var caption := _button(header, "Operations", "Ops [F3]", func():
+		if operations.is_valid():
+			operations.call())
+	caption.add_theme_color_override("font_color", ACCENT)
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_density = _button(header, "Density", "Step only", _toggle_density)
 	_density.size_flags_horizontal = Control.SIZE_SHRINK_END
@@ -594,6 +603,19 @@ func _build_desktop() -> void:
 	_selector.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	for item in catalog:
 		_selector.add_item(str(item.get("title", "Checklist")))
+	_phases = HBoxContainer.new()
+	_phases.add_theme_constant_override("separation", 3)
+	body.add_child(_phases)
+	for phase in PHASES:
+		var segment := _label(_phases, phase, 13, MUTED)
+		segment.text = phase
+		segment.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		segment.autowrap_mode = TextServer.AUTOWRAP_OFF
+		segment.add_theme_stylebox_override("normal", _style(Color("172934")))
+		var style: StyleBoxFlat = segment.get_theme_stylebox("normal")
+		style.set_content_margin_all(1)
+		style.set_corner_radius_all(4)
 	_progress = _label(body, "Progress", 15, MUTED)
 	_now_playing = _label(body, "NowPlaying", 15, ACCENT)
 	var scroll := ScrollContainer.new()
@@ -912,6 +934,16 @@ func _refresh_view() -> void:
 	_selector.visible = checklist and not _compact
 	_steps.visible = checklist
 	_progress.visible = checklist
+	_phases.visible = checklist and not _compact and get_viewport().get_visible_rect().size.y >= 650
+	if _phases.visible:
+		var current_phase: String = Bus.get_value("mission.phase", "")
+		for segment in _phases.get_children():
+			var here: bool = current_phase in PHASES[segment.text]
+			var style: StyleBoxFlat = segment.get_theme_stylebox("normal")
+			var bg := Color("215653") if here else Color("172934")
+			if style.bg_color != bg:
+				style.bg_color = bg
+				segment.add_theme_color_override("font_color", ACCENT if here else MUTED)
 	_footer.visible = checklist and not _compact
 	_shortcuts.visible = flight != null
 	_back.visible = not checklist
@@ -944,7 +976,9 @@ func _report_text() -> String:
 	match _view:
 		"retrofire": return _retro.state.report()
 		"timeline": return flight.timeline()
-		"systems": return "Select a component to find its control."
+		"systems":
+			var ancillary: Node = flight._main.get("_ancillary") if flight and flight.get("_main") else null
+			return "Select a component to find its control." + ("\n\n" + ancillary.report() if ancillary else "")
 		"debrief": return flight.debrief()
 	return ""
 

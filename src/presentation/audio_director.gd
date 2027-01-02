@@ -85,12 +85,40 @@ var action_title: String:
 ## Initial control positions and checkpoint publication are not crew actions.
 var listen_for_actions := false
 var preview_path: String = RECORDINGS.SAMPLE_PATH
+var effects_level := 1.0
+var ambience_level := 1.0
+var spatial := true
+var scheduled_archive := true
+var _positions := {}
+var _voices: Array[AudioStreamPlayer3D] = []
+var _voice_index := 0
+var _radio_gain := 1.0
 var _archive_cue_id := ""
 var _archive_asset_path := ""
 var _archive_sync_queued := false
 var _rng := RandomNumberGenerator.new()
+var _last_relay := -1000
 ## Off in headless tests: no stream playback, only counters.
 var enabled: bool = true
+
+
+func locate_switches(controls: Dictionary) -> void:
+	for control in controls.values():
+		if control is ControlBase and control.channel != "":
+			_positions[control.channel] = control
+	if enabled:
+		for i in 6:
+			var voice := AudioStreamPlayer3D.new()
+			voice.unit_size = 0.60
+			voice.max_db = 0.0
+			add_child(voice)
+			_voices.append(voice)
+
+
+func radio_level(level: float) -> void:
+	_radio_gain = level
+	for p in [_action, _preview, _archive, _players.squelch, _players.quindar]:
+		p.volume_db = linear_to_db(maxf(level, 0.0001))
 
 
 func _ready() -> void:
@@ -100,7 +128,7 @@ func _ready() -> void:
 	Bus.value_changed.connect(_on_bus)
 	SimClock.paused_changed.connect(_queue_archive_sync)
 	SimClock.rate_changed.connect(_queue_archive_sync)
-	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch"]:
+	for id in ["click", "breaker", "rotary", "button", "thump", "retro", "shock", "splash", "quindar", "squelch", "relay"]:
 		var p := AudioStreamPlayer.new()
 		p.name = id
 		add_child(p)
@@ -256,7 +284,17 @@ func _on_bus(channel: String, value: Variant) -> void:
 			if not value:
 				return   # button release is silent
 			kind = "button"
-		_play(kind)
+		_play(kind, channel)
+	elif channel in ["elec.bus.common_control.powered", "elec.bus.main.powered", "elec.load.ace.powered", "elec.load.computer.powered"]:
+		# Multiple relay contacts can follow one input in the same tick.
+		var now := Time.get_ticks_msec()
+		if listen_for_actions and now - _last_relay > 75 and SimClock.rate == 1.0:
+			_last_relay = now
+			_play("relay")
+	elif channel in ["comms.in_coverage", "aero.blackout"]:
+		if listen_for_actions and SimClock.rate == 1.0 and not SimClock.paused and preload("res://src/systems/comms.gd").receiver_available() \
+				and (channel == "aero.blackout" or not Bus.get_value("aero.blackout", false)):
+			_play("squelch")
 	elif channel.begins_with("prop.thruster.") and channel.ends_with(".on"):
 		var was: bool = _thruster_on.get(channel, false)
 		_thruster_on[channel] = bool(value)
@@ -265,7 +303,7 @@ func _on_bus(channel: String, value: Variant) -> void:
 	elif channel.begins_with("mission.event.") and bool(value) and not _events_seen.has(channel):
 		_events_seen[channel] = true
 		var id := channel.trim_prefix("mission.event.")
-		if EVENT_SOUNDS.has(id):
+		if EVENT_SOUNDS.has(id) and not (id == "retro_3" and FaultInjection.engaged("retro_3_out")):
 			_play(EVENT_SOUNDS[id])
 	elif channel == "comms.capcom.text" and str(value) != _last_capcom and str(value) != "":
 		_last_capcom = str(value)
@@ -288,7 +326,7 @@ func _on_bus(channel: String, value: Variant) -> void:
 
 ## These are historical illustrations, never a source of mission state.
 ## Use accepted effects for interlocked controls, including actual valve
-## and timer operation. The two radio selectors have only switch positions.
+## and timer operation. Selector clips illustrate the chosen switch position.
 func _on_flight_action(channel: String, value: Variant) -> void:
 	var id := ""
 	match channel:
@@ -326,8 +364,8 @@ func _on_flight_action(channel: String, value: Variant) -> void:
 
 func _can_receive_action() -> bool:
 	return SimClock.rate == 1.0 and not Bus.get_value("aero.blackout", false) and not Bus.get_value("present.comfort.authentic", false) \
-		and (Bus.get_value("elec.load.uhf_1.powered", false) or Bus.get_value("elec.load.uhf_2.powered", false)) \
-		and not (Bus.get_value("comms.cue.active", false) and Bus.get_value("comms.cue.asset_ready", false))
+		and preload("res://src/systems/comms.gd").receiver_available() \
+		and not (scheduled_archive and Bus.get_value("comms.cue.active", false) and Bus.get_value("comms.cue.asset_ready", false))
 
 
 ## Positions in archival recordings are independent of current flight GET.
@@ -375,6 +413,21 @@ func replay_last() -> void:
 		_message_until = Time.get_ticks_msec() + 8000
 	else:
 		_play_action(_last_call, false)
+
+
+func play_pass(cue: Dictionary, offset := 0.0, until := -1.0) -> bool:
+	if not cue.has_all(["asset_path", "id", "event", "duration_s"]) or offset < 0 or offset >= cue.duration_s:
+		return false
+	if RECORDINGS.stream_for(cue.asset_path) == null:
+		return false
+	var clip := {"pass_id": cue.id, "id": cue.id, "recording": cue.asset_path,
+		"title": cue.event.capitalize(), "start_s": 0.0, "from_s": offset}
+	if until > offset:
+		clip.until_s = until
+	else:
+		clip.full_pass = true
+	_play_action(clip, false)
+	return true
 
 
 ## Resolve from playback position so a seek also resets the replay target.
@@ -508,7 +561,7 @@ func _sync_archive() -> void:
 	var ready := bool(Bus.get_value("comms.cue.asset_ready", false))
 	var cue_id := String(Bus.get_value("comms.cue.id", ""))
 	var asset_path := String(Bus.get_value("comms.cue.asset_path", ""))
-	if not active or not ready or cue_id == "" or asset_path == "" or SimClock.rate != 1.0:
+	if not scheduled_archive or Bus.get_value("aero.blackout", false) or not active or not ready or cue_id == "" or asset_path == "" or SimClock.rate != 1.0:
 		_stop_archive()
 		return
 	var offset := float(Bus.get_value("comms.cue.offset_s", 0.0))
@@ -542,6 +595,8 @@ func _process(_delta: float) -> void:
 	_sync_archive()
 	if _current_action.has("until_s") and _action.get_playback_position() >= _current_action.until_s:
 		_stop_action()
+	elif _current_action.get("full_pass", false):
+		_remember_pass(_current_action.pass_id, _current_action.recording, _action.get_playback_position())
 	elif _preview.playing:
 		_remember_pass(preview_path.get_file().get_basename(), preview_path, _preview.get_playback_position())
 	elif _archive.playing:
@@ -590,7 +645,7 @@ func _layer_sample(recipe: Dictionary, t: float) -> float:
 ## Push a generator layer's frames from [param f](t) at [param gain]. For a
 ## promoted sampled loop, this same function only drives the layer gain.
 func _fill(p: AudioStreamPlayer, gain: float, f: Callable) -> void:
-	p.volume_db = linear_to_db(maxf(gain, 0.0001))
+	p.volume_db = linear_to_db(maxf(gain * ambience_level, 0.0001))
 	if not p.stream is AudioStreamGenerator:
 		if p.has_meta(GENERATED_FRAMES_META):
 			p.remove_meta(GENERATED_FRAMES_META)
@@ -618,12 +673,27 @@ func _generate_layer_frames(p: AudioStreamPlayer, n: int, f: Callable) -> Packed
 	return frames
 
 
-func _play(kind: String) -> void:
+func _play(kind: String, channel := "") -> void:
 	_count(kind)
 	if not enabled:
 		return
 	var p: AudioStreamPlayer = _players[kind]
 	var sample = _registered_sample(kind)
+	if spatial and _positions.has(channel) and not _voices.is_empty() and is_instance_valid(_positions[channel]):
+		var voice := _voices[_voice_index]
+		_voice_index = (_voice_index + 1) % _voices.size()
+		voice.position = _positions[channel].global_position
+		voice.volume_db = linear_to_db(maxf(effects_level, 0.0001))
+		voice.stream = sample if sample != null else _synth(kind)
+		voice.play()
+		return
+	var level := _radio_gain if kind in ["squelch", "quindar"] else effects_level
+	if kind == "relay":
+		# A lower, quieter mechanical click at the power contactor.
+		p.pitch_scale = 0.42
+		level *= 0.42
+		kind = "click"
+	p.volume_db = linear_to_db(maxf(level, 0.0001))
 	p.stream = sample if sample != null else _synth(kind)
 	p.play()
 

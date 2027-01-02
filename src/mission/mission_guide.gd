@@ -88,7 +88,7 @@ static func prepare(proc: Dictionary) -> int:
 				return _index(steps, "mission.event.sep_booster") + 1
 			return 0
 	if phase not in ["retro_prep", "retrofire", "coast_to_entry", "reentry",
-			"chute_descent", "main_descent", "splashdown"]:
+			"chute_descent", "main_descent", "emergency_main_descent", "abort_retrofire", "splashdown"]:
 		return 0
 	proc.preconditions = []
 	if phase == "retro_prep":
@@ -105,6 +105,8 @@ static func prepare(proc: Dictionary) -> int:
 		return _index(steps, "RcsActivate")
 	if id == PREP:
 		return steps.size()
+	if phase == "abort_retrofire":
+		return _index(steps, "seq.ind.jett_retro")
 	if phase == "retrofire":
 		var burn := _index(steps, "retro.complete")
 		return burn if burn < steps.size() else _index(steps, "seq.ind.jett_retro")
@@ -120,7 +122,7 @@ static func prepare(proc: Dictionary) -> int:
 		return steps.size()
 	if phase == "chute_descent":
 		return _index(steps, "HiAltDrogue") + 1
-	if phase == "main_descent":
+	if phase in ["main_descent", "emergency_main_descent"]:
 		return _index(steps, "LandingAtt") + 1 if Bus.get_value("mission.event.landing_att", false) else _index(steps, "recovery.main_full_open")
 	if Bus.get_value("mission.event.para_jett", false):
 		return _index(steps, "ParaJett") + 1

@@ -28,6 +28,7 @@ var _riser: MeshInstance3D
 var _forward: MeshInstance3D
 var _aft: MeshInstance3D
 var _main: Dictionary
+var visual_level := 1.0
 
 
 func _ready() -> void:
@@ -72,7 +73,7 @@ func update_from_bus() -> void:
 		_place_strap(_forward, front, joint)
 		_place_strap(_aft, rear, joint)
 		# _hang_attitude measures nose elevation above the local horizontal.
-		axis = Vector3.UP.rotated(Vector3.RIGHT, -deg_to_rad(float(hang)))
+		axis = Vector3.UP.rotated(Vector3.RIGHT, -deg_to_rad(float(hang)) + _settling_angle())
 	var root := joint + axis * RISER_LENGTH
 	_place_strap(_riser, joint, root)
 	# Extend the lines before the bag opens. Avoid zero-scale mesh transforms.
@@ -80,6 +81,18 @@ func update_from_bus() -> void:
 	var length := lerpf(0.08, 1.0, smoothstep(0.0, 0.25 * ramp, age))
 	var basis := Basis(Vector3.RIGHT, axis, Vector3.RIGHT.cross(axis))
 	_canopy.transform = Transform3D(basis, root).scaled_local(Vector3(radial, length, radial))
+
+
+## An estimated, damped settling motion of the suspended canopy after LDG ATT.
+## Swing the intact riser about the bridle joint. Neither the flight attitude
+## nor either camera follows this kinematic effect.
+func _settling_angle() -> float:
+	var event = Bus.get_value("mission.event_get.landing_att")
+	if event == null or visual_level <= 0.0 or Bus.get_value("dyn.landed", false):
+		return 0.0
+	var elapsed := maxf(0.0, SimClock.get_seconds - float(event))
+	var frequency := sqrt(Units.G0 / (LINE_LENGTH + RISER_LENGTH))
+	return visual_level * deg_to_rad(1.8) * sin(frequency * elapsed) * exp(-elapsed / 12.0)
 
 
 func _build() -> void:

@@ -36,6 +36,10 @@ const VERTICAL_MAX_Y := 0.052
 var value: float = 0.0
 var value2: float = 0.0
 var _powered: bool = true
+var _response_s := 0.0
+var _last_get := -INF
+var _drawn := Vector2.ZERO
+var _target := Vector2.ZERO
 
 @onready var _needle: Node3D = $Needle
 @onready var _needle2: Node3D = get_node_or_null("Needle2")
@@ -337,7 +341,10 @@ func _on_value2(v: Variant) -> void:
 
 
 func _on_power(v: Variant) -> void:
-	_powered = float(v) >= power_min_volts
+	var powered := float(v) >= power_min_volts
+	if powered == _powered:
+		return
+	_powered = powered
 	_update()
 
 
@@ -406,16 +413,56 @@ func _scale_fraction_for(display_value: float) -> float:
 	return t
 
 
+## Installed instruments opt into a small estimated movement lag. Keep the
+## calibrated display values instantaneous for inspection and flight logic.
+## Reset explicitly when loading a different flight, even at the same GET.
+func set_needle_response(seconds: float) -> void:
+	_response_s = maxf(0, seconds)
+	_last_get = -INF
+	_update()
+
+
 func _update() -> void:
+	if face_style == "vertical":
+		_target = Vector2(position_for(value), position_for(value2))
+	else:
+		# Interpolate calibrated angles along the sweep. Shortest-path
+		# quaternion interpolation would take a 270° dial through its stop.
+		_target = Vector2(-deg_to_rad(angle_for(value)), -deg_to_rad(angle_for(value2)))
+	if _response_s == 0 or not _powered or not is_finite(_last_get):
+		_last_get = SimClock.get_seconds
+		_drawn = _target
+		_render_needles()
+		set_process(false)
+	elif _drawn != _target and not is_processing():
+		_last_get = SimClock.get_seconds
+		set_process(true)
+
+
+func _process(_delta: float) -> void:
+	var now := SimClock.get_seconds
+	var dt := now - _last_get
+	if dt == 0.0:
+		return
+	_last_get = now
+	var part := 1.0 if dt < 0 or _response_s == 0 else 1.0 - exp(-dt / _response_s)
+	_drawn = _drawn.lerp(_target, part)
+	if _drawn.is_equal_approx(_target):
+		_drawn = _target
+		set_process(false)
+	_render_needles()
+
+
+func _render_needles() -> void:
 	if face_style == "vertical":
 		if _needle:
 			_needle.rotation.z = 0
-			_needle.position.y = position_for(value)
+			_needle.position.y = _drawn.x
 		if _needle2 and channel2 != "":
 			_needle2.rotation.z = 0
-			_needle2.position.y = position_for(value2)
+			_needle2.position.y = _drawn.y
 		return
 	if _needle:
-		_needle.rotation.z = -deg_to_rad(angle_for(value))
+		_needle.rotation.z = _drawn.x
 	if _needle2 and channel2 != "":
-		_needle2.rotation.z = -deg_to_rad(angle_for(value2))
+		_needle2.rotation.z = _drawn.y

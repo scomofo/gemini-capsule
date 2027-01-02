@@ -28,23 +28,24 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var keys := get_viewport().gui_get_focus_owner() == null
+	var modal := get_tree().get_first_node_in_group("operations_modal") != null
+	var keys := not modal and get_viewport().gui_get_focus_owner() == null
 	var alt := Input.is_key_pressed(KEY_ALT)
 	if not bool(Bus.get_value("player.hand_controller_grabbed", false)):
-		_attitude(keys and not alt)
+		_attitude(keys and not alt, not modal)
 	if not bool(Bus.get_value("player.maneuver_grabbed", false)):
 		_maneuver(keys and alt)
 
 
-func _attitude(keys: bool) -> void:
+func _attitude(keys: bool, sticks := true) -> void:
 	var pitch := 0.0
 	var yaw := 0.0
 	var roll := 0.0
-	if _right and _right.get_is_active():
+	if sticks and _right and _right.get_is_active():
 		var s: Vector2 = _right.get_vector2("primary")
 		pitch = -s.y   # stick forward = nose down
 		yaw = s.x
-	if _left and _left.get_is_active():
+	if sticks and _left and _left.get_is_active():
 		roll = _left.get_vector2("primary").x
 	# Fine keyboard input makes the 10% orbit rate-command practice doable
 	# with the same crew input channel used by an analog XR thumbstick.

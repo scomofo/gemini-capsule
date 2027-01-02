@@ -36,6 +36,7 @@ addons/gut/**/*.png -filter diff merge -text
 # diff on the web without an LFS fetch. This is a choice, not just a record
 # of what is there: new images under docs/images/ will follow suit.
 docs/images/** -filter diff merge -text
+docs/images/operations/*.png -filter -diff -merge -text
 
 # Completes the reference/** exemptions: .md, .txt and .json already have
 # a recursive form above, .csv had only the top-level one, so transcription

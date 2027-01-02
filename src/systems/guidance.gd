@@ -121,7 +121,7 @@ func tick(_dt: float) -> void:
 		comp_running = true
 		_clear_computer_sample()
 	_start_prev = start_now
-	if not comp_powered:
+	if not comp_powered or FaultInjection.engaged("computer_halt"):
 		comp_running = false
 	if _computer_status() != "READY":
 		_clear_computer_sample()
@@ -230,6 +230,8 @@ func _clear_computer_sample() -> void:
 
 
 func _computer_status() -> String:
+	if FaultInjection.engaged("computer_halt"):
+		return "HALTED"
 	if not bool(Bus.get_value("elec.load.computer.powered", false)):
 		return "POWER_OFF"
 	if not comp_running:
@@ -295,7 +297,7 @@ func bank_command_valid() -> bool:
 
 
 func _platform_available() -> bool:
-	return bool(Bus.get_value("elec.load.platform.powered", false)) and _platform_mode() != Platform.CAGE \
+	return not FaultInjection.engaged("platform_loss") and bool(Bus.get_value("elec.load.platform.powered", false)) and _platform_mode() != Platform.CAGE \
 		and Bus.get_value("guid.att.lvlh") is Quaternion
 
 

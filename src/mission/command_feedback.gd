@@ -2,7 +2,9 @@
 ## tick. A command can latch before the mission phase changes on the next tick.
 extends RefCounted
 
+const ANCILLARY := preload("res://src/systems/ancillary.gd")
 const CONFIRMATIONS := {
+	"ctl.seq.jett_fairing": "seq.fairing_jettisoned",
 	"ctl.seq.sep_spcft": "seq.cmd.sep_spcft",
 	"ctl.seq.ind_retro_att": "seq.retro_bias_selected",
 	"ctl.seq.o2_hi_rate": "ecs.o2.high_rate_open",
@@ -31,9 +33,12 @@ static func accepted(channel: String) -> bool:
 	return bool(Bus.get_value(CONFIRMATIONS[channel], false))
 
 
-## Position can be observed even when the associated hardware has no model.
-## The two tracking selectors can still cue an archival radio clip.
+## Show live equipment feedback if the subsystem is fitted in this scene.
 static func control_note(id: String) -> String:
+	if Bus.has_channel("comms.uhf.antenna"):
+		var note := ANCILLARY.control_note(id)
+		if not note.is_empty():
+			return note
 	match id:
 		"AttControl":
 			if Bus.get_value("ctl.ace.mode", -1) == 5:
@@ -44,7 +49,7 @@ static func control_note(id: String) -> String:
 		"AcPower":
 			if Bus.get_value("ctl.elec.ac_power", -1) == 2:
 				return "ACME loads are not simulated."
-		"PlatformReset": return "Platform reset is not simulated."
+		"PlatformReset": return "Select CAGE, then reset to recover platform loss."
 		"SecGuidance": return "Secondary guidance is not simulated."
 		"JettFairing": return "Fairing jettison is not simulated."
 		"OamsReg": return "Regulator action is not simulated."

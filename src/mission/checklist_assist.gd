@@ -13,6 +13,8 @@ const COMMAND := preload("res://src/mission/command_feedback.gd")
 const AUTO_WAIT := {"action": "wait_until", "target": "mission.event.retro_1", "is_true": true,
 	"text": "AUTO RETRO armed · Wait for ignition"}
 const WAIT_RATE := SimClock.INTERACTIVE_MAX_RATE
+var coast_until := -1.0
+var coast_setup: Callable
 const FLIGHT_AXES := ["ctl.hand_controller.pitch", "ctl.hand_controller.yaw", "ctl.hand_controller.roll",
 	"ctl.maneuver.x", "ctl.maneuver.y", "ctl.maneuver.z"]
 
@@ -188,9 +190,34 @@ func current() -> Dictionary:
 	return _crew_step(steps[step]) if step >= 0 and step < steps.size() else {}
 
 
+func coast_pending() -> bool:
+	var steps: Array = proc.get("steps", [])
+	return step >= 0 and step < steps.size() and _planned_coast(steps[step])
+
+
+func _planned_coast(st: Dictionary) -> bool:
+	if coast_until <= SimClock.get_seconds or Bus.get_value("mission.phase") != "orbit_coast":
+		return false
+	# A direct orbit can explicitly opt into the same long coast via Missions.
+	if proc.get("id") == FLIGHT.PREP:
+		return step == 0 and coast_setup.is_valid()
+	return proc.get("id") == FLIGHT.FULL and st.get("section") == "Retro preparation"
+
+
 ## An effective AUTO circuit temporarily replaces the manual prompt. If
 ## power is lost before ignition the original step becomes available again.
 func _crew_step(st: Dictionary) -> Dictionary:
+	if st.get("target") == "HiAltDrogue" and FaultInjection.engaged("drogue_circuit"):
+		if Bus.get_value("seq.ind.10_6k", false):
+			return {"action": "press_control", "target": "EmergDrogue", "text": "Press EMERG 10.6K DROGUE"}
+		return {"action": "wait_until", "target": "seq.ind.10_6k", "is_true": true, "text": "Wait for the 10.6K lamp · Emergency deployment"}
+	if _planned_coast(st):
+		# Keep the stored procedure index stable, including across saves.
+		if coast_setup.is_valid():
+			var setup: Dictionary = coast_setup.call()
+			if not setup.is_empty():
+				return setup
+		return {"action": "wait_until", "target": "time.get_s", "text": "Coast to retro prep · F4 or Missions → Fly to event", "section": "Orbital coast"}
 	if st.get("target") == "ManFireRetro" and proc.get("mission") == "gemini_4" \
 			and not Bus.get_value("seq.cmd.retro_fire", false):
 		if Bus.get_value("mission.phase") == "retro_prep" and Bus.get_value("seq.auto_retro_armed", false):
@@ -282,7 +309,7 @@ func get_rows() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var steps: Array = proc.get("steps", [])
 	for i in steps.size():
-		var st := _crew_step(steps[i])
+		var st: Dictionary = steps[i] if i != step and _planned_coast(steps[i]) else _crew_step(steps[i])
 		result.append({"index": i, "number": i + 1, "text": describe_step(st),
 			"target": _control_target(st), "action": st.get("action", "expect"),
 			"state": "completed" if i < step else ("current" if i == step else "upcoming")})
@@ -427,6 +454,11 @@ func _hand_matches(st: Dictionary, released: bool = false) -> bool:
 
 
 func _satisfied(st: Dictionary) -> bool:
+	# A degraded motor exercise continues to the jettison cue. Preserve the
+	# measured delta-v and the original nominal band for flight evaluation.
+	if st.get("target") == "retro.delta_v_mps" and Bus.get_value("retro.complete", false) \
+			and (FaultInjection.engaged("retro_3_out") or FaultInjection.engaged("retro_3_partial")):
+		return true
 	if _training_step(st):
 		if not Bus.has_channel("sim.faults.active"):
 			return false
@@ -518,7 +550,7 @@ func tick(dt: float) -> void:
 		_hand_held = _hand_held + elapsed_dt if _hand_matches(st) else 0.0
 		_hand_hold_met = _hand_held + 1e-9 >= maxf(0.0, float(st["for_s"]))
 	var steps: Array = proc.get("steps", [])
-	while step < steps.size() and _satisfied(steps[step]):
+	while step < steps.size() and not _planned_coast(steps[step]) and _satisfied(steps[step]):
 		if steps[step].get("target") == "ctl.seq.lights_test" and proc.get("id") in [FLIGHT.FULL, FLIGHT.POWER]:
 			_pad_lights_verified = true
 		step += 1
@@ -545,6 +577,8 @@ func can_fast_forward() -> bool:
 			return false
 	if st.get("action") == "advance_time":
 		return float(st.get("seconds", 0.0)) >= 1.0
+	if coast_pending():
+		return true
 	if st.get("target") == "mission.event.retro_1":
 		return Bus.get_value("seq.auto_retro_armed", false) and Bus.get_value("mission.retrofire_get_s", -1.0) > SimClock.get_seconds
 	if _elapsed >= float(st.get("timeout_s", 1500.0)):
@@ -553,14 +587,14 @@ func can_fast_forward() -> bool:
 	if st.get("expect") == "phase":
 		return (phase == "launch" and st.equals == "insertion") \
 			or (phase == "coast_to_entry" and st.equals == "reentry") \
-			or (phase == "main_descent" and st.equals == "splashdown")
+			or (phase in ["main_descent", "emergency_main_descent"] and st.equals == "splashdown")
 	match st.get("target"):
 		"mission.event.beco": return phase == "launch"
 		"guid.retro_att_ok": return phase == "retro_prep" and Bus.get_value("guid.att_error_deg") != null
-		"retro.complete", "seq.ind.jett_retro": return phase == "retrofire"
+		"retro.complete", "seq.ind.jett_retro": return phase in ["retrofire", "abort_retrofire"]
 		"aero.blackout", "dyn.accel_g": return phase == "reentry"
 		"dyn.alt_m": return phase in ["reentry", "chute_descent"] and st.has("lt")
-		"recovery.main_full_open": return phase == "main_descent"
+		"recovery.main_full_open": return phase in ["main_descent", "emergency_main_descent"]
 	return false
 
 
@@ -664,6 +698,9 @@ func _condition_feedback(st: Dictionary) -> Dictionary:
 		if transition.get("channel") == "dyn.alt_m" and transition.has("lt"):
 			return _altitude_feedback(float(transition.lt))
 	match target:
+		"time.get_s":
+			if coast_pending():
+				return _countdown(coast_until - SimClock.get_seconds, _elapsed)
 		"mission.event.retro_1":
 			var due := float(Bus.get_value("mission.retrofire_get_s", -1.0))
 			if due >= 0.0:
